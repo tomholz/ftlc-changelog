@@ -1,0 +1,321 @@
+option	exit_status	first_line_of_stderr
+--all-candidates	0	
+--all-warnings	0	
+--cache	0	
+--color	2	ftlc: error: --color expects auto, always or never, not 
+--colour	2	ftlc: error: --color expects auto, always or never, not 
+--coverage	2	ftlc: error: '--coverage': FTLC does not support profiling or coverage
+--diagnostics-format	2	ftlc: error: unrecognized command-line option '--diagnostics-format'
+--diff-opt	2	ftlc: error: unrecognized command-line option '--diff-opt'
+--embed-directory	2	ftlc: error: '--embed-directory': missing argument
+--emit-ir	0	
+--facts	2	ftlc: error: unrecognized command-line option '--facts'
+--fix	0	
+--fix-dry-run	0	
+--help	0	
+--lib-frames	0	
+--no-pie	2	ftlc: error: unrecognized command-line option '--no-pie'
+--no-show-raw-insn	2	ftlc: error: unrecognized command-line option '--no-show-raw-insn'
+--param	2	ftlc: error: '--param': missing argument
+--pgo-train	2	ftlc: error: '--pgo-train': missing argument
+--pic-executable	2	ftlc: error: unrecognized command-line option '--pic-executable'
+--pie	2	ftlc: error: unrecognized command-line option '--pie'
+--plugin-out	2	ftlc: error: unrecognized command-line option '--plugin-out'
+--plugin-trace	0	
+--plugins	0	
+--raw-diagnostics	0	
+--shared	2	ftlc: error: unrecognized command-line option '--shared'
+--stack	2	ftlc: error: unrecognized command-line option '--stack'
+--test-crash	4	ftlc: internal compiler error (signal 11) while compiling tiny.c
+--time	0	
+--version	0	
+-Bshareable	2	ftlc: error: unrecognized command-line option '-Bshareable'
+-D	2	ftlc: error: '-D': missing macro name
+-E	0	
+-I	2	ftlc: error: '-I': missing argument
+-L	2	ftlc: error: '-L': missing argument
+-M	0	
+-MD	0	
+-MF	2	ftlc: error: '-MF': missing argument
+-MM	0	
+-MMD	0	
+-MP	0	
+-MQ	2	ftlc: error: '-MQ': missing argument
+-MT	2	ftlc: error: '-MT': missing argument
+-O	0	
+-O0	0	
+-O3	0	
+-Ofast	0	
+-Og	0	
+-Os	0	
+-Oz	0	
+-P	0	
+-S	0	
+-U	2	ftlc: error: '-U': missing macro name
+-V	0	
+-W	0	
+-Wall	0	
+-Werror	0	
+-Weverything	0	
+-Wextra	0	
+-Wfatal-errors	0	
+-Winclude	0	
+-Wno-	0	
+-Wno-error	0	
+-Wno-implicit-function-declaration	0	
+-Wno-int-conversion	0	
+-Wno-plugin-	0	
+-Wno-unknown-warning	0	
+-Wno-unknown-warning-option	0	
+-Wperf	0	
+-Wplugin-	0	
+-Wunknown-warning	0	
+-Wunknown-warning-option	0	
+-Xassembler	2	ftlc: error: '-Xassembler': missing argument
+-Xlinker	2	ftlc: error: '-Xlinker': missing argument
+-ansi	0	
+-apple-darwin	2	ftlc: error: unrecognized command-line option '-apple-darwin'
+-arch	2	ftlc: error: unrecognized command-line option '-arch'; did you mean '-march'?
+-c	0	
+-d	2	ftlc: error: unrecognized command-line option '-d'
+-dM	0	
+-dumpfullversion	0	
+-dumpmachine	0	
+-dumpversion	0	
+-f	2	ftlc: error: '-f': not an option FTLC knows (FTLC accepts the -f options it implements and those that change nothing in its output)
+-fPIC	0	ftlc: warning: -fPIC only defines its macros: -pie makes a position-independent executable
+-fPIE	0	ftlc: warning: -fPIE only defines its macros: -pie makes a position-independent executable
+-faligned-new	0	
+-fassociative-math	0	
+-fasynchronous-unwind-tables	0	
+-fcanon-prefix-map	0	
+-fcanonical-system-headers	0	
+-fcaret-diagnostics	2	ftlc: error: '-fcaret-diagnostics': not an option FTLC knows (FTLC accepts the -f options it implements and those that change nothing in its output)
+-fcf-protection=none	0	
+-fcolor-diagnostics	0	
+-fconcepts	0	
+-fcontract-checks-outlined	0	
+-fcontract-disable-optimized-checks	0	
+-fcontracts	0	
+-fcontracts-client-check=none	0	
+-fcontracts-conservative-ipa	0	
+-fcontracts-definition-check=on	0	
+-fcoroutines	0	
+-fdata-sections	0	
+-fdebug-types-section	0	
+-fdiagnostics-color	0	
+-fdwarf2-cfi-asm	0	
+-feliminate-unused-debug-types	0	
+-ferror-limit	2	ftlc: error: '-ferror-limit': not an option FTLC knows (FTLC accepts the -f options it implements and those that change nothing in its output)
+-fexceptions	0	
+-fextended-identifiers	0	
+-ffast-math	0	
+-ffat-lto-objects	0	
+-ffinite-math-only	0	
+-ffunction-sections	0	
+-fhardened	0	
+-fhosted	0	
+-finline	0	
+-fkeep-inline-dllexport	2	ftlc: error: '-fkeep-inline-dllexport': not an option FTLC knows (FTLC accepts the -f options it implements and those that change nothing in its output)
+-flto	0	
+-fmath-errno	0	
+-fmodules-ts	0	
+-fno-	2	ftlc: error: '-fno-': not an option FTLC knows (FTLC accepts the -f options it implements and those that change nothing in its output)
+-fno-PIC	0	
+-fno-PIE	0	
+-fno-associative-math	0	
+-fno-asynchronous-unwind-tables	0	
+-fno-canonical-system-headers	0	
+-fno-caret-diagnostics	2	ftlc: error: '-fno-caret-diagnostics': not an option FTLC knows (FTLC accepts the -f options it implements and those that change nothing in its output)
+-fno-color-diagnostics	0	
+-fno-contract-checks-outlined	0	
+-fno-contract-disable-optimized-checks	0	
+-fno-contracts	0	
+-fno-contracts-conservative-ipa	0	
+-fno-data-sections	0	
+-fno-debug-types-section	0	
+-fno-diagnostics-color	0	
+-fno-dwarf2-cfi-asm	0	
+-fno-eliminate-unused-debug-types	0	
+-fno-exceptions	0	
+-fno-fast-math	0	
+-fno-fat-lto-objects	0	
+-fno-finite-math-only	0	
+-fno-function-sections	0	
+-fno-gnu-unique	0	
+-fno-gnuc-macros	0	
+-fno-ident	0	
+-fno-inline	0	
+-fno-keep-inline-dllexport	2	ftlc: error: '-fno-keep-inline-dllexport': not an option FTLC knows (FTLC accepts the -f options it implements and those that change nothing in its output)
+-fno-lto	0	
+-fno-math-errno	0	
+-fno-objc-arc	2	ftlc: error: '-fno-objc-arc': not an option FTLC knows (FTLC accepts the -f options it implements and those that change nothing in its output)
+-fno-omit-frame-pointer	0	
+-fno-openmp-simd	0	
+-fno-optimize-sibling-calls	0	
+-fno-peel-loops	0	
+-fno-pic	0	
+-fno-pie	0	
+-fno-plt	0	
+-fno-prefetch-loop-arrays	0	
+-fno-profile-correction	0	
+-fno-profile-generate	0	
+-fno-profile-partial-training	0	
+-fno-profile-reorder-functions	0	
+-fno-profile-use	0	
+-fno-profile-values	0	
+-fno-reciprocal-math	0	
+-fno-rtti	0	
+-fno-sanitize	0	
+-fno-schedule-insns	0	
+-fno-schedule-insns2	0	
+-fno-semantic-interposition	0	
+-fno-short-enums	0	
+-fno-show-column	0	
+-fno-signed-zeros	0	
+-fno-stack-check	0	
+-fno-stack-clash-protection	0	
+-fno-stack-protector	0	
+-fno-threadsafe-statics	0	
+-fno-trapping-math	0	
+-fno-tree-loop-distribute-patterns	0	
+-fno-tree-loop-vectorize	0	
+-fno-tree-slp-vectorize	0	
+-fno-tree-vectorize	0	
+-fno-unsafe-math-optimizations	0	
+-fno-unwind-tables	0	
+-fno-var-tracking	0	
+-fno-var-tracking-assignments	0	
+-fno-verbose-asm	0	
+-fno-working-directory	0	
+-fno-x87-long-double	0	
+-fobjc-arc	2	ftlc: error: '-fobjc-arc': not an option FTLC knows (FTLC accepts the -f options it implements and those that change nothing in its output)
+-fomit-frame-pointer	0	
+-fopenacc	2	ftlc: error: '-fopenacc': FTLC does not support OpenMP or OpenACC
+-fopenmp	2	ftlc: error: '-fopenmp': FTLC does not support OpenMP or OpenACC
+-fopenmp-	2	ftlc: error: '-fopenmp-': FTLC does not support OpenMP or OpenACC
+-fopenmp-simd	0	
+-foptimize-sibling-calls	0	
+-fpack-struct	2	ftlc: error: FTLC does not support '-fpack-struct'
+-fpeel-loops	0	
+-fpic	0	ftlc: warning: -fpic only defines its macros: -pie makes a position-independent executable
+-fpie	0	ftlc: warning: -fpie only defines its macros: -pie makes a position-independent executable
+-fprefetch-loop-arrays	0	
+-fprofile-correction	0	
+-fprofile-generate	0	
+-fprofile-partial-training	0	
+-fprofile-reorder-functions	0	
+-fprofile-use	0	
+-fprofile-values	0	
+-framework	2	ftlc: error: '-framework': not an option FTLC knows (FTLC accepts the -f options it implements and those that change nothing in its output)
+-freciprocal-math	0	
+-frecord-gcc-switches	0	
+-frtti	0	
+-fsanitize	0	
+-fsanitize-undefined-trap-on-error	0	
+-fschedule-insns	0	
+-fschedule-insns2	0	
+-fsemantic-interposition	0	
+-fshort-enums	2	ftlc: error: FTLC does not support '-fshort-enums'
+-fshow-column	0	
+-fsigned-bitfields	0	
+-fsigned-zeros	0	
+-fsized-deallocation	0	
+-fstack-check	0	
+-fstack-clash-protection	0	
+-fstack-protector	0	
+-fstack-protector-all	0	
+-fstack-protector-strong	0	
+-fstack-usage	0	
+-fstrength-reduce	0	
+-fstrict-std	0	
+-fstrong-eval-order	0	
+-fstrong-eval-order=all	0	
+-fsyntax-only	0	
+-fthreadsafe-statics	0	
+-ftrapping-math	0	
+-ftrapv	0	
+-ftree-loop-distribute-patterns	0	
+-ftree-loop-vectorize	0	
+-ftree-slp-vectorize	0	
+-ftree-vectorize	0	
+-ftrivial-auto-var-init=uninitialized	0	
+-funroll-all-loops	0	
+-funroll-loops	0	
+-funsafe-math-optimizations	0	
+-funwind-tables	0	
+-fuse-cxa-atexit	0	
+-fuse-linker-plugin	0	
+-fvar-tracking	0	
+-fvar-tracking-assignments	0	
+-fverbose-asm	0	
+-fvisibility-inlines-hidden	0	
+-fworking-directory	0	
+-fx87-long-double	0	
+-fzero-call-used-regs=skip	0	
+-g	0	
+-g0	0	
+-gcolumn	0	
+-gno-	0	
+-gpubnames	0	
+-grecord	0	
+-gsplit	0	
+-gstrict	0	
+-gz	0	
+-h	0	
+-holes	2	ftlc: error: unrecognized command-line option '-holes'
+-idirafter	2	ftlc: error: '-idirafter': missing argument
+-include	2	ftlc: error: '-include': missing argument
+-iquote	2	ftlc: error: '-iquote': missing argument
+-isysroot	2	ftlc: error: unrecognized command-line option '-isysroot'
+-isystem	2	ftlc: error: '-isystem': missing argument
+-j	2	ftlc: error: '-j': missing argument
+-l	2	ftlc: error: '-l': missing argument
+-linux-gnu	0	
+-m	2	ftlc: error: unrecognized command-line option '-m'
+-m16	2	ftlc: error: '-m16': this ftlc writes 64-bit programs only
+-m32	2	ftlc: error: '-m32': this ftlc writes 64-bit programs only
+-m64	0	
+-march	2	ftlc: error: unrecognized command-line option '-march'
+-mavx256-split-unaligned-load	0	
+-mavx256-split-unaligned-store	0	
+-mconsole	2	ftlc: error: unrecognized command-line option '-mconsole'
+-mno-	2	ftlc: error: unrecognized command-line option '-mno-'
+-mno-avx256-split-unaligned-load	0	
+-mno-avx256-split-unaligned-store	0	
+-mno-omit-leaf-frame-pointer	0	
+-mno-sse	0	
+-mno-sse2	0	
+-momit-leaf-frame-pointer	0	
+-mwindows	2	ftlc: error: unrecognized command-line option '-mwindows'
+-mx32	2	ftlc: error: '-mx32': this ftlc writes 64-bit programs only
+-no-pie	0	
+-nodefaultlibs	2	ftlc: error: '-nodefaultlibs': FTLC does not support it: every program gets FTLC's own C and C++ runtime
+-nostartfiles	2	ftlc: error: '-nostartfiles': FTLC does not support it: every program gets FTLC's own C and C++ runtime
+-nostdinc	0	
+-nostdinc++	0	
+-nostdlib	2	ftlc: error: '-nostdlib': FTLC does not support it: every program gets FTLC's own C and C++ runtime
+-nostdlib++	2	ftlc: error: '-nostdlib++': FTLC does not support it: every program gets FTLC's own C and C++ runtime
+-o	2	ftlc: error: '-o': missing argument
+-pedantic	0	
+-pg	2	ftlc: error: '-pg': FTLC does not support profiling or coverage
+-pic-executable	2	ftlc: error: unrecognized command-line option '-pic-executable'
+-pie	0	
+-pipe	0	
+-print-search-dirs	0	
+-pthread	0	
+-rdynamic	0	
+-s	0	
+-save-temps	0	
+-shared	2	ftlc: error: '-shared': FTLC does not support shared libraries (it writes static executables)
+-static	0	
+-static-pie	0	
+-std	2	ftlc: error: unrecognized command-line option '-std'
+-t	2	ftlc: error: unrecognized command-line option '-t'
+-v	0	ftlc 0.5.2 (x64-linux)
+-w	0	
+-w64-mingw32	2	ftlc: error: unrecognized command-line option '-w64-mingw32'
+-wasi	2	ftlc: error: unrecognized command-line option '-wasi'
+-windows	2	ftlc: error: unrecognized command-line option '-windows'
+-x	2	ftlc: error: '-x': missing argument
+-z	2	ftlc: error: unrecognized command-line option '-z'

@@ -1,0 +1,42 @@
+{
+ "binary": {
+  "bytes": 27301776,
+  "file": "ftlc",
+  "sha256": "7244508f1d3121e284c6c90a952976ba20c1e3168bf7337dc977af154bb9aa7c"
+ },
+ "probes": {
+  "has-include-c": {
+   "exit_status": 0,
+   "stderr": ""
+  },
+  "has-include-cxx": {
+   "exit_status": 0,
+   "stderr": ""
+  },
+  "help": {
+   "exit_status": 0,
+   "stderr": ""
+  },
+  "help-all": {
+   "exit_status": 0,
+   "stderr": ""
+  },
+  "plugins": {
+   "exit_status": 0,
+   "stderr": ""
+  },
+  "predefined-c": {
+   "exit_status": 0,
+   "stderr": ""
+  },
+  "predefined-cxx": {
+   "exit_status": 0,
+   "stderr": ""
+  },
+  "version": {
+   "exit_status": 0,
+   "stderr": ""
+  }
+ },
+ "version": "0.4.24"
+}

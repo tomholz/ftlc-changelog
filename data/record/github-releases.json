@@ -1,0 +1,765 @@
+{
+ "source": "https://api.github.com/repos/rysana-os/ftlc/releases?per_page=100",
+ "releases": [
+  {
+   "tag": "0.4.22",
+   "name": "FTLC 0.4.22",
+   "prerelease": false,
+   "target_commitish": "893228e152b5d07f2c332c97dc4b883b947287a6",
+   "created_at": "2026-12-25T19:14:59Z",
+   "published_at": "2026-12-25T19:19:34Z",
+   "body": "Install: `curl -fsSL https://ftlc.sh | bash`. News: https://rysana.com/ftlc/news. Licenses: LICENSE, apache-2.0.txt (third-party parts of the runtime).",
+   "assets": [
+    {
+     "name": "LICENSE",
+     "size": 2233,
+     "sha256": "c5bb7ace7bcf5b8c29c12907ddb747d1b1ca687f2c904df1a271a2310236ac9d"
+    },
+    {
+     "name": "apache-2.0.txt",
+     "size": 11068,
+     "sha256": "2397b88c94279a8b202a122e0f231bbdb8d82b520a70cdb06beabc6463e90211"
+    },
+    {
+     "name": "checksums.txt",
+     "size": 81,
+     "sha256": "f6fdf502bad620f14a29d75d1b085fbfdea4768ca4ad5fc47b0fd8402dc3b349"
+    },
+    {
+     "name": "ftlc-x64-linux",
+     "size": 27251856,
+     "sha256": "6258f30b33cdbe2e147e3343781fadefa603c4339aa08da9807cd98ba79b41a2"
+    },
+    {
+     "name": "latest.txt",
+     "size": 7,
+     "sha256": "3090ddf7b61b1cb50c979807d3ac5de9ad257e55ae15e503969357dc94d62c66"
+    }
+   ]
+  },
+  {
+   "tag": "0.4.23",
+   "name": "FTLC 0.4.23",
+   "prerelease": false,
+   "target_commitish": "7e83658721a3a8f8b9e15603f3093cfc84bf8e0a",
+   "created_at": "2026-12-26T04:56:21Z",
+   "published_at": "2026-12-26T04:57:51Z",
+   "body": "Install: `curl -fsSL https://ftlc.sh | bash`. News: https://rysana.com/ftlc/news. Licenses: LICENSE, apache-2.0.txt (third-party parts of the runtime).",
+   "assets": [
+    {
+     "name": "LICENSE",
+     "size": 2233,
+     "sha256": "c5bb7ace7bcf5b8c29c12907ddb747d1b1ca687f2c904df1a271a2310236ac9d"
+    },
+    {
+     "name": "apache-2.0.txt",
+     "size": 11068,
+     "sha256": "2397b88c94279a8b202a122e0f231bbdb8d82b520a70cdb06beabc6463e90211"
+    },
+    {
+     "name": "checksums.txt",
+     "size": 243,
+     "sha256": "8e251210e1c75d45b7dd5c6d96f4d8bbc8e3f4ae7ea8c98bda81b32483e5d6f0"
+    },
+    {
+     "name": "ftlc-a64-linux",
+     "size": 20924304,
+     "sha256": "eaae4cc88da279d7fe7de334fa319db9f7894cb66ed5baff9ef3321a84620832"
+    },
+    {
+     "name": "ftlc-a64-macos",
+     "size": 21754480,
+     "sha256": "88cfb2dabbf52027c4efb241ab5e1bbd5c8d5e209f6cbd8a6661e43d4f5239d2"
+    },
+    {
+     "name": "ftlc-x64-linux",
+     "size": 27263504,
+     "sha256": "d96ce0133e300e34057f94f55175a9a70082a6b1c10c94e02341930501706ed0"
+    },
+    {
+     "name": "latest.txt",
+     "size": 7,
+     "sha256": "1ece31542d46b34b96534cab74913ae6cb027827955a0b3b9f4b9ed54f274710"
+    }
+   ]
+  },
+  {
+   "tag": "0.4.24",
+   "name": "FTLC 0.4.24",
+   "prerelease": false,
+   "target_commitish": "2233c5577e30965c7735b2ea15bb3e5c34c0a0a5",
+   "created_at": "2026-12-26T14:08:48Z",
+   "published_at": "2026-12-26T14:10:23Z",
+   "body": "Install: `curl -fsSL https://ftlc.sh | bash`. News: https://rysana.com/ftlc/news. Licenses: LICENSE, apache-2.0.txt (third-party parts of the runtime).",
+   "assets": [
+    {
+     "name": "LICENSE",
+     "size": 2233,
+     "sha256": "c5bb7ace7bcf5b8c29c12907ddb747d1b1ca687f2c904df1a271a2310236ac9d"
+    },
+    {
+     "name": "apache-2.0.txt",
+     "size": 11068,
+     "sha256": "2397b88c94279a8b202a122e0f231bbdb8d82b520a70cdb06beabc6463e90211"
+    },
+    {
+     "name": "checksums.txt",
+     "size": 243,
+     "sha256": "03e496152f37d4a1eddedaa1134b505e7b5220815ac494a740e146d0bc1d0d19"
+    },
+    {
+     "name": "ftlc-a64-linux",
+     "size": 20969168,
+     "sha256": "c91b2f2d789e79cff9bae140614f37d9e2641e571e46a59a38cf5e75c5c6ee5b"
+    },
+    {
+     "name": "ftlc-a64-macos",
+     "size": 21804928,
+     "sha256": "ad6154a6b9c12f1acf630baf93380d8ee3db23deed4c40e633043ec2fb453ada"
+    },
+    {
+     "name": "ftlc-x64-linux",
+     "size": 27301776,
+     "sha256": "7244508f1d3121e284c6c90a952976ba20c1e3168bf7337dc977af154bb9aa7c"
+    },
+    {
+     "name": "latest.txt",
+     "size": 7,
+     "sha256": "4279271f5596d91aa8227713f90a965a088cff19fee2c5314b482db6b3b2faaf"
+    }
+   ]
+  },
+  {
+   "tag": "0.4.25",
+   "name": "FTLC 0.4.25",
+   "prerelease": false,
+   "target_commitish": "9100b970363dee285913c3fffadda33a41986435",
+   "created_at": "2026-12-26T20:21:00Z",
+   "published_at": "2026-12-26T20:22:16Z",
+   "body": "Install: `curl -fsSL https://ftlc.sh | bash`. News: https://rysana.com/ftlc/news. Licenses: LICENSE, apache-2.0.txt (third-party parts of the runtime).",
+   "assets": [
+    {
+     "name": "LICENSE",
+     "size": 2233,
+     "sha256": "c5bb7ace7bcf5b8c29c12907ddb747d1b1ca687f2c904df1a271a2310236ac9d"
+    },
+    {
+     "name": "apache-2.0.txt",
+     "size": 11068,
+     "sha256": "2397b88c94279a8b202a122e0f231bbdb8d82b520a70cdb06beabc6463e90211"
+    },
+    {
+     "name": "checksums.txt",
+     "size": 243,
+     "sha256": "f8b2d873555f1a4b28c1cf50a7471266f9b309aa882e7e9df831d6d5a409dbed"
+    },
+    {
+     "name": "ftlc-a64-linux",
+     "size": 20996432,
+     "sha256": "9f1d27e10098e6102e7d95e558757ff539cafafaebcb38f3e1cb0483f84a1eec"
+    },
+    {
+     "name": "ftlc-a64-macos",
+     "size": 21822080,
+     "sha256": "157004630869e2976c70de710ea78b4fbd7f208fc9b7851797c41ce70645a973"
+    },
+    {
+     "name": "ftlc-x64-linux",
+     "size": 27337488,
+     "sha256": "e25c9f0607bf5edcc5347b7ca9f64c051edff881c563bbd8755e0c52fa835160"
+    },
+    {
+     "name": "latest.txt",
+     "size": 7,
+     "sha256": "98194de76f0122504651a397c0d6bab4870adda3e16505848aec71bbc011b3e7"
+    }
+   ]
+  },
+  {
+   "tag": "0.4.26",
+   "name": "FTLC 0.4.26",
+   "prerelease": false,
+   "target_commitish": "1f1750fd631ca694f7b655a78a16da50b08518c6",
+   "created_at": "2026-12-27T02:44:41Z",
+   "published_at": "2026-12-27T02:46:54Z",
+   "body": "Install: `curl -fsSL https://ftlc.sh | bash`. News: https://rysana.com/ftlc/news. Licenses: LICENSE, apache-2.0.txt (third-party parts of the runtime).",
+   "assets": [
+    {
+     "name": "LICENSE",
+     "size": 2233,
+     "sha256": "c5bb7ace7bcf5b8c29c12907ddb747d1b1ca687f2c904df1a271a2310236ac9d"
+    },
+    {
+     "name": "apache-2.0.txt",
+     "size": 11068,
+     "sha256": "2397b88c94279a8b202a122e0f231bbdb8d82b520a70cdb06beabc6463e90211"
+    },
+    {
+     "name": "checksums.txt",
+     "size": 243,
+     "sha256": "90042dcac4c3acc939a2a2ed176d0cfaab005cb42fadb6fc1ae51222b2b23677"
+    },
+    {
+     "name": "ftlc-a64-linux",
+     "size": 21087312,
+     "sha256": "8f9d91d1361ac087a22708c7f34c2d886e1523bbcd4591fc4cd0957515cac951"
+    },
+    {
+     "name": "ftlc-a64-macos",
+     "size": 21922336,
+     "sha256": "e1c5d3385ac5a2ac3e589fbabc048acde71d1a9089a94a24690cc3683ada1266"
+    },
+    {
+     "name": "ftlc-x64-linux",
+     "size": 27754192,
+     "sha256": "35bc9b7788f7ef1c1d06a6cd2fb5c19b9ebf605885cfb7be2b5abb9445e9a61c"
+    },
+    {
+     "name": "latest.txt",
+     "size": 7,
+     "sha256": "6e4558bf796cfc6917971b410e9c3b287770326eda394f9743f66e9caf2ec8d8"
+    }
+   ]
+  },
+  {
+   "tag": "0.4.27",
+   "name": "FTLC 0.4.27",
+   "prerelease": false,
+   "target_commitish": "7e7f8b3c66b0788b1460b643a3eeab1c93bbea28",
+   "created_at": "2026-12-27T09:05:36Z",
+   "published_at": "2026-12-27T09:07:03Z",
+   "body": "Install: `curl -fsSL https://ftlc.sh | bash`. News: https://rysana.com/ftlc/news. Licenses: LICENSE, apache-2.0.txt (third-party parts of the runtime).",
+   "assets": [
+    {
+     "name": "LICENSE",
+     "size": 2233,
+     "sha256": "c5bb7ace7bcf5b8c29c12907ddb747d1b1ca687f2c904df1a271a2310236ac9d"
+    },
+    {
+     "name": "apache-2.0.txt",
+     "size": 11068,
+     "sha256": "2397b88c94279a8b202a122e0f231bbdb8d82b520a70cdb06beabc6463e90211"
+    },
+    {
+     "name": "checksums.txt",
+     "size": 326,
+     "sha256": "31bb3bf6667c42d8124968a7077218bbabab830d745b5f8a48487c2ba8259e3e"
+    },
+    {
+     "name": "ftlc-a64-linux",
+     "size": 21107152,
+     "sha256": "c4e30c8ee8398c1096bd17f12506229a67ad3fd563811aaa500e61d3aa10c8bb"
+    },
+    {
+     "name": "ftlc-a64-macos",
+     "size": 21938848,
+     "sha256": "5a3a5b58e3c791cb3bfca59b95b800fdffafcaccdff371e5b74a912cd70eadb1"
+    },
+    {
+     "name": "ftlc-x64-linux",
+     "size": 27775760,
+     "sha256": "651768f901372226db20b87f3f3b84826e6157cc341b5701f439242fdba14f35"
+    },
+    {
+     "name": "ftlc-x64-windows",
+     "size": 27106816,
+     "sha256": "89c207b01a69d71eca6eddc4b9db579a0cfecbd07759b4e9c909943c86220f7d"
+    },
+    {
+     "name": "latest.txt",
+     "size": 7,
+     "sha256": "1c98727d2e1c0362944734a145d900bd6b61b59436e87c4dc44253dbf3749814"
+    }
+   ]
+  },
+  {
+   "tag": "0.4.28",
+   "name": "FTLC 0.4.28",
+   "prerelease": false,
+   "target_commitish": "17864652475cad8da4daf2b5b71571fd75eecd27",
+   "created_at": "2026-12-27T13:05:11Z",
+   "published_at": "2026-12-27T13:06:59Z",
+   "body": "Install: `curl -fsSL https://ftlc.sh | bash`. News: https://rysana.com/ftlc/news. Licenses: LICENSE, apache-2.0.txt (third-party parts of the runtime).",
+   "assets": [
+    {
+     "name": "LICENSE",
+     "size": 2233,
+     "sha256": "c5bb7ace7bcf5b8c29c12907ddb747d1b1ca687f2c904df1a271a2310236ac9d"
+    },
+    {
+     "name": "apache-2.0.txt",
+     "size": 11068,
+     "sha256": "2397b88c94279a8b202a122e0f231bbdb8d82b520a70cdb06beabc6463e90211"
+    },
+    {
+     "name": "checksums.txt",
+     "size": 326,
+     "sha256": "26887d671dbf452b91f395cd1e8b6519e9eaa229c5dc1576f38ca539db9e925e"
+    },
+    {
+     "name": "ftlc-a64-linux",
+     "size": 21115088,
+     "sha256": "fec8eab0f11e528699080b9fb5a4b015d2828ad5bbcffb417e34193aec99351f"
+    },
+    {
+     "name": "ftlc-a64-macos",
+     "size": 21938960,
+     "sha256": "d96bbd240e80345edba86c61dd2a474fac6a87b543df386fc92f0a9bd8c8deba"
+    },
+    {
+     "name": "ftlc-x64-linux",
+     "size": 27782544,
+     "sha256": "aa745a5c199ed656c109e4dc41fb6d251168a2a8b29cbc4eab0aae382271665c"
+    },
+    {
+     "name": "ftlc-x64-windows",
+     "size": 27115008,
+     "sha256": "2c666f9048abde8be4886bdf8ddb9a7e3f00d90681a8db58f6032fcf817b3b47"
+    },
+    {
+     "name": "latest.txt",
+     "size": 7,
+     "sha256": "528e6f9e867bd412b8e69662965d5a534798373abaebfc54a526624796f55e0c"
+    }
+   ]
+  },
+  {
+   "tag": "0.5.0",
+   "name": "FTLC 0.5.0",
+   "prerelease": false,
+   "target_commitish": "cc98f0da2cf7b166fa86f9a00ac3aade85117304",
+   "created_at": "2026-12-28T15:59:54Z",
+   "published_at": "2026-12-28T16:01:52Z",
+   "body": "Install: `curl -fsSL https://ftlc.sh | bash`. News: https://rysana.com/ftlc/news. Licenses: LICENSE, apache-2.0.txt (third-party parts of the runtime).",
+   "assets": [
+    {
+     "name": "LICENSE",
+     "size": 2233,
+     "sha256": "c5bb7ace7bcf5b8c29c12907ddb747d1b1ca687f2c904df1a271a2310236ac9d"
+    },
+    {
+     "name": "apache-2.0.txt",
+     "size": 11068,
+     "sha256": "2397b88c94279a8b202a122e0f231bbdb8d82b520a70cdb06beabc6463e90211"
+    },
+    {
+     "name": "checksums.txt",
+     "size": 326,
+     "sha256": "77f54e6aee5b594c21df4a9d43c7d5b4c8be0478cb57a73244701650fdd32e8a"
+    },
+    {
+     "name": "ftlc-a64-linux",
+     "size": 22130400,
+     "sha256": "d276c66ce21d0dff7db3f662b95909b1624c965085a851f91850ae0de41cba39"
+    },
+    {
+     "name": "ftlc-a64-macos",
+     "size": 23063008,
+     "sha256": "e9f4ce732ed25728ddc982ae62c416ad8f8ccaaf246ae461905e367ccf53d535"
+    },
+    {
+     "name": "ftlc-x64-linux",
+     "size": 28736160,
+     "sha256": "57a7323fadc2aa41dc165a871cfba76ce929d02c2ec8d64242418bc0cdcfe9c3"
+    },
+    {
+     "name": "ftlc-x64-windows",
+     "size": 28020224,
+     "sha256": "0e2406e44de958ac436d576a3140c5f845f7d0355f3431c5883d1c74a9378794"
+    },
+    {
+     "name": "latest.txt",
+     "size": 6,
+     "sha256": "a0ad50640139a524f86591157145bf1d4674ea9c065bfea21558f0f7b04430c8"
+    }
+   ]
+  },
+  {
+   "tag": "0.5.1",
+   "name": "FTLC 0.5.1",
+   "prerelease": false,
+   "target_commitish": "a183aae56aafffb2159cfdf58a87d0d84b0f9e51",
+   "created_at": "2026-12-28T17:33:01Z",
+   "published_at": "2026-12-28T17:34:38Z",
+   "body": "Install: `curl -fsSL https://ftlc.sh | bash`. News: https://rysana.com/ftlc/news. Licenses: LICENSE, apache-2.0.txt (third-party parts of the runtime).",
+   "assets": [
+    {
+     "name": "LICENSE",
+     "size": 2233,
+     "sha256": "c5bb7ace7bcf5b8c29c12907ddb747d1b1ca687f2c904df1a271a2310236ac9d"
+    },
+    {
+     "name": "apache-2.0.txt",
+     "size": 11068,
+     "sha256": "2397b88c94279a8b202a122e0f231bbdb8d82b520a70cdb06beabc6463e90211"
+    },
+    {
+     "name": "checksums.txt",
+     "size": 326,
+     "sha256": "8f23caca747ee7b2515a0b8e59ad91c401593d3b77653f2a0ba38a9614555b23"
+    },
+    {
+     "name": "ftlc-a64-linux",
+     "size": 22130400,
+     "sha256": "39191c29d9435e5b8f8d045af364ce4f849a5559fbcc4aec9854032952a2ae67"
+    },
+    {
+     "name": "ftlc-a64-macos",
+     "size": 23063008,
+     "sha256": "ab8941bcea9b3a97614d78c9aa55235adf3722bfcd762b7327aa26ad51271c9e"
+    },
+    {
+     "name": "ftlc-x64-linux",
+     "size": 28736160,
+     "sha256": "13efc47f86116ba380c9990bad8af4bde88172cb98058be9ff5fe60965a821ec"
+    },
+    {
+     "name": "ftlc-x64-windows",
+     "size": 28020224,
+     "sha256": "21bba984c7a8669fc6b10329679a0a0bc491ef0198d3b55fa82bdfd88238228b"
+    },
+    {
+     "name": "latest.txt",
+     "size": 6,
+     "sha256": "aba951626c8690ce493cbc8f018205bb468003f61fbf00fd3d3c71cebabc0177"
+    }
+   ]
+  },
+  {
+   "tag": "0.5.2",
+   "name": "FTLC 0.5.2",
+   "prerelease": false,
+   "target_commitish": "a53a254afe5720ad0df14af5549827f850a1fc6b",
+   "created_at": "2026-12-28T19:52:23Z",
+   "published_at": "2026-12-28T19:54:27Z",
+   "body": "Install: `curl -fsSL https://ftlc.sh | bash`. News: https://rysana.com/ftlc/news. Licenses: LICENSE, apache-2.0.txt (third-party parts of the runtime).",
+   "assets": [
+    {
+     "name": "LICENSE",
+     "size": 2233,
+     "sha256": "c5bb7ace7bcf5b8c29c12907ddb747d1b1ca687f2c904df1a271a2310236ac9d"
+    },
+    {
+     "name": "apache-2.0.txt",
+     "size": 11068,
+     "sha256": "2397b88c94279a8b202a122e0f231bbdb8d82b520a70cdb06beabc6463e90211"
+    },
+    {
+     "name": "checksums.txt",
+     "size": 326,
+     "sha256": "1325ae9506b478db9b8842b52a96b27a5691764cc25e41b7879ecf919cc35fef"
+    },
+    {
+     "name": "ftlc-a64-linux",
+     "size": 22135264,
+     "sha256": "1ab717510662efe0815dd2dfb9560ce4d618bd6ea8d0b991e41173537b06cf76"
+    },
+    {
+     "name": "ftlc-a64-macos",
+     "size": 23063008,
+     "sha256": "0d9b0b183e2db3606b60835b9462fc5cc566b37677f717a334eb7def74c72948"
+    },
+    {
+     "name": "ftlc-x64-linux",
+     "size": 28742752,
+     "sha256": "0b779e236af09099239297fb9249864a127ab9d73753de1ddc483edc7728d576"
+    },
+    {
+     "name": "ftlc-x64-windows",
+     "size": 28026880,
+     "sha256": "561ec6155a465a2f04503fc30819e685f9e691a08661892d875ada41ad585c8c"
+    },
+    {
+     "name": "latest.txt",
+     "size": 6,
+     "sha256": "26e0ab83aa1ff6bd0ae3882787a92663aa19db128e1241ffc99375fb9ca0c121"
+    }
+   ]
+  },
+  {
+   "tag": "0.5.3",
+   "name": "FTLC 0.5.3",
+   "prerelease": false,
+   "target_commitish": "48c7655ab593d9dcc4db158b709341d89e688f54",
+   "created_at": "2026-12-28T22:09:05Z",
+   "published_at": "2026-12-28T22:11:03Z",
+   "body": "Install: `curl -fsSL https://ftlc.sh | bash`. News: https://rysana.com/ftlc/news. Licenses: LICENSE, apache-2.0.txt (third-party parts of the runtime).",
+   "assets": [
+    {
+     "name": "LICENSE",
+     "size": 2233,
+     "sha256": "c5bb7ace7bcf5b8c29c12907ddb747d1b1ca687f2c904df1a271a2310236ac9d"
+    },
+    {
+     "name": "apache-2.0.txt",
+     "size": 11068,
+     "sha256": "2397b88c94279a8b202a122e0f231bbdb8d82b520a70cdb06beabc6463e90211"
+    },
+    {
+     "name": "checksums.txt",
+     "size": 326,
+     "sha256": "a0a36e0060d101a70b97371a7bcc4ebf106265b74d5aceaff54130d74f23a16b"
+    },
+    {
+     "name": "ftlc-a64-linux",
+     "size": 22188064,
+     "sha256": "9ad84a4dd2e6c5d1e499236d9b96362374b3dd6bac6632cb1c7a27f90236cc63"
+    },
+    {
+     "name": "ftlc-a64-macos",
+     "size": 23129632,
+     "sha256": "fd309602f9d802d66a22c74f46afeb1426affb84318b4e68965ace6a45a091c5"
+    },
+    {
+     "name": "ftlc-x64-linux",
+     "size": 28792864,
+     "sha256": "ac8ff1d2053de2fad012e7190e9028962f039d4baf40acad41d4951e44755af0"
+    },
+    {
+     "name": "ftlc-x64-windows",
+     "size": 28072960,
+     "sha256": "513068eac8a794e8f0139869dfec08b3364b144f6dd7364a9562f6ab157dfe3f"
+    },
+    {
+     "name": "latest.txt",
+     "size": 6,
+     "sha256": "27ecff1fcdaf65ab46c1bb99c1072d6d134a0e8dd97dd95cfa88696b9ed453b2"
+    }
+   ]
+  },
+  {
+   "tag": "0.5.4",
+   "name": "FTLC 0.5.4",
+   "prerelease": false,
+   "target_commitish": "7773ef165f5602d729ad668c44235d5949c898c5",
+   "created_at": "2026-12-29T03:23:27Z",
+   "published_at": "2026-12-29T03:24:26Z",
+   "body": "Install: `curl -fsSL https://ftlc.sh | bash`. News: https://rysana.com/ftlc/news. Licenses: LICENSE, apache-2.0.txt (third-party parts of the runtime).",
+   "assets": [
+    {
+     "name": "LICENSE",
+     "size": 2233,
+     "sha256": "c5bb7ace7bcf5b8c29c12907ddb747d1b1ca687f2c904df1a271a2310236ac9d"
+    },
+    {
+     "name": "apache-2.0.txt",
+     "size": 11068,
+     "sha256": "2397b88c94279a8b202a122e0f231bbdb8d82b520a70cdb06beabc6463e90211"
+    },
+    {
+     "name": "checksums.txt",
+     "size": 326,
+     "sha256": "71e9b7c58820e04165e14305b62d365019badff79bf7e8be21aae26a9ae1b8c8"
+    },
+    {
+     "name": "ftlc-a64-linux",
+     "size": 22193760,
+     "sha256": "1e63ac208841fcfb80c8973afe1ff97ba67f9b5726decf472aec80c090d60ac5"
+    },
+    {
+     "name": "ftlc-a64-macos",
+     "size": 23129632,
+     "sha256": "ee36c951d62cc472308ed6158cea1b880e8efb65a2afa75a20376a24d7cf8af1"
+    },
+    {
+     "name": "ftlc-x64-linux",
+     "size": 28804576,
+     "sha256": "34b5bee74a1f50a0aeea374d0bfaa38757973dea15dae98f3fb5132285d7d3f7"
+    },
+    {
+     "name": "ftlc-x64-windows",
+     "size": 28079104,
+     "sha256": "8c9b88204c2f370dd3bdff6621ccc3a3ac2994d8071a0e1f35557d26bfa7bd22"
+    },
+    {
+     "name": "latest.txt",
+     "size": 6,
+     "sha256": "a7711142bc1fc55c16b9147a1503a4f2c4717be5c1e4437772a047f52ef81db2"
+    }
+   ]
+  },
+  {
+   "tag": "0.5.5",
+   "name": "FTLC 0.5.5",
+   "prerelease": false,
+   "target_commitish": "04df8fc49ed89a7cdd3d308a9ba25953f9fbec10",
+   "created_at": "2026-12-29T14:00:33Z",
+   "published_at": "2026-12-29T14:02:16Z",
+   "body": "Install: `curl -fsSL https://ftlc.sh | bash`. News: https://rysana.com/ftlc/news. Licenses: LICENSE, apache-2.0.txt (third-party parts of the runtime).",
+   "assets": [
+    {
+     "name": "LICENSE",
+     "size": 2233,
+     "sha256": "c5bb7ace7bcf5b8c29c12907ddb747d1b1ca687f2c904df1a271a2310236ac9d"
+    },
+    {
+     "name": "apache-2.0.txt",
+     "size": 11068,
+     "sha256": "2397b88c94279a8b202a122e0f231bbdb8d82b520a70cdb06beabc6463e90211"
+    },
+    {
+     "name": "checksums.txt",
+     "size": 502,
+     "sha256": "e43b2415d9fb3df4ac99a8f8302a52b4595173e35a9ef28dd04bed734d2d9837"
+    },
+    {
+     "name": "ftlc-a64-linux",
+     "size": 22708704,
+     "sha256": "cb258aa6f0f1b2d10309ff10403366a195652a70bd9444d4ea44fa574201b29b"
+    },
+    {
+     "name": "ftlc-a64-macos",
+     "size": 23634624,
+     "sha256": "96dd94016a05bb8ecdd035ff28b1383cc3c7b269cffb4368f74a6fa679965fb9"
+    },
+    {
+     "name": "ftlc-wasm32-wasi.wasm",
+     "size": 24497347,
+     "sha256": "b15929e6a1e40e2ba1e26e10a49d600ccaaff0c0b5b4849980b3f7d492b1b53b"
+    },
+    {
+     "name": "ftlc-wasm64-wasi.wasm",
+     "size": 23792115,
+     "sha256": "19fcd086816f93043fa6a4d0331eb7c050ba3214243b05d5c455ab633babd5cf"
+    },
+    {
+     "name": "ftlc-x64-linux",
+     "size": 29341088,
+     "sha256": "2d10f303ee3d57c4d565b02c313d2d585c59ec1602b83d92bd54fc32983e6ab7"
+    },
+    {
+     "name": "ftlc-x64-windows",
+     "size": 28587520,
+     "sha256": "d0db73805c26686a4c3793e83859b13aac2bd7e8fe75aa7dde8a9e157eb29def"
+    },
+    {
+     "name": "latest.txt",
+     "size": 6,
+     "sha256": "ac3bf208eb88be6542e3fc750b511b112cf25bc40e46dca2a50819e43cf59096"
+    }
+   ]
+  },
+  {
+   "tag": "0.5.6",
+   "name": "FTLC 0.5.6",
+   "prerelease": false,
+   "target_commitish": "825858951bcc5445ef3fbf75196cb153b28b83dc",
+   "created_at": "2026-12-30T07:46:41Z",
+   "published_at": "2026-12-30T07:48:05Z",
+   "body": "Install: `curl -fsSL https://ftlc.sh | bash`. News: https://rysana.com/ftlc/news. Licenses: LICENSE, apache-2.0.txt (third-party parts of the runtime).",
+   "assets": [
+    {
+     "name": "LICENSE",
+     "size": 2233,
+     "sha256": "c5bb7ace7bcf5b8c29c12907ddb747d1b1ca687f2c904df1a271a2310236ac9d"
+    },
+    {
+     "name": "apache-2.0.txt",
+     "size": 11068,
+     "sha256": "2397b88c94279a8b202a122e0f231bbdb8d82b520a70cdb06beabc6463e90211"
+    },
+    {
+     "name": "checksums.txt",
+     "size": 502,
+     "sha256": "aaffa49233b6224e751b17f705491ce1ada4fb8ec4d994b140adb6b0cdc21a51"
+    },
+    {
+     "name": "ftlc-a64-linux",
+     "size": 22800736,
+     "sha256": "9345ec767622d87376f493a3b3bdda6f092770faba1b37741231d622479720ea"
+    },
+    {
+     "name": "ftlc-a64-macos",
+     "size": 23717088,
+     "sha256": "5bf019b20896358ac36f19d1e0580f0b9d63429aeb6557055ae8f5d8597cb968"
+    },
+    {
+     "name": "ftlc-wasm32-wasi.wasm",
+     "size": 24666301,
+     "sha256": "2d43871b44c7b16410d6ce07a9674014e89131f655587371a278281adfe9bd03"
+    },
+    {
+     "name": "ftlc-wasm64-wasi.wasm",
+     "size": 23900523,
+     "sha256": "0d05a8fc033769d09cbb599130d767f5a59d23b257f7b0e76f3c6c2f06f191aa"
+    },
+    {
+     "name": "ftlc-x64-linux",
+     "size": 29448416,
+     "sha256": "91c97fe194d2c23e0bd867b0983c1918a4f867c1cc067c904f2a988d5a6b2004"
+    },
+    {
+     "name": "ftlc-x64-windows",
+     "size": 28694528,
+     "sha256": "12ba1d3af1ddb70a897890e1fe5dd97605304f48983eb6adf08e9f20b047ffc1"
+    },
+    {
+     "name": "latest.txt",
+     "size": 6,
+     "sha256": "f669b5e9183901b78b0952eb71f8fe54bdcff9cc3d155710c61e25be7b35b058"
+    }
+   ]
+  },
+  {
+   "tag": "0.5.7",
+   "name": "FTLC 0.5.7",
+   "prerelease": false,
+   "target_commitish": "b4d0130073301882fcef1bbd54048f210fa94761",
+   "created_at": "2026-12-30T15:22:43Z",
+   "published_at": "2026-12-30T15:24:23Z",
+   "body": "Install: `curl -fsSL https://ftlc.sh | bash`. News: https://rysana.com/ftlc/news. Licenses: LICENSE, apache-2.0.txt (third-party parts of the runtime).",
+   "assets": [
+    {
+     "name": "LICENSE",
+     "size": 2233,
+     "sha256": "c5bb7ace7bcf5b8c29c12907ddb747d1b1ca687f2c904df1a271a2310236ac9d"
+    },
+    {
+     "name": "apache-2.0.txt",
+     "size": 11068,
+     "sha256": "2397b88c94279a8b202a122e0f231bbdb8d82b520a70cdb06beabc6463e90211"
+    },
+    {
+     "name": "checksums.txt",
+     "size": 502,
+     "sha256": "fd27678f664c4ea036b92132ba39dbf02b4085273b37df3bffc5470cc1fa3c0b"
+    },
+    {
+     "name": "ftlc-a64-linux",
+     "size": 23411008,
+     "sha256": "013c20fe51445d0adf4ae426b88bcaba194725b17d8e4acdfce9585c15895b70"
+    },
+    {
+     "name": "ftlc-a64-macos",
+     "size": 24345264,
+     "sha256": "6e631cd81f2c72f72b638c770a8136726fa784623c7ff0ed22d31ebc7498ef05"
+    },
+    {
+     "name": "ftlc-wasm32-wasi.wasm",
+     "size": 25244026,
+     "sha256": "48d64f8c777807871e681049120f302c9f80dec0caecc0ec94150f06f17807ec"
+    },
+    {
+     "name": "ftlc-wasm64-wasi.wasm",
+     "size": 24473861,
+     "sha256": "1d1917a4365166121689088d4a5854fc7751fe24d41d17d0a9b5bc4124285e12"
+    },
+    {
+     "name": "ftlc-x64-linux",
+     "size": 30171648,
+     "sha256": "b8077dbda8b938508c9f225ef264512b1f9ce184f72baf5b6abd67557f0de793"
+    },
+    {
+     "name": "ftlc-x64-windows",
+     "size": 29399552,
+     "sha256": "1c1e526f744c92163181494faed581e1257772478cb4ee57406d642947fa3cbb"
+    },
+    {
+     "name": "latest.txt",
+     "size": 6,
+     "sha256": "79d7614c17275d8e26f7c386169e65f3073bfcf583757b84bcda201134e628b4"
+    }
+   ]
+  }
+ ]
+}
