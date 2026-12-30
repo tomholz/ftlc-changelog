@@ -1,0 +1,1 @@
+$FTLC -c a.cpp -o a.o 2>&1 | grep -c "did you mean.*get_allocator"

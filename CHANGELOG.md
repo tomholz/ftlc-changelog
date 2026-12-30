@@ -6,7 +6,7 @@ with every change and how it is known. [How this is made](METHODS.md).
 | Release | Date | Changes found | Tested | Stated by upstream | Issue examples as expected from here | Began to differ here |
 |---|---|---:|---:|---:|---:|---:|
 | [0.5.7](releases/0.5.7/README.md) | 2026-12-30 | 420 | 309 | 305 | 218 | 0 |
-| [0.5.6](releases/0.5.6/README.md) | 2026-12-30 | not read |  |  | 14 | 1 |
+| [0.5.6](releases/0.5.6/README.md) | 2026-12-30 | 89 | 70 | 20 | 14 | 1 |
 | [0.5.5](releases/0.5.5/README.md) | 2026-12-29 | not read |  |  | 203 | 8 |
 | [0.5.4](releases/0.5.4/README.md) | 2026-12-29 | 5 | 4 | 4 | 2 | 0 |
 | [0.5.3](releases/0.5.3/README.md) | 2026-12-28 | 54 | 48 | 52 | 53 | 0 |

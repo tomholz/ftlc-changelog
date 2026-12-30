@@ -1,0 +1,1 @@
+for i in 1 2 3 4 5 6 7 8; do if $FTLC -DN=$i a.cpp -o p$i >/dev/null 2>&1; then echo $i accepted; else echo $i rejected; fi; done

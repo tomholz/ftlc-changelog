@@ -1,0 +1,598 @@
+{
+ "release": "0.5.6",
+ "previous": "0.5.5",
+ "slice": "slice-04",
+ "reader": "Claude Opus 5.6",
+ "entries": [
+  {
+   "id": "0.5.6-s04-e01",
+   "summary": "A call to a std::vector member function with too many arguments or with an argument that does not convert, such as v.empty(1), v.at(1, 2) or v.at of a scoped enumeration, is now rejected; it was accepted before.",
+   "kind": "stricter",
+   "effect": "compile-rejects",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0173",
+    "H0190",
+    "H0192"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/sema_library.cpp",
+     "function": "Parser::vector_method",
+     "what": "The built-in begin, end, at and similar members, which ignored surplus arguments, are removed or shared, and the remaining names go to require_owning_member."
+    },
+    {
+     "file": "src/front/sema_overload.cpp",
+     "function": "Parser::method_call_impl",
+     "what": "A call on a string or vector object, or on the string or vector base of a class, now goes to owning_member_call, which checks the arguments."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-04/e01.cpp",
+     "command": "$FTLC  e01.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "111111111\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "000000000\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "000000000\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "000000000\n"
+     }
+    }
+   ],
+   "notes": "GCC and Clang both use libstdc++ here, so for library behaviour they are one reference. The checking function is outside this slice."
+  },
+  {
+   "id": "0.5.6-s04-e02",
+   "summary": "The iterators of std::vector are now of a class type instead of a plain pointer, so they no longer convert to a pointer, and a pointer is no longer accepted where an iterator is needed.",
+   "kind": "behaviour",
+   "effect": "compile-rejects",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0173",
+    "H0195"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/sema_library.cpp",
+     "function": "Parser::vector_method",
+     "what": "begin, end, cbegin, cend, rbegin and rend were built as element pointers; these branches are removed and the declared members are used."
+    },
+    {
+     "file": "src/front/sema_overload.cpp",
+     "function": "Parser::user_operator_impl",
+     "what": "Operators on the new iterator class are first tried in contig_iter_operator, which turns them into pointer operations without a function call."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-04/e02.cpp",
+     "command": "$FTLC  e02.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "pointer\npointer\npointer\n1111\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "class\nclass\nclass\n0000\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "class\nclass\nclass\n0000\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "class\nclass\nclass\n0000\n"
+     }
+    }
+   ],
+   "notes": "GCC and Clang both use libstdc++ here, so for library behaviour they are one reference. The iterator class is defined outside this slice; the same change for std::string is in slice-03."
+  },
+  {
+   "id": "0.5.6-s04-e03",
+   "summary": "For an unknown member name on a std::vector, the \"did you mean\" suggestion now covers all declared members, for example get_allocator, instead of a fixed list.",
+   "kind": "new",
+   "effect": "diagnostic",
+   "area": "diagnostics",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0173"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/sema_library.cpp",
+     "function": "Parser::vector_method",
+     "what": "The static table vector_members used for the suggestion is removed; require_owning_member takes the names from the member declarations."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-04/e03",
+     "command": "$FTLC -c a.cpp -o a.o 2>&1 | grep -c \"did you mean.*get_allocator\"",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "stdout": "0\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "1\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "1\n"
+     },
+     "clang": {
+      "rc": 1,
+      "stdout": "0\n"
+     }
+    }
+   ],
+   "notes": "The test counts the matching suggestion in the messages. Clang gives no suggestion in this form."
+  },
+  {
+   "id": "0.5.6-s04-e04",
+   "summary": "offsetof with a type that depends on a template parameter is now accepted in a template declaration, for example in the arguments of a partial specialization.",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "c++/templates",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0175"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/sema_library.cpp",
+     "function": "Parser::builtin_call",
+     "what": "For a dependent type inside a template or pattern the rest of the offsetof is now skipped and a dependent value is returned; before, the type had to be a complete class at that point."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-04/e04.cpp",
+     "command": "$FTLC  e04.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e04.cpp:7:49: error: offsetof: its type is not a complete class type"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "1 0\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "1 0\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "1 0\n"
+     }
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "0.5.6-s04-e05",
+   "summary": "A user class with a data member named __base of type std::string or std::vector is no longer treated as if it were derived from that type.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c++/classes",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0176",
+    "H0177"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/sema_overload.cpp",
+     "function": "Parser::lib_base_type",
+     "what": "Before, any field named __base counted as the library base; now the field must carry the mark intrinsic_base, and a class without bases is answered at once."
+    },
+    {
+     "file": "src/front/sema_overload.cpp",
+     "function": "Parser::lib_subobject",
+     "what": "The same mark is now required."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-04/e05.cpp",
+     "command": "$FTLC  e05.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "has size\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "no size\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "no size\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "no size\n"
+     }
+    }
+   ],
+   "notes": "Names with two leading underscores are reserved for the implementation."
+  },
+  {
+   "id": "0.5.6-s04-e06",
+   "summary": "A member function declared as deleted in a class derived from std::vector or std::string now hides the member of the library base with the same name, and takes part in the ambiguity check with several bases; before, the call went to the base.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c++/overload-and-lookup",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0177",
+    "H0178"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/sema_overload.cpp",
+     "function": "Parser::lib_lookup",
+     "what": "declares_deleted is now also asked when deciding whether the name is hidden."
+    },
+    {
+     "file": "src/front/sema_overload.cpp",
+     "function": "Parser::class_declares",
+     "what": "A deleted member function now counts as a declaration of the name."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-04/e06.cpp",
+     "command": "$FTLC  e06.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "11 11 \n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "00 01 \n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "00 01 \n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "00 01 \n"
+     }
+    }
+   ],
+   "notes": "The first pair is for deleted members in the class itself, the second for a second base with a deleted push_back."
+  },
+  {
+   "id": "0.5.6-s04-e07",
+   "summary": "In a class derived from std::vector or std::string with a using-declaration for a base member and overloads of its own, base and own functions are now compared by overload resolution, deleted ones included.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c++/overload-and-lookup",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0191",
+    "H0193"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/sema_overload.cpp",
+     "function": "Parser::method_call_impl",
+     "what": "Before, the base member was tried first unless an own function matched the argument types exactly; now the base members are added as candidates (owning_candidates) and the selected function decides which is called."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-04/e07.cpp",
+     "command": "$FTLC  e07.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "0 1\n1\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "1 0\n0\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "1 0\n0\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "1 0\n0\n"
+     }
+    }
+   ],
+   "notes": "GCC and Clang both use libstdc++ here, so for library behaviour they are one reference. "
+  },
+  {
+   "id": "0.5.6-s04-e08",
+   "summary": "A using-declaration for operator[] of a std::string or std::vector base together with an own operator[] now makes both available; before, only the own one was considered.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c++/overload-and-lookup",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0195"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/sema_overload.cpp",
+     "function": "Parser::user_operator_impl",
+     "what": "operator[] on a class that joins own and base members is now treated as a member call with both sets of candidates."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-04/e08.cpp",
+     "command": "$FTLC  e08.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "8 8\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "98 8\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "98 8\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "98 8\n"
+     }
+    }
+   ],
+   "notes": "GCC and Clang both use libstdc++ here, so for library behaviour they are one reference. An index of type int next to an own operator[](double) is now reported as ambiguous, as with GCC and Clang."
+  },
+  {
+   "id": "0.5.6-s04-e09",
+   "summary": "With a user-defined operator+= whose left operand is std::string&, s += x now chooses between it and the members of std::string by overload resolution; before, the user's operator could be taken for a character or not at all.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c++/overload-and-lookup",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0196"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/sema_overload.cpp",
+     "function": "Parser::user_operator_found",
+     "what": "The operand forms of the built-in operator+= of std::string are now added as candidates; if one of them is best, the built-in operation is used."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-04/e09.cpp",
+     "command": "$FTLC  e09.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "a\u0005x\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "a<5>x\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "a<5>x\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "a<5>x\n"
+     }
+    }
+   ],
+   "notes": "GCC and Clang both use libstdc++ here, so for library behaviour they are one reference. "
+  },
+  {
+   "id": "0.5.6-s04-e10",
+   "summary": "A braced argument such as f({c}), where c converts to int through a conversion function, now prefers f(int&&) over f(const int&); before, the call was reported as ambiguous.",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "c++/overload-and-lookup",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0186"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/sema_overload.cpp",
+     "function": "Parser::compare_ics",
+     "what": "Two user-defined conversions without a recorded function are now also compared further when their target is the same scalar type, not only for a class type."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-04/e10.cpp",
+     "command": "$FTLC  e10.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e10.cpp:5:30: error: call to 'a' is ambiguous"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "1\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "1\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "1\n"
+     }
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "0.5.6-s04-e11",
+   "summary": "A function that a C++ program defines in the global namespace with the signature of an inline library function, for example float fabs(float), is now a function of its own; before, calls to it could still reach the library function.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c++/overload-and-lookup",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0180"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/sema_overload.cpp",
+     "function": "Parser::declare_func_impl",
+     "what": "A definition in the global namespace with the same signature as an inline library function now makes a new declaration (declared_anew), unless it is extern \"C\" or belongs to the C runtime."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-04/e11.cpp",
+     "command": "$FTLC  e11.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "4 4\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "104 4\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "104 4\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "104 4\n"
+     }
+    }
+   ],
+   "notes": "The test uses fabs. In a trial with float sqrt(float), ::sqrt returned the square root with both FTLC releases, while GCC and Clang called the user's function."
+  },
+  {
+   "id": "0.5.6-s04-e12",
+   "summary": "The search for further functions by argument type is skipped in more cases where nothing can be found, which saves compile time.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "c++/overload-and-lookup",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0189"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/sema_overload.cpp",
+     "function": "Parser::call_overload_set_impl",
+     "what": "The condition was that any delayed class instance exists; now only those not marked quiet count (lazy_unquiet)."
+    }
+   ],
+   "tests": [],
+   "notes": "Not measured. The mark is set outside this slice."
+  },
+  {
+   "id": "0.5.6-s04-e13",
+   "summary": "Renamed helper, moved vector assignment code, and type tests rewritten for strings and vectors, with no effect on a program found.",
+   "kind": "internal",
+   "effect": "none-visible",
+   "area": "c++/overload-and-lookup",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0173",
+    "H0174",
+    "H0179",
+    "H0181",
+    "H0182",
+    "H0183",
+    "H0184",
+    "H0185",
+    "H0187",
+    "H0188",
+    "H0194"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/sema_library.cpp",
+     "function": "Parser::vector_assign",
+     "what": "The code is the vector part of the general assignment function, moved here from sema_exprs.cpp."
+    },
+    {
+     "file": "src/front/sema_overload.cpp",
+     "function": "Parser::conv_seq",
+     "what": "Tests such as is_string() || is_vector() are written as is_owning(); for the object argument and for static members is_class() became is_struct(), so that string and vector objects can be handled by overload resolution."
+    },
+    {
+     "file": "src/front/sema_overload.cpp",
+     "function": "Parser::method_call_impl",
+     "what": "A new optional parameter returns the selected function to the caller."
+    }
+   ],
+   "tests": [],
+   "notes": ""
+  }
+ ],
+ "not_explained": []
+}

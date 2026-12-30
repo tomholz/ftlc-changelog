@@ -25,7 +25,8 @@ def main():
     files = sorted(os.listdir(t)) if isdir else [os.path.basename(t)]
     if isdir: cmd = open(os.path.join(t, "command.txt")).read().strip()
     else: cmd = "$FTLC %s %s -o p%s" % (a.flags, files[0], "" if a.compile_only else " && ./p")
-    conly = not any(re.search(r"\.(cpp|cc|cxx|hpp)$", f) for f in files)
+    # C++ references when a C++ file is among the test's files or is named in its command (a file the command makes)
+    conly = not any(re.search(r"\.(cpp|cc|cxx|hpp)$", f) for f in files) and not re.search(r"\.(cpp|cc|cxx)\b", cmd)
     comps = [(v, os.path.join(binf, v, "ftlc")) for v in [a.old, a.new] + a.more]
     lm = " -Wl,--no-as-needed -lm"  # FTLC needs no -lm; the C references do
     comps += [("gcc", "gcc -std=gnu23" + lm if conly else "g++ -std=c++23"), ("clang", "clang -std=gnu23" + lm if conly else "clang++ -std=c++23")]

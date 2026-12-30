@@ -1,0 +1,1 @@
+for i in 1 2 3; do $FTLC -DN=$i a.cpp -o p 2>&1 | grep -ciE "did you mean.*(shrink_to_fit|max_size)" ; done; true

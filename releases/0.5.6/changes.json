@@ -1,0 +1,1390 @@
+{
+ "release": "0.5.6",
+ "previous": "0.5.5",
+ "editor": "Claude Opus 5.6",
+ "changes": [
+  {
+   "id": "0.5.6-c01",
+   "summary": "The iterators of std::vector and of std::string (every character type and allocator) are now class types instead of plain pointers: code that uses one as a pointer, such as char* p = s.begin(), or passes a pointer where an iterator is needed is now rejected, and a function can be overloaded on T* and on the iterator.",
+   "kind": "behaviour",
+   "effect": "compile-rejects",
+   "area": "c++-library",
+   "entries": [
+    "0.5.6-s01-e11",
+    "0.5.6-s02-e19",
+    "0.5.6-s03-e05",
+    "0.5.6-s04-e02",
+    "0.5.6-s05-e01",
+    "0.5.6-s05-e02",
+    "0.5.6-s06-e01",
+    "0.5.6-s06-e03",
+    "0.5.6-s07-e01",
+    "0.5.6-s07-e04",
+    "0.5.6-s08-e01",
+    "0.5.6-s08-e02"
+   ],
+   "issues": [
+    {
+     "issue": 1385,
+     "link": "certain",
+     "why": "The issue's example prints whether std::vector<int>::iterator is int*, the property the readers' tests check; its output changes from 1 to 0 at this release."
+    },
+    {
+     "issue": 1379,
+     "link": "certain",
+     "why": "The example passes the literal 0 as the position of std::string::insert_range. The reader of that member notes that it took const char* before and takes the iterator class now; the new release rejects the call with 'no matching member function'."
+    },
+    {
+     "issue": 1378,
+     "link": "probable",
+     "why": "The second half of the report is std::vector::insert with the integer 0 as the position, which a pointer-typed iterator accepts and a class-typed one does not. The example that was run is the first half, on std::string::insert."
+    },
+    {
+     "issue": 1660,
+     "link": "certain",
+     "why": "The first of the two examples, C::const_iterator{} through an alias of std::vector, builds with 0.5.5 and is rejected by 0.5.6 with a message that names the new iterator class; the issue connects it with the class-type iterators. The second example is rejected by both releases."
+    },
+    {
+     "issue": 1661,
+     "link": "certain",
+     "why": "Not in the digest; the link rests on the issue's text. It reports a longer compile time from 0.5.6 on for comparisons of vector iterators and names the function contig_iter_operator, which the readers name for this change. Nothing was timed for this record."
+    }
+   ],
+   "upstream": [
+    2
+   ],
+   "docs": [
+    "docs/differences.md"
+   ],
+   "note": "Upstream states this as intended and names the replacements s.data() and v.begin() + i; it also says that objects and libraries that exchange iterators have to be rebuilt. Other visible effects: std::is_pointer_v is false for these iterators, programs with overloads on both types compile, and std::string::insert_range returns the iterator type. The readers used the kinds fix, stricter and behaviour for parts of this one change; behaviour was taken because upstream describes it as a change of the type. GCC and Clang with libstdc++, and Clang with libc++, agree with the new release. One difference stays and is documented in docs/differences.md: std::string::iterator and std::vector<char>::iterator are one type, as in libc++. Two issues opened after the release report side effects of the change (#1660 and #1661)."
+  },
+  {
+   "id": "0.5.6-c02",
+   "summary": "The reverse iterators of std::vector, std::string, std::wstring and std::list are now std::reverse_iterator<iterator>, so they can be mixed with std::make_reverse_iterator in one call.",
+   "kind": "behaviour",
+   "effect": "compile-accepts",
+   "area": "c++-library",
+   "entries": [
+    "0.5.6-s06-e02",
+    "0.5.6-s08-e13"
+   ],
+   "issues": [
+    {
+     "issue": 32,
+     "link": "certain",
+     "why": "The first item of the report is this type; the old message names the library's own class __ftl_rev, which the reader names as removed, and upstream's bullet cites the issue. The example compiles from 0.5.6 on. The other items of the report are not part of this change."
+    }
+   ],
+   "upstream": [
+    3
+   ],
+   "docs": [
+    "docs/differences.md"
+   ],
+   "note": "Kind and effect changed from fix / wrong-code: upstream states the new type as intended and removes the line on rbegin() from docs/differences.md, and the issue's examples are rejected by 0.5.5 and compile with 0.5.6. The readers' tests show the changed result of std::is_same. GCC and Clang with libstdc++, and Clang with libc++, agree with the new release. Upstream says 'every container'; the readers tested the four named here, and an entry on strings with another allocator (joined with the iterator change) says the same for those."
+  },
+  {
+   "id": "0.5.6-c03",
+   "summary": "Calls of std::string and std::vector members with arguments that fit no declared overload, or with too many arguments, are now rejected, and requires-expressions report them as invalid; examples are s.substr(\"l\"), s.find with a scoped enumerator, s.compare(1), v.empty(1) and v.at with a pointer.",
+   "kind": "stricter",
+   "effect": "compile-rejects",
+   "area": "c++-library",
+   "entries": [
+    "0.5.6-s02-e15",
+    "0.5.6-s02-e16",
+    "0.5.6-s03-e01",
+    "0.5.6-s03-e02",
+    "0.5.6-s04-e01",
+    "0.5.6-s05-e03",
+    "0.5.6-s05-e06",
+    "0.5.6-s07-e03"
+   ],
+   "issues": [
+    {
+     "issue": 1030,
+     "link": "certain",
+     "why": "The example asks requires { s.substr(x); } with a const char*; the readers' tests ask the same kind of question for string members. It printed the wrong second line up to 0.5.5 and prints the reporter's expected output from 0.5.6 on (the table's verdict is 'unclear')."
+    },
+    {
+     "issue": 1377,
+     "link": "certain",
+     "why": "The example is s.contains(0); a reader's test has the literal 0 for the neighbouring member find, accepted before and rejected now. The new release reports an ambiguous call."
+    },
+    {
+     "issue": 1378,
+     "link": "certain",
+     "why": "The example calls std::string::insert with an iterator and a string, for which no overload exists; the new release answers 'no matching member function', as in the readers' tests of the same kind."
+    }
+   ],
+   "upstream": [
+    1
+   ],
+   "note": "Upstream describes the members as ordinary overloaded member functions, chosen as in GCC and Clang. A second visible effect: a program that asks with requires or if constexpr can take another branch. GCC and Clang with libstdc++, and Clang with libc++, agree with the new release in almost all tested calls. In one test two columns still differ from both libraries, in both releases: emplace_back(t) is reported valid only where the element can be made from t, and std::vector<int>(t) is reported valid for a scoped enumerator."
+  },
+  {
+   "id": "0.5.6-c04",
+   "summary": "Assignments to and constructions of a std::string that match no declared form are now rejected, for example s = 0, s = E::a with a scoped enumerator, std::string(3, E::a) and std::string(s, 1, 2, 3); std::is_constructible is false for such constructors.",
+   "kind": "stricter",
+   "effect": "compile-rejects",
+   "area": "c++-library",
+   "entries": [
+    "0.5.6-s01-e18",
+    "0.5.6-s05-e10"
+   ],
+   "issues": [],
+   "upstream": [
+    1
+   ],
+   "note": "GCC and Clang with libstdc++, and Clang with libc++, agree with the new release. Messages for such calls now name the operator or the constructor."
+  },
+  {
+   "id": "0.5.6-c05",
+   "summary": "Members of std::string such as find, rfind and compare now accept an object of a class derived from std::string, and arguments that the earlier fixed conversion rules refused, such as {} for resize.",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "c++-library",
+   "entries": [
+    "0.5.6-s02-e17",
+    "0.5.6-s03-e04"
+   ],
+   "issues": [
+    {
+     "issue": 1031,
+     "link": "certain",
+     "why": "The example passes an object of a class derived from std::string to find and compare; the old message, 'cannot convert ... to const char*', is the one of the readers' tests."
+    },
+    {
+     "issue": 1376,
+     "link": "certain",
+     "why": "The old message for the example (assign_range with a std::ranges::subrange), 'the argument has no implicit conversion to a string', stands in string_arg, whose rules the reader names as removed; the text is no longer in the source and the example compiles. No reader tested assign_range. The report's remark on the range members of std::wstring was not checked."
+    }
+   ],
+   "upstream": [
+    1
+   ],
+   "note": "GCC and Clang with libstdc++, and Clang with libc++, agree with the new release. The members are now chosen by overload resolution; the earlier rules by kind of argument (string_arg) are removed."
+  },
+  {
+   "id": "0.5.6-c06",
+   "summary": "std::string::reserve() without an argument is now accepted.",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "c++-library",
+   "entries": [
+    "0.5.6-s03-e03",
+    "0.5.6-s05-e04"
+   ],
+   "issues": [
+    {
+     "issue": 1297,
+     "link": "certain",
+     "why": "Same call and same old message, 'too few arguments to function call', as in the readers' tests."
+    }
+   ],
+   "upstream": [
+    1
+   ],
+   "note": "GCC and Clang accept the call with a deprecation warning."
+  },
+  {
+   "id": "0.5.6-c07",
+   "summary": "std::string::insert(position, text) now accepts a position of a class type that converts both to an integer and to std::string_view.",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "c++/overload-and-lookup",
+   "entries": [
+    "0.5.6-s05-e11"
+   ],
+   "issues": [],
+   "upstream": [
+    1
+   ],
+   "note": "GCC and Clang with libstdc++, and Clang with libc++, agree with the new release."
+  },
+  {
+   "id": "0.5.6-c08",
+   "summary": "Member functions of std::string and std::vector accept explicit template arguments, as in v.assign<int*>(a, b), v.insert<const int*>(...) and s.append<const char*>(...).",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "c++-library",
+   "entries": [
+    "0.5.6-s01-e15"
+   ],
+   "issues": [],
+   "upstream": [
+    1
+   ],
+   "note": "emplace and emplace_back keep their own way."
+  },
+  {
+   "id": "0.5.6-c09",
+   "summary": "Naming a member function of std::string or std::vector without calling it, as in v.size, is now an error; before, the function was called.",
+   "kind": "stricter",
+   "effect": "compile-rejects",
+   "area": "c++/overload-and-lookup",
+   "entries": [
+    "0.5.6-s01-e12"
+   ],
+   "issues": [],
+   "upstream": [
+    1
+   ],
+   "note": "GCC and Clang with libstdc++, and Clang with libc++, agree with the new release."
+  },
+  {
+   "id": "0.5.6-c10",
+   "summary": "A member function declared as deleted in a class derived from std::vector or std::string now hides the member of the library base with the same name, and takes part in the ambiguity check with several bases; before, the call went to the base.",
+   "kind": "fix",
+   "effect": "compile-rejects",
+   "area": "c++/overload-and-lookup",
+   "entries": [
+    "0.5.6-s04-e06"
+   ],
+   "issues": [],
+   "upstream": [
+    6
+   ],
+   "note": "Effect changed from wrong-code: upstream's notes say that calling such a member is an error. Before, the call went to the member of the library base; the reader's test shows the changed lookup."
+  },
+  {
+   "id": "0.5.6-c11",
+   "summary": "In a class derived from std::vector or std::string with a using-declaration for a base member and overloads of its own, the call is now chosen by overload resolution among both, and an own function with the same parameters hides the inherited one.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c++/overload-and-lookup",
+   "entries": [
+    "0.5.6-s04-e07",
+    "0.5.6-s05-e08"
+   ],
+   "issues": [],
+   "upstream": [
+    1
+   ],
+   "note": "Before, the inherited member was called unless an own function matched the argument types exactly. GCC and Clang with libstdc++, and Clang with libc++, agree with the new release."
+  },
+  {
+   "id": "0.5.6-c12",
+   "summary": "A using-declaration for operator[] of a std::string or std::vector base together with an own operator[] now makes both available; before, only the own one was considered.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c++/overload-and-lookup",
+   "entries": [
+    "0.5.6-s04-e08"
+   ],
+   "issues": [],
+   "upstream": [
+    1
+   ],
+   "note": "An index of type int next to an own operator[](double) is now reported as ambiguous, as with GCC and Clang."
+  },
+  {
+   "id": "0.5.6-c13",
+   "summary": "A program's own operator+= with a std::string on the left now takes part in overload resolution for every right operand, including enumerations and integers; before, the string's own += could be taken instead.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c++/overload-and-lookup",
+   "entries": [
+    "0.5.6-s01-e17",
+    "0.5.6-s04-e09"
+   ],
+   "issues": [],
+   "upstream": [
+    1
+   ],
+   "note": "GCC and Clang with libstdc++, and Clang with libc++, agree with the new release."
+  },
+  {
+   "id": "0.5.6-c14",
+   "summary": "noexcept(...) is now true for std::string starts_with, ends_with, contains and find_first_of with a const char* argument.",
+   "kind": "behaviour",
+   "effect": "wrong-code",
+   "area": "c++-library",
+   "entries": [
+    "0.5.6-s01-e19",
+    "0.5.6-s02-e18"
+   ],
+   "issues": [],
+   "upstream": [],
+   "note": "The readers chose behaviour and fix; behaviour was taken because the standard does not require noexcept here. For these calls libstdc++ also gives true; libc++ gives true for starts_with, ends_with and find_first_of and false for contains. In a wider test the two libraries disagree on some other expressions too; the new release gives the answer of one or the other for each."
+  },
+  {
+   "id": "0.5.6-c15",
+   "summary": "On x86-64 and wasm, arguments with side effects of std::string and std::vector member calls are now evaluated from right to left also where they were evaluated from left to right before, for example when one of them is a class object.",
+   "kind": "behaviour",
+   "effect": "wrong-code",
+   "area": "c++-library",
+   "entries": [
+    "0.5.6-s03-e07",
+    "0.5.6-s05-e09"
+   ],
+   "issues": [
+    {
+     "issue": 1045,
+     "link": "probable",
+     "why": "Part of the example is s[i].append(++i, c), about when the string is chosen relative to the argument; its result changes at this release and now has the expected value. The entries describe the order among the arguments, not that of the object, so the connection is by topic. The other parts, v[i][i++] and a push_back through a pointer, give the same unexpected result in both releases."
+    }
+   ],
+   "upstream": [],
+   "note": "The order among arguments is unspecified in C++: GCC evaluates from right to left and Clang (with libstdc++ and with libc++) from left to right. Only x64-linux was run."
+  },
+  {
+   "id": "0.5.6-c16",
+   "summary": "For a misspelled or unknown member of a std::string or std::vector, the \"did you mean\" suggestion now covers all declared members, for example get_allocator, max_size and shrink_to_fit, instead of a fixed list.",
+   "kind": "new",
+   "effect": "diagnostic",
+   "area": "diagnostics",
+   "entries": [
+    "0.5.6-s03-e06",
+    "0.5.6-s04-e03",
+    "0.5.6-s05-e12"
+   ],
+   "issues": [],
+   "upstream": [],
+   "note": "The tests count the suggestion in the messages; Clang gives none in these tests."
+  },
+  {
+   "id": "0.5.6-c17",
+   "summary": "In error messages the iterators of std::vector and std::string are now named as such, for example 'std::vector<int>::iterator', where a pointer type was shown before.",
+   "kind": "behaviour",
+   "effect": "diagnostic",
+   "area": "diagnostics",
+   "entries": [
+    "0.5.6-s06-e12"
+   ],
+   "issues": [],
+   "upstream": [],
+   "note": "Follows from the change of the iterator types."
+  },
+  {
+   "id": "0.5.6-c18",
+   "summary": "std::sort and std::reverse through const string or vector iterators are now rejected with a message (\"sorting requires writable elements\", \"reversing requires writable elements\"); 0.5.5 compiled them and the program changed the const elements.",
+   "kind": "stricter",
+   "effect": "compile-rejects",
+   "area": "c++-library",
+   "entries": [
+    "0.5.6-s07-e02"
+   ],
+   "issues": [],
+   "upstream": [],
+   "note": "With 0.5.5 the programs compiled and changed the const elements. All references reject them too, with other messages."
+  },
+  {
+   "id": "0.5.6-c19",
+   "summary": "std::smatch, std::sregex_iterator and std::sregex_token_iterator now work on std::string::const_iterator and are types distinct from std::cmatch, std::cregex_iterator and std::cregex_token_iterator, so a function can be overloaded on both.",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "c++-library",
+   "entries": [
+    "0.5.6-s07-e17",
+    "0.5.6-s08-e03"
+   ],
+   "issues": [],
+   "upstream": [],
+   "note": "A second visible effect: searching a const char* into a std::smatch is now rejected. In 0.5.5 string::const_iterator was const char*, so both were one type. GCC and Clang with libstdc++, and Clang with libc++, agree with the new release."
+  },
+  {
+   "id": "0.5.6-c20",
+   "summary": "Standard algorithms and other library functions no longer pick up a program's function of the same name (lower_bound, sort, rotate, iter_swap, destroy_at and others) from the namespace of the element type; before, such a call was reported as ambiguous or reached the program's function.",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "c++-library",
+   "entries": [
+    "0.5.6-s07-e08",
+    "0.5.6-s08-e04",
+    "0.5.6-s06-e04"
+   ],
+   "issues": [],
+   "upstream": [],
+   "note": "Effect: most tests were rejected before; in some the program's function was called (wrong-code). The tests cover a part of the changed calls, the others were read from the source. The libc++ used has no std::execution::par, so one test could not be compared with it."
+  },
+  {
+   "id": "0.5.6-c21",
+   "summary": "A std::string constructed or assigned from a range of a one-byte class type that converts to char now uses that conversion; the bytes of the objects were copied before.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c++-library",
+   "entries": [
+    "0.5.6-s07-e06"
+   ],
+   "issues": [],
+   "upstream": [
+    6
+   ],
+   "note": "GCC and Clang with libstdc++, and Clang with libc++, agree with the new release."
+  },
+  {
+   "id": "0.5.6-c22",
+   "summary": "Constructing a std::string from a range of std::byte is now rejected, because std::byte does not convert to char; it was accepted.",
+   "kind": "stricter",
+   "effect": "compile-rejects",
+   "area": "c++-library",
+   "entries": [
+    "0.5.6-s07-e07"
+   ],
+   "issues": [],
+   "upstream": [],
+   "note": "The new release differs from GCC and Clang with libstdc++, which accept the test, and agrees with libc++, which rejects it. It follows from the change that converts each element (upstream's sixth bullet speaks of class elements only and is therefore not linked)."
+  },
+  {
+   "id": "0.5.6-c23",
+   "summary": "Constructing or extending a std::vector of scalars from a range whose elements do not convert to the element type (int to an enumeration, void* to int*, const int* to int*) is now rejected; it was accepted with a cast.",
+   "kind": "stricter",
+   "effect": "compile-rejects",
+   "area": "c++-library",
+   "entries": [
+    "0.5.6-s07-e05"
+   ],
+   "issues": [],
+   "upstream": [],
+   "note": "GCC and Clang with libstdc++, and Clang with libc++, agree with the new release."
+  },
+  {
+   "id": "0.5.6-c24",
+   "summary": "std::vector construction, assign and insert with two arguments of class types that convert to an integer or to the element type, as in std::vector<int> w(a, b), are now taken as count and value; before, they were taken for an iterator pair and rejected.",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "c++-library",
+   "entries": [
+    "0.5.6-s02-e10",
+    "0.5.6-s08-e07"
+   ],
+   "issues": [],
+   "upstream": [],
+   "note": "GCC and Clang with libstdc++, and Clang with libc++, agree with the new release."
+  },
+  {
+   "id": "0.5.6-c25",
+   "summary": "A braced list for std::string may now contain objects of class type that convert implicitly to char, as in std::string s{C{}, 'b'}.",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "c++-library",
+   "entries": [
+    "0.5.6-s02-e14"
+   ],
+   "issues": [],
+   "upstream": [],
+   "note": ""
+  },
+  {
+   "id": "0.5.6-c26",
+   "summary": "Calling a modifying member of a const std::string inside an instantiated template is now rejected.",
+   "kind": "stricter",
+   "effect": "compile-rejects",
+   "area": "c++-library",
+   "entries": [
+    "0.5.6-s02-e11"
+   ],
+   "issues": [],
+   "upstream": [],
+   "note": ""
+  },
+  {
+   "id": "0.5.6-c27",
+   "summary": "An explicit call s.operator=(x) on a const std::string is now rejected, and s.operator+=(x) on one is reported as a call of a non-const member.",
+   "kind": "stricter",
+   "effect": "compile-rejects",
+   "area": "c++-library",
+   "entries": [
+    "0.5.6-s02-e12"
+   ],
+   "issues": [],
+   "upstream": [],
+   "note": "In 0.5.5 the operator= form compiled and changed the const string; the operator+= form was already rejected, with another message."
+  },
+  {
+   "id": "0.5.6-c28",
+   "summary": "A compound assignment such as c += 1.0 on a const object of a library class type, for example const std::complex<double>, is now rejected.",
+   "kind": "stricter",
+   "effect": "compile-rejects",
+   "area": "c++/overload-and-lookup",
+   "entries": [
+    "0.5.6-s02-e13"
+   ],
+   "issues": [],
+   "upstream": [],
+   "note": "In 0.5.5 the test compiled and changed the const object."
+  },
+  {
+   "id": "0.5.6-c29",
+   "summary": "std::vector<bool>::data() is no longer available: a call is an error, and a requires expression or other detection reports it as absent.",
+   "kind": "stricter",
+   "effect": "wrong-code",
+   "area": "c++-library",
+   "entries": [
+    "0.5.6-s05-e05"
+   ],
+   "issues": [],
+   "upstream": [],
+   "note": "A direct call is an error; the test shows the changed result of a requires-expression. GCC and Clang with libstdc++, and Clang with libc++, agree with the new release."
+  },
+  {
+   "id": "0.5.6-c30",
+   "summary": "In a class derived from std::vector<bool>, a member function can now call flip() without naming the object.",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "c++/classes",
+   "entries": [
+    "0.5.6-s05-e07"
+   ],
+   "issues": [],
+   "upstream": [],
+   "note": ""
+  },
+  {
+   "id": "0.5.6-c31",
+   "summary": "When copying, moving or constructing the new element throws while std::vector insert, emplace or emplace_back grows the storage, the new storage is now freed; it was leaked before.",
+   "kind": "fix",
+   "effect": "memory",
+   "area": "c++-library",
+   "entries": [
+    "0.5.6-s07-e09",
+    "0.5.6-s08-e10"
+   ],
+   "issues": [],
+   "upstream": [],
+   "note": "For element types that are not trivially relocatable. The entries do not cover push_back."
+  },
+  {
+   "id": "0.5.6-c32",
+   "summary": "std::vector::emplace into a full vector now constructs the new element directly in the new storage, which saves a temporary and one move.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "c++-library",
+   "entries": [
+    "0.5.6-s07-e10",
+    "0.5.6-s08-e11"
+   ],
+   "issues": [],
+   "upstream": [
+    5
+   ],
+   "note": "For element types that are not trivially relocatable. The tests count the moves: one fewer. No time was measured."
+  },
+  {
+   "id": "0.5.6-c33",
+   "summary": "std::vector::insert of a range of input iterators now moves the elements it has collected into the vector when their move operations do not throw; it copied them.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "c++-library",
+   "entries": [
+    "0.5.6-s07-e11"
+   ],
+   "issues": [],
+   "upstream": [
+    5
+   ],
+   "note": "The test counts the copies: 4 before, 0 now. No time was measured."
+  },
+  {
+   "id": "0.5.6-c34",
+   "summary": "std::vector::insert of a range of input iterators now accepts an element type whose constructor from the range's element is explicit.",
+   "kind": "looser",
+   "effect": "compile-accepts",
+   "area": "c++-library",
+   "entries": [
+    "0.5.6-s07-e12"
+   ],
+   "issues": [],
+   "upstream": [],
+   "note": "The new release differs from GCC and Clang with libstdc++, which reject the test, and agrees with libc++, which accepts it."
+  },
+  {
+   "id": "0.5.6-c35",
+   "summary": "The std::from_range constructors of the set, map and unordered containers now take part in overload resolution only for an input range whose elements convert to the value type, so std::is_constructible is false for other arguments.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c++-library",
+   "entries": [
+    "0.5.6-s07-e15",
+    "0.5.6-s08-e12"
+   ],
+   "issues": [],
+   "upstream": [],
+   "note": "GCC and Clang with libstdc++, and Clang with libc++, agree with the new release."
+  },
+  {
+   "id": "0.5.6-c36",
+   "summary": "A program that names std::from_range now gets the library's ranges part together with its container or string header, also when the text contains neither 'ranges::' nor 'std::ranges;'.",
+   "kind": "unknown",
+   "effect": "unknown",
+   "area": "c++-library",
+   "entries": [
+    "0.5.6-s01-e01"
+   ],
+   "issues": [],
+   "upstream": [],
+   "note": "Read from the source difference; the readers' tests show no difference between the two releases."
+  },
+  {
+   "id": "0.5.6-c37",
+   "summary": "std::scoped_allocator_adaptor now has the member types size_type, difference_type, pointer, const_pointer, void_pointer and const_void_pointer.",
+   "kind": "fix",
+   "effect": "missing-name",
+   "area": "c++-library",
+   "entries": [
+    "0.5.6-s06-e05"
+   ],
+   "issues": [],
+   "upstream": [],
+   "note": ""
+  },
+  {
+   "id": "0.5.6-c38",
+   "summary": "The template arguments of std::basic_format_args can now be deduced from the result of std::make_format_args.",
+   "kind": "new",
+   "effect": "compile-accepts",
+   "area": "c++-library",
+   "entries": [
+    "0.5.6-s07-e13"
+   ],
+   "issues": [],
+   "upstream": [],
+   "note": ""
+  },
+  {
+   "id": "0.5.6-c39",
+   "summary": "std::stringstream, std::istringstream and std::ostringstream now have the member type allocator_type.",
+   "kind": "new",
+   "effect": "missing-name",
+   "area": "c++-library",
+   "entries": [
+    "0.5.6-s07-e14"
+   ],
+   "issues": [],
+   "upstream": [],
+   "note": ""
+  },
+  {
+   "id": "0.5.6-c40",
+   "summary": "std::mdspan can now be deduced from a one-dimensional array (with a static extent) and from a pointer alone (rank 0).",
+   "kind": "new",
+   "effect": "compile-accepts",
+   "area": "c++-library",
+   "entries": [
+    "0.5.6-s07-e16"
+   ],
+   "issues": [],
+   "upstream": [],
+   "note": ""
+  },
+  {
+   "id": "0.5.6-c41",
+   "summary": "std::basic_regex now has the member type locale_type.",
+   "kind": "new",
+   "effect": "missing-name",
+   "area": "c++-library",
+   "entries": [
+    "0.5.6-s07-e18"
+   ],
+   "issues": [],
+   "upstream": [],
+   "note": ""
+  },
+  {
+   "id": "0.5.6-c42",
+   "summary": "std::wstring_view and std::u16string_view now have the (pointer, position, count) overloads of find_first_of, find_last_of, find_first_not_of and find_last_not_of.",
+   "kind": "new",
+   "effect": "compile-accepts",
+   "area": "c++-library",
+   "entries": [
+    "0.5.6-s08-e05"
+   ],
+   "issues": [],
+   "upstream": [],
+   "note": "The same template serves the other character types except char; the test covers wchar_t and char16_t."
+  },
+  {
+   "id": "0.5.6-c43",
+   "summary": "std::packaged_task now deduces its signature from function objects whose call operator is `&`-, `const&`- or volatile-qualified, with or without noexcept.",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "c++-library",
+   "entries": [
+    "0.5.6-s08-e06"
+   ],
+   "issues": [],
+   "upstream": [],
+   "note": "The test covers & and const& noexcept; the volatile forms were read from the source."
+  },
+  {
+   "id": "0.5.6-c44",
+   "summary": "std::is_scoped_enum is now a class template, so it can be used as a base class and as a template template argument.",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "c++-library",
+   "entries": [
+    "0.5.6-s08-e08"
+   ],
+   "issues": [],
+   "upstream": [],
+   "note": "std::is_scoped_enum<T>::value written directly already worked in 0.5.5."
+  },
+  {
+   "id": "0.5.6-c45",
+   "summary": "std::is_constant_evaluated is now declared constexpr and noexcept.",
+   "kind": "behaviour",
+   "effect": "unknown",
+   "area": "c++-library",
+   "entries": [
+    "0.5.6-s08-e09"
+   ],
+   "issues": [],
+   "upstream": [],
+   "note": "Read from the source difference; the readers' tests show no difference between the two releases."
+  },
+  {
+   "id": "0.5.6-c46",
+   "summary": "The name npos is now looked up like any other name: an unqualified npos, or X::npos with an undeclared X, is rejected; before, it had the value of std::string::npos.",
+   "kind": "stricter",
+   "effect": "compile-rejects",
+   "area": "c++/overload-and-lookup",
+   "entries": [
+    "0.5.6-s01-e10",
+    "0.5.6-s02-e06"
+   ],
+   "issues": [],
+   "upstream": [],
+   "note": "std::string::npos, npos through an alias and s.npos work alike in both releases."
+  },
+  {
+   "id": "0.5.6-c47",
+   "summary": "S::npos, where S is an alias of std::string, is now read as a value where a declaration or type could also start, for example in bool x(S::npos > 3).",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "c++/parse",
+   "entries": [
+    "0.5.6-s02-e07"
+   ],
+   "issues": [],
+   "upstream": [],
+   "note": ""
+  },
+  {
+   "id": "0.5.6-c48",
+   "summary": "For a class derived from std::string, Derived::npos is now the std::string::npos object, so its address can be taken.",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "c++/classes",
+   "entries": [
+    "0.5.6-s02-e08"
+   ],
+   "issues": [],
+   "upstream": [],
+   "note": ""
+  },
+  {
+   "id": "0.5.6-c49",
+   "summary": "&std::string::npos and a reference bound to std::string::npos now name the same object.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c++-library",
+   "entries": [
+    "0.5.6-s02-e09"
+   ],
+   "issues": [],
+   "upstream": [],
+   "note": ""
+  },
+  {
+   "id": "0.5.6-c50",
+   "summary": "A user's class with a data member named __base of type std::string or std::vector is no longer treated as if it were derived from that library class.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c++/classes",
+   "entries": [
+    "0.5.6-s02-e22",
+    "0.5.6-s04-e05"
+   ],
+   "issues": [],
+   "upstream": [],
+   "note": "The name is reserved for the implementation."
+  },
+  {
+   "id": "0.5.6-c51",
+   "summary": "A static_assert outside templates whose condition is ill-formed is now rejected with the error of the expression; before, it passed with a \"static assertion not checked\" warning or with no message.",
+   "kind": "stricter",
+   "effect": "compile-rejects",
+   "area": "c++/constant-evaluation",
+   "entries": [
+    "0.5.6-s01-e05"
+   ],
+   "issues": [
+    {
+     "issue": 410,
+     "link": "certain",
+     "why": "The example is a static_assert with a syntax error that 0.5.5 accepted silently; the issue names the function static_assertion, as the reader does, and upstream's bullet cites the issue. The maintainer's comment says that one form is still accepted, and the issue stays open."
+    },
+    {
+     "issue": 925,
+     "link": "certain",
+     "why": "The example is a static_assert on a call that no function matches, the shape of one of the reader's tests; 0.5.5 accepted it and 0.5.6 gives the error of the call."
+    },
+    {
+     "issue": 1332,
+     "link": "probable",
+     "why": "The example is a static_assert on std::tuple_size of an integer_sequence. The library's tuple_size declarations are the same in both releases, and the new release rejects the condition with a syntax error; this fits a condition that was skipped before. A comment on the issue says that it is rejected in every language mode."
+    },
+    {
+     "issue": 1663,
+     "link": "certain",
+     "why": "The example uses the name only inside a static_assert; it is as expected up to 0.5.5 and differs from 0.5.6 on. The check made for this record (see the note) shows that the name was already missing in 0.5.4 and 0.5.5 and that 0.5.5 skipped a static_assert that named it, which is what this change ends."
+    }
+   ],
+   "upstream": [
+    4
+   ],
+   "note": "Upstream adds that a false condition that was skipped is an error too, and that a condition FTLC cannot evaluate stays a warning (-Wstatic-assert-unchecked). The change also makes other gaps visible: two of the linked issues are about library names whose static_assert was skipped before. Source and reports differ on #1663: the issue says that 0.5.5 had std::ranges::range_common_reference_t, while the name was not found in the source of either tag. Some undeclared names in a condition were already an error in 0.5.5. A check made for this record, on 0.5.4 to 0.5.7 (x64-linux): a program that uses std::ranges::range_common_reference_t as the type of a variable is rejected by all four releases. A false static_assert at namespace scope that names it compiles and runs on 0.5.4 and 0.5.5, and is rejected by 0.5.6 and 0.5.7 with \"does not name a type\". So the name was missing before 0.5.6 too, and 0.5.5 skipped the static_assert that named it."
+  },
+  {
+   "id": "0.5.6-c52",
+   "summary": "A '>' operator inside square brackets or braces within a template argument, as in S<a[2 > 1]> or S<P{3 > 2}.x>, is now read as an operator and accepted.",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "c++/parse",
+   "entries": [
+    "0.5.6-s01-e06"
+   ],
+   "issues": [],
+   "upstream": [],
+   "note": ""
+  },
+  {
+   "id": "0.5.6-c53",
+   "summary": "A function type that returns a reference to a function and has an unnamed declarator, such as int (&(int))(int), is now accepted.",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "c++/parse",
+   "entries": [
+    "0.5.6-s01-e07"
+   ],
+   "issues": [],
+   "upstream": [],
+   "note": "The named pointer form int (&(*fp)(int))(int) is rejected by both releases and accepted by GCC and Clang."
+  },
+  {
+   "id": "0.5.6-c54",
+   "summary": "Declaring a pointer to a class template specialization, as in Big<int>* p; or std::vector<S<int>*> v;, no longer instantiates the class when only the pointer is needed.",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "c++/templates",
+   "entries": [
+    "0.5.6-s01-e08",
+    "0.5.6-s06-e10"
+   ],
+   "issues": [
+    {
+     "issue": 565,
+     "link": "probable",
+     "why": "The example declares an object of a class template whose unused constructor takes a reference to another instance; 0.5.5 instantiated that instance and failed. In the source, the new flag for declarations delays the instantiation of classes named while the declaration is read. The readers' tests cover pointers, not a constructor's reference parameter."
+    }
+   ],
+   "upstream": [],
+   "note": ""
+  },
+  {
+   "id": "0.5.6-c55",
+   "summary": "After 'using namespace std::ranges;', types of that namespace such as dangling and subrange can start a declaration.",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "c++/overload-and-lookup",
+   "entries": [
+    "0.5.6-s01-e09"
+   ],
+   "issues": [],
+   "upstream": [],
+   "note": "An enumeration of the namespace followed by :: (subrange_kind::sized) is reported as undeclared by both releases and accepted by GCC and Clang."
+  },
+  {
+   "id": "0.5.6-c56",
+   "summary": "decltype(a.n) for a static data member n named through an object now gives the member's declared type; before, a const member did not give its declared type.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c++/classes",
+   "entries": [
+    "0.5.6-s01-e13"
+   ],
+   "issues": [],
+   "upstream": [],
+   "note": ""
+  },
+  {
+   "id": "0.5.6-c57",
+   "summary": "A static member variable template can be named through an object or pointer, as in a.size<char> or p->size<int>.",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "c++/templates",
+   "entries": [
+    "0.5.6-s01-e14"
+   ],
+   "issues": [],
+   "upstream": [],
+   "note": ""
+  },
+  {
+   "id": "0.5.6-c58",
+   "summary": "Initializing an enumeration variable from an __int128 value without a cast is now an error.",
+   "kind": "stricter",
+   "effect": "compile-rejects",
+   "area": "c++/overload-and-lookup",
+   "entries": [
+    "0.5.6-s01-e16"
+   ],
+   "issues": [],
+   "upstream": [],
+   "note": "Only __int128 was tested."
+  },
+  {
+   "id": "0.5.6-c59",
+   "summary": "A C-style or functional cast to __int128 no longer goes through the path for constructing a class object.",
+   "kind": "unknown",
+   "effect": "unknown",
+   "area": "c++/overload-and-lookup",
+   "entries": [
+    "0.5.6-s01-e20"
+   ],
+   "issues": [],
+   "upstream": [],
+   "note": "Read from the source difference; the readers' tests show no difference between the two releases. A cast to __int128 from a class whose only conversion is to int or to unsigned __int128 is rejected by both releases and accepted by GCC and Clang."
+  },
+  {
+   "id": "0.5.6-c60",
+   "summary": "While a template or a late-parsed function body is compiled in the middle of another function, its clean-up code now covers only its own objects, not the live objects of the surrounding function.",
+   "kind": "unknown",
+   "effect": "unknown",
+   "area": "c++/templates",
+   "entries": [
+    "0.5.6-s01-e21",
+    "0.5.6-s02-e25",
+    "0.5.6-s06-e11"
+   ],
+   "issues": [],
+   "upstream": [],
+   "note": "Read from the source difference; the readers' tests show no difference between the two releases. The order of destructor calls is the same in both releases."
+  },
+  {
+   "id": "0.5.6-c61",
+   "summary": "With several source files in one command, constructor templates and deduction guides are no longer hidden from a later file because of where they were first read, so class template argument deduction works there again.",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "several-files",
+   "entries": [
+    "0.5.6-s01-e22"
+   ],
+   "issues": [
+    {
+     "issue": 1040,
+     "link": "certain",
+     "why": "The issue names the function template_hidden and guides made from constructors; the entry describes exactly this exemption in that function."
+    },
+    {
+     "issue": 1087,
+     "link": "certain",
+     "why": "The issue is about a written deduction guide hidden by the same check; in the source such guides carry the constructor mark that is now exempt."
+    }
+   ],
+   "upstream": [],
+   "note": "Kind and effect changed from unknown: the reader's tests show no difference, but both linked examples compile up to 0.5.4, are rejected by 0.5.5 and compile again with 0.5.6. Deduction guides were added to the summary from the source, where they carry the same mark as constructors. A later comment on #1087 reports that in 0.5.6 the order of the files can change the deduced type when only one file sees a written guide; this was not run for this record."
+  },
+  {
+   "id": "0.5.6-c62",
+   "summary": "A program's own function named is_constant_evaluated is now evaluated as written in constant expressions; before, a call to it gave true whatever its body said.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c++/constant-evaluation",
+   "entries": [
+    "0.5.6-s02-e01"
+   ],
+   "issues": [],
+   "upstream": [],
+   "note": ""
+  },
+  {
+   "id": "0.5.6-c63",
+   "summary": "The type-trait builtin __is_nothrow_convertible(From, To) is now available and __has_builtin reports it.",
+   "kind": "new",
+   "effect": "missing-name",
+   "area": "c++/templates",
+   "entries": [
+    "0.5.6-s02-e02",
+    "0.5.6-s06-e06"
+   ],
+   "issues": [],
+   "upstream": [],
+   "note": ""
+  },
+  {
+   "id": "0.5.6-c64",
+   "summary": "__has_builtin(__builtin_lt_synthesizes_from_spaceship) now gives 0; it gave 1 before.",
+   "kind": "behaviour",
+   "effect": "wrong-code",
+   "area": "preprocessor",
+   "entries": [
+    "0.5.6-s02-e03"
+   ],
+   "issues": [],
+   "upstream": [],
+   "note": "GCC reports 0, as the new release does, and Clang reports 1."
+  },
+  {
+   "id": "0.5.6-c65",
+   "summary": "An #else, #elif or #endif in an included file that has no #if in that same file is now an error; before, it acted on the #if of the including file.",
+   "kind": "stricter",
+   "effect": "compile-rejects",
+   "area": "preprocessor",
+   "entries": [
+    "0.5.6-s02-e04"
+   ],
+   "issues": [],
+   "upstream": [],
+   "note": ""
+  },
+  {
+   "id": "0.5.6-c66",
+   "summary": "Partial specializations that differ only in the function type of a non-type parameter, such as template<void (*F)(int)> and template<long (*F)(long)>, are now told apart when the argument is a function or a member function.",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "c++/templates",
+   "entries": [
+    "0.5.6-s06-e07"
+   ],
+   "issues": [],
+   "upstream": [],
+   "note": ""
+  },
+  {
+   "id": "0.5.6-c67",
+   "summary": "A constrained parameter such as template<OneOf<int, long> T>, where the concept has a parameter pack, now takes part in the ordering of overloads by constraints.",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "c++/templates",
+   "entries": [
+    "0.5.6-s06-e08"
+   ],
+   "issues": [],
+   "upstream": [],
+   "note": ""
+  },
+  {
+   "id": "0.5.6-c68",
+   "summary": "Constraints that use the alias templates of std::ranges, such as std::ranges::iterator_t<R>, are now recognised as equal to the same types in the library's own concepts, so the more constrained overload is chosen.",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "c++/templates",
+   "entries": [
+    "0.5.6-s06-e09",
+    "0.5.6-s02-e24"
+   ],
+   "issues": [],
+   "upstream": [],
+   "note": "A second reader saw the part that lets longer alias templates be compared; the two tests for it show no difference: one call is ambiguous for both releases and accepted by GCC and Clang, for the other GCC and Clang disagree."
+  },
+  {
+   "id": "0.5.6-c69",
+   "summary": "offsetof with a type that depends on a template parameter is now accepted in a template declaration, for example in the arguments of a partial specialization.",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "c++/templates",
+   "entries": [
+    "0.5.6-s04-e04"
+   ],
+   "issues": [],
+   "upstream": [],
+   "note": ""
+  },
+  {
+   "id": "0.5.6-c70",
+   "summary": "A braced argument such as f({c}), where c converts to int through a conversion function, now prefers f(int&&) over f(const int&); before, the call was reported as ambiguous.",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "c++/overload-and-lookup",
+   "entries": [
+    "0.5.6-s04-e10"
+   ],
+   "issues": [],
+   "upstream": [],
+   "note": ""
+  },
+  {
+   "id": "0.5.6-c71",
+   "summary": "A function that a C++ program defines in the global namespace with the signature of an inline library function, for example float fabs(float), is now a function of its own; before, calls to it could still reach the library function.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c++/overload-and-lookup",
+   "entries": [
+    "0.5.6-s04-e11"
+   ],
+   "issues": [],
+   "upstream": [],
+   "note": "Shown with fabs. In a trial with float sqrt(float), ::sqrt reached the library function with both releases, while GCC and Clang called the program's function. With libc++ the test program is rejected because its declaration conflicts with a using-declaration."
+  },
+  {
+   "id": "0.5.6-c72",
+   "summary": "With the compile cache on, a dependency rule written to standard output (-MF -) is printed again when the result comes from the cache.",
+   "kind": "fix",
+   "effect": "output-format",
+   "area": "driver-and-options",
+   "entries": [
+    "0.5.6-s01-e02"
+   ],
+   "issues": [],
+   "upstream": [
+    7
+   ],
+   "note": ""
+  },
+  {
+   "id": "0.5.6-c73",
+   "summary": "The SQL plugin accepts CREATE VIRTUAL TABLE statements and passes over them; its message for an unexpected word after CREATE now lists VIRTUAL TABLE.",
+   "kind": "new",
+   "effect": "compile-accepts",
+   "area": "plugins",
+   "entries": [
+    "0.5.6-s01-e03"
+   ],
+   "issues": [],
+   "upstream": [],
+   "note": "Not tested: plugins need a separately built compiler."
+  },
+  {
+   "id": "0.5.6-c74",
+   "summary": "The SQL plugin compares names without regard to case for the letters A to Z only, so quoted names that differ in characters such as '[' and '{' are no longer taken as the same name.",
+   "kind": "fix",
+   "effect": "unknown",
+   "area": "plugins",
+   "entries": [
+    "0.5.6-s01-e04"
+   ],
+   "issues": [],
+   "upstream": [],
+   "note": "Not tested: plugins need a separately built compiler."
+  },
+  {
+   "id": "0.5.6-c75",
+   "summary": "In the call records given to plugins, a member call that the compiler carries out through a free helper function no longer names that helper as the called function.",
+   "kind": "behaviour",
+   "effect": "unknown",
+   "area": "plugins",
+   "entries": [
+    "0.5.6-s02-e23"
+   ],
+   "issues": [],
+   "upstream": [],
+   "note": "Not tested: it needs a plugin."
+  },
+  {
+   "id": "0.5.6-c76",
+   "summary": "wcwidth and wcswidth now return 2 for wide characters (CJK, Hangul, fullwidth forms, emoji) and 0 for combining and zero-width characters in a UTF-8 locale; before, every printable character counted as 1.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c-library",
+   "entries": [
+    "0.5.6-s09-e01"
+   ],
+   "issues": [],
+   "upstream": [
+    5
+   ],
+   "note": "Sources differ in detail: upstream says that the widths are those of glibc 2.39; the reader compared the whole Unicode range with the glibc of the test machine (2.44) and found the table close but not identical (for example 122104 characters of width 2 against 126710)."
+  },
+  {
+   "id": "0.5.6-c77",
+   "summary": "cbrtl, and so std::cbrt of a long double, now returns the cube root for values near LDBL_MAX; before, it returned -inf.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c-library",
+   "entries": [
+    "0.5.6-s09-e02"
+   ],
+   "issues": [
+    {
+     "issue": 853,
+     "link": "certain",
+     "why": "Same function and same old result, -inf, as in the reader's test; the maintainer names 0.5.6 and upstream's bullet cites the issue."
+    }
+   ],
+   "upstream": [
+    5
+   ],
+   "note": "The last bits of other results can change too: a checksum over 200000 arguments differed between the two releases, and both differed from glibc. The function works on the x87 80-bit format."
+  },
+  {
+   "id": "0.5.6-c78",
+   "summary": "Two x86-64 instruction forms are encoded in fewer bytes: sign extension of eax to rax, and a memory operand with an unscaled index register and no base register.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "codegen-x64",
+   "entries": [
+    "0.5.6-s01-e23"
+   ],
+   "issues": [],
+   "upstream": [],
+   "note": "The tests find the shorter forms in the generated program; no time was measured."
+  },
+  {
+   "id": "0.5.6-c79",
+   "summary": "Macro bodies and arguments with many ## operators are pasted in one pass over the tokens, where each paste moved the rest of the token list before.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "preprocessor",
+   "entries": [
+    "0.5.6-s02-e05"
+   ],
+   "issues": [],
+   "upstream": [],
+   "note": "Read from the source difference; no time was measured."
+  },
+  {
+   "id": "0.5.6-c80",
+   "summary": "In constant evaluation, small constant objects that hold pointers are now read in place and their pointers resolved when used, where the whole object was copied and all its pointers resolved first.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "c++/constant-evaluation",
+   "entries": [
+    "0.5.6-s02-e21"
+   ],
+   "issues": [],
+   "upstream": [],
+   "note": "Read from the source difference; no time was measured."
+  },
+  {
+   "id": "0.5.6-c81",
+   "summary": "The choice between the inner buffer and the heap buffer of a std::string, for its size and data pointer, is now compiled to a compare and a conditional select, where it was a sequence of shifts and masks.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "c++-library",
+   "entries": [
+    "0.5.6-s02-e20",
+    "0.5.6-s06-e16"
+   ],
+   "issues": [],
+   "upstream": [],
+   "note": "No time was measured. At -O2 small test functions had the same code in both releases, so the difference may be limited to lower optimization levels or larger functions."
+  },
+  {
+   "id": "0.5.6-c82",
+   "summary": "The search for further functions by argument type is now skipped in more cases where nothing can be found.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "c++/overload-and-lookup",
+   "entries": [
+    "0.5.6-s04-e12"
+   ],
+   "issues": [],
+   "upstream": [],
+   "note": "Meant to lower compile time by the reading of the source; no time was measured."
+  },
+  {
+   "id": "0.5.6-c83",
+   "summary": "The trailing-zero count of a 32-bit value that is widened to 64 bits first now compiles to a single 32-bit instruction without the widening.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "optimizer",
+   "entries": [
+    "0.5.6-s06-e13"
+   ],
+   "issues": [],
+   "upstream": [],
+   "note": "Shown in the generated assembly; no time was measured."
+  },
+  {
+   "id": "0.5.6-c84",
+   "summary": "With optimization, a small function is now also inlined at a rarely executed call when a constant argument decides its first branch and little code remains.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "optimizer",
+   "entries": [
+    "0.5.6-s06-e14"
+   ],
+   "issues": [],
+   "upstream": [],
+   "note": "Read from the source difference; the readers' tests show no difference between the two releases. No time was measured."
+  },
+  {
+   "id": "0.5.6-c85",
+   "summary": "The optimizer now does less repeated work in functions with many comparisons with short string literals, many local variables, many stores or long chains of loads.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "optimizer",
+   "entries": [
+    "0.5.6-s06-e15"
+   ],
+   "issues": [],
+   "upstream": [],
+   "note": "Meant to lower compile time by the reading of the source; no time was measured."
+  },
+  {
+   "id": "0.5.6-c86",
+   "summary": "Instances of library class templates that were named before the template's definition are now completed when they are needed instead of at the definition.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "c++/templates",
+   "entries": [
+    "0.5.6-s06-e17"
+   ],
+   "issues": [],
+   "upstream": [],
+   "note": "Read from the source difference; no time was measured."
+  },
+  {
+   "id": "0.5.6-c87",
+   "summary": "Internal: the code for std::string and std::vector is brought together under common names and in a new source file, and unused helpers are removed or moved, with no visible effect found.",
+   "kind": "internal",
+   "effect": "none-visible",
+   "area": "other",
+   "entries": [
+    "0.5.6-s01-e25",
+    "0.5.6-s01-e24",
+    "0.5.6-s02-e26",
+    "0.5.6-s03-e08",
+    "0.5.6-s04-e13",
+    "0.5.6-s05-e13",
+    "0.5.6-s06-e18",
+    "0.5.6-s08-e14"
+   ],
+   "issues": [],
+   "upstream": [],
+   "note": ""
+  },
+  {
+   "id": "0.5.6-c88",
+   "summary": "Internal: chrono parsing marks a missing year with -32768 instead of -1, and the wide-string functions of filesystem::path have a deduced return type.",
+   "kind": "internal",
+   "effect": "none-visible",
+   "area": "c++-library",
+   "entries": [
+    "0.5.6-s07-e19"
+   ],
+   "issues": [],
+   "upstream": [],
+   "note": ""
+  },
+  {
+   "id": "0.5.6-c89",
+   "summary": "The version number is 0.5.6, and the new source file sema_owning.cpp is part of the build.",
+   "kind": "internal",
+   "effect": "none-visible",
+   "area": "build-and-release",
+   "entries": [
+    "0.5.6-s09-e03"
+   ],
+   "issues": [],
+   "upstream": [],
+   "note": ""
+  }
+ ],
+ "issues_without_change": [
+  {
+   "issue": 896,
+   "why": "An open report about run time on a64. Its result is marked as changing here only because the program prints a measured time; no entry concerns it."
+  },
+  {
+   "issue": 898,
+   "why": "An open report about run time on a64. Its result is marked as changing here only because the program prints a measured time; no entry concerns it."
+  },
+  {
+   "issue": 929,
+   "why": "An open report about run time on a64. Its result is marked as changing here only because the program prints a measured time; no entry concerns it."
+  }
+ ],
+ "remarks": "Most of the release is one change seen from several sides: the members of std::string and std::vector became ordinary overloaded member functions and their iterators class types. It is split here by what a user sees. Upstream's bullets 1 to 7 are linked; the general one is linked to nothing. Two examples that began to differ at 0.5.5 are as expected again (#1040 and #1087); one that was as expected up to 0.5.5 differs from 0.5.6 on (#1663). GCC and Clang were run with the same library, libstdc++; the notes say where libc++ was also compared. docs/differences.md also has a new line that std::formatter for std::vector<bool>::reference needs <format>; no reader entry corresponds to it, and whether the behaviour is new in this release was not established. Speed changes were not timed."
+}

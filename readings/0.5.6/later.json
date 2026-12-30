@@ -1,0 +1,185 @@
+{
+ "latest": "0.5.7",
+ "tests": [
+  {
+   "entry": "0.5.6-s01-e07",
+   "test": "tests/slice-01/e07-b.cpp",
+   "latest": {
+    "rc": 1,
+    "stdout": "",
+    "first_error": "e07-b.cpp:5:11: error: expected ')' but found '('"
+   },
+   "latest_is": "as-the-entry's-release"
+  },
+  {
+   "entry": "0.5.6-s01-e09",
+   "test": "tests/slice-01/e09-c.cpp",
+   "latest": {
+    "rc": 1,
+    "stdout": "",
+    "first_error": "e09-c.cpp:5:19: error: use of undeclared identifier 'subrange_kind'"
+   },
+   "latest_is": "as-the-entry's-release"
+  },
+  {
+   "entry": "0.5.6-s01-e19",
+   "test": "tests/slice-01/e19-b.cpp",
+   "latest": {
+    "rc": 0,
+    "stdout": "10111 11101 11111 00100 11111\n",
+    "first_error": ""
+   },
+   "latest_is": "as-the-entry's-release"
+  },
+  {
+   "entry": "0.5.6-s01-e20",
+   "test": "tests/slice-01/e20-a.cpp",
+   "latest": {
+    "rc": 1,
+    "stdout": "",
+    "first_error": "e20-a.cpp:4:83: error: cannot convert 'Y' to '__int128'"
+   },
+   "latest_is": "as-the-entry's-release"
+  },
+  {
+   "entry": "0.5.6-s01-e20",
+   "test": "tests/slice-01/e20-b.cpp",
+   "latest": {
+    "rc": 1,
+    "stdout": "",
+    "first_error": "e20-b.cpp:4:82: error: cannot convert 'X' to '__int128'"
+   },
+   "latest_is": "as-the-entry's-release"
+  },
+  {
+   "entry": "0.5.6-s01-e21",
+   "test": "tests/slice-01/e21-c.cpp",
+   "latest": {
+    "rc": 0,
+    "stdout": "~4 ~3 ~6 ~5 ~7 6 ~8 c ~2 ~1 end ~0 ",
+    "first_error": ""
+   },
+   "latest_is": "as-the-entry's-release"
+  },
+  {
+   "entry": "0.5.6-s02-e16",
+   "test": "tests/slice-02/e16b.cpp",
+   "latest": {
+    "rc": 0,
+    "stdout": "N 11101 11110 00111 00110 0000\nI 11101 11110 00111 00110 0000\nE 00000 00000 00010 00100 0000\nint 11101 11110 00111 00110 0000\ndouble 11101 11110 00111 00110 0000\nintp 00000 00000 00010 00000 0000\nccp 00000 00000 00010 00000 0000\nnull 00000 00000 00010 00000 0000\nvec 00000 00000 00010 11100 0000\nvecl 00000 00000 00010 00000 0000\nstr 00000 00000 00010 00000 0000\nit 00010 00000 00010 00000 0000\n",
+    "first_error": ""
+   },
+   "latest_is": "as-the-entry's-release"
+  },
+  {
+   "entry": "0.5.6-s02-e20",
+   "test": "tests/slice-02/e20_asm",
+   "latest": {
+    "rc": 0,
+    "stdout": "2\n0\n",
+    "first_error": ""
+   },
+   "latest_is": "as-the-entry's-release"
+  },
+  {
+   "entry": "0.5.6-s02-e24",
+   "test": "tests/slice-02/e24a.cpp",
+   "latest": {
+    "rc": 1,
+    "stdout": "",
+    "first_error": "e24a.cpp:6:14: error: call to 'f' is ambiguous"
+   },
+   "latest_is": "as-the-entry's-release"
+  },
+  {
+   "entry": "0.5.6-s06-e12",
+   "test": "tests/slice-06/e12",
+   "latest": {
+    "rc": 0,
+    "stdout": "'std::vector<int>'\n'std::vector<int>::iterator'\n",
+    "first_error": ""
+   },
+   "latest_is": "as-the-entry's-release"
+  },
+  {
+   "entry": "0.5.6-s06-e13",
+   "test": "tests/slice-06/e13",
+   "latest": {
+    "rc": 0,
+    "stdout": "scan:\n\ttzcntl\t%edi,%eax\n\tretq\nscan2:\n\ttzcntl\t%edi,%eax\n\tretq\nscan3:\n\ttzcntl\t%edi,%eax\n\tretq\n",
+    "first_error": ""
+   },
+   "latest_is": "as-the-entry's-release"
+  },
+  {
+   "entry": "0.5.6-s06-e14",
+   "test": "tests/slice-06/e14",
+   "latest": {
+    "rc": 0,
+    "stdout": "6\n",
+    "first_error": ""
+   },
+   "latest_is": "as-the-entry's-release"
+  },
+  {
+   "entry": "0.5.6-s06-e16",
+   "test": "tests/slice-06/e16",
+   "latest": {
+    "rc": 0,
+    "stdout": "at:\n\tmovq\t(%rdi),%r8\n\tcmpb\t$0x0,0x17(%rdi)\n\tcmovlq\t%r8,%rdi\n\tmovsbl\t(%rdi,%rsi,1),%eax\n\tretq\nd:\n\tmovq\t(%rdi),%rsi\n\tcmpb\t$0x0,0x17(%rdi)\n\tcmovlq\t%rsi,%rdi\n\tmovq\t%rdi,%rax\n\tretq\n",
+    "first_error": ""
+   },
+   "latest_is": "as-the-entry's-release"
+  },
+  {
+   "entry": "0.5.6-s07-e03",
+   "test": "tests/slice-07/e03d.cpp",
+   "latest": {
+    "rc": 0,
+    "stdout": "compare basic_string::compare: __pos (which is 9\ncompare5 basic_string::compare: __pos (which is 9\nappend basic_string::append: __pos (which is 9)\nappendsv basic_string_view::substr: __pos (which \nassign basic_string::assign: __pos (which is 9)\nresize basic_string::_M_replace_aux\nreserve basic_string::_M_create\nappendn basic_string::_M_replace_aux\n",
+    "first_error": ""
+   },
+   "latest_is": "as-the-entry's-release"
+  },
+  {
+   "entry": "0.5.6-s07-e03",
+   "test": "tests/slice-07/e03.cpp",
+   "latest": {
+    "rc": 1,
+    "stdout": "",
+    "first_error": "e03.cpp:5:65: error: cannot convert '(lambda)' to 'std::string& (std::string::*)(const char*)'"
+   },
+   "latest_is": "as-the-entry's-release"
+  },
+  {
+   "entry": "0.5.6-s07-e07",
+   "test": "tests/slice-07/e06b.cpp",
+   "latest": {
+    "rc": 1,
+    "stdout": "",
+    "first_error": "e06b.cpp:7:15: error: no matching member function for call to 'push_back(std::byte)'"
+   },
+   "latest_is": "as-the-entry's-release"
+  },
+  {
+   "entry": "0.5.6-s07-e12",
+   "test": "tests/slice-07/e11b.cpp",
+   "latest": {
+    "rc": 0,
+    "stdout": "3 6\n",
+    "first_error": ""
+   },
+   "latest_is": "as-the-entry's-release"
+  },
+  {
+   "entry": "0.5.6-s08-e04",
+   "test": "tests/slice-08/e04c.cpp",
+   "latest": {
+    "rc": 1,
+    "stdout": "",
+    "first_error": "e04c.cpp:22:27: error: FTLC does not support wide-character regular expressions (std::wregex)"
+   },
+   "latest_is": "as-the-entry's-release"
+  }
+ ]
+}

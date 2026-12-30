@@ -1,0 +1,1014 @@
+{
+ "release": "0.5.6",
+ "previous": "0.5.5",
+ "slice": "slice-06",
+ "reader": "Claude Opus 5.6",
+ "entries": [
+  {
+   "id": "0.5.6-s06-e01",
+   "summary": "The iterators of std::string and std::vector are now class types instead of raw pointers: std::is_pointer_v is false for them, overloads on T* and on the iterator can coexist, and an iterator no longer converts to a pointer.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0202",
+    "H0239",
+    "H0240",
+    "H0241",
+    "H0242",
+    "H0243",
+    "H0244",
+    "H0245",
+    "H0248",
+    "H0249",
+    "H0250",
+    "H0251",
+    "H0252",
+    "H0253",
+    "H0255",
+    "H0256",
+    "H0280"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/array_optional.hpp",
+     "function": "__ftl_contig_iter",
+     "what": "A new contiguous iterator class holds the pointer; before there was no such class and the iterators were C* and const C*."
+    },
+    {
+     "file": "src/rt/prelude/algorithm.hpp",
+     "function": "__ftl_direct_v, __ftl_raw_it",
+     "what": "The fast paths of fill, copy, equal, mismatch, find, count, the binary searches and others now recognise this class as well as pointers and take the pointer out of it."
+    },
+    {
+     "file": "src/front/sema_templates.cpp",
+     "function": "Parser::shape_alias",
+     "what": "The shortcut that made the iterator type of a range a pointer now applies to arrays only."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-06/e01.cpp",
+     "command": "$FTLC  e01.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "1 1 0\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "0 0 1\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "0 0 1\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "0 0 1\n"
+     }
+    },
+    {
+     "path": "tests/slice-06/e01b.cpp",
+     "command": "$FTLC  e01b.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": ""
+     },
+     "new": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e01b.cpp:4:13: error: cannot convert 'std::vector<int>::iterator' to 'int*'"
+     },
+     "gcc": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e01b.cpp:4:19: error: cannot convert ‘std::vector<int>::iterator’ to ‘int*’ in initialization"
+     },
+     "clang": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e01b.cpp:4:8: error: no viable conversion from 'iterator' (aka '__gnu_cxx::__normal_iterator<int *, vector<int, std::allocator<int>>>') to 'int *'"
+     }
+    },
+    {
+     "path": "tests/slice-06/e01c.cpp",
+     "command": "$FTLC  e01c.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e01c.cpp:3:56: error: class member 'f' cannot be redeclared"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "pointer\niterator\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "pointer\niterator\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "pointer\niterator\n"
+     }
+    }
+   ],
+   "notes": "Programs that relied on the iterator being a pointer, such as `int* p = v.begin();`, compiled before and are now rejected, as with GCC and Clang (e01b); e01c is a program that was rejected and now compiles. The members begin() and end() of std::string and std::vector themselves are in other files, so the change continues outside this slice. GCC and Clang use the same C++ library here, so for library behaviour they are one reference."
+  },
+  {
+   "id": "0.5.6-s06-e02",
+   "summary": "The reverse_iterator types of std::string, std::vector and std::list are now std::reverse_iterator of the container's iterator.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0280",
+    "H0281"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/array_optional.hpp",
+     "function": "__ftl_rev, __ftl_rev_it",
+     "what": "Two separate reverse iterator classes were removed; both names are now aliases of std::reverse_iterator."
+    },
+    {
+     "file": "src/rt/prelude/array_optional.hpp",
+     "function": "__ftl_range_assign",
+     "what": "A new overload assigns a string from a pair of reverse iterators over characters by copying and reversing."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-06/e02.cpp",
+     "command": "$FTLC  e02.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "0 0 0\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "1 1 1\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "1 1 1\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "1 1 1\n"
+     }
+    },
+    {
+     "path": "tests/slice-06/e02b.cpp",
+     "command": "$FTLC  e02b.cpp -o p && ./p",
+     "shows_difference": false,
+     "old": {
+      "rc": 0,
+      "stdout": "dcb 1 2\n5 1\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "dcb 1 2\n5 1\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "dcb 1 2\n5 1\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "dcb 1 2\n5 1\n"
+     }
+    }
+   ],
+   "notes": "e02b uses reverse iterators in constructors, assign and conversions and gives the same result with both releases. The container typedefs are partly in other files. GCC and Clang use the same C++ library here, so for library behaviour they are one reference."
+  },
+  {
+   "id": "0.5.6-s06-e03",
+   "summary": "For std::basic_string with an allocator other than std::allocator, iterator and const_iterator are now class types instead of raw pointers, and reverse_iterator is std::reverse_iterator<iterator>.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0273",
+    "H0274",
+    "H0275",
+    "H0276",
+    "H0277",
+    "H0278",
+    "H0279"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/alloc_containers.hpp",
+     "function": "__ftl_astring",
+     "what": "iterator, const_iterator and the reverse iterators have the new types, and begin, end, insert, erase, replace, insert_range and replace_with_range take and return them; before they used C* and const C*."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-06/e03.cpp",
+     "command": "$FTLC  e03.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "yyello 1 0\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "yyello 0 1\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "yyello 0 1\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "yyello 0 1\n"
+     }
+    }
+   ],
+   "notes": "GCC and Clang use the same C++ library here, so for library behaviour they are one reference."
+  },
+  {
+   "id": "0.5.6-s06-e04",
+   "summary": "Standard algorithms such as std::binary_search, std::equal_range, std::none_of and std::rotate no longer pick up functions of the program with names like lower_bound, any_of or iter_swap through argument-dependent lookup.",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0242",
+    "H0243",
+    "H0246",
+    "H0254",
+    "H0257",
+    "H0258",
+    "H0259",
+    "H0260",
+    "H0261",
+    "H0262",
+    "H0263",
+    "H0264",
+    "H0265",
+    "H0266",
+    "H0267",
+    "H0270",
+    "H0271",
+    "H0272"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/algorithm.hpp",
+     "function": "binary_search, equal_range, none_of, unique, inplace_merge, fill_n, copy_n and others",
+     "what": "Calls to other library algorithms are now written with std::; before they were unqualified, so a function with the same name in the namespace of the element type took part in overload resolution."
+    },
+    {
+     "file": "src/rt/prelude/algorithm_more.hpp",
+     "function": "next, prev, rotate, shift_left, shift_right, nth_element, partial_sort, stable_sort",
+     "what": "The same change."
+    },
+    {
+     "file": "src/rt/prelude/alloc_containers.hpp",
+     "function": "vector<T, A>",
+     "what": "The same change for the calls to fill and fill_n."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-06/e04.cpp",
+     "command": "$FTLC  e04.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e04.cpp:14:12: error: call to 'lower_bound' is ambiguous"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "1\n1 2\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "1\n1 2\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "1\n1 2\n"
+     }
+    },
+    {
+     "path": "tests/slice-06/e04b.cpp",
+     "command": "$FTLC  e04b.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e04b.cpp:14:3: error: call to 'any_of' is ambiguous"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "2 3\n1\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "2 3\n1\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "2 3\n1\n"
+     }
+    }
+   ],
+   "notes": "Before, such a call was reported as ambiguous. GCC and Clang use the same C++ library here, so for library behaviour they are one reference."
+  },
+  {
+   "id": "0.5.6-s06-e05",
+   "summary": "std::scoped_allocator_adaptor now has the member types size_type, difference_type, pointer, const_pointer, void_pointer and const_void_pointer.",
+   "kind": "fix",
+   "effect": "missing-name",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0268",
+    "H0269"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/alloc_containers.hpp",
+     "function": "scoped_allocator_adaptor",
+     "what": "Both the primary template and the specialization with inner allocators define the six types from allocator_traits<Outer>; before they were absent."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-06/e05.cpp",
+     "command": "$FTLC  e05.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e05.cpp:8:47: error: no type named 'pointer' in 'std::scoped_allocator_adaptor<std::allocator<int>>'"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "1 1 16\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "1 1 16\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "1 1 16\n"
+     }
+    }
+   ],
+   "notes": "GCC and Clang use the same C++ library here, so for library behaviour they are one reference."
+  },
+  {
+   "id": "0.5.6-s06-e06",
+   "summary": "The compiler built-in trait __is_nothrow_convertible is now available.",
+   "kind": "new",
+   "effect": "missing-name",
+   "area": "c++/templates",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0217"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/sema_templates.cpp",
+     "function": "Parser::type_trait_name",
+     "what": "is_nothrow_convertible is now in the list of trait names the compiler handles."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-06/e06.cpp",
+     "command": "$FTLC  e06.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e06.cpp:4:37: error: use of undeclared identifier '__is_nothrow_convertible'"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "1 0\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "1 0\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "1 0\n"
+     }
+    }
+   ],
+   "notes": "The spelling with two underscores is added in the preprocessor source, outside this slice."
+  },
+  {
+   "id": "0.5.6-s06-e07",
+   "summary": "Partial specializations that differ only in the function type of a non-type parameter, such as template<void (*F)(int)> and template<long (*F)(long)>, are now told apart when the argument is a function or a member function.",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "c++/templates",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0221"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/sema_templates.cpp",
+     "function": "Parser::match_partial",
+     "what": "For a function argument the declared type of the parameter is now compared with the type of the function; before this was done only when the declaration mentioned a type parameter."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-06/e07.cpp",
+     "command": "$FTLC  e07.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e07.cpp:9:48: error: ambiguous partial specializations of 'Kind'"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "void(int) long(long) member\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "void(int) long(long) member\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "void(int) long(long) member\n"
+     }
+    }
+   ],
+   "notes": "Before, the use was reported as ambiguous partial specializations."
+  },
+  {
+   "id": "0.5.6-s06-e08",
+   "summary": "A constrained parameter such as template<OneOf<int, long> T>, where the concept has a parameter pack, now takes part in the ordering of overloads by constraints.",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "c++/templates",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0208",
+    "H0209",
+    "H0210"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/sema_templates.cpp",
+     "function": "norm_concept_args, Parser::norm_form",
+     "what": "The arguments that belong to the pack are now gathered for a constrained template parameter too; before this was done only for a concept named in an expression, and the parameter was compared as one opaque condition when the number of arguments differed from the number of parameters."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-06/e08.cpp",
+     "command": "$FTLC  e08.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e08.cpp:8:24: error: call to 'pick' is ambiguous"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "small one of\none of\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "small one of\none of\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "small one of\none of\n"
+     }
+    }
+   ],
+   "notes": "Before, the call was reported as ambiguous."
+  },
+  {
+   "id": "0.5.6-s06-e09",
+   "summary": "Constraints that use the alias templates of std::ranges, such as std::ranges::iterator_t<R>, are now recognised as equal to the same types in the library's own concepts, so the more constrained overload is chosen.",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "c++/templates",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0206",
+    "H0207"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/sema_templates.cpp",
+     "function": "Parser::norm_text, Parser::short_alias",
+     "what": "When constraints are compared, a name after ranges:: is now replaced by the definition of the library alias, with a limit of 32 tokens; before only aliases without that qualifier and of up to 12 tokens were replaced."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-06/e09.cpp",
+     "command": "$FTLC  e09.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e09.cpp:7:44: error: call to 'pick' is ambiguous"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "range\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "range\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "range\n"
+     }
+    }
+   ],
+   "notes": "Before, the call was reported as ambiguous."
+  },
+  {
+   "id": "0.5.6-s06-e10",
+   "summary": "A pointer to a class template instance, as in `S<int>* p;` or `std::vector<S<int>*> v;`, no longer instantiates the class when only the pointer is needed.",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "c++/templates",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0200",
+    "H0201"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/sema_templates.cpp",
+     "function": "Parser::instantiate_class_new",
+     "what": "Instances of the program named in the type of a declaration are now completed on demand; before only those named in a typedef were."
+    },
+    {
+     "file": "src/front/sema_templates.cpp",
+     "function": "Parser::instantiate_class",
+     "what": "A pointer argument of a library template no longer completes the class it points to, unless another argument names a different class."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-06/e10a.cpp",
+     "command": "$FTLC  e10a.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e10a.cpp:1:49: error: static assertion failed: instantiated"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": ""
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": ""
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": ""
+     }
+    },
+    {
+     "path": "tests/slice-06/e10b.cpp",
+     "command": "$FTLC  e10b.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e10b.cpp:2:49: error: static assertion failed: instantiated"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": ""
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": ""
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": ""
+     }
+    }
+   ],
+   "notes": "Shown with a class whose instantiation fails a static_assert. The flag that covers declarations is set in the declaration and statement parsers, outside this slice."
+  },
+  {
+   "id": "0.5.6-s06-e11",
+   "summary": "Function bodies that are parsed late now start with their own mark for the objects that have to be destroyed.",
+   "kind": "unknown",
+   "effect": "unknown",
+   "area": "c++/classes",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0212"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/sema_templates.cpp",
+     "function": "Parser::parse_lazy_body",
+     "what": "live_floor_ and exc_boundary_ are now set to the current number of live objects before the body is parsed; before the values of the surrounding function were kept."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-06/e11.cpp",
+     "command": "$FTLC  e11.cpp -o p && ./p",
+     "shows_difference": false,
+     "old": {
+      "rc": 0,
+      "stdout": "~in\n7\n~block\n~in\n~try\ncaught 5\n~loop\n~loop\n~in\n0\nabc\n~outer\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "~in\n7\n~block\n~in\n~try\ncaught 5\n~loop\n~loop\n~in\n0\nabc\n~outer\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "~in\n7\n~block\n~in\n~try\ncaught 5\n~loop\n~loop\n~in\n0\nabc\n~outer\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "~in\n7\n~block\n~in\n~try\ncaught 5\n~loop\n~loop\n~in\n0\nabc\n~outer\n"
+     }
+    },
+    {
+     "path": "tests/slice-06/e11b.cpp",
+     "command": "$FTLC  e11b.cpp -o p && ./p",
+     "shows_difference": false,
+     "old": {
+      "rc": 0,
+      "stdout": "101 3\n1 3\n1 2\n0\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "101 3\n1 3\n1 2\n0\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "101 3\n1 3\n1 2\n0\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "101 3\n1 3\n1 2\n0\n"
+     }
+    }
+   ],
+   "notes": "Two programs with bodies first needed inside functions with live objects behave the same with both releases. The use of the new mark is outside this slice."
+  },
+  {
+   "id": "0.5.6-s06-e12",
+   "summary": "In error messages the iterators of std::vector and std::string are now named as such, for example 'std::vector<int>::iterator', where a pointer type was shown before.",
+   "kind": "behaviour",
+   "effect": "diagnostic",
+   "area": "diagnostics",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0223"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/type_display.cpp",
+     "function": "Parser::display_struct_text",
+     "what": "The internal iterator class and the internal member classes of vector and string are printed under their std:: names."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-06/e12",
+     "command": "$FTLC -c a.cpp 2>&1 | grep -o \"'[^']*vec[^']*'\\|'[^']*iter[^']*'\\|'int\\*'\" | sort -u",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "'int*'\n'std::vector<int>'\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "'std::vector<int>'\n'std::vector<int>::iterator'\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": ""
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "'__gnu_cxx::__normal_iterator<int *, vector<int, std::allocator<int>>>'\n'iterator'\n'std::vector<int>'\n"
+     }
+    }
+   ],
+   "notes": "This follows from the change of the iterator types (e01). GCC prints typographic quotes, which the search in the command does not match."
+  },
+  {
+   "id": "0.5.6-s06-e13",
+   "summary": "The trailing-zero count of a 32-bit value that is widened to 64 bits first now compiles to a single 32-bit instruction without the widening.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "optimizer",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0237",
+    "H0238"
+   ],
+   "evidence": [
+    {
+     "file": "src/ir/simplify.cpp",
+     "function": "simplify",
+     "what": "A truncated 64-bit count of a zero-extended 32-bit value is now rewritten as a 32-bit count wherever the zero case is not defined; before this was done only as part of a selection with 32 for zero."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-06/e13",
+     "command": "$FTLC -O2 -S a.cpp -o a.s && grep -vE '^[[:space:]]*(\\.|#|$)' a.s | head -40",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "scan:\n\ttzcntl\t%edi,%eax\n\tretq\nscan2:\n\tmovl\t%edi,%edi\n\ttzcntq\t%rdi,%rax\n\tretq\nscan3:\n\ttzcntl\t%edi,%eax\n\tretq\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "scan:\n\ttzcntl\t%edi,%eax\n\tretq\nscan2:\n\ttzcntl\t%edi,%eax\n\tretq\nscan3:\n\ttzcntl\t%edi,%eax\n\tretq\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "_Z4scanj:\n\txorl\t%eax, %eax\n\tmovl\t$32, %edx\n\trep bsfl\t%edi, %eax\n\ttestl\t%edi, %edi\n\tcmove\t%edx, %eax\n\tret\n_Z5scan2j:\n\txorl\t%eax, %eax\n\trep bsfl\t%edi, %eax\n\tret\n_Z5scan3j:\n\txorl\t%eax, %eax\n\tmovl\t$32, %edx\n\trep bsfl\t%edi, %eax\n\ttestl\t%edi, %edi\n\tcmove\t%edx, %eax\n\tret\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "_Z4scanj:                               # @_Z4scanj\n\tmovl\t$32, %eax\n\trep\t\tbsfl\t%edi, %eax\n\tretq\n_Z5scan2j:                              # @_Z5scan2j\n\trep\t\tbsfl\t%edi, %eax\n\tretq\n_Z5scan3j:                              # @_Z5scan3j\n\tmovl\t$32, %eax\n\trep\t\tbsfl\t%edi, %eax\n\tretq\n"
+     },
+     "note": "The difference is in the generated assembly only: scan2 no longer has the movl before the count."
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "0.5.6-s06-e14",
+   "summary": "With optimization, a small function is now also inlined at a rarely executed call when a constant argument decides its first branch and little code remains.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "optimizer",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0230",
+    "H0231",
+    "H0232"
+   ],
+   "evidence": [
+    {
+     "file": "src/ir/inline.cpp",
+     "function": "decided_entry_arg, inline_calls",
+     "what": "A call in a cold place is now inlined if the first branch of the called function compares an argument that is constant at this call, and at most 50 instructions without a loop remain; before such calls were kept."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-06/e14",
+     "command": "$FTLC -O2 -S a.c -o a.s && grep -cE 'call.*emit|jmp.*emit' a.s",
+     "shows_difference": false,
+     "old": {
+      "rc": 0,
+      "stdout": "6\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "6\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "3\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "3\n"
+     },
+     "note": "Counts the remaining calls in the assembly."
+    }
+   ],
+   "notes": "Three forms of a test program showed no difference in the number of remaining calls."
+  },
+  {
+   "id": "0.5.6-s06-e15",
+   "summary": "Compile time is lower for functions with many comparisons with short string literals, many local variables, many stores or long chains of loads.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "optimizer",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0226",
+    "H0227",
+    "H0228",
+    "H0229",
+    "H0234",
+    "H0235",
+    "H0236"
+   ],
+   "evidence": [
+    {
+     "file": "src/ir/builtins.cpp",
+     "function": "lower_builtin_calls",
+     "what": "Comparisons with literals are now expanded from the last to the first, so that the rest of a block is not moved again for each one."
+    },
+    {
+     "file": "src/ir/constants.cpp",
+     "function": "may_fold_to_address",
+     "what": "The walk along a chain of additions and loads now stops after 64 steps; before it had no limit."
+    },
+    {
+     "file": "src/ir/dse.cpp",
+     "function": "eliminate_dead_stores",
+     "what": "A store to an address value that is stored to only once, and is not a local object, is no longer tracked."
+    },
+    {
+     "file": "src/ir/mem2reg.cpp",
+     "function": "promote_allocas_impl",
+     "what": "No phi instructions are placed for a variable that is never read before it is written in the same block."
+    }
+   ],
+   "tests": [],
+   "notes": "The effect on compile time is inferred from the code and was not measured."
+  },
+  {
+   "id": "0.5.6-s06-e16",
+   "summary": "The choice between the inner buffer and the heap buffer of a std::string is now marked in the front end as a selection without a branch.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "optimizer",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0233"
+   ],
+   "evidence": [
+    {
+     "file": "src/ir/lower.cpp",
+     "function": "Lowerer::conditional_value",
+     "what": "A conditional expression with the mark eager_select becomes a select instruction directly; before it went through branches and a temporary. scalar_temporaries_only moved to another file."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-06/e16",
+     "command": "$FTLC -O2 -S a.cpp -o a.s && grep -vE '^[[:space:]]*(\\.|#|$)' a.s | head -40",
+     "shows_difference": false,
+     "old": {
+      "rc": 0,
+      "stdout": "at:\n\tmovq\t(%rdi),%r8\n\tcmpb\t$0x0,0x17(%rdi)\n\tcmovlq\t%r8,%rdi\n\tmovsbl\t(%rdi,%rsi,1),%eax\n\tretq\nd:\n\tmovq\t(%rdi),%rsi\n\tcmpb\t$0x0,0x17(%rdi)\n\tcmovlq\t%rsi,%rdi\n\tmovq\t%rdi,%rax\n\tretq\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "at:\n\tmovq\t(%rdi),%r8\n\tcmpb\t$0x0,0x17(%rdi)\n\tcmovlq\t%r8,%rdi\n\tmovsbl\t(%rdi,%rsi,1),%eax\n\tretq\nd:\n\tmovq\t(%rdi),%rsi\n\tcmpb\t$0x0,0x17(%rdi)\n\tcmovlq\t%rsi,%rdi\n\tmovq\t%rdi,%rax\n\tretq\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "_Z2atRKNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEEm:\n\tmovq\t(%rdi), %rax\n\tmovzbl\t(%rax,%rsi), %eax\n\tret\n_Z1dRKNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEE:\n\tmovq\t(%rdi), %rax\n\tret\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "_Z2atRKNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEEm: # @_Z2atRKNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEEm\n\tmovq\t(%rdi), %rax\n\tmovzbl\t(%rax,%rsi), %eax\n\tretq\n_Z1dRKNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEE: # @_Z1dRKNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEE\n\tmovq\t(%rdi), %rax\n\tretq\n"
+     },
+     "note": "The generated assembly is the same with both releases."
+    }
+   ],
+   "notes": "The mark is set outside this slice. With -O2 later passes already produced the same code for this test."
+  },
+  {
+   "id": "0.5.6-s06-e17",
+   "summary": "Instances of library class templates that were named before the template's definition are now completed when they are needed instead of at the definition.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "c++/templates",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0198",
+    "H0199",
+    "H0203",
+    "H0204"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/sema_templates.cpp",
+     "function": "Parser::define_forward_template",
+     "what": "Pending instances of a library template are now always recorded as lazy and counted in quiet_lazy_, so that they do not switch on argument-dependent lookup by themselves; before most were instantiated at once."
+    }
+   ],
+   "tests": [],
+   "notes": "The effect on compile time is inferred from the code and was not measured. The users of the counter are outside this slice."
+  },
+  {
+   "id": "0.5.6-s06-e18",
+   "summary": "Internal changes without a visible effect: shared tests for the built-in string and vector types, and library section markers.",
+   "kind": "internal",
+   "effect": "none-visible",
+   "area": "other",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0205",
+    "H0211",
+    "H0213",
+    "H0214",
+    "H0215",
+    "H0216",
+    "H0218",
+    "H0219",
+    "H0220",
+    "H0222",
+    "H0224",
+    "H0225",
+    "H0247"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/sema_templates.cpp",
+     "function": "trivially_destructible, nothrow_special, match_partial and others",
+     "what": "Pairs of tests for string and vector types are now written as is_owning() or is_class()."
+    },
+    {
+     "file": "src/rt/prelude/algorithm.hpp",
+     "function": "section markers",
+     "what": "The iter_move helpers moved into the section that is always available."
+    }
+   ],
+   "tests": [],
+   "notes": ""
+  }
+ ],
+ "not_explained": []
+}

@@ -1,0 +1,1348 @@
+{
+ "release": "0.5.6",
+ "previous": "0.5.5",
+ "slice": "slice-07",
+ "reader": "Claude Opus 5.6",
+ "entries": [
+  {
+   "id": "0.5.6-s07-e01",
+   "summary": "The iterators of std::string and std::vector are now class types instead of plain pointers: they can be overloaded against pointers, std::is_pointer is false for them, and code that uses such an iterator where a pointer is wanted is now rejected.",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0282",
+    "H0283",
+    "H0284",
+    "H0285",
+    "H0286",
+    "H0298",
+    "H0300",
+    "H0301",
+    "H0325",
+    "H0326",
+    "H0331",
+    "H0332"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/exceptions.hpp",
+     "function": "__ftl_str_members",
+     "what": "The string members now take and return __ftl_string_iter<C> (an alias of the class __ftl_contig_iter<C>); iterators used to be char* and const char*."
+    },
+    {
+     "file": "src/rt/prelude/array_optional.hpp",
+     "function": "__ftl_vec_extend, __ftl_range_assign, __ftl_vec_assign",
+     "what": "The fast paths ask __ftl_direct_v<It> (a pointer or the new iterator class) where they asked is_pointer_v<It>."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-07/e01.cpp",
+     "command": "$FTLC  e01.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "first_error": "e01.cpp:6:5: error: redefinition of 'which'",
+      "stdout": ""
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "0 2 1\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "0 2 1\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "0 2 1\n"
+     }
+    },
+    {
+     "path": "tests/slice-07/e01b.cpp",
+     "command": "$FTLC  e01b.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": ""
+     },
+     "new": {
+      "rc": 1,
+      "first_error": "e01b.cpp:5:14: error: cannot convert 'std::string::iterator' to 'char*'",
+      "stdout": ""
+     },
+     "gcc": {
+      "rc": 1,
+      "first_error": "e01b.cpp:5:20: error: cannot convert ‘std::__cxx11::basic_string<char>::iterator’ to ‘char*’ in initialization",
+      "stdout": ""
+     },
+     "clang": {
+      "rc": 1,
+      "first_error": "e01b.cpp:5:9: error: no viable conversion from 'iterator' (aka '__gnu_cxx::__normal_iterator<char *, basic_string<char, std::char_traits<char>, std::allocator<char>>>') to 'char *'",
+      "stdout": ""
+     },
+     "note": "Accepted by 0.5.5, rejected by 0.5.6."
+    },
+    {
+     "path": "tests/slice-07/e01c.cpp",
+     "command": "$FTLC  e01c.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "00\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "11\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "11\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "11\n"
+     }
+    }
+   ],
+   "notes": "The class itself, the vector members and the compiler side seem to be in other slices; the hunks here adapt the library code to it. GCC and Clang use the same C++ library here (libstdc++), so they are one reference."
+  },
+  {
+   "id": "0.5.6-s07-e02",
+   "summary": "std::sort and std::reverse through const string or vector iterators are now rejected with a message (\"sorting requires writable elements\", \"reversing requires writable elements\"); 0.5.5 compiled them and the program changed the const elements.",
+   "kind": "stricter",
+   "effect": "compile-rejects",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0287",
+    "H0301"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/array_optional.hpp",
+     "function": "__ftl_staged",
+     "what": "A new overload for the contiguous iterator class, and the general one, assert that the elements can be assigned."
+    },
+    {
+     "file": "src/rt/prelude/exceptions.hpp",
+     "function": "__ftl_reverse_any",
+     "what": "A new overload for the contiguous iterator class asserts that the elements can be assigned."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-07/e19.cpp",
+     "command": "$FTLC  e19.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 255,
+      "stdout": ""
+     },
+     "new": {
+      "rc": 1,
+      "first_error": "e19.cpp:6:3: error: static assertion failed: sorting requires writable elements",
+      "stdout": ""
+     },
+     "gcc": {
+      "rc": 1,
+      "first_error": "/usr/include/c++/16/bits/stl_algo.h:1785:24: error: assignment of read-only location ‘__first.__gnu_cxx::__normal_iterator<const int*, std::vector<int> >::operator*()’",
+      "stdout": ""
+     },
+     "clang": {
+      "rc": 1,
+      "first_error": "/usr/bin/../lib/gcc/x86_64-redhat-linux/16/../../../../include/c++/16/bits/stl_heap.h:240:29: error: cannot assign to return value because function 'operator*' returns a const value",
+      "stdout": ""
+     }
+    },
+    {
+     "path": "tests/slice-07/e19b.cpp",
+     "command": "$FTLC  e19b.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "stdout": ""
+     },
+     "new": {
+      "rc": 1,
+      "first_error": "e19b.cpp:7:3: error: static assertion failed: reversing requires writable elements",
+      "stdout": ""
+     },
+     "gcc": {
+      "rc": 1,
+      "first_error": "/usr/include/c++/16/bits/stl_algobase.h:184:11: error: no matching function for call to ‘swap(const char&, const char&)’",
+      "stdout": ""
+     },
+     "clang": {
+      "rc": 1,
+      "first_error": "/usr/bin/../lib/gcc/x86_64-redhat-linux/16/../../../../include/c++/16/bits/stl_algobase.h:184:7: error: no matching function for call to 'swap'",
+      "stdout": ""
+     },
+     "note": "The exit code is 1 with both releases, but with 0.5.5 it is that of the built program (the first character is no longer a); 0.5.6 stops with an error."
+    }
+   ],
+   "notes": "With 0.5.5 the programs ran and showed a changed first element. GCC and Clang use the same C++ library here (libstdc++), so they are one reference."
+  },
+  {
+   "id": "0.5.6-s07-e03",
+   "summary": "A requires-expression or constraint that calls a std::string member with an unsuitable argument, such as s.compare(1), s.find(int*) or s.resize(const char*), is now false; it was true.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0288",
+    "H0293",
+    "H0299",
+    "H0300"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/exceptions.hpp",
+     "function": "__ftl_str_members",
+     "what": "append, assign, insert, replace, compare, find and its relatives, starts_with, substr, resize, reserve and others are now declared as member functions with their parameter types; before, the compiler built these calls itself from hooks such as lib_str_rfind and lib_str_resize, which are removed here."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-07/e03c.cpp",
+     "command": "$FTLC  e03c.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "111\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "000\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "000\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "000\n"
+     }
+    },
+    {
+     "path": "tests/slice-07/e03b.cpp",
+     "command": "$FTLC  e03b.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "A 011100\nB 000\nC 0110\nD 010\nE 1111\nF 1110\nG 011\nH 0010\nI 101010\nJ fabcdefabcdefbcdcdef\nK cde123456789xyAB 12 1 13\nL qrr 1\nsubstr basic_string::substr: __pos (which is 9) > this->size() (which is 6)\nerase basic_string::erase: __pos (which is 5) > this->size() (which is 1)\ninsert basic_string::replace: __pos (which is 5) > this->size() (which is 1)\ninsert3 basic_string::insert: __pos (which is 5) > "
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "A 011100\nB 000\nC 0110\nD 010\nE 0011\nF 0110\nG 011\nH 0000\nI 101010\nJ fabcdefabcdefbcdcdef\nK cde123456789xyAB 12 1 13\nL qrr 1\nsubstr basic_string::substr: __pos (which is 9) > this->size() (which is 6)\nerase basic_string::erase: __pos (which is 5) > this->size() (which is 1)\ninsert basic_string::replace: __pos (which is 5) > this->size() (which is 1)\ninsert3 basic_string::insert: __pos (which is 5) > "
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "A 011100\nB 000\nC 0110\nD 010\nE 0011\nF 0110\nG 011\nH 0000\nI 101010\nJ fabcdefabcdefbcdcdef\nK cde123456789xyAB 12 1 13\nL qrr 1\nsubstr basic_string::substr: __pos (which is 9) > this->size() (which is 6)\nerase basic_string::erase: __pos (which is 5) > this->size() (which is 1)\ninsert basic_string::replace: __pos (which is 5) > this->size() (which is 1)\ninsert3 basic_string::insert: __pos (which is 5) > "
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "A 011100\nB 000\nC 0110\nD 010\nE 0011\nF 0110\nG 011\nH 0000\nI 101010\nJ fabcdefabcdefbcdcdef\nK cde123456789xyAB 12 1 13\nL qrr 1\nsubstr basic_string::substr: __pos (which is 9) > this->size() (which is 6)\nerase basic_string::erase: __pos (which is 5) > this->size() (which is 1)\ninsert basic_string::replace: __pos (which is 5) > this->size() (which is 1)\ninsert3 basic_string::insert: __pos (which is 5) > "
+     },
+     "note": "Lines E, F and H differ. The recorded output is cut at 400 characters; e03d covers the rest."
+    },
+    {
+     "path": "tests/slice-07/e03d.cpp",
+     "command": "$FTLC  e03d.cpp -o p && ./p",
+     "shows_difference": false,
+     "old": {
+      "rc": 0,
+      "stdout": "compare basic_string::compare: __pos (which is 9\ncompare5 basic_string::compare: __pos (which is 9\nappend basic_string::append: __pos (which is 9)\nappendsv basic_string_view::substr: __pos (which \nassign basic_string::assign: __pos (which is 9)\nresize basic_string::_M_replace_aux\nreserve basic_string::_M_create\nappendn basic_string::_M_replace_aux\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "compare basic_string::compare: __pos (which is 9\ncompare5 basic_string::compare: __pos (which is 9\nappend basic_string::append: __pos (which is 9)\nappendsv basic_string_view::substr: __pos (which \nassign basic_string::assign: __pos (which is 9)\nresize basic_string::_M_replace_aux\nreserve basic_string::_M_create\nappendn basic_string::_M_replace_aux\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "compare basic_string::compare: __pos (which is 9\ncompare5 basic_string::compare: __pos (which is 9\nappend basic_string::append: __pos (which is 9)\nappendsv basic_string::append: __pos (which is 9)\nassign basic_string::assign: __pos (which is 9)\nresize basic_string::_M_replace_aux\nreserve basic_string::_M_create\nappendn basic_string::_M_replace_aux\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "compare basic_string::compare: __pos (which is 9\ncompare5 basic_string::compare: __pos (which is 9\nappend basic_string::append: __pos (which is 9)\nappendsv basic_string::append: __pos (which is 9)\nassign basic_string::assign: __pos (which is 9)\nresize basic_string::_M_replace_aux\nreserve basic_string::_M_create\nappendn basic_string::_M_replace_aux\n"
+     },
+     "note": "The what() texts of the range and length checks are the same in both releases."
+    },
+    {
+     "path": "tests/slice-07/e02.cpp",
+     "command": "$FTLC  e02.cpp -o p && ./p",
+     "shows_difference": false,
+     "old": {
+      "rc": 0,
+      "stdout": "out_of_range\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "out_of_range\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "out_of_range\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "out_of_range\n"
+     },
+     "note": "copy with a start position behind the end threw out_of_range in 0.5.5 too."
+    },
+    {
+     "path": "tests/slice-07/e03.cpp",
+     "command": "$FTLC  e03.cpp -o p && ./p",
+     "shows_difference": false,
+     "old": {
+      "rc": 1,
+      "first_error": "e03.cpp:5:65: error: cannot convert '(lambda)' to 'std::string& (std::string::*)(const char*)'",
+      "stdout": ""
+     },
+     "new": {
+      "rc": 1,
+      "first_error": "e03.cpp:5:65: error: cannot convert '(lambda)' to 'std::string& (std::string::*)(const char*)'",
+      "stdout": ""
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "abcd 4 1\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "abcd 4 1\n"
+     },
+     "note": "Pointers to std::string members are rejected by both releases; GCC and Clang accept them."
+    }
+   ],
+   "notes": "The compiler side of the change (removal of the built-in string calls) seems to be in other slices. In e03d the libstdc++ text for append(string_view, pos, n) names basic_string::append, and both releases name basic_string_view::substr. GCC and Clang use the same C++ library here (libstdc++), so they are one reference."
+  },
+  {
+   "id": "0.5.6-s07-e04",
+   "summary": "std::string::insert_range now returns std::string::iterator; it returned a char*.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0301"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/exceptions.hpp",
+     "function": "__ftl_str_members::insert_range",
+     "what": "Takes and returns the iterator class; replace_with_range takes it too. Both used const char* and char*."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-07/e04.cpp",
+     "command": "$FTLC  e04.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "abcd 0\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "abcd 1\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "abcd 1\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "abcd 1\n"
+     }
+    }
+   ],
+   "notes": "Follows from the iterator types (first entry). In 0.5.5 string::iterator was itself char*, so the two types were already the same there; the test asks for a type that is not a pointer."
+  },
+  {
+   "id": "0.5.6-s07-e05",
+   "summary": "Constructing or extending a std::vector of scalars from a range whose elements do not convert to the element type (int to an enumeration, void* to int*, const int* to int*) is now rejected; it was accepted with a cast.",
+   "kind": "stricter",
+   "effect": "compile-rejects",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0282",
+    "H0295"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/array_optional.hpp",
+     "function": "__ftl_vec_extend",
+     "what": "Two static_asserts now require is_constructible_v<T, decltype(*f)>, with a message of its own for a dropped qualifier; before, the static_cast alone decided."
+    },
+    {
+     "file": "src/rt/prelude/exceptions.hpp",
+     "function": "__ftl_insert_k",
+     "what": "The same two static_asserts for insert."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-07/e05.cpp",
+     "command": "$FTLC  e05.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "1\n"
+     },
+     "new": {
+      "rc": 1,
+      "first_error": "e05.cpp:7:18: error: static assertion failed: invalid conversion of the range's element to the vector's element type (no direct-initialization of the element from it)",
+      "stdout": ""
+     },
+     "gcc": {
+      "rc": 1,
+      "first_error": "/usr/include/c++/16/bits/stl_construct.h:129:28: error: no matching function for call to ‘construct_at(E*&, int&)’",
+      "stdout": ""
+     },
+     "clang": {
+      "rc": 1,
+      "first_error": "/usr/bin/../lib/gcc/x86_64-redhat-linux/16/../../../../include/c++/16/bits/stl_construct.h:129:4: error: no matching function for call to 'construct_at'",
+      "stdout": ""
+     }
+    },
+    {
+     "path": "tests/slice-07/e05b.cpp",
+     "command": "$FTLC  e05b.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "5\n"
+     },
+     "new": {
+      "rc": 1,
+      "first_error": "e05b.cpp:8:5: error: static assertion failed: invalid conversion of the range's element to the vector's element type (no direct-initialization of the element from it)",
+      "stdout": ""
+     },
+     "gcc": {
+      "rc": 1,
+      "first_error": "/usr/include/c++/16/bits/stl_construct.h:129:28: error: no matching function for call to ‘construct_at(int**&, void*&)’",
+      "stdout": ""
+     },
+     "clang": {
+      "rc": 1,
+      "first_error": "/usr/bin/../lib/gcc/x86_64-redhat-linux/16/../../../../include/c++/16/bits/stl_algobase.h:405:11: error: assigning to 'int *' from incompatible type 'void *'",
+      "stdout": ""
+     }
+    },
+    {
+     "path": "tests/slice-07/e05c.cpp",
+     "command": "$FTLC  e05c.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": ""
+     },
+     "new": {
+      "rc": 1,
+      "first_error": "e05c.cpp:6:21: error: static assertion failed: invalid conversion of the range's element to the vector's pointer element type (it drops a qualifier)",
+      "stdout": ""
+     },
+     "gcc": {
+      "rc": 1,
+      "first_error": "/usr/include/c++/16/bits/stl_construct.h:129:28: error: no matching function for call to ‘construct_at(int**&, const int*&)’",
+      "stdout": ""
+     },
+     "clang": {
+      "rc": 1,
+      "first_error": "/usr/bin/../lib/gcc/x86_64-redhat-linux/16/../../../../include/c++/16/bits/stl_construct.h:129:4: error: no matching function for call to 'construct_at'",
+      "stdout": ""
+     },
+     "note": "The message for a dropped qualifier."
+    }
+   ],
+   "notes": "GCC and Clang use the same C++ library here (libstdc++), so they are one reference."
+  },
+  {
+   "id": "0.5.6-s07-e06",
+   "summary": "A std::string constructed or assigned from a range of a one-byte class type that converts to char now uses that conversion; the bytes of the objects were copied before.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0283"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/array_optional.hpp",
+     "function": "__ftl_range_assign",
+     "what": "The copy of raw bytes is now limited to one-byte integer and enumeration types that convert to char; it applied to every one-byte type except bool."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-07/e06.cpp",
+     "command": "$FTLC  e06.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "abc abc\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "ABC ABC\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "ABC ABC\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "ABC ABC\n"
+     }
+    }
+   ],
+   "notes": "GCC and Clang use the same C++ library here (libstdc++), so they are one reference."
+  },
+  {
+   "id": "0.5.6-s07-e07",
+   "summary": "Constructing a std::string from a range of std::byte is now rejected, because std::byte does not convert to char; it was accepted.",
+   "kind": "stricter",
+   "effect": "compile-rejects",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0283"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/array_optional.hpp",
+     "function": "__ftl_range_assign",
+     "what": "The byte copy now also requires is_convertible_v<E, char>, so such a range reaches push_back, which has no overload for std::byte."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-07/e06b.cpp",
+     "command": "$FTLC  e06b.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "AB\n"
+     },
+     "new": {
+      "rc": 1,
+      "first_error": "e06b.cpp:7:15: error: no matching member function for call to 'push_back(std::byte)'",
+      "stdout": ""
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "AB\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "AB\n"
+     }
+    }
+   ],
+   "notes": "GCC and Clang, both with libstdc++, accept the test, as 0.5.5 did."
+  },
+  {
+   "id": "0.5.6-s07-e08",
+   "summary": "Standard library functions no longer pick up a user's function of the same name (sort, stable_sort, iter_swap, find_if, rotate, addressof and others) from the namespace of the element type; before, such a program was rejected as ambiguous or the user's function was called.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0288",
+    "H0292",
+    "H0296",
+    "H0297",
+    "H0302",
+    "H0306",
+    "H0308",
+    "H0309",
+    "H0312",
+    "H0313",
+    "H0314",
+    "H0315",
+    "H0316",
+    "H0318",
+    "H0319",
+    "H0320",
+    "H0321",
+    "H0322",
+    "H0323",
+    "H0327",
+    "H0328",
+    "H0329",
+    "H0330",
+    "H0332",
+    "H0333",
+    "H0334",
+    "H0335",
+    "H0337",
+    "H0338"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/ranges.hpp",
+     "function": "__ranges_sort, __ranges_stable_sort, __ranges_nth_element, __ranges_rotate, __ranges_partition and others",
+     "what": "The calls are now written std::sort(...), std::rotate(...) and so on; they were unqualified. partial_sort now swaps with __ftl_iswap instead of an unqualified iter_swap."
+    },
+    {
+     "file": "src/rt/prelude/exceptions.hpp",
+     "function": "partition",
+     "what": "Calls std::iter_swap; it called iter_swap."
+    },
+    {
+     "file": "src/rt/prelude/mdspan_flat.hpp",
+     "function": "parallel algorithms, __ftl_flat_sort",
+     "what": "The same for the overloads with an execution policy and for the sort of the flat containers."
+    },
+    {
+     "file": "src/rt/prelude/coroutine.hpp",
+     "function": "__ftl_co_first",
+     "what": "Calls std::addressof; it called addressof."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-07/e08d.cpp",
+     "command": "$FTLC  e08d.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "3 4 2\n1 2\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "1 2 0\n1 0\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "1 2 0\n1 0\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "1 2 0\n1 0\n"
+     },
+     "note": "0.5.5 called the user's iter_swap, so partial_sort and partition left the elements in the wrong order."
+    },
+    {
+     "path": "tests/slice-07/e08b.cpp",
+     "command": "$FTLC  e08b.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "first_error": "e08b.cpp:15:20: error: call to 'rotate' is ambiguous",
+      "stdout": ""
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "3 1 2 231 0\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "3 1 2 231 0\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "3 1 2 231 0\n"
+     }
+    },
+    {
+     "path": "tests/slice-07/e08c.cpp",
+     "command": "$FTLC  e08c.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "first_error": "e08c.cpp:31:28: error: call to 'stable_sort' is ambiguous",
+      "stdout": ""
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "3 1 0\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "3 1 0\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "3 1 0\n"
+     }
+    },
+    {
+     "path": "tests/slice-07/e20.cpp",
+     "command": "$FTLC  e20.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "first_error": "e20.cpp:15:29: error: call to 'find_if' is ambiguous",
+      "stdout": ""
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "6 2 2 0\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "6 2 2 0\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "6 2 2 0\n"
+     }
+    },
+    {
+     "path": "tests/slice-07/e08.cpp",
+     "command": "$FTLC  e08.cpp -o p && ./p",
+     "shows_difference": false,
+     "old": {
+      "rc": 0,
+      "stdout": "4 1 0\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "4 1 0\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "4 1 0\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "4 1 0\n"
+     },
+     "note": "The calls of move are also qualified now, but a user function named move was not called by 0.5.5 either."
+    },
+    {
+     "path": "tests/slice-07/e18.cpp",
+     "command": "$FTLC  e18.cpp -o p && ./p",
+     "shows_difference": false,
+     "old": {
+      "rc": 0,
+      "stdout": "1 2 3\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "1 2 3\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "1 2 3\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "1 2 3\n"
+     },
+     "note": "ranges::partial_sort over iterators with a proxy reference works in both releases."
+    }
+   ],
+   "notes": "The tests cover ranges::sort, stable_sort, nth_element, rotate, min_element, max_element, partial_sort, std::partition, shuffle, flat_set, a coroutine, and for_each, count_if and find_if with an execution policy; the other places are read only."
+  },
+  {
+   "id": "0.5.6-s07-e09",
+   "summary": "When the copy, move or construction of the new element throws while vector::insert or emplace grows the storage, the new storage is now freed; it was leaked.",
+   "kind": "fix",
+   "effect": "memory",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0294"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/exceptions.hpp",
+     "function": "__ftl_vec_insert_obs",
+     "what": "The construction of the element in the new storage is inside try/catch, which frees the storage and rethrows; there was no handler before."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-07/e09.cpp",
+     "command": "$FTLC  e09.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 134,
+      "stdout": ""
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "size 4, 1000 rounds done\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "size 4, 1000 rounds done\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "size 4, 1000 rounds done\n"
+     }
+    }
+   ],
+   "notes": "Shown for insert of a copy with an element type of 1 MB and a limit on the address space."
+  },
+  {
+   "id": "0.5.6-s07-e10",
+   "summary": "std::vector::emplace in the middle of a full vector now constructs the new element directly in the new storage; before, it constructed a temporary and moved it.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0293",
+    "H0294"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/exceptions.hpp",
+     "function": "__ftl_vec_insert_obs",
+     "what": "Takes an optional callable that constructs the element in place in the new storage."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-07/e10.cpp",
+     "command": "$FTLC  e10.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "9 moved 1\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "9 moved 0\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "9 moved 0\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "9 moved 0\n"
+     }
+    }
+   ],
+   "notes": "This applies to element types that the library does not treat as trivially relocatable. The caller (vector::emplace in type_traits.hpp) is outside this slice."
+  },
+  {
+   "id": "0.5.6-s07-e11",
+   "summary": "std::vector::insert of a range of input iterators now moves the elements it has collected into the vector when their move operations do not throw; it copied them.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0299"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/exceptions.hpp",
+     "function": "__ftl_insert_range",
+     "what": "The collected elements are passed on as move sources unless a move could throw and a copy is possible; before, every copyable type was copied."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-07/e11.cpp",
+     "command": "$FTLC  e11.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "5 3 copies 4\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "5 3 copies 0\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "5 3 copies 0\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "5 3 copies 0\n"
+     }
+    }
+   ],
+   "notes": "GCC and Clang use the same C++ library here (libstdc++), so they are one reference."
+  },
+  {
+   "id": "0.5.6-s07-e12",
+   "summary": "std::vector::insert of a range of input iterators now accepts an element type whose constructor from the range's element is explicit.",
+   "kind": "looser",
+   "effect": "compile-accepts",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0299"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/exceptions.hpp",
+     "function": "__ftl_insert_range",
+     "what": "Collects the elements with emplace_back(*f); it used push_back(*f)."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-07/e11b.cpp",
+     "command": "$FTLC  e11b.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "first_error": "e11b.cpp:13:5: error: no matching function for call to 'push_back' (the element's constructor is explicit)",
+      "stdout": ""
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "3 6\n"
+     },
+     "gcc": {
+      "rc": 1,
+      "first_error": "/usr/include/c++/16/bits/vector.tcc:939:21: error: no matching function for call to ‘std::vector<T>::insert(std::vector<T>::iterator, const int&)’",
+      "stdout": ""
+     },
+     "clang": {
+      "rc": 1,
+      "first_error": "/usr/bin/../lib/gcc/x86_64-redhat-linux/16/../../../../include/c++/16/bits/vector.tcc:939:8: error: no matching member function for call to 'insert'",
+      "stdout": ""
+     }
+    }
+   ],
+   "notes": "GCC and Clang, both with libstdc++, reject the test."
+  },
+  {
+   "id": "0.5.6-s07-e13",
+   "summary": "The template arguments of std::basic_format_args can now be deduced from the result of std::make_format_args.",
+   "kind": "new",
+   "effect": "compile-accepts",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0305"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/format.hpp",
+     "function": "basic_format_args",
+     "what": "A deduction guide from __ftl_fmt_store<N> is added."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-07/e12.cpp",
+     "command": "$FTLC  e12.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "first_error": "e12.cpp:8:37: error: no type named 'char_type' in '__ftl_fmt_store<1>'",
+      "stdout": ""
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "<4>\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "<4>\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "<4>\n"
+     }
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "0.5.6-s07-e14",
+   "summary": "std::stringstream, std::istringstream and std::ostringstream now have the member type allocator_type.",
+   "kind": "new",
+   "effect": "missing-name",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0307"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/iostream.hpp",
+     "function": "__FTL_SSTREAM",
+     "what": "The macro that defines the char string streams now declares allocator_type."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-07/e13.cpp",
+     "command": "$FTLC  e13.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "first_error": "e13.cpp:7:47: error: no type named 'allocator_type' in 'std::basic_stringstream<char>'",
+      "stdout": ""
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "1\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "1\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "1\n"
+     }
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "0.5.6-s07-e15",
+   "summary": "The std::from_range constructors of the set and map containers now take part in overload resolution only if the argument is an input range whose elements convert to the value type, so std::is_constructible is false for other arguments.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0310",
+    "H0311",
+    "H0324"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/map_set.hpp",
+     "function": "constructors of the ordered containers",
+     "what": "The from_range_t constructors have the constraint __ftl_compat_range<R, value_type>; they were unconstrained."
+    },
+    {
+     "file": "src/rt/prelude/ranges.hpp",
+     "function": "__ftl_compat_range",
+     "what": "The new concept: an input range whose reference converts to T."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-07/e14.cpp",
+     "command": "$FTLC  e14.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "11111\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "00001\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "00001\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "00001\n"
+     }
+    }
+   ],
+   "notes": "Tested with set, map and pmr::set. GCC and Clang use the same C++ library here (libstdc++), so they are one reference."
+  },
+  {
+   "id": "0.5.6-s07-e16",
+   "summary": "std::mdspan can now be deduced from a one-dimensional array (with a static extent) and from a pointer alone (rank 0).",
+   "kind": "new",
+   "effect": "compile-accepts",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0317"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/mdspan_flat.hpp",
+     "function": "mdspan",
+     "what": "Two deduction guides are added, for an array of rank 1 and for a pointer."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-07/e15.cpp",
+     "command": "$FTLC  e15.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "first_error": "e15.cpp:8:15: error: cannot deduce template arguments for 'mdspan'",
+      "stdout": ""
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "1 5 0\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "1 5 0\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "1 5 0\n"
+     }
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "0.5.6-s07-e17",
+   "summary": "std::smatch and std::cmatch, and std::sregex_iterator and std::cregex_iterator, are now different types; the s-forms hold std::string::const_iterator, and searching a const char* into a std::smatch is now rejected.",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0339",
+    "H0340",
+    "H0341",
+    "H0342"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/regex.hpp",
+     "function": "__ftl_rx_run, __FTL_RX_ENTRY",
+     "what": "The match functions are written for the iterator type of match_results; the const char* overloads take a cmatch, where they took an smatch."
+    },
+    {
+     "file": "src/rt/prelude/regex.hpp",
+     "function": "__ftl_rx_cursor",
+     "what": "A class template replaces the class sregex_iterator, of which cregex_iterator was an alias."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-07/e16.cpp",
+     "command": "$FTLC  e16.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "first_error": "e16.cpp:7:5: error: redefinition of 'kind'",
+      "stdout": ""
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "1 2 ab 0 1\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "1 2 ab 0 1\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "1 2 ab 0 1\n"
+     }
+    },
+    {
+     "path": "tests/slice-07/e16b.cpp",
+     "command": "$FTLC  e16b.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": ""
+     },
+     "new": {
+      "rc": 1,
+      "first_error": "e16b.cpp:6:10: error: call to deleted function 'regex_search<void>(const std::string&&, match_results<__ftl_contig_iter<K:char>,allocator<sub_match<__ftl_contig_iter<K:char>>>>&, const basic_regex<cha",
+      "stdout": ""
+     },
+     "gcc": {
+      "rc": 1,
+      "first_error": "e16b.cpp:6:27: error: no matching function for call to ‘regex_search(const char [4], std::__cxx11::smatch&, std::__cxx11::regex&)’",
+      "stdout": ""
+     },
+     "clang": {
+      "rc": 1,
+      "first_error": "e16b.cpp:6:10: error: no matching function for call to 'regex_search'",
+      "stdout": ""
+     },
+     "note": "Accepted by 0.5.5, rejected by 0.5.6."
+    }
+   ],
+   "notes": "In 0.5.5 both were match_results<const char*>, because string::const_iterator was const char*. GCC and Clang use the same C++ library here (libstdc++), so they are one reference."
+  },
+  {
+   "id": "0.5.6-s07-e18",
+   "summary": "std::basic_regex now has the member type locale_type.",
+   "kind": "new",
+   "effect": "missing-name",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0336"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/regex.hpp",
+     "function": "basic_regex",
+     "what": "Declares locale_type as the locale_type of its traits."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-07/e17.cpp",
+     "command": "$FTLC  e17.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "first_error": "e17.cpp:6:66: error: no type named 'locale_type' in 'std::basic_regex<char, std::regex_traits<char>>'",
+      "stdout": ""
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "1\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "1\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "1\n"
+     }
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "0.5.6-s07-e19",
+   "summary": "Internal: chrono parsing marks a missing year with -32768 instead of -1, and the wide-string functions of filesystem::path have a deduced return type.",
+   "kind": "internal",
+   "effect": "none-visible",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0289",
+    "H0290",
+    "H0291",
+    "H0303",
+    "H0304"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/chrono.hpp",
+     "function": "__ftl_chrono_t, __ftl_parsed_days, __ftl_parse_store",
+     "what": "The value that stands for \"no year was read\" is now one that std::chrono::year does not hold as a valid year."
+    },
+    {
+     "file": "src/rt/prelude/filesystem.hpp",
+     "function": "path::wstring, u16string, u32string, generic_wstring, generic_u16string, generic_u32string",
+     "what": "Declared with auto; the returned types are the same."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-07/e07.cpp",
+     "command": "$FTLC  e07.cpp -o p && ./p",
+     "shows_difference": false,
+     "old": {
+      "rc": 0,
+      "stdout": "0 0 0 0 0 0\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "0 0 0 0 0 0\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "0 0 0 0 0 0\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "0 0 0 0 0 0\n"
+     },
+     "note": "Neither release, nor libstdc++, reads a negative year."
+    },
+    {
+     "path": "tests/slice-07/e07b.cpp",
+     "command": "$FTLC  e07b.cpp -o p && ./p",
+     "shows_difference": false,
+     "old": {
+      "rc": 0,
+      "stdout": "format_error\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "format_error\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "format_error\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "format_error\n"
+     },
+     "note": "%Y for a month throws format_error in both releases."
+    }
+   ],
+   "notes": "The parser reads only unsigned digits for %Y, so no input was found for which the year -1 matters; the tests show no difference."
+  }
+ ],
+ "not_explained": []
+}

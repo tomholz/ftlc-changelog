@@ -1,0 +1,1 @@
+$FTLC -O2 -S a.cpp -o a.s && grep -vE '^[[:space:]]*(\.|#|$)' a.s | head -40

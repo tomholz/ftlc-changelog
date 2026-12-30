@@ -1,0 +1,2225 @@
+{
+ "reference": "clang++ -std=c++23 -stdlib=libc++",
+ "tests": [
+  {
+   "entry": "0.5.6-s01-e01",
+   "test": "tests/slice-01/e01-a.cpp",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "3 2\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": true
+  },
+  {
+   "entry": "0.5.6-s01-e01",
+   "test": "tests/slice-01/e01-b.cpp",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "3 1\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": true
+  },
+  {
+   "entry": "0.5.6-s01-e01",
+   "test": "tests/slice-01/e01-c.cpp",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "3 3 3 3\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": true
+  },
+  {
+   "entry": "0.5.6-s01-e05",
+   "test": "tests/slice-01/e05-a.cpp",
+   "libcxx": {
+    "rc": 1,
+    "stdout": "",
+    "first_error": "e05-a.cpp:2:20: error: no member named 'y' in 'A'"
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.5.6-s01-e05",
+   "test": "tests/slice-01/e05-b.cpp",
+   "libcxx": {
+    "rc": 1,
+    "stdout": "",
+    "first_error": "e05-b.cpp:2:15: error: no matching function for call to 'only_int'"
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.5.6-s01-e05",
+   "test": "tests/slice-01/e05-c.cpp",
+   "libcxx": {
+    "rc": 1,
+    "stdout": "",
+    "first_error": "e05-c.cpp:6:15: error: use of undeclared identifier 'undeclared_thing'"
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": true
+  },
+  {
+   "entry": "0.5.6-s01-e06",
+   "test": "tests/slice-01/e06-a.cpp",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "20\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.5.6-s01-e06",
+   "test": "tests/slice-01/e06-b.cpp",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "1\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.5.6-s01-e07",
+   "test": "tests/slice-01/e07-a.cpp",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "42\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.5.6-s01-e07",
+   "test": "tests/slice-01/e07-b.cpp",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "42\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": false,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.5.6-s01-e08",
+   "test": "tests/slice-01/e08.cpp",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "1\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.5.6-s01-e09",
+   "test": "tests/slice-01/e09-a.cpp",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "3\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.5.6-s01-e09",
+   "test": "tests/slice-01/e09-b.cpp",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "1\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.5.6-s01-e09",
+   "test": "tests/slice-01/e09-c.cpp",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "1\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": false,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.5.6-s01-e10",
+   "test": "tests/slice-01/e10-a.cpp",
+   "libcxx": {
+    "rc": 1,
+    "stdout": "",
+    "first_error": "e10-a.cpp:2:21: error: use of undeclared identifier 'npos'"
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.5.6-s01-e10",
+   "test": "tests/slice-01/e10-b.cpp",
+   "libcxx": {
+    "rc": 1,
+    "stdout": "",
+    "first_error": "e10-b.cpp:3:34: error: use of undeclared identifier 'nowhere'"
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.5.6-s01-e10",
+   "test": "tests/slice-01/e10-c.cpp",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "1 1 1 8\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": true
+  },
+  {
+   "entry": "0.5.6-s01-e11",
+   "test": "tests/slice-01/e11-a.cpp",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "0 0 1\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.5.6-s01-e11",
+   "test": "tests/slice-01/e11-b.cpp",
+   "libcxx": {
+    "rc": 1,
+    "stdout": "",
+    "first_error": "e11-b.cpp:2:41: error: no viable conversion from 'iterator' (aka '__wrap_iter<int *>') to 'int'"
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": true
+  },
+  {
+   "entry": "0.5.6-s01-e12",
+   "test": "tests/slice-01/e12-a.cpp",
+   "libcxx": {
+    "rc": 1,
+    "stdout": "",
+    "first_error": "e12-a.cpp:3:48: error: reference to non-static member function must be called; did you mean to call it with no arguments?"
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.5.6-s01-e12",
+   "test": "tests/slice-01/e12-b.cpp",
+   "libcxx": {
+    "rc": 1,
+    "stdout": "",
+    "first_error": "e12-b.cpp:2:51: error: reference to non-static member function must be called; did you mean to call it with no arguments?"
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.5.6-s01-e13",
+   "test": "tests/slice-01/e13-a.cpp",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "1 1 1\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.5.6-s01-e13",
+   "test": "tests/slice-01/e13-b.cpp",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "7\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": true
+  },
+  {
+   "entry": "0.5.6-s01-e13",
+   "test": "tests/slice-01/e13-c.cpp",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "5\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": true
+  },
+  {
+   "entry": "0.5.6-s01-e14",
+   "test": "tests/slice-01/e14.cpp",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "1 4\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.5.6-s01-e15",
+   "test": "tests/slice-01/e15-a.cpp",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "5 xy\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.5.6-s01-e15",
+   "test": "tests/slice-01/e15-b.cpp",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "xy\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.5.6-s01-e16",
+   "test": "tests/slice-01/e16.cpp",
+   "libcxx": {
+    "rc": 1,
+    "stdout": "",
+    "first_error": "e16.cpp:2:32: error: cannot initialize a variable of type 'E' with an lvalue of type '__int128'"
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.5.6-s01-e17",
+   "test": "tests/slice-01/e17-a.cpp",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "<E><F>\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.5.6-s01-e17",
+   "test": "tests/slice-01/e17-b.cpp",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "<65>b\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.5.6-s01-e18",
+   "test": "tests/slice-01/e18-a.cpp",
+   "libcxx": {
+    "rc": 1,
+    "stdout": "",
+    "first_error": "e18-a.cpp:3:39: error: use of overloaded operator '=' is ambiguous (with operand types 'std::string' (aka 'basic_string<char>') and 'int')"
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.5.6-s01-e18",
+   "test": "tests/slice-01/e18-b.cpp",
+   "libcxx": {
+    "rc": 1,
+    "stdout": "",
+    "first_error": "e18-b.cpp:4:31: error: no viable overloaded '='"
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.5.6-s01-e18",
+   "test": "tests/slice-01/e18-c.cpp",
+   "libcxx": {
+    "rc": 1,
+    "stdout": "",
+    "first_error": "e18-c.cpp:4:26: error: no matching constructor for initialization of 'std::string' (aka 'basic_string<char>')"
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.5.6-s01-e18",
+   "test": "tests/slice-01/e18-d.cpp",
+   "libcxx": {
+    "rc": 1,
+    "stdout": "",
+    "first_error": "e18-d.cpp:4:31: error: use of overloaded operator '+=' is ambiguous (with operand types 'std::string' (aka 'basic_string<char>') and 'Both')"
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": true
+  },
+  {
+   "entry": "0.5.6-s01-e18",
+   "test": "tests/slice-01/e18-e.cpp",
+   "libcxx": {
+    "rc": 1,
+    "stdout": "",
+    "first_error": "e18-e.cpp:4:52: error: no matching constructor for initialization of 'std::string' (aka 'basic_string<char>')"
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": true
+  },
+  {
+   "entry": "0.5.6-s01-e19",
+   "test": "tests/slice-01/e19-a.cpp",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "1101\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": false,
+   "same_as_new_release": false,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.5.6-s01-e19",
+   "test": "tests/slice-01/e19-b.cpp",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "10111 11111 11110 00110 11111\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": false,
+   "same_as_new_release": false,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.5.6-s01-e20",
+   "test": "tests/slice-01/e20-a.cpp",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "7 8 8\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": false,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.5.6-s01-e20",
+   "test": "tests/slice-01/e20-b.cpp",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "14\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": false,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.5.6-s01-e20",
+   "test": "tests/slice-01/e20-c.cpp",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "5 2 5 3\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": true
+  },
+  {
+   "entry": "0.5.6-s01-e21",
+   "test": "tests/slice-01/e21-a.cpp",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "~3 ~2 r5 ~4 ~1 end ~0 ",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": true
+  },
+  {
+   "entry": "0.5.6-s01-e21",
+   "test": "tests/slice-01/e21-b.cpp",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "~5 ~4 ~6 ~7 ~9 ~8 r6 ~1 ~5 ~4 ~6 ~7 ~9 ~8 r6 ~1 end ~0 ",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": true
+  },
+  {
+   "entry": "0.5.6-s01-e21",
+   "test": "tests/slice-01/e21-c.cpp",
+   "libcxx": {
+    "rc": 1,
+    "stdout": "",
+    "first_error": "e21-c.cpp:4:100: error: statement expression not allowed at file scope"
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": false,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.5.6-s01-e22",
+   "test": "tests/slice-01/e22-a",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "3 3\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": true
+  },
+  {
+   "entry": "0.5.6-s01-e22",
+   "test": "tests/slice-01/e22-b",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "4 102\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": true
+  },
+  {
+   "entry": "0.5.6-s01-e24",
+   "test": "tests/slice-01/e24-a.cpp",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "1 1 1\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": true
+  },
+  {
+   "entry": "0.5.6-s01-e24",
+   "test": "tests/slice-01/e24-b.cpp",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "1 1 1\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": true
+  },
+  {
+   "entry": "0.5.6-s01-e25",
+   "test": "tests/slice-01/e25.cpp",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "0 0\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": true
+  },
+  {
+   "entry": "0.5.6-s02-e01",
+   "test": "tests/slice-02/e01.cpp",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "2\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.5.6-s02-e02",
+   "test": "tests/slice-02/e02.cpp",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "1 0\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.5.6-s02-e03",
+   "test": "tests/slice-02/e03.cpp",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "yes\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": false,
+   "same_as_new_release": false,
+   "same_as_old_release": true
+  },
+  {
+   "entry": "0.5.6-s02-e04",
+   "test": "tests/slice-02/e04_endif",
+   "libcxx": {
+    "rc": 1,
+    "stdout": "",
+    "first_error": "./tail.h:1:2: error: #endif without #if"
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.5.6-s02-e04",
+   "test": "tests/slice-02/e04_else",
+   "libcxx": {
+    "rc": 1,
+    "stdout": "",
+    "first_error": "./tail.h:1:2: error: #else without #if"
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.5.6-s02-e05",
+   "test": "tests/slice-02/e05.cpp",
+   "libcxx": {
+    "rc": 1,
+    "stdout": "",
+    "first_error": "e05.cpp:7:27: error: pasting formed 'q##', an invalid preprocessing token"
+   },
+   "same_as_gcc_libstdcxx": false,
+   "same_as_new_release": false,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.5.6-s02-e06",
+   "test": "tests/slice-02/e06.cpp",
+   "libcxx": {
+    "rc": 1,
+    "stdout": "",
+    "first_error": "e06.cpp:2:21: error: use of undeclared identifier 'Undeclared'"
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.5.6-s02-e07",
+   "test": "tests/slice-02/e07.cpp",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "1\n8 8\n1\n1 0\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.5.6-s02-e08",
+   "test": "tests/slice-02/e08.cpp",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "1 1\n1 1 1\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.5.6-s02-e09",
+   "test": "tests/slice-02/e09.cpp",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "1 1\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.5.6-s02-e10",
+   "test": "tests/slice-02/e10a.cpp",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "3 ab\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.5.6-s02-e10",
+   "test": "tests/slice-02/e10b.cpp",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "3 2\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.5.6-s02-e11",
+   "test": "tests/slice-02/e11.cpp",
+   "libcxx": {
+    "rc": 1,
+    "stdout": "",
+    "first_error": "e11.cpp:2:41: error: 'this' argument to member function 'clear' has type 'const std::string', but function is not marked const"
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.5.6-s02-e12",
+   "test": "tests/slice-02/e12a.cpp",
+   "libcxx": {
+    "rc": 1,
+    "stdout": "",
+    "first_error": "e12a.cpp:3:43: error: no matching member function for call to 'operator='"
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.5.6-s02-e12",
+   "test": "tests/slice-02/e12b.cpp",
+   "libcxx": {
+    "rc": 1,
+    "stdout": "",
+    "first_error": "e12b.cpp:3:43: error: no matching member function for call to 'operator+='"
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": true
+  },
+  {
+   "entry": "0.5.6-s02-e13",
+   "test": "tests/slice-02/e13.cpp",
+   "libcxx": {
+    "rc": 1,
+    "stdout": "",
+    "first_error": "e13.cpp:3:52: error: no viable overloaded '+='"
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.5.6-s02-e14",
+   "test": "tests/slice-02/e14.cpp",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "xbx\nxx\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.5.6-s02-e15",
+   "test": "tests/slice-02/e15a.cpp",
+   "libcxx": {
+    "rc": 1,
+    "stdout": "",
+    "first_error": "e15a.cpp:3:41: error: cannot initialize a parameter of type 'value_type' (aka 'char') with an rvalue of type 'E'"
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.5.6-s02-e15",
+   "test": "tests/slice-02/e15b.cpp",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "ToS 10111 11000 00001 10000 100\nToP 10111 11000 00011 10000 100\nToC 01011 00111 11111 10011 110\nU 01011 00111 11111 10011 110\nE 00000 00000 00000 00000 000\nint 01011 00111 11111 10011 110\nccp 10111 11000 00011 10000 100\nnull 10111 11000 00011 00000 100\nintp 00000 00000 00000 00000 000\nsv 10111 11000 00011 10000 000\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.5.6-s02-e16",
+   "test": "tests/slice-02/e16a.cpp",
+   "libcxx": {
+    "rc": 1,
+    "stdout": "",
+    "first_error": "e16a.cpp:2:48: error: too many arguments to function call, expected 0, have 1"
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.5.6-s02-e16",
+   "test": "tests/slice-02/e16b.cpp",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "N 11101 11110 00111 00110 0000\nI 11101 11110 00111 00110 0000\nE 00000 00000 00110 00000 0000\nint 11101 11110 00111 00110 0000\ndouble 11101 11110 00111 00110 0000\nintp 00000 00000 00110 00000 0000\nccp 00000 00000 00110 00000 0000\nnull 00000 00000 00110 00000 0000\nvec 00000 00000 00110 11100 0000\nvecl 00000 00000 00110 00000 0000\nstr 00000 00000 00110 00000 0000\nit 00010 00000 00110 00000 0000\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": false,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.5.6-s02-e17",
+   "test": "tests/slice-02/e17.cpp",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "2 2 1\n0\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.5.6-s02-e18",
+   "test": "tests/slice-02/e18.cpp",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "1 1 0\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": false,
+   "same_as_new_release": false,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.5.6-s02-e19",
+   "test": "tests/slice-02/e19.cpp",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "0 0 0 0\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.5.6-s02-e20",
+   "test": "tests/slice-02/e20_asm",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "0\n1\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": false,
+   "same_as_new_release": false,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.5.6-s02-e21",
+   "test": "tests/slice-02/e21.cpp",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "6 2 9 1 1\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": true
+  },
+  {
+   "entry": "0.5.6-s02-e22",
+   "test": "tests/slice-02/e22.cpp",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "0 3\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.5.6-s02-e24",
+   "test": "tests/slice-02/e24a.cpp",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "f 3\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": false,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.5.6-s02-e24",
+   "test": "tests/slice-02/e24b.cpp",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "2\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": false,
+   "same_as_new_release": false,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.5.6-s02-e25",
+   "test": "tests/slice-02/e25a.cpp",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "~loop\n~loop\n~in\n6\n~q\n4 7\n~c\n~b\n~a\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": true
+  },
+  {
+   "entry": "0.5.6-s02-e25",
+   "test": "tests/slice-02/e25b.cpp",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "~dflt\n6\n~b\ncaught 3\n~dflt\n~c\n~dflt\n~c\n~a\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": true
+  },
+  {
+   "entry": "0.5.6-s02-e25",
+   "test": "tests/slice-02/e25c.cpp",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "3 2 45 67 5 6\nc1 outer\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": true
+  },
+  {
+   "entry": "0.5.6-s03-e01",
+   "test": "tests/slice-03/e01.cpp",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "00000000\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.5.6-s03-e02",
+   "test": "tests/slice-03/e02.cpp",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "00000000\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.5.6-s03-e03",
+   "test": "tests/slice-03/e03.cpp",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "abc 1\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.5.6-s03-e04",
+   "test": "tests/slice-03/e04.cpp",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "2 2\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.5.6-s03-e05",
+   "test": "tests/slice-03/e05.cpp",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "class\nclass\nclass\n00\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.5.6-s03-e06",
+   "test": "tests/slice-03/e06",
+   "libcxx": {
+    "rc": 1,
+    "stdout": "0\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": false,
+   "same_as_new_release": false,
+   "same_as_old_release": true
+  },
+  {
+   "entry": "0.5.6-s03-e07",
+   "test": "tests/slice-03/e07.cpp",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "12\n12\n12\n12\n12\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": false,
+   "same_as_new_release": false,
+   "same_as_old_release": true
+  },
+  {
+   "entry": "0.5.6-s04-e01",
+   "test": "tests/slice-04/e01.cpp",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "000000000\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.5.6-s04-e02",
+   "test": "tests/slice-04/e02.cpp",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "class\nclass\nclass\n0000\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.5.6-s04-e03",
+   "test": "tests/slice-04/e03",
+   "libcxx": {
+    "rc": 1,
+    "stdout": "0\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": false,
+   "same_as_new_release": false,
+   "same_as_old_release": true
+  },
+  {
+   "entry": "0.5.6-s04-e04",
+   "test": "tests/slice-04/e04.cpp",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "1 0\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.5.6-s04-e05",
+   "test": "tests/slice-04/e05.cpp",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "no size\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.5.6-s04-e06",
+   "test": "tests/slice-04/e06.cpp",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "00 01 \n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.5.6-s04-e07",
+   "test": "tests/slice-04/e07.cpp",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "1 0\n0\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.5.6-s04-e08",
+   "test": "tests/slice-04/e08.cpp",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "98 8\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.5.6-s04-e09",
+   "test": "tests/slice-04/e09.cpp",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "a<5>x\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.5.6-s04-e10",
+   "test": "tests/slice-04/e10.cpp",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "1\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.5.6-s04-e11",
+   "test": "tests/slice-04/e11.cpp",
+   "libcxx": {
+    "rc": 1,
+    "stdout": "",
+    "first_error": "e11.cpp:3:7: error: declaration conflicts with target of using declaration already in scope"
+   },
+   "same_as_gcc_libstdcxx": false,
+   "same_as_new_release": false,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.5.6-s05-e01",
+   "test": "tests/slice-05/e01",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "1 rejected\n2 rejected\n3 rejected\n4 rejected\n5 accepted\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.5.6-s05-e02",
+   "test": "tests/slice-05/e02.cpp",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "pointer\niterator\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.5.6-s05-e03",
+   "test": "tests/slice-05/e03",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "1 rejected\n2 rejected\n3 rejected\n4 rejected\n5 rejected\n6 rejected\n7 rejected\n8 accepted\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.5.6-s05-e04",
+   "test": "tests/slice-05/e04.cpp",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "hello\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.5.6-s05-e05",
+   "test": "tests/slice-05/e05.cpp",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "1 0\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.5.6-s05-e06",
+   "test": "tests/slice-05/e06",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "1 rejected\n2 rejected\n3 rejected\n4 rejected\n5 rejected\n6 rejected\n7 rejected\n8 rejected\n9 accepted\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.5.6-s05-e07",
+   "test": "tests/slice-05/e07.cpp",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "1\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.5.6-s05-e08",
+   "test": "tests/slice-05/e08.cpp",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "own yy\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.5.6-s05-e09",
+   "test": "tests/slice-05/e09.cpp",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "1q 5r 2t l1\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": false,
+   "same_as_new_release": false,
+   "same_as_old_release": true
+  },
+  {
+   "entry": "0.5.6-s05-e10",
+   "test": "tests/slice-05/e10",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "1 rejected\n2 rejected\n3 rejected\n4 rejected\n5 accepted\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.5.6-s05-e11",
+   "test": "tests/slice-05/e11.cpp",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "habello\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.5.6-s05-e12",
+   "test": "tests/slice-05/e12",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "0\n0\n0\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": false,
+   "same_as_new_release": false,
+   "same_as_old_release": true
+  },
+  {
+   "entry": "0.5.6-s06-e01",
+   "test": "tests/slice-06/e01.cpp",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "0 0 1\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.5.6-s06-e01",
+   "test": "tests/slice-06/e01b.cpp",
+   "libcxx": {
+    "rc": 1,
+    "stdout": "",
+    "first_error": "e01b.cpp:4:8: error: no viable conversion from 'iterator' (aka '__wrap_iter<int *>') to 'int *'"
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.5.6-s06-e01",
+   "test": "tests/slice-06/e01c.cpp",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "pointer\niterator\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.5.6-s06-e02",
+   "test": "tests/slice-06/e02.cpp",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "1 1 1\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.5.6-s06-e02",
+   "test": "tests/slice-06/e02b.cpp",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "dcb 1 2\n5 1\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": true
+  },
+  {
+   "entry": "0.5.6-s06-e03",
+   "test": "tests/slice-06/e03.cpp",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "yyello 0 1\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.5.6-s06-e04",
+   "test": "tests/slice-06/e04.cpp",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "1\n1 2\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.5.6-s06-e04",
+   "test": "tests/slice-06/e04b.cpp",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "2 3\n1\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.5.6-s06-e05",
+   "test": "tests/slice-06/e05.cpp",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "1 1 16\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.5.6-s06-e06",
+   "test": "tests/slice-06/e06.cpp",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "1 0\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.5.6-s06-e07",
+   "test": "tests/slice-06/e07.cpp",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "void(int) long(long) member\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.5.6-s06-e08",
+   "test": "tests/slice-06/e08.cpp",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "small one of\none of\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.5.6-s06-e09",
+   "test": "tests/slice-06/e09.cpp",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "range\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.5.6-s06-e10",
+   "test": "tests/slice-06/e10a.cpp",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.5.6-s06-e10",
+   "test": "tests/slice-06/e10b.cpp",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.5.6-s06-e11",
+   "test": "tests/slice-06/e11.cpp",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "~in\n7\n~block\n~in\n~try\ncaught 5\n~loop\n~loop\n~in\n0\nabc\n~outer\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": true
+  },
+  {
+   "entry": "0.5.6-s06-e11",
+   "test": "tests/slice-06/e11b.cpp",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "101 3\n1 3\n1 2\n0\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": true
+  },
+  {
+   "entry": "0.5.6-s06-e12",
+   "test": "tests/slice-06/e12",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "'__wrap_iter<int *>'\n'iterator'\n'std::vector<int>'\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": false,
+   "same_as_new_release": false,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.5.6-s06-e13",
+   "test": "tests/slice-06/e13",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "_Z4scanj:                               # @_Z4scanj\n\tmovl\t$32, %eax\n\trep\t\tbsfl\t%edi, %eax\n\tretq\n_Z5scan2j:                              # @_Z5scan2j\n\trep\t\tbsfl\t%edi, %eax\n\tretq\n_Z5scan3j:                              # @_Z5scan3j\n\tmovl\t$32, %eax\n\trep\t\tbsfl\t%edi, %eax\n\tretq\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": false,
+   "same_as_new_release": false,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.5.6-s06-e16",
+   "test": "tests/slice-06/e16",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "_Z2atRKNSt3__112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEEEm: # @_Z2atRKNSt3__112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEEEm\n\ttestb\t$1, (%rdi)\n\tje\t.LBB0_1\n\tmovq\t16(%rdi), %rdi\n\tmovzbl\t(%rdi,%rsi), %eax\n\tretq\n\tincq\t%rdi\n\tmovzbl\t(%rdi,%rsi), %eax\n\tretq\n_Z1dRKNSt3__112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEEE: # @_Z1dRKNSt3__112basic_stringIcNS_11char_traitsIcEENS_9al",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": false,
+   "same_as_new_release": false,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.5.6-s07-e01",
+   "test": "tests/slice-07/e01.cpp",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "0 2 1\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.5.6-s07-e01",
+   "test": "tests/slice-07/e01b.cpp",
+   "libcxx": {
+    "rc": 1,
+    "stdout": "",
+    "first_error": "e01b.cpp:5:9: error: no viable conversion from 'iterator' (aka '__wrap_iter<char *>') to 'char *'"
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.5.6-s07-e01",
+   "test": "tests/slice-07/e01c.cpp",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "11\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.5.6-s07-e02",
+   "test": "tests/slice-07/e19.cpp",
+   "libcxx": {
+    "rc": 1,
+    "stdout": "",
+    "first_error": "/usr/bin/../include/c++/v1/__algorithm/sift_down.h:62:22: error: read-only variable is not assignable"
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.5.6-s07-e02",
+   "test": "tests/slice-07/e19b.cpp",
+   "libcxx": {
+    "rc": 1,
+    "stdout": "",
+    "first_error": "/usr/bin/../include/c++/v1/__algorithm/iter_swap.h:25:27: error: no matching function for call to 'swap'"
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": true
+  },
+  {
+   "entry": "0.5.6-s07-e03",
+   "test": "tests/slice-07/e03c.cpp",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "000\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.5.6-s07-e03",
+   "test": "tests/slice-07/e03b.cpp",
+   "libcxx": {
+    "rc": 134,
+    "stdout": "",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": false,
+   "same_as_new_release": false,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.5.6-s07-e03",
+   "test": "tests/slice-07/e03d.cpp",
+   "libcxx": {
+    "rc": 139,
+    "stdout": "",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": false,
+   "same_as_new_release": false,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.5.6-s07-e03",
+   "test": "tests/slice-07/e02.cpp",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "out_of_range\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": true
+  },
+  {
+   "entry": "0.5.6-s07-e03",
+   "test": "tests/slice-07/e03.cpp",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "abcd 4 1\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": false,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.5.6-s07-e04",
+   "test": "tests/slice-07/e04.cpp",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "abcd 1\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.5.6-s07-e05",
+   "test": "tests/slice-07/e05.cpp",
+   "libcxx": {
+    "rc": 1,
+    "stdout": "",
+    "first_error": "e05.cpp:7:18: error: no matching constructor for initialization of 'std::vector<E>'"
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.5.6-s07-e05",
+   "test": "tests/slice-07/e05b.cpp",
+   "libcxx": {
+    "rc": 1,
+    "stdout": "",
+    "first_error": "e05b.cpp:8:5: error: no matching member function for call to 'insert'"
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.5.6-s07-e05",
+   "test": "tests/slice-07/e05c.cpp",
+   "libcxx": {
+    "rc": 1,
+    "stdout": "",
+    "first_error": "e05c.cpp:6:21: error: no matching constructor for initialization of 'std::vector<int *>'"
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.5.6-s07-e06",
+   "test": "tests/slice-07/e06.cpp",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "ABC ABC\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.5.6-s07-e07",
+   "test": "tests/slice-07/e06b.cpp",
+   "libcxx": {
+    "rc": 1,
+    "stdout": "",
+    "first_error": "/usr/bin/../include/c++/v1/string:2082:7: error: no matching function for call to 'assign'"
+   },
+   "same_as_gcc_libstdcxx": false,
+   "same_as_new_release": true,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.5.6-s07-e08",
+   "test": "tests/slice-07/e08d.cpp",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "1 2 0\n1 0\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.5.6-s07-e08",
+   "test": "tests/slice-07/e08b.cpp",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "3 1 2 231 0\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.5.6-s07-e08",
+   "test": "tests/slice-07/e08c.cpp",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "3 1 0\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.5.6-s07-e08",
+   "test": "tests/slice-07/e20.cpp",
+   "libcxx": {
+    "rc": 1,
+    "stdout": "",
+    "first_error": "e20.cpp:21:33: error: no member named 'par' in namespace 'std::execution'"
+   },
+   "same_as_gcc_libstdcxx": false,
+   "same_as_new_release": false,
+   "same_as_old_release": true
+  },
+  {
+   "entry": "0.5.6-s07-e08",
+   "test": "tests/slice-07/e08.cpp",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "4 1 0\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": true
+  },
+  {
+   "entry": "0.5.6-s07-e08",
+   "test": "tests/slice-07/e18.cpp",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "1 2 3\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": true
+  },
+  {
+   "entry": "0.5.6-s07-e09",
+   "test": "tests/slice-07/e09.cpp",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "size 4, 1000 rounds done\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.5.6-s07-e10",
+   "test": "tests/slice-07/e10.cpp",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "9 moved 0\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.5.6-s07-e11",
+   "test": "tests/slice-07/e11.cpp",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "5 3 copies 0\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.5.6-s07-e12",
+   "test": "tests/slice-07/e11b.cpp",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "3 6\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": false,
+   "same_as_new_release": true,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.5.6-s07-e13",
+   "test": "tests/slice-07/e12.cpp",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "<4>\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.5.6-s07-e14",
+   "test": "tests/slice-07/e13.cpp",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "1\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.5.6-s07-e15",
+   "test": "tests/slice-07/e14.cpp",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "00001\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.5.6-s07-e16",
+   "test": "tests/slice-07/e15.cpp",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "1 5 0\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.5.6-s07-e17",
+   "test": "tests/slice-07/e16.cpp",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "1 2 ab 0 1\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.5.6-s07-e17",
+   "test": "tests/slice-07/e16b.cpp",
+   "libcxx": {
+    "rc": 1,
+    "stdout": "",
+    "first_error": "e16b.cpp:6:10: error: no matching function for call to 'regex_search'"
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.5.6-s07-e18",
+   "test": "tests/slice-07/e17.cpp",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "1\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.5.6-s07-e19",
+   "test": "tests/slice-07/e07.cpp",
+   "libcxx": {
+    "rc": 1,
+    "stdout": "",
+    "first_error": "e07.cpp:11:20: error: use of undeclared identifier 'parse'"
+   },
+   "same_as_gcc_libstdcxx": false,
+   "same_as_new_release": false,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.5.6-s07-e19",
+   "test": "tests/slice-07/e07b.cpp",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "format_error\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": true
+  },
+  {
+   "entry": "0.5.6-s08-e01",
+   "test": "tests/slice-08/e01.cpp",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "2 1 0 0\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.5.6-s08-e01",
+   "test": "tests/slice-08/e01b.cpp",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "2 0 4 1\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.5.6-s08-e02",
+   "test": "tests/slice-08/e02.cpp",
+   "libcxx": {
+    "rc": 1,
+    "stdout": "",
+    "first_error": "e02.cpp:6:15: error: no viable conversion from 'iterator' (aka '__wrap_iter<char *>') to 'const char *'"
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.5.6-s08-e03",
+   "test": "tests/slice-08/e03.cpp",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "2 1 2 0\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.5.6-s08-e04",
+   "test": "tests/slice-08/e04b.cpp",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "4\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.5.6-s08-e04",
+   "test": "tests/slice-08/e04.cpp",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "7 0\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": true
+  },
+  {
+   "entry": "0.5.6-s08-e04",
+   "test": "tests/slice-08/e04c.cpp",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "1 2\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": false,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.5.6-s08-e05",
+   "test": "tests/slice-08/e05.cpp",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "6 9 2 8\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.5.6-s08-e06",
+   "test": "tests/slice-08/e06b.cpp",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "5 6\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.5.6-s08-e06",
+   "test": "tests/slice-08/e06a.cpp",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "8\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": true
+  },
+  {
+   "entry": "0.5.6-s08-e07",
+   "test": "tests/slice-08/e07.cpp",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "5 5 2\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.5.6-s08-e08",
+   "test": "tests/slice-08/e08.cpp",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "1 0 1\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.5.6-s08-e09",
+   "test": "tests/slice-08/e09.cpp",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "1 1\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": true
+  },
+  {
+   "entry": "0.5.6-s08-e10",
+   "test": "tests/slice-08/e10.cpp",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "steady 4\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.5.6-s08-e11",
+   "test": "tests/slice-08/e11.cpp",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "1 ctors 2 moves 1 9 2\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.5.6-s08-e12",
+   "test": "tests/slice-08/e12.cpp",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "0 0 1\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.5.6-s08-e13",
+   "test": "tests/slice-08/e13.cpp",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "1 1\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.5.6-s08-e13",
+   "test": "tests/slice-08/e01b.cpp",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "2 0 4 1\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.5.6-s08-e14",
+   "test": "tests/slice-08/e14.cpp",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "2 4 3 7\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": true
+  },
+  {
+   "entry": "0.5.6-s08-e14",
+   "test": "tests/slice-08/e14b.cpp",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "0 1\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": true
+  }
+ ]
+}

@@ -1,0 +1,373 @@
+{
+ "release": "0.5.6",
+ "previous": "0.5.5",
+ "slice": "slice-03",
+ "reader": "Claude Opus 5.6",
+ "entries": [
+  {
+   "id": "0.5.6-s03-e01",
+   "summary": "A call to a std::string member function with too many arguments, such as s.empty(1) or s.substr(1, 2, 3), is now rejected; it was accepted before.",
+   "kind": "stricter",
+   "effect": "compile-rejects",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0165",
+    "H0166"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/sema_library.cpp",
+     "function": "Parser::string_method_on",
+     "what": "The built-in handling of each member by name, which did not look at surplus arguments, is replaced by require_owning_member, which calls a declared member function through overload resolution."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-03/e01.cpp",
+     "command": "$FTLC  e01.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "11111111\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "00000000\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "00000000\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "00000000\n"
+     }
+    }
+   ],
+   "notes": "GCC and Clang both use libstdc++ here, so for library behaviour they are one reference. The test asks with requires-expressions, so the changed answer shows in the output. The new member declarations are outside this slice."
+  },
+  {
+   "id": "0.5.6-s03-e02",
+   "summary": "Arguments of std::string member functions are now checked against declared parameter types: a scoped enumeration, an int*, a lone character for compare, a string for the fill character, or a literal 0 for find is rejected where it was accepted before.",
+   "kind": "stricter",
+   "effect": "compile-rejects",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0165",
+    "H0166"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/sema_library.cpp",
+     "function": "Parser::string_method",
+     "what": "The function string_member_kind and the argument rewriting based on the member name are gone; the members are now selected by overload resolution."
+    },
+    {
+     "file": "src/front/sema_library.cpp",
+     "function": "Parser::string_method_on",
+     "what": "Before, arguments were cast to the type needed (for example cast(needle, char_type)); now the declared parameter types decide."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-03/e02.cpp",
+     "command": "$FTLC  e02.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "11011111\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "00000000\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "00000000\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "00000000\n"
+     }
+    }
+   ],
+   "notes": "GCC and Clang both use libstdc++ here, so for library behaviour they are one reference. The third digit (a class with only an explicit conversion, passed to erase) is 0 with both releases; the other seven change from 1 to 0."
+  },
+  {
+   "id": "0.5.6-s03-e03",
+   "summary": "std::string::reserve() without an argument is now accepted.",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0166"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/sema_library.cpp",
+     "function": "Parser::string_method_on",
+     "what": "The built-in reserve always asked for a first argument; it is removed and the call goes to the declared members, which include an overload without parameters."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-03/e03.cpp",
+     "command": "$FTLC  e03.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e03.cpp:6:13: error: too few arguments to function call"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "abc 1\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "abc 1\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "abc 1\n"
+     }
+    }
+   ],
+   "notes": "GCC and Clang both use libstdc++ here, so for library behaviour they are one reference. Both references accept the call with a deprecation warning."
+  },
+  {
+   "id": "0.5.6-s03-e04",
+   "summary": "std::string::find and rfind now accept an object of a class derived from std::string.",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0165",
+    "H0166"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/sema_library.cpp",
+     "function": "Parser::string_method_on",
+     "what": "The built-in find passed any argument that was not itself a string, view, literal or character on as a C string; now a declared overload taking const string& is chosen."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-03/e04.cpp",
+     "command": "$FTLC  e04.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e04.cpp:7:33: error: cannot convert 'Name' to 'const char*'"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "2 2\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "2 2\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "2 2\n"
+     }
+    }
+   ],
+   "notes": "GCC and Clang both use libstdc++ here, so for library behaviour they are one reference. "
+  },
+  {
+   "id": "0.5.6-s03-e05",
+   "summary": "The iterators of std::string (begin, end, cbegin, cend and the base of rbegin) are now of a class type instead of char*, so they no longer convert to a pointer and a pointer is no longer accepted where an iterator is needed.",
+   "kind": "behaviour",
+   "effect": "compile-rejects",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0166"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/sema_library.cpp",
+     "function": "Parser::string_method_on",
+     "what": "begin, end, cbegin, cend, rbegin and rend were built as char pointers; these branches are removed and the declared members, which return a class wrapping the pointer, are used."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-03/e05.cpp",
+     "command": "$FTLC  e05.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "pointer\npointer\npointer\n11\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "class\nclass\nclass\n00\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "class\nclass\nclass\n00\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "class\nclass\nclass\n00\n"
+     }
+    }
+   ],
+   "notes": "GCC and Clang both use libstdc++ here, so for library behaviour they are one reference. The iterator class itself is defined outside this slice; the same change for std::vector is in slice-04."
+  },
+  {
+   "id": "0.5.6-s03-e06",
+   "summary": "For an unknown member name on a std::string, the \"did you mean\" suggestion now covers all declared members, for example get_allocator, instead of a fixed list.",
+   "kind": "new",
+   "effect": "diagnostic",
+   "area": "diagnostics",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0166"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/sema_library.cpp",
+     "function": "Parser::string_method_on",
+     "what": "The static table string_members used for the suggestion is removed; require_owning_member takes the names from the member declarations."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-03/e06",
+     "command": "$FTLC -c a.cpp -o a.o 2>&1 | grep -c \"did you mean.*get_allocator\"",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "stdout": "0\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "1\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "1\n"
+     },
+     "clang": {
+      "rc": 1,
+      "stdout": "0\n"
+     }
+    }
+   ],
+   "notes": "The test counts the matching suggestion in the messages. Clang gives no suggestion in this form."
+  },
+  {
+   "id": "0.5.6-s03-e07",
+   "summary": "Arguments of std::string and std::vector member calls are now evaluated from right to left on x64 Linux also where they were evaluated from left to right before, for example in s.find(f(), g()) with a class argument and in v.insert(v.begin() + f(), g()).",
+   "kind": "behaviour",
+   "effect": "wrong-code",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0165",
+    "H0171"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/sema_library.cpp",
+     "function": "Parser::string_method",
+     "what": "The evaluation of the arguments in target order, which was applied only to calls with a position argument, is removed here."
+    },
+    {
+     "file": "src/front/sema_library.cpp",
+     "function": "Parser::vector_library_member",
+     "what": "This helper called the library member directly; its replacement owning_library_member first puts the arguments into the order of the target."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-03/e07.cpp",
+     "command": "$FTLC  e07.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "12\n12\n12\n12\n12\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "21\n21\n21\n21\n21\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "21\n21\n21\n21\n21\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "12\n12\n12\n12\n12\n"
+     }
+    }
+   ],
+   "notes": "The order is unspecified in C++; the new one is the order of GCC, Clang evaluates from left to right. The replacement function is outside this slice."
+  },
+  {
+   "id": "0.5.6-s03-e08",
+   "summary": "Simplified type tests in the initialization of a vector from a list, and moved helper functions for size, empty, front, back and at, with no effect on a program found.",
+   "kind": "internal",
+   "effect": "none-visible",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0167",
+    "H0168",
+    "H0169",
+    "H0170",
+    "H0171",
+    "H0172"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/sema_library.cpp",
+     "function": "Parser::vector_from_list",
+     "what": "Conditions such as is_class() || is_owning() are written as the equivalent is_struct() or is_owning()."
+    },
+    {
+     "file": "src/front/sema_library.cpp",
+     "function": "Parser::vector_method",
+     "what": "size, empty and operator= are handled by shared functions for strings and vectors; vector_library_member is replaced by owning_library_member."
+    }
+   ],
+   "tests": [],
+   "notes": ""
+  }
+ ],
+ "not_explained": []
+}

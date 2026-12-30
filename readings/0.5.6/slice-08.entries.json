@@ -1,0 +1,932 @@
+{
+ "release": "0.5.6",
+ "previous": "0.5.5",
+ "slice": "slice-08",
+ "reader": "Claude Opus 5.6",
+ "entries": [
+  {
+   "id": "0.5.6-s08-e01",
+   "summary": "The iterators of std::vector, std::string and std::wstring are now class types instead of plain pointers, so a function can be overloaded on `int*` and `std::vector<int>::iterator`, and `std::is_pointer` is false for them.",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0358",
+    "H0359",
+    "H0360",
+    "H0361",
+    "H0362",
+    "H0363",
+    "H0364",
+    "H0385",
+    "H0387",
+    "H0388",
+    "H0389",
+    "H0390"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/type_traits.hpp",
+     "function": "__ftl_owning_ops",
+     "what": "iterator and const_iterator are __ftl_contig_iter<T> and __ftl_contig_iter<const T>; in __ftl_vec_types they were T* and const T*."
+    },
+    {
+     "file": "src/rt/prelude/type_traits.hpp",
+     "function": "__ftl_vec_members::insert, erase, emplace, insert_range",
+     "what": "They take and return the class iterators instead of T*."
+    },
+    {
+     "file": "src/rt/prelude/type_traits.hpp",
+     "function": "std::begin, std::end, std::rbegin, std::rend",
+     "what": "The overloads for const vector<T>& that returned const T* and __ftl_rev<const T> are removed; the general overloads apply."
+    },
+    {
+     "file": "src/rt/prelude/streambuf.hpp",
+     "function": "basic_string",
+     "what": "iterator and const_iterator are __ftl_contig_iter; begin, end, insert, erase and replace use them instead of C*."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-08/e01.cpp",
+     "command": "$FTLC  e01.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "first_error": "e01.cpp:6:5: error: redefinition of 'f'",
+      "stdout": ""
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "2 1 0 0\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "2 1 0 0\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "2 1 0 0\n"
+     }
+    },
+    {
+     "path": "tests/slice-08/e01b.cpp",
+     "command": "$FTLC  e01b.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "1 1 4 0\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "2 0 4 1\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "2 0 4 1\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "2 0 4 1\n"
+     },
+     "note": "std::wstring; here the difference shows in the output of the built program."
+    }
+   ],
+   "notes": "GCC and Clang share one C++ library (libstdc++) here, so they are one reference for this library behaviour. The definition of __ftl_contig_iter and the changes for std::string (char) seem to be outside this slice."
+  },
+  {
+   "id": "0.5.6-s08-e02",
+   "summary": "Code that uses a std::vector or std::string iterator as a plain pointer, such as `const char* p = s.begin();`, is now rejected.",
+   "kind": "stricter",
+   "effect": "compile-rejects",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0358",
+    "H0359",
+    "H0360",
+    "H0361",
+    "H0362",
+    "H0363",
+    "H0364",
+    "H0385",
+    "H0387",
+    "H0388"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/type_traits.hpp",
+     "function": "__ftl_owning_ops",
+     "what": "begin() and end() return __ftl_contig_iter objects; the iterator types were T* and const T* before."
+    },
+    {
+     "file": "src/rt/prelude/streambuf.hpp",
+     "function": "basic_string::begin, end",
+     "what": "They return iterator objects instead of C*."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-08/e02.cpp",
+     "command": "$FTLC  e02.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": ""
+     },
+     "new": {
+      "rc": 1,
+      "first_error": "e02.cpp:6:20: error: cannot convert 'std::string::iterator' to 'const char*'",
+      "stdout": ""
+     },
+     "gcc": {
+      "rc": 1,
+      "first_error": "e02.cpp:6:26: error: cannot convert \u2018std::__cxx11::basic_string<char>::iterator\u2019 to \u2018const char*\u2019 in initialization",
+      "stdout": ""
+     },
+     "clang": {
+      "rc": 1,
+      "first_error": "e02.cpp:6:15: error: no viable conversion from 'iterator' (aka '__gnu_cxx::__normal_iterator<char *, basic_string<char, std::char_traits<char>, std::allocator<char>>>') to 'const char *'",
+      "stdout": ""
+     }
+    }
+   ],
+   "notes": "GCC and Clang with libstdc++ reject the test too. GCC and Clang share one C++ library (libstdc++) here, so they are one reference for this library behaviour. Seems to continue outside this slice (see e01)."
+  },
+  {
+   "id": "0.5.6-s08-e03",
+   "summary": "std::sregex_iterator, std::sregex_token_iterator and std::smatch now work with `std::string::const_iterator` and are types distinct from their `const char*` counterparts (std::cregex_iterator, std::cregex_token_iterator, std::cmatch).",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0343",
+    "H0344",
+    "H0345",
+    "H0347",
+    "H0348",
+    "H0350"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/regex.hpp",
+     "function": "__ftl_rx_tokens",
+     "what": "A template over the iterator type replaces the class sregex_token_iterator, of which cregex_token_iterator was a typedef; the two names are now two instances."
+    },
+    {
+     "file": "src/rt/prelude/regex.hpp",
+     "function": "regex_search, regex_match",
+     "what": "The macro that ran on const char* and mapped the result back is replaced by templates that run directly on iterators convertible to a pointer; other iterators are still copied into a string."
+    },
+    {
+     "file": "src/rt/prelude/regex_wide.hpp",
+     "function": "__ftl_rx_iter_of",
+     "what": "regex_iterator and regex_token_iterator choose the new templates for const char* and string::const_iterator."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-08/e03.cpp",
+     "command": "$FTLC  e03.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "first_error": "e03.cpp:6:5: error: redefinition of 'g'",
+      "stdout": ""
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "2 1 2 0\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "2 1 2 0\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "2 1 2 0\n"
+     }
+    }
+   ],
+   "notes": "GCC and Clang share one C++ library (libstdc++) here, so they are one reference for this library behaviour. The iterator template __ftl_rx_cursor and the match_results types seem to be changed in another slice."
+  },
+  {
+   "id": "0.5.6-s08-e04",
+   "summary": "More library functions call their helpers as `std::...`, so a function of the same name in the namespace of the user's type no longer makes the call ambiguous; shown for std::destroy_n with a user's own `destroy_at`.",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0344",
+    "H0345",
+    "H0346",
+    "H0349",
+    "H0366",
+    "H0367",
+    "H0368",
+    "H0369",
+    "H0370",
+    "H0371",
+    "H0372",
+    "H0373",
+    "H0375",
+    "H0378",
+    "H0379",
+    "H0383",
+    "H0384",
+    "H0394"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/type_traits.hpp",
+     "function": "destroy_at, destroy, destroy_n",
+     "what": "They call std::destroy_at; the call was unqualified, so argument-dependent lookup also found the user's function."
+    },
+    {
+     "file": "src/rt/prelude/type_traits.hpp",
+     "function": "common_iterator, __ftl_tup_put, __ftl_sort_tup",
+     "what": "construct_at and destroy_at (for the sentinel), move and sort are now qualified."
+    },
+    {
+     "file": "src/rt/prelude/threads.hpp",
+     "function": "promise, future, shared_future, packaged_task, async, atomic shared_ptr functions",
+     "what": "move is now written std::move."
+    },
+    {
+     "file": "src/rt/prelude/regex_wide.hpp",
+     "function": "__ftl_rx_text, __ftl_rx_token_iter::__map",
+     "what": "distance and next are now qualified."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-08/e04b.cpp",
+     "command": "$FTLC  e04b.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "first_error": "e04b.cpp:14:3: error: call to 'destroy_at' is ambiguous",
+      "stdout": ""
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "4\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "4\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "4\n"
+     }
+    },
+    {
+     "path": "tests/slice-08/e04.cpp",
+     "command": "$FTLC  e04.cpp -o p && ./p",
+     "shows_difference": false,
+     "old": {
+      "rc": 0,
+      "stdout": "7 0\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "7 0\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "7 0\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "7 0\n"
+     },
+     "note": "A user's own move() next to std::promise and std::future: same result in both releases."
+    },
+    {
+     "path": "tests/slice-08/e04c.cpp",
+     "command": "$FTLC  e04c.cpp -o p && ./p",
+     "shows_difference": false,
+     "old": {
+      "rc": 1,
+      "first_error": "e04c.cpp:22:27: error: FTLC does not support wide-character regular expressions (std::wregex)",
+      "stdout": ""
+     },
+     "new": {
+      "rc": 1,
+      "first_error": "e04c.cpp:22:27: error: FTLC does not support wide-character regular expressions (std::wregex)",
+      "stdout": ""
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "1 2\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "1 2\n"
+     },
+     "note": "Needs std::wregex, which both releases reject, so distance and next were not reached."
+    }
+   ],
+   "notes": "GCC and Clang share one C++ library (libstdc++) here, so they are one reference for this library behaviour. Only the destroy_at case was shown by a test; the other qualified calls are read from the code. Similar changes may exist in other slices."
+  },
+  {
+   "id": "0.5.6-s08-e05",
+   "summary": "std::wstring_view and std::u16string_view now have the (pointer, position, count) overloads of find_first_of, find_last_of, find_first_not_of and find_last_not_of.",
+   "kind": "new",
+   "effect": "compile-accepts",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0365"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/streambuf.hpp",
+     "function": "__ftl_ustring_view",
+     "what": "Four overloads taking (const C* p, size_type pos, size_type k) are added; a call with three arguments had no candidate."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-08/e05.cpp",
+     "command": "$FTLC  e05.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "first_error": "e05.cpp:6:39: error: no overload of '__ftl_ustring_view<wchar_t>::find_first_of' takes 3 arguments",
+      "stdout": ""
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "6 9 2 8\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "6 9 2 8\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "6 9 2 8\n"
+     }
+    }
+   ],
+   "notes": "GCC and Clang share one C++ library (libstdc++) here, so they are one reference for this library behaviour. The same class template serves the other non-char character types; the test covers wchar_t and char16_t."
+  },
+  {
+   "id": "0.5.6-s08-e06",
+   "summary": "std::packaged_task now deduces its signature from function objects whose call operator is `&`-, `const&`- or volatile-qualified, with or without noexcept.",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0374"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/threads.hpp",
+     "function": "__ftl_call_sig",
+     "what": "Specializations for &, const&, volatile, volatile&, const volatile and const volatile&, each also with noexcept, are added to the plain and const ones; one for pointers to noexcept functions is added too."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-08/e06b.cpp",
+     "command": "$FTLC  e06b.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "first_error": "e06b.cpp:6:22: error: variable has incomplete type 'std::packaged_task<L>'",
+      "stdout": ""
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "5 6\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "5 6\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "5 6\n"
+     }
+    },
+    {
+     "path": "tests/slice-08/e06a.cpp",
+     "command": "$FTLC  e06a.cpp -o p && ./p",
+     "shows_difference": false,
+     "old": {
+      "rc": 0,
+      "stdout": "8\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "8\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "8\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "8\n"
+     },
+     "note": "A pointer to a noexcept function was already accepted by 0.5.5."
+    }
+   ],
+   "notes": "GCC and Clang share one C++ library (libstdc++) here, so they are one reference for this library behaviour. The test covers & and const& noexcept; the volatile forms are read from the code."
+  },
+  {
+   "id": "0.5.6-s08-e07",
+   "summary": "The iterator-pair functions of the containers now apply only to types that can be dereferenced, incremented and compared, so `std::vector<int> w(a, b)`, `assign(a, b)` and `insert(pos, a, b)` with two objects of a class convertible to int are now taken as count and value.",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0376"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/type_traits.hpp",
+     "function": "__ftl_iter_arg",
+     "what": "The concept now requires *i, ++i and i != i; before it accepted every type that is not arithmetic and not an enumeration."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-08/e07.cpp",
+     "command": "$FTLC  e07.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "first_error": "e07.cpp:9:20: error: no matching function for call to '__ftl_range_assign(std::vector<int>, Num, Num)'",
+      "stdout": ""
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "5 5 2\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "5 5 2\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "5 5 2\n"
+     }
+    }
+   ],
+   "notes": "GCC and Clang share one C++ library (libstdc++) here, so they are one reference for this library behaviour. 0.5.5 reported the constructor call; assign and insert are in the same test and give the reference result in 0.5.6. The constructor itself is outside this slice."
+  },
+  {
+   "id": "0.5.6-s08-e08",
+   "summary": "std::is_scoped_enum is now a class template, so it can be used as a base class and as a template template argument.",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0377"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/type_traits.hpp",
+     "function": "is_scoped_enum",
+     "what": "The struct template, derived from bool_constant<is_scoped_enum_v<T>>, is added; is_scoped_enum was not declared in the library sources of 0.5.5."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-08/e08.cpp",
+     "command": "$FTLC  e08.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "first_error": "e08.cpp:5:17: error: 'std::is_scoped_enum' does not name a type",
+      "stdout": ""
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "1 0 1\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "1 0 1\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "1 0 1\n"
+     }
+    }
+   ],
+   "notes": "GCC and Clang share one C++ library (libstdc++) here, so they are one reference for this library behaviour. `std::is_scoped_enum<T>::value` written directly already worked in 0.5.5 (an earlier form of the test showed no difference)."
+  },
+  {
+   "id": "0.5.6-s08-e09",
+   "summary": "std::is_constant_evaluated is now declared constexpr and noexcept.",
+   "kind": "behaviour",
+   "effect": "unknown",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0380"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/type_traits.hpp",
+     "function": "is_constant_evaluated",
+     "what": "The declaration changed from `inline bool` to `inline constexpr bool ... noexcept`."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-08/e09.cpp",
+     "command": "$FTLC  e09.cpp -o p && ./p",
+     "shows_difference": false,
+     "old": {
+      "rc": 0,
+      "stdout": "1 1\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "1 1\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "1 1\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "1 1\n"
+     }
+    }
+   ],
+   "notes": "The test shows no difference: 0.5.5 already gave the reference result for a direct call, a call through a function pointer in a constant expression, and the noexcept operator."
+  },
+  {
+   "id": "0.5.6-s08-e10",
+   "summary": "When a constructor called by std::vector::emplace_back throws while the vector is full, the newly allocated storage is now freed; it was leaked before.",
+   "kind": "fix",
+   "effect": "memory",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0389"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/type_traits.hpp",
+     "function": "__ftl_vec_members::emplace_back",
+     "what": "For element types that are not trivially relocatable and whose constructor may throw, the construction is wrapped in try/catch, which frees the new block and rethrows; before there was no handler."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-08/e10.cpp",
+     "command": "$FTLC  e10.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "grows 4\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "steady 4\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "steady 4\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "steady 4\n"
+     },
+     "note": "Compares the peak resident memory before and after 20000 throwing calls and prints only whether it grew by more than 10 MB."
+    }
+   ],
+   "notes": "GCC and Clang share one C++ library (libstdc++) here, so they are one reference for this library behaviour. Limited to element types that are not trivially relocatable."
+  },
+  {
+   "id": "0.5.6-s08-e11",
+   "summary": "std::vector::emplace into a full vector now constructs the new element directly in the new storage, which saves one move of the element.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0389"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/type_traits.hpp",
+     "function": "__ftl_vec_members::emplace",
+     "what": "For element types that are not trivially relocatable, a full vector passes a constructing function to __ftl_vec_insert_obs; before, a temporary was built and then moved in."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-08/e11.cpp",
+     "command": "$FTLC  e11.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "1 ctors 3 moves 1 9 2\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "1 ctors 2 moves 1 9 2\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "1 ctors 2 moves 1 9 2\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "1 ctors 2 moves 1 9 2\n"
+     },
+     "note": "Counts constructor and move calls: 3 moves before, 2 now."
+    }
+   ],
+   "notes": "GCC and Clang share one C++ library (libstdc++) here, so they are one reference for this library behaviour. The matching change of __ftl_vec_insert_obs is in src/rt/prelude/exceptions.hpp, outside this slice."
+  },
+  {
+   "id": "0.5.6-s08-e12",
+   "summary": "The std::from_range constructors of the unordered containers now take part only for a range whose elements convert to the container's value type, so std::is_constructible is false for an unsuitable range.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0391",
+    "H0392",
+    "H0393"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/unordered.hpp",
+     "function": "from_range constructors",
+     "what": "Each has the constraint `requires __ftl_compat_range<R, value_type>`; they were unconstrained."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-08/e12.cpp",
+     "command": "$FTLC -std=c++23 e12.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "1 1 1\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "0 0 1\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "0 0 1\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "0 0 1\n"
+     }
+    }
+   ],
+   "notes": "GCC and Clang share one C++ library (libstdc++) here, so they are one reference for this library behaviour. The ordered containers have the same constraint in map_set.hpp at 0.5.6, outside this slice."
+  },
+  {
+   "id": "0.5.6-s08-e13",
+   "summary": "The reverse_iterator type of std::vector, std::string and std::wstring is now `std::reverse_iterator<iterator>`.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0358",
+    "H0362",
+    "H0363",
+    "H0382",
+    "H0385",
+    "H0390"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/type_traits.hpp",
+     "function": "__ftl_owning_rev",
+     "what": "reverse_iterator is std::reverse_iterator<__ftl_contig_iter<T>>; it was the library's own __ftl_rev<T>."
+    },
+    {
+     "file": "src/rt/prelude/streambuf.hpp",
+     "function": "basic_string::rbegin, rend, crbegin, crend",
+     "what": "They return std::reverse_iterator objects made from end() and begin()."
+    },
+    {
+     "file": "src/rt/prelude/type_traits.hpp",
+     "function": "reverse_iterator",
+     "what": "The member types are taken from a helper with a direct case for contiguous iterators."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-08/e13.cpp",
+     "command": "$FTLC  e13.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "0 0\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "1 1\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "1 1\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "1 1\n"
+     }
+    },
+    {
+     "path": "tests/slice-08/e01b.cpp",
+     "command": "$FTLC  e01b.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "1 1 4 0\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "2 0 4 1\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "2 0 4 1\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "2 0 4 1\n"
+     },
+     "note": "The last printed value is this comparison for std::wstring."
+    }
+   ],
+   "notes": "GCC and Clang share one C++ library (libstdc++) here, so they are one reference for this library behaviour."
+  },
+  {
+   "id": "0.5.6-s08-e14",
+   "summary": "Internal changes without a shown effect: library algorithms, deque, list and forward_list are adapted to the new iterators, members of vector are declared for the front end, and unused string helpers of the runtime are removed.",
+   "kind": "internal",
+   "effect": "none-visible",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0351",
+    "H0352",
+    "H0353",
+    "H0354",
+    "H0355",
+    "H0356",
+    "H0357",
+    "H0381",
+    "H0382",
+    "H0385",
+    "H0386",
+    "H0395",
+    "H0396",
+    "H0397",
+    "H0398",
+    "H0399",
+    "H0400",
+    "H0401"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/sequences.hpp",
+     "function": "__ftl_seg_copy_fw, __ftl_seg_equal, deque::__put_all",
+     "what": "The fast paths for pointers now test __ftl_direct_v and unwrap the iterator with __ftl_raw_it."
+    },
+    {
+     "file": "src/rt/prelude/sequences.hpp",
+     "function": "list::sort, forward_list::sort",
+     "what": "They pass data() pointers instead of vector iterators to the sort helper."
+    },
+    {
+     "file": "src/rt/prelude/type_traits.hpp",
+     "function": "__ftl_owning_ops, __ftl_vec_members",
+     "what": "Member functions such as size, front and push_back are now declared in the library classes, marked with __ftl_lazy_members."
+    },
+    {
+     "file": "src/rt/runtime/math.c",
+     "function": "fmod",
+     "what": "A return statement that repeated the one directly after the block is removed."
+    },
+    {
+     "file": "src/rt/runtime/string.c",
+     "function": "__ftl_str_splice",
+     "what": "It has a new parameter fill, used when no source pointer is given; the test for a source inside the string itself is rewritten."
+    },
+    {
+     "file": "src/rt/runtime/core.c",
+     "function": "runtime name table",
+     "what": "The entries of the removed helpers (append_sub, cmp_sub, find_char, find_cstr, find_raw) and of some kept ones are dropped."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-08/e14.cpp",
+     "command": "$FTLC  e14.cpp -o p && ./p",
+     "shows_difference": false,
+     "old": {
+      "rc": 0,
+      "stdout": "2 4 3 7\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "2 4 3 7\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "2 4 3 7\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "2 4 3 7\n"
+     },
+     "note": "Members of a private base std::vector<int> made public with using-declarations: same result."
+    },
+    {
+     "path": "tests/slice-08/e14b.cpp",
+     "command": "$FTLC  e14b.cpp -o p && ./p",
+     "shows_difference": false,
+     "old": {
+      "rc": 0,
+      "stdout": "0 1\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "0 1\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "0 1\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "0 1\n"
+     },
+     "note": "std::vector<bool>::swap of two elements: same result."
+    }
+   ],
+   "notes": "The declared vector members and the string helpers seem to continue in the front end and in src/rt/prelude/exceptions.hpp, outside this slice; whether they have an effect there is not covered here."
+  }
+ ],
+ "not_explained": []
+}

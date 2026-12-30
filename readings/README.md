@@ -27,7 +27,7 @@ upstream's notes or with the issue table; a change that looks like a new differe
 be one that upstream announces as intended. The pages under `releases/` are where that comparison is made
 (`releases/<release>/changes.json` names the entries each change rests on).
 
-Read so far: 0.4.23 to 0.4.28, 0.5.1 to 0.5.4 and 0.5.7. Not read: 0.5.0, 0.5.5, 0.5.6.
+Read so far: 0.4.23 to 0.4.28, 0.5.1 to 0.5.4, 0.5.6 and 0.5.7. Not read: 0.5.0, 0.5.5.
 
 Limits: only the x64-linux compilers could be run; speed changes were not timed; GCC and Clang used the same C
 and C++ libraries (glibc, libstdc++), so for library behaviour they are one reference, not two. `libcxx.json`

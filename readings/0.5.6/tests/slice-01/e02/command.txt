@@ -1,0 +1,1 @@
+unset FTLC_NOCACHE; export FTLC_CACHE_DIR=$PWD/cache; case "$FTLC" in *ftlc*) C=--cache=on;; *) C=;; esac; $FTLC $C -c m.c -o m.o -MMD -MF - > first.txt; $FTLC $C -c m.c -o m.o -MMD -MF - > second.txt; grep -c h.h first.txt; grep -c h.h second.txt; case "$FTLC" in *ftlc*) $FTLC --cache=stats >&2;; esac; true

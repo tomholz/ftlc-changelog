@@ -1,0 +1,1421 @@
+{
+ "release": "0.5.6",
+ "previous": "0.5.5",
+ "slice": "slice-02",
+ "reader": "Claude Opus 5.6",
+ "entries": [
+  {
+   "id": "0.5.6-s02-e01",
+   "summary": "A program's own function named is_constant_evaluated is now evaluated as written in constant expressions; before, a call to it gave true whatever its body said.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c++/constant-evaluation",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0143"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/sema_consteval.cpp",
+     "function": "ConstEval (table of natively evaluated names)",
+     "what": "The plain name is_constant_evaluated is removed from the table of functions the evaluator answers itself; only __builtin_is_constant_evaluated stays."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-02/e01.cpp",
+     "command": "$FTLC  e01.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "1\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "2\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "2\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "2\n"
+     }
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "0.5.6-s02-e02",
+   "summary": "The type-trait builtin __is_nothrow_convertible(From, To) is now available and __has_builtin reports it.",
+   "kind": "new",
+   "effect": "missing-name",
+   "area": "c++/templates",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0110"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/preprocess.cpp",
+     "function": "gnu_type_trait_name",
+     "what": "__is_nothrow_convertible is added to the list of known trait builtins."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-02/e02.cpp",
+     "command": "$FTLC  e02.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e02.cpp:4:41: error: use of undeclared identifier '__is_nothrow_convertible'"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "1 0\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "1 0\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "1 0\n"
+     }
+    }
+   ],
+   "notes": "The evaluation of the trait is in another file outside this slice."
+  },
+  {
+   "id": "0.5.6-s02-e03",
+   "summary": "__has_builtin(__builtin_lt_synthesizes_from_spaceship) now gives 0; it gave 1 before.",
+   "kind": "behaviour",
+   "effect": "wrong-code",
+   "area": "preprocessor",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0111"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/preprocess.cpp",
+     "function": "Preprocessor (__has_builtin)",
+     "what": "The name is added to the list of __builtin_ names reported as not available."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-02/e03.cpp",
+     "command": "$FTLC  e03.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "yes\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "no\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "no\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "yes\n"
+     }
+    }
+   ],
+   "notes": "GCC reports 0 and Clang reports 1 on this machine."
+  },
+  {
+   "id": "0.5.6-s02-e04",
+   "summary": "An #else, #elif or #endif in an included file that has no #if in that same file is now an error; before, it acted on the #if of the including file.",
+   "kind": "stricter",
+   "effect": "compile-rejects",
+   "area": "preprocessor",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0112",
+    "H0113",
+    "H0114"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/preprocess.cpp",
+     "function": "Preprocessor::no_open_if",
+     "what": "The check for a missing #if now counts only the conditionals opened in the current file; before, it looked at whether any was open in the whole include stack."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-02/e04_endif",
+     "command": "$FTLC a.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": ""
+     },
+     "new": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "tail.h:1:2: error: #endif without #if"
+     },
+     "gcc": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "tail.h:1:2: error: ‘#endif’ without ‘#if’"
+     },
+     "clang": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "./tail.h:1:2: error: #endif without #if"
+     }
+    },
+    {
+     "path": "tests/slice-02/e04_else",
+     "command": "$FTLC a.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": ""
+     },
+     "new": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "tail.h:1:2: error: #else without #if"
+     },
+     "gcc": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "tail.h:1:2: error: ‘#else’ without ‘#if’"
+     },
+     "clang": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "./tail.h:1:2: error: #else without #if"
+     }
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "0.5.6-s02-e05",
+   "summary": "Macro bodies and arguments with many ## operators are pasted in one pass over the tokens, where each paste moved the rest of the token list before.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "preprocessor",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0115"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/preprocess.cpp",
+     "function": "Preprocessor (subst)",
+     "what": "The replacement list is compacted in place in one loop; before, seq.erase was called for each paste, so the work grew with the number of pastes times the length."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-02/e05.cpp",
+     "command": "$FTLC  e05.cpp -o p && ./p",
+     "shows_difference": false,
+     "old": {
+      "rc": 0,
+      "stdout": "qr\nz3\nz3\nac2\n12\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "qr\nz3\nz3\nac2\n12\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "qr\nz3\nz3\nac2\n12\n"
+     },
+     "clang": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e05.cpp:7:27: error: pasting formed 'q##', an invalid preprocessing token"
+     }
+    }
+   ],
+   "notes": "No time was measured. The test compares results of unusual pastes (empty operands, __VA_OPT__) and shows no difference; Clang rejects its '## ##' case."
+  },
+  {
+   "id": "0.5.6-s02-e06",
+   "summary": "X::npos with an undeclared name X is now rejected; before, any unknown qualifier in front of npos was taken as the string npos.",
+   "kind": "stricter",
+   "effect": "compile-rejects",
+   "area": "c++/overload-and-lookup",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0109"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/parser_state.cpp",
+     "function": "qual_chain_slow, own_npos",
+     "what": "The special case that treated an unknown qualifier before npos like std:: is removed, together with its helper own_npos."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-02/e06.cpp",
+     "command": "$FTLC  e06.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": ""
+     },
+     "new": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e06.cpp:2:21: error: use of undeclared identifier 'Undeclared'"
+     },
+     "gcc": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e06.cpp:2:21: error: ‘Undeclared’ has not been declared"
+     },
+     "clang": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e06.cpp:2:21: error: use of undeclared identifier 'Undeclared'"
+     }
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "0.5.6-s02-e07",
+   "summary": "S::npos, where S is an alias of std::string, is now read as a value where a declaration or type could also start, for example in bool x(S::npos > 3).",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "c++/parse",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0106",
+    "H0109"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/parser_impl.h",
+     "function": "owning_value_member",
+     "what": "New helper (declared here, used by is_type_start): a member of std::string or std::vector that is not a member type does not start a type."
+    },
+    {
+     "file": "src/front/parser_state.cpp",
+     "function": "qual_chain_slow",
+     "what": "The separate treatment of npos in qualified names is removed."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-02/e07.cpp",
+     "command": "$FTLC  e07.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e07.cpp:9:20: error: expected ')' but found '>'"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "1\n8 8\n1\n1 0\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "1\n8 8\n1\n1 0\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "1\n8 8\n1\n1 0\n"
+     }
+    }
+   ],
+   "notes": "The definition of the helper is in parse_decls.cpp, outside this slice."
+  },
+  {
+   "id": "0.5.6-s02-e08",
+   "summary": "For a class derived from std::string, Derived::npos is now the std::string::npos object, so its address can be taken.",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "c++/classes",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0119"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/sema_classes.cpp",
+     "function": "Parser::static_member",
+     "what": "npos of a string or of a class with a string base is now looked up as a static member of the library's string member class."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-02/e08.cpp",
+     "command": "$FTLC  e08.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e08.cpp:7:29: error: cannot take the address of an rvalue"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "1 1\n1 1 1\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "1 1\n1 1 1\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "1 1\n1 1 1\n"
+     }
+    }
+   ],
+   "notes": "0.5.5 reported 'cannot take the address of an rvalue'."
+  },
+  {
+   "id": "0.5.6-s02-e09",
+   "summary": "&std::string::npos and a reference bound to std::string::npos now name the same object.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0153"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/sema_funcptr.cpp",
+     "function": "Parser::builtin_member_pointer_of",
+     "what": "&std::string::npos now gives the address of the library class's static member; before, a separate global __ftl_string_npos was made for it. Which members of std::string and std::vector can be named with & is now decided by looking the name up in the library class, not by fixed lists of names."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-02/e09.cpp",
+     "command": "$FTLC  e09.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "1 0\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "1 1\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "1 1\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "1 1\n"
+     }
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "0.5.6-s02-e10",
+   "summary": "std::vector<T> v(n, value) now accepts an n of class type that converts to an integer when value is not of arithmetic type (a class object, a string literal).",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0102"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/parser_impl.h",
+     "function": "Parser (vector construction with two arguments)",
+     "what": "The conversion of a class-type first argument to unsigned long is now tried also when the second argument has a different type or the first is not an iterator; before, only when the second was arithmetic."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-02/e10a.cpp",
+     "command": "$FTLC  e10a.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e10a.cpp:7:30: error: no matching function for call to '__ftl_range_assign(std::vector<std::string>, N, const char[3])'"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "3 ab\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "3 ab\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "3 ab\n"
+     }
+    },
+    {
+     "path": "tests/slice-02/e10b.cpp",
+     "command": "$FTLC  e10b.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e10b.cpp:7:20: error: no matching function for call to '__ftl_range_assign(std::vector<P>, N, P)'"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "3 2\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "3 2\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "3 2\n"
+     }
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "0.5.6-s02-e11",
+   "summary": "Calling a modifying member of a const std::string inside an instantiated template is now rejected.",
+   "kind": "stricter",
+   "effect": "compile-rejects",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0164"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/sema_library.cpp",
+     "function": "Parser::check_const_modifier",
+     "what": "The const check is now skipped only while a template pattern is parsed (in_pattern_); before, it was skipped in all template code outside soft probes."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-02/e11.cpp",
+     "command": "$FTLC  e11.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": ""
+     },
+     "new": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e11.cpp:2:42: error: cannot call non-const member function 'clear' on a const 'std::string'"
+     },
+     "gcc": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e11.cpp:2:48: error: passing ‘const std::__cxx11::basic_string<char>’ as ‘this’ argument discards qualifiers [-fpermissive]"
+     },
+     "clang": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e11.cpp:2:41: error: 'this' argument to member function 'clear' has type 'const std::basic_string<char>', but function is not marked const"
+     }
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "0.5.6-s02-e12",
+   "summary": "An explicit call s.operator=(x) on a const std::string is now rejected, and s.operator+=(x) on one is reported as a call of a non-const member.",
+   "kind": "stricter",
+   "effect": "compile-rejects",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0164"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/sema_library.cpp",
+     "function": "Parser::check_const_modifier",
+     "what": "operator= and operator+= are added to the names checked against a const object."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-02/e12a.cpp",
+     "command": "$FTLC  e12a.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "bb\n"
+     },
+     "new": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e12a.cpp:3:42: error: cannot call non-const member function 'operator=' on a const 'std::string'"
+     },
+     "gcc": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e12a.cpp:3:52: error: no matching function for call to ‘std::__cxx11::basic_string<char>::operator=(const char [3]) const’"
+     },
+     "clang": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e12a.cpp:3:43: error: no matching member function for call to 'operator='"
+     }
+    },
+    {
+     "path": "tests/slice-02/e12b.cpp",
+     "command": "$FTLC  e12b.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e12b.cpp:3:42: error: no member named 'operator+=' in 'std::string'"
+     },
+     "new": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e12b.cpp:3:42: error: cannot call non-const member function 'operator+=' on a const 'std::string'"
+     },
+     "gcc": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e12b.cpp:3:53: error: no matching function for call to ‘std::__cxx11::basic_string<char>::operator+=(const char [3]) const’"
+     },
+     "clang": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e12b.cpp:3:43: error: no matching member function for call to 'operator+='"
+     },
+     "message_only": true
+    }
+   ],
+   "notes": "In 0.5.5 the operator= form compiled and changed the const string; the operator+= form was already rejected, with the message that there is no such member."
+  },
+  {
+   "id": "0.5.6-s02-e13",
+   "summary": "A compound assignment such as c += 1.0 on a const object of a library class type, for example const std::complex<double>, is now rejected.",
+   "kind": "stricter",
+   "effect": "compile-rejects",
+   "area": "c++/overload-and-lookup",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0150"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/sema_exprs.cpp",
+     "function": "Parser::compound_assign",
+     "what": "When no operator is found for a const class object, an error 'no viable overloaded ...: the object ... is const' is now given; before, only user-defined classes were reported and other classes went on to the built-in handling."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-02/e13.cpp",
+     "command": "$FTLC  e13.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "2\n"
+     },
+     "new": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e13.cpp:3:52: error: no viable overloaded 'operator+=': the object of type 'std::complex<double>' is const"
+     },
+     "gcc": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e13.cpp:3:52: error: no match for ‘operator+=’ (operand types are ‘const std::complex<double>’ and ‘double’)"
+     },
+     "clang": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e13.cpp:3:52: error: no viable overloaded '+='"
+     }
+    }
+   ],
+   "notes": "In 0.5.5 the test compiled and changed the const object."
+  },
+  {
+   "id": "0.5.6-s02-e14",
+   "summary": "A braced list for std::string may now contain objects of class type that convert implicitly to char, as in std::string s{C{}, 'b'}.",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0155"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/sema_library.cpp",
+     "function": "Parser::char_list",
+     "what": "A class-type element with a non-explicit conversion to an arithmetic type now counts as a character of the list; before, only arithmetic elements did."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-02/e14.cpp",
+     "command": "$FTLC  e14.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e14.cpp:4:83: error: no matching function for call to '__ftl_range_assign(std::string, C, C)'"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "xbx\nxx\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "xbx\nxx\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "xbx\nxx\n"
+     }
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "0.5.6-s02-e15",
+   "summary": "Calls of std::string members with arguments that fit no overload (a scoped enum for a char, extra arguments to size() or clear(), a pointer for a count) are now rejected, and requires-expressions report them as invalid.",
+   "kind": "stricter",
+   "effect": "compile-rejects",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0100",
+    "H0105",
+    "H0154"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/parser_impl.h",
+     "function": "pick_owning, owning_candidates, string_operand, bind_string_args",
+     "what": "New functions that choose a std::string member by overload resolution over the members declared in the library class."
+    },
+    {
+     "file": "src/front/sema_library.cpp",
+     "function": "Parser::string_arg",
+     "what": "The hand-written rules by kind of argument (StrArg) are removed; what is left only converts an initializer to a string, a const char* or a char."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-02/e15a.cpp",
+     "command": "$FTLC  e15a.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": ""
+     },
+     "new": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e15a.cpp:3:31: error: no matching member function for call to 'push_back(E)'"
+     },
+     "gcc": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e15a.cpp:3:44: error: cannot convert ‘E’ to ‘char’"
+     },
+     "clang": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e15a.cpp:3:41: error: cannot initialize a parameter of type 'char' with an rvalue of type 'E'"
+     }
+    },
+    {
+     "path": "tests/slice-02/e15b.cpp",
+     "command": "$FTLC  e15b.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "ToS 10111 11000 00001 11100 101\nToP 10111 11011 10111 11110 100\nToC 01011 11111 11111 11111 110\nU 01011 10111 11111 11111 110\nE 01011 10111 11101 11110 110\nint 01011 10111 11111 11111 110\nccp 10111 11111 11111 11110 110\nnull 10111 11111 11111 01110 110\nintp 00010 10010 11100 01110 010\nsv 10111 11100 00011 11100 100\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "ToS 10111 11000 00001 10000 100\nToP 10111 11000 00011 10000 100\nToC 01011 00111 11111 10011 110\nU 01011 00111 11111 10011 110\nE 00000 00000 00000 00000 000\nint 01011 00111 11111 10011 110\nccp 10111 11000 00011 10000 100\nnull 10111 11000 00011 00000 100\nintp 00000 00000 00000 00000 000\nsv 10111 11000 00011 10000 000\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "ToS 10111 11000 00001 10000 100\nToP 10111 11000 00011 10000 100\nToC 01011 00111 11111 10011 110\nU 01011 00111 11111 10011 110\nE 00000 00000 00000 00000 000\nint 01011 00111 11111 10011 110\nccp 10111 11000 00011 10000 100\nnull 10111 11000 00011 00000 100\nintp 00000 00000 00000 00000 000\nsv 10111 11000 00011 10000 000\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "ToS 10111 11000 00001 10000 100\nToP 10111 11000 00011 10000 100\nToC 01011 00111 11111 10011 110\nU 01011 00111 11111 10011 110\nE 00000 00000 00000 00000 000\nint 01011 00111 11111 10011 110\nccp 10111 11000 00011 10000 100\nnull 10111 11000 00011 00000 100\nintp 00000 00000 00000 00000 000\nsv 10111 11000 00011 10000 000\n"
+     }
+    }
+   ],
+   "notes": "In e15b the digits say which of 23 member calls are valid for each argument type; 0.5.6 agrees with GCC and Clang (same C++ library) in every row. The hunks of this slice hold only part of the change; it seems to continue elsewhere."
+  },
+  {
+   "id": "0.5.6-s02-e16",
+   "summary": "Calls of std::vector members with arguments that fit no overload (extra arguments to size() or clear(), a pointer for an index) are now rejected, and requires-expressions report them as invalid.",
+   "kind": "stricter",
+   "effect": "compile-rejects",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0100",
+    "H0101"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/parser_impl.h",
+     "function": "owning_member_call, require_owning_member",
+     "what": "New common path for std::vector and std::string members with overload resolution over the members declared in the library class; vector_library_member is removed."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-02/e16a.cpp",
+     "command": "$FTLC  e16a.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": ""
+     },
+     "new": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e16a.cpp:2:41: error: wrong number of arguments to 'clear'"
+     },
+     "gcc": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e16a.cpp:2:47: error: no matching function for call to ‘std::vector<int>::clear(int)’"
+     },
+     "clang": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e16a.cpp:2:48: error: too many arguments to function call, expected 0, have 1"
+     }
+    },
+    {
+     "path": "tests/slice-02/e16b.cpp",
+     "command": "$FTLC  e16b.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "N 11101 11111 11111 00110 1110\nI 11101 11111 11111 00110 1110\nE 00001 00001 11010 00100 1110\nint 11101 11111 11111 00110 1110\ndouble 11101 11111 11111 00110 1110\nintp 00011 00001 11010 00000 1110\nccp 00001 00001 11010 00000 1110\nnull 00011 00001 11010 00000 1110\nvec 00000 00001 11010 11100 1110\nvecl 00000 00001 11010 00000 1110\nstr 00000 00001 11010 00000 1110\nit 00011 00001 11010 00000 1110\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "N 11101 11110 00111 00110 0000\nI 11101 11110 00111 00110 0000\nE 00000 00000 00010 00100 0000\nint 11101 11110 00111 00110 0000\ndouble 11101 11110 00111 00110 0000\nintp 00000 00000 00010 00000 0000\nccp 00000 00000 00010 00000 0000\nnull 00000 00000 00010 00000 0000\nvec 00000 00000 00010 11100 0000\nvecl 00000 00000 00010 00000 0000\nstr 00000 00000 00010 00000 0000\nit 00010 00000 00010 00000 0000\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "N 11101 11110 00111 00110 0000\nI 11101 11110 00111 00110 0000\nE 00000 00000 00110 00000 0000\nint 11101 11110 00111 00110 0000\ndouble 11101 11110 00111 00110 0000\nintp 00000 00000 00110 00000 0000\nccp 00000 00000 00110 00000 0000\nnull 00000 00000 00110 00000 0000\nvec 00000 00000 00110 11100 0000\nvecl 00000 00000 00110 00000 0000\nstr 00000 00000 00110 00000 0000\nit 00010 00000 00110 00000 0000\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "N 11101 11110 00111 00110 0000\nI 11101 11110 00111 00110 0000\nE 00000 00000 00110 00000 0000\nint 11101 11110 00111 00110 0000\ndouble 11101 11110 00111 00110 0000\nintp 00000 00000 00110 00000 0000\nccp 00000 00000 00110 00000 0000\nnull 00000 00000 00110 00000 0000\nvec 00000 00000 00110 11100 0000\nvecl 00000 00000 00110 00000 0000\nstr 00000 00000 00110 00000 0000\nit 00010 00000 00110 00000 0000\n"
+     }
+    }
+   ],
+   "notes": "In e16b two columns still differ from GCC and Clang (same C++ library) for some argument types, in both releases: emplace_back(t) is reported valid by them for every type (FTLC: only where the element can be made from it), and std::vector<int>(t) is reported valid by FTLC for a scoped enum. The hunks of this slice hold only part of the change; it seems to continue elsewhere."
+  },
+  {
+   "id": "0.5.6-s02-e17",
+   "summary": "std::string members such as find and rfind now accept an object of a class derived from std::string, and s.resize({}) is accepted.",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0100",
+    "H0154"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/parser_impl.h",
+     "function": "pick_owning, bind_string_args",
+     "what": "The member is now chosen by overload resolution and a derived object is bound to its string base."
+    },
+    {
+     "file": "src/front/sema_library.cpp",
+     "function": "Parser::string_arg",
+     "what": "The earlier choice of a conversion by kind of argument is removed."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-02/e17.cpp",
+     "command": "$FTLC  e17.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e17.cpp:6:40: error: cannot convert 'D' to 'const char*'"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "2 2 1\n0\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "2 2 1\n0\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "2 2 1\n0\n"
+     }
+    }
+   ],
+   "notes": "The hunks of this slice hold only part of the change; it seems to continue elsewhere."
+  },
+  {
+   "id": "0.5.6-s02-e18",
+   "summary": "noexcept(s.starts_with(p)), and the same for ends_with and contains with a const char*, is now true.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0104"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/parser_impl.h",
+     "function": "str_rt_allocates, str_rt_noexcept",
+     "what": "The two functions that judged string calls by a list of names are removed; owning_may_allocate takes over the allocation question."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-02/e18.cpp",
+     "command": "$FTLC  e18.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "0 0 0\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "1 1 1\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "1 1 1\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "1 1 1\n"
+     }
+    }
+   ],
+   "notes": "GCC and Clang use the same C++ library here, so they are one reference; the standard does not require noexcept for these overloads. The hunks of this slice hold only part of the change; it seems to continue elsewhere."
+  },
+  {
+   "id": "0.5.6-s02-e19",
+   "summary": "The iterators of std::string and std::vector are now class types; they were plain pointers before.",
+   "kind": "behaviour",
+   "effect": "wrong-code",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0100"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/parser_impl.h",
+     "function": "contig_iter_operator",
+     "what": "New function (declared here) that handles the operators of a library iterator class __ftl_contig_iter around a pointer."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-02/e19.cpp",
+     "command": "$FTLC  e19.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "1 1 1 1\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "0 0 0 0\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "0 0 0 0\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "0 0 0 0\n"
+     }
+    }
+   ],
+   "notes": "Seen with std::is_pointer_v. GCC and Clang (same C++ library) also have class types. This slice holds only the declaration of the operator support; the change itself is elsewhere."
+  },
+  {
+   "id": "0.5.6-s02-e20",
+   "summary": "Reading the size or the data pointer of a std::string is compiled to a compare and a conditional select, where it was a sequence of shifts and masks.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0160"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/sema_library.cpp",
+     "function": "Parser::str_select, str_data, str_size",
+     "what": "The heap or in-object value is chosen by a select expression marked eager_select; before, both were combined with a mask made from the sign bit (str_mask)."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-02/e20_asm",
+     "command": "$FTLC -O0 -S a.cpp -o b.s && grep -cE \"cmov\" b.s; grep -cE \"sar|shr\" b.s; true",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "0\n4\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "2\n0\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "0\n0\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "0\n0\n"
+     },
+     "note": "Only the generated assembly differs: at -O0, 2 cmov and no shift, where there were 4 shifts and no cmov."
+    }
+   ],
+   "notes": "At -O2 the same small functions had 2 cmov and no shift in both releases, so the difference may be limited to lower optimization or larger code."
+  },
+  {
+   "id": "0.5.6-s02-e21",
+   "summary": "In constant evaluation, small constant objects that hold pointers are now read in place and their pointers resolved when used, where the whole object was copied and all its pointers resolved first.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "c++/constant-evaluation",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0142"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/sema_consteval.cpp",
+     "function": "ConstEval::lendable",
+     "what": "Objects with relocations (pointers to other objects) now qualify for borrowing at any size; before, only objects of at least 128 bytes did."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-02/e21.cpp",
+     "command": "$FTLC  e21.cpp -o p && ./p",
+     "shows_difference": false,
+     "old": {
+      "rc": 0,
+      "stdout": "6 2 9 1 1\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "6 2 9 1 1\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "6 2 9 1 1\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "6 2 9 1 1\n"
+     }
+    }
+   ],
+   "notes": "No time was measured; the test shows the same results in both releases."
+  },
+  {
+   "id": "0.5.6-s02-e22",
+   "summary": "A user's class with a data member named __base of type std::string or std::vector is no longer treated as if it were derived from that library class.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c++/classes",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0122"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/sema_classes.cpp",
+     "function": "Parser::class_body",
+     "what": "The hidden field for a library base is now marked intrinsic_base, and lookups of the library base ask for that mark; before, the field's name __base was enough."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-02/e22.cpp",
+     "command": "$FTLC  e22.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "1 3\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "0 3\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "0 3\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "0 3\n"
+     }
+    }
+   ],
+   "notes": "The name is reserved for the implementation. The code that reads the mark is in sema_overload.cpp, outside this slice."
+  },
+  {
+   "id": "0.5.6-s02-e23",
+   "summary": "In the call records given to plugins, a member call that the compiler carries out through a free helper function no longer names that helper as the called function.",
+   "kind": "behaviour",
+   "effect": "unknown",
+   "area": "plugins",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0117"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/sema_classes.cpp",
+     "function": "Parser::noted_call",
+     "what": "The callee of a recorded call is not set when the record has an object and the function found is not a class member."
+    }
+   ],
+   "tests": [],
+   "notes": "No test was written: it needs a plugin."
+  },
+  {
+   "id": "0.5.6-s02-e24",
+   "summary": "Comparison of template signatures and constraints can expand longer alias templates; the limit of 12 tokens on the alias's definition is now a parameter.",
+   "kind": "unknown",
+   "effect": "unknown",
+   "area": "c++/templates",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0107"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/parser_impl.h",
+     "function": "Parser::short_alias",
+     "what": "The function gets a parameter limit (default 12); its caller in sema_templates.cpp passes 32 for std::ranges aliases."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-02/e24a.cpp",
+     "command": "$FTLC  e24a.cpp -o p && ./p",
+     "shows_difference": false,
+     "old": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e24a.cpp:6:14: error: call to 'f' is ambiguous"
+     },
+     "new": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e24a.cpp:6:14: error: call to 'f' is ambiguous"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "f 3\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "f 3\n"
+     }
+    },
+    {
+     "path": "tests/slice-02/e24b.cpp",
+     "command": "$FTLC  e24b.cpp -o p && ./p",
+     "shows_difference": false,
+     "old": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e24b.cpp:9:54: error: call to 'f' is ambiguous"
+     },
+     "new": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e24b.cpp:9:54: error: call to 'f' is ambiguous"
+     },
+     "gcc": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e24b.cpp:9:55: error: call of overloaded ‘f(std::vector<int>&)’ is ambiguous"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "2\n"
+     }
+    }
+   ],
+   "notes": "Neither test shows a difference: both releases call both programs ambiguous. GCC and Clang accept e24a; for e24b GCC also reports an ambiguity and Clang does not. The change continues in sema_templates.cpp."
+  },
+  {
+   "id": "0.5.6-s02-e25",
+   "summary": "While a template is instantiated inside a function, the local objects of that function are no longer in the range that cleanup code of the instantiated code looks at.",
+   "kind": "unknown",
+   "effect": "unknown",
+   "area": "c++/templates",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0108"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/parser_state.cpp",
+     "function": "Parser::enter_template",
+     "what": "live_floor_ and exc_boundary_ are set to the current number of live objects on entry to a template; before, they kept the value of the surrounding function."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-02/e25a.cpp",
+     "command": "$FTLC  e25a.cpp -o p && ./p",
+     "shows_difference": false,
+     "old": {
+      "rc": 0,
+      "stdout": "~loop\n~loop\n~in\n6\n~q\n4 7\n~c\n~b\n~a\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "~loop\n~loop\n~in\n6\n~q\n4 7\n~c\n~b\n~a\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "~loop\n~loop\n~in\n6\n~q\n4 7\n~c\n~b\n~a\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "~loop\n~loop\n~in\n6\n~q\n4 7\n~c\n~b\n~a\n"
+     }
+    },
+    {
+     "path": "tests/slice-02/e25b.cpp",
+     "command": "$FTLC  e25b.cpp -o p && ./p",
+     "shows_difference": false,
+     "old": {
+      "rc": 0,
+      "stdout": "~dflt\n6\n~b\ncaught 3\n~dflt\n~c\n~dflt\n~c\n~a\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "~dflt\n6\n~b\ncaught 3\n~dflt\n~c\n~dflt\n~c\n~a\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "~dflt\n6\n~b\ncaught 3\n~dflt\n~c\n~dflt\n~c\n~a\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "~dflt\n6\n~b\ncaught 3\n~dflt\n~c\n~dflt\n~c\n~a\n"
+     }
+    },
+    {
+     "path": "tests/slice-02/e25c.cpp",
+     "command": "$FTLC  e25c.cpp -o p && ./p",
+     "shows_difference": false,
+     "old": {
+      "rc": 0,
+      "stdout": "3 2 45 67 5 6\nc1 outer\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "3 2 45 67 5 6\nc1 outer\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "3 2 45 67 5 6\nc1 outer\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "3 2 45 67 5 6\nc1 outer\n"
+     }
+    }
+   ],
+   "notes": "Three tests with destructors, exceptions and default arguments show no difference, so the visible case, if there is one, is not known."
+  },
+  {
+   "id": "0.5.6-s02-e26",
+   "summary": "Code for std::string and std::vector is merged under common names and moved; no visible effect was found in these parts.",
+   "kind": "internal",
+   "effect": "none-visible",
+   "area": "other",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0103",
+    "H0116",
+    "H0118",
+    "H0120",
+    "H0121",
+    "H0123",
+    "H0124",
+    "H0125",
+    "H0126",
+    "H0127",
+    "H0128",
+    "H0129",
+    "H0130",
+    "H0131",
+    "H0132",
+    "H0133",
+    "H0134",
+    "H0135",
+    "H0136",
+    "H0137",
+    "H0138",
+    "H0139",
+    "H0140",
+    "H0141",
+    "H0144",
+    "H0145",
+    "H0146",
+    "H0147",
+    "H0148",
+    "H0149",
+    "H0151",
+    "H0152",
+    "H0156",
+    "H0157",
+    "H0158",
+    "H0159",
+    "H0161",
+    "H0162",
+    "H0163"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/sema_classes.cpp",
+     "function": "class_body, full_dtor_slow, copy_into and others",
+     "what": "Tests for 'is a string or is a vector' are written as is_owning(), and combinations with is_struct() as is_class(); the conditions are equivalent. vec_needs_dtor is removed."
+    },
+    {
+     "file": "src/front/sema_exprs.cpp",
+     "function": "Parser::assign, Parser::index",
+     "what": "The string and vector parts are moved to assign_owning, vector_assign and owning_index; scalar_temporaries_only is moved here from src/ir/lower.cpp."
+    },
+    {
+     "file": "src/front/sema_library.cpp",
+     "function": "bind_owning, object_rhs_first",
+     "what": "New names of str_bind and string_rhs_first."
+    },
+    {
+     "file": "src/front/sema_classes.cpp",
+     "function": "lazy_named_slow, declare_lazy_decls",
+     "what": "The special treatment of the vector member class (vec_members) for lazily declared members is removed."
+    }
+   ],
+   "tests": [],
+   "notes": "The body of vector_assign, which replaces the removed vector code in assign, is outside this slice, so it was not compared line by line."
+  }
+ ],
+ "not_explained": []
+}

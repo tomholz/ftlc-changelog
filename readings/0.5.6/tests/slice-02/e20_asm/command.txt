@@ -1,0 +1,1 @@
+$FTLC -O0 -S a.cpp -o b.s && grep -cE "cmov" b.s; grep -cE "sar|shr" b.s; true

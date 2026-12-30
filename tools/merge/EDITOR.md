@@ -64,6 +64,8 @@ Rules:
 
 ## Cases the rules above leave open
 
+- In free text (`summary`, `note`, `why`, `remarks`) write an issue as `#123`, with the number sign: the
+  pages link it to upstream from that.
 - An issue may belong to several changes (a report with several examples); link it to each.
 - A change with two visible effects gets the main one in `effect` and the other in `note`.
 - A bullet of upstream's that ends in "and others" is linked to every change of its kind (new library names,
