@@ -1,0 +1,418 @@
+{
+ "release": "0.5.2",
+ "previous": "0.5.1",
+ "editor": "Claude Opus 5.6",
+ "changes": [
+  {
+   "id": "0.5.2-c01",
+   "summary": "In assembly, an .else or .elseif branch after an .elseif whose condition is false is now assembled.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "codegen-x64",
+   "entries": [
+    "0.5.2-s01-e01"
+   ],
+   "issues": [
+    {
+     "issue": 703,
+     "link": "certain",
+     "why": "Same construct and the same result as in the reader's test: the branch after a false .elseif left no data in the old release."
+    }
+   ],
+   "upstream": [],
+   "note": ""
+  },
+  {
+   "id": "0.5.2-c02",
+   "summary": "A type declared in a block of a member function is now found when the class or one of its base classes has a member of the same name.",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "c++/parse",
+   "entries": [
+    "0.5.2-s01-e02"
+   ],
+   "issues": [
+    {
+     "issue": 681,
+     "link": "certain",
+     "why": "The issue names Parser::member_hides_base_type and the lookahead for fields and methods, the places the entry describes; its example changes at this release."
+    }
+   ],
+   "upstream": [],
+   "note": "A second effect, wrong-code: in the issue's example the old release compiled and called the inherited function in place of the cast. The reader's base-class test showed no difference; the issue's example has two base classes and does."
+  },
+  {
+   "id": "0.5.2-c03",
+   "summary": "The parser now handles a template instantiation that gives no type before a nested name such as '::type', a case in which it read through a null pointer.",
+   "kind": "fix",
+   "effect": "crash",
+   "area": "c++/templates",
+   "entries": [
+    "0.5.2-s01-e03"
+   ],
+   "issues": [
+    {
+     "issue": 613,
+     "link": "certain",
+     "why": "The issue names the function and the missing null check the entry describes, and the maintainer's follow-up says that 0.5.2 adds the check at both places."
+    }
+   ],
+   "upstream": [],
+   "note": "Effect changed from unknown to crash after the issue, whose example stopped the compiler up to 0.4.28. That example already compiles from 0.5.0 on, the release the maintainer first named; the follow-up places the null check itself in 0.5.2. The reader found no program that behaves differently between 0.5.1 and 0.5.2."
+  },
+  {
+   "id": "0.5.2-c04",
+   "summary": "A new-expression for a volatile type, as in 'new const volatile T', now keeps volatile in the type of its result.",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "c++/classes",
+   "entries": [
+    "0.5.2-s01-e04"
+   ],
+   "issues": [
+    {
+     "issue": 379,
+     "link": "certain",
+     "why": "Same construct and the same function, Parser::new_expr, where only const was kept."
+    }
+   ],
+   "upstream": [],
+   "note": "Effect changed from wrong-code to compile-accepts: in the issue's example the lost volatile made valid code fail to compile. The reader's test shows the changed type through std::is_same_v in a built program."
+  },
+  {
+   "id": "0.5.2-c05",
+   "summary": "A variable declared extern inside a function no longer counts as defined there: its definition is taken from an archive, a missing definition is an error at link time, and the address of an undefined weak variable is null.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "linker-and-objects",
+   "entries": [
+    "0.5.2-s01-e05",
+    "0.5.2-s01-e06"
+   ],
+   "issues": [
+    {
+     "issue": 220,
+     "link": "certain",
+     "why": "The issue names Parser::local_decl and the missing 'undefined' mark, and covers the archive member, the missing definition and the weak variable; its example changes at this release."
+    }
+   ],
+   "upstream": [],
+   "note": "Two entries of one hunk joined. Kind and effect of the first changed from stricter / compile-rejects: the issue's example read a zero variable in place of the one in the archive. The second effect remains: a program without any definition is now rejected, as with GCC and Clang. The maintainer states that inside an inline function the old behaviour is kept on purpose. The source also takes '#pragma weak' into account here, while docs/differences.md of this release lists '#pragma weak' as not supported; the reader's test uses the attribute only."
+  },
+  {
+   "id": "0.5.2-c06",
+   "summary": "Returning a local std::vector or std::string from a function whose return type is a class constructed from it now moves the object instead of copying it.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c++/classes",
+   "entries": [
+    "0.5.2-s01-e07"
+   ],
+   "issues": [
+    {
+     "issue": 302,
+     "link": "certain",
+     "why": "Same construct and the same observation as in the reader's test (the data pointer changes with the copy), and the same function, Parser::finish_return."
+    }
+   ],
+   "upstream": [],
+   "note": "A second effect, compile-accepts: the issue's second example, a std::vector of std::unique_ptr, was rejected and now compiles."
+  },
+  {
+   "id": "0.5.2-c07",
+   "summary": "In a program with C and C++ files, a virtual member function defined or implied in a header is no longer compiled for the first C++ file that includes it, where a class it uses may still be incomplete.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "several-files",
+   "entries": [
+    "0.5.2-s01-e08"
+   ],
+   "issues": [
+    {
+     "issue": 211,
+     "link": "certain",
+     "why": "The issue names Parser::end_translation_unit and the test for lines of the main file that the entry describes; its example changes at this release."
+    }
+   ],
+   "upstream": [],
+   "note": "Kind and effect changed from behaviour / unknown after the issue, whose example printed a wrong size with the old release. The reader's test, which has C++ files only, shows no difference; the issue's example needs a C file in the command."
+  },
+  {
+   "id": "0.5.2-c08",
+   "summary": "The constant evaluator now keeps the elements of a constant object's flexible array member, so a constant expression can read them.",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "c++/constant-evaluation",
+   "entries": [
+    "0.5.2-s01-e09"
+   ],
+   "issues": [
+    {
+     "issue": 215,
+     "link": "certain",
+     "why": "The issue names ConstEval::var_addr and the block that is too small for the flexible array elements, and the maintainer's follow-up says that 0.5.2 gives it the whole data."
+    }
+   ],
+   "upstream": [],
+   "note": "The sources name two releases for the issue: its example stopped the compiler up to 0.4.28 and compiles from 0.5.0 on, the release the maintainer first named; the follow-up places the fix of the cause, a write outside the block, in 0.5.2. GCC and Clang both reject the reader's test, which is C++; flexible array members are an extension there."
+  },
+  {
+   "id": "0.5.2-c09",
+   "summary": "In constexpr and global objects, initializing an empty base class with {} no longer overwrites the first byte of another base.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c++/constant-evaluation",
+   "entries": [
+    "0.5.2-s01-e10"
+   ],
+   "issues": [
+    {
+     "issue": 169,
+     "link": "certain",
+     "why": "The maintainer's description of the fix is the one the entry gives for ConstEval::touch_empty: the byte is marked as written but keeps its value. The example changes at this release."
+    }
+   ],
+   "upstream": [],
+   "note": "Effect changed from unknown after the issue's example, whose program read a wrong value with the old release. The reader's own test shows no difference."
+  },
+  {
+   "id": "0.5.2-c10",
+   "summary": "A cast to an integer of a pointer that is a plain number, as in an offsetof written with casts, is now evaluated at compile time, so it can initialize constant data and give an array bound in C++.",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "c++/constant-evaluation",
+   "entries": [
+    "0.5.2-s01-e11"
+   ],
+   "issues": [
+    {
+     "issue": 368,
+     "link": "certain",
+     "why": "Same construct and the same place, the pointer-to-integer cast in ConstEval::eval that failed for every pointer; the example changes at this release."
+    }
+   ],
+   "upstream": [],
+   "note": "A second effect, wrong-code: in the issue's example the initializer ran at run time, after code that already read the object. Casts of real object and function addresses are still refused, as the maintainer states. Clang accepts the reader's C++ test with a warning that the bound is an extension."
+  },
+  {
+   "id": "0.5.2-c11",
+   "summary": "push_back on a std::vector now accepts a non-const argument of another class type whose conversion function template is not const.",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "c++-library",
+   "entries": [
+    "0.5.2-s01-e12"
+   ],
+   "issues": [
+    {
+     "issue": 301,
+     "link": "certain",
+     "why": "Same construct and the same old message, 'cannot convert ... to int', as in the reader's test, and the same function, Parser::vector_method."
+    }
+   ],
+   "upstream": [],
+   "note": "A second effect, wrong-code: with an aggregate as the element type, the issue's other example compiled and stored an empty element."
+  },
+  {
+   "id": "0.5.2-c12",
+   "summary": "A member template conversion operator whose target starts with '::' is now recognized as a conversion.",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "c++/templates",
+   "entries": [
+    "0.5.2-s01-e13"
+   ],
+   "issues": [
+    {
+     "issue": 347,
+     "link": "certain",
+     "why": "Same construct and the same old message, 'cannot convert ... in initialization', as in the reader's test, and the same check in Parser::member_template."
+    }
+   ],
+   "upstream": [],
+   "note": "The issue is still open: the maintainer states that 0.5.2 fixes the case of its title, 0.5.3 a second one, and that a third remains."
+  },
+  {
+   "id": "0.5.2-c13",
+   "summary": "The type of a non-type template parameter is now looked up where the template is declared, not in the class that uses the template.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c++/templates",
+   "entries": [
+    "0.5.2-s01-e14"
+   ],
+   "issues": [
+    {
+     "issue": 300,
+     "link": "certain",
+     "why": "Same construct and the same function, Parser::nttp_int_type_of; both examples of the issue change at this release."
+    }
+   ],
+   "upstream": [],
+   "note": "A second effect, compile-accepts: the issue's enum example was rejected before. The reader found that an unqualified global alias, hidden by a class of the same name at the place of use, is rejected by both releases and accepted by GCC and Clang."
+  },
+  {
+   "id": "0.5.2-c14",
+   "summary": "With optimization, a function that gets the address of a local struct twice in one call, whole and as a member, now sees its own write through the second pointer.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "optimizer",
+   "entries": [
+    "0.5.2-s01-e15"
+   ],
+   "issues": [
+    {
+     "issue": 333,
+     "link": "certain",
+     "why": "Same shape as the reader's test, a call that gets a local struct and a pointer to its member, with the same kind of stale result; the maintainer's description matches image_before."
+    }
+   ],
+   "upstream": [],
+   "note": ""
+  },
+  {
+   "id": "0.5.2-c15",
+   "summary": "With optimization, a value stored to a local 8-bit or 16-bit variable is now narrowed to the variable's width unless it is known to fit, so high bits of a wider value no longer show up in later reads.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "optimizer",
+   "entries": [
+    "0.5.2-s01-e16"
+   ],
+   "issues": [
+    {
+     "issue": 615,
+     "link": "certain",
+     "why": "The issue names promote_allocas_impl in mem2reg.cpp and the check on stored values that the entry describes; its example changes at this release."
+    }
+   ],
+   "upstream": [],
+   "note": "Effect changed from unknown after the issue's example, which printed a wrong value at -O1 and -O3 with the old release. The reader's own test shows no difference."
+  },
+  {
+   "id": "0.5.2-c16",
+   "summary": "Loops with a bound of the form start + constant are no longer fully unrolled when the additions may wrap around.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "optimizer",
+   "entries": [
+    "0.5.2-s01-e17"
+   ],
+   "issues": [
+    {
+     "issue": 616,
+     "link": "certain",
+     "why": "Same function, FullUnroller, the same condition (both additions without signed overflow) and the same shape as the reader's test, a loop that starts near INT_MAX."
+    }
+   ],
+   "upstream": [],
+   "note": ""
+  },
+  {
+   "id": "0.5.2-c17",
+   "summary": "SSE and AVX load and store intrinsics for float and double now work on memory that holds objects of another type.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "headers-and-os-names",
+   "entries": [
+    "0.5.2-s01-e18"
+   ],
+   "issues": [
+    {
+     "issue": 331,
+     "link": "certain",
+     "why": "The issue names the same group of intrinsics in intrinsics.hpp and their plain accesses; its example changes at this release."
+    },
+    {
+     "issue": 330,
+     "link": "certain",
+     "why": "Same title and the same example results as #331; its reporter closed it when #331 had been opened with the same example."
+    }
+   ],
+   "upstream": [],
+   "note": ""
+  },
+  {
+   "id": "0.5.2-c18",
+   "summary": "Copy assignment of a std::shared_future to itself now keeps its shared state.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c++-library",
+   "entries": [
+    "0.5.2-s01-e19"
+   ],
+   "issues": [
+    {
+     "issue": 743,
+     "link": "certain",
+     "why": "Same operation and the same function, the copy assignment of shared_future; the reader's test shows the same loss of the state."
+    }
+   ],
+   "upstream": [],
+   "note": ""
+  },
+  {
+   "id": "0.5.2-c19",
+   "summary": "sem_open now applies the process umask to the mode of a semaphore it creates.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c-library",
+   "entries": [
+    "0.5.2-s01-e20"
+   ],
+   "issues": [
+    {
+     "issue": 812,
+     "link": "certain",
+     "why": "Same function and the same modes, 666 before and 600 now, as in the reader's test."
+    }
+   ],
+   "upstream": [],
+   "note": "The maintainer adds that a successful call now leaves errno as it was; the difference has code for that (errno is saved and restored)."
+  },
+  {
+   "id": "0.5.2-c20",
+   "summary": "Internal: the version number changes.",
+   "kind": "internal",
+   "effect": "none-visible",
+   "area": "build-and-release",
+   "entries": [
+    "0.5.2-s01-e21"
+   ],
+   "issues": [],
+   "upstream": [],
+   "note": ""
+  }
+ ],
+ "issues_without_change": [
+  {
+   "issue": 456,
+   "why": "The maintainer first named 0.5.0, then reopened the issue and stated that the example still fails on 0.5.2; the example shows no change here."
+  },
+  {
+   "issue": 525,
+   "why": "The maintainer first named 0.5.0, then reopened the issue and stated that the example still fails on 0.5.2; the example shows no change here."
+  },
+  {
+   "issue": 693,
+   "why": "The maintainer first named 0.5.0, then reopened the issue and stated that the example still fails on 0.5.2; the example shows no change here."
+  },
+  {
+   "issue": 706,
+   "why": "The example's result is the same as on 0.5.1; the maintainer first named 0.5.0, reopened the issue and then named 0.5.5."
+  },
+  {
+   "issue": 898,
+   "why": "An open report about run time on a64. Its result is marked as changing here only because the program prints a measured time; no entry concerns it."
+  },
+  {
+   "issue": 902,
+   "why": "An open report about run time on a64. Its result is marked as changing here only because the program prints a measured time; no entry concerns it."
+  },
+  {
+   "issue": 929,
+   "why": "An open report about run time on a64. Its result is marked as changing here only because the program prints a measured time; no entry concerns it."
+  }
+ ],
+ "remarks": "Upstream's notes for this release have only the general bullet, which is linked to nothing. Every change except the version number is connected with an issue; most of these issues were closed by the maintainer as fixed in 0.5.2."
+}

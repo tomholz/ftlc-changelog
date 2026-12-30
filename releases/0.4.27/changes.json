@@ -1,0 +1,250 @@
+{
+ "release": "0.4.27",
+ "previous": "0.4.26",
+ "editor": "Claude Opus 5.6",
+ "changes": [
+  {
+   "id": "0.4.27-c01",
+   "summary": "An executable for x86-64 Windows (x64-windows) is now part of the release, with an installation script for PowerShell.",
+   "kind": "new",
+   "effect": "unknown",
+   "area": "build-and-release",
+   "entries": [],
+   "issues": [
+    {
+     "issue": 79,
+     "link": "certain",
+     "why": "The first item the issue asks for is an x64-windows executable in the releases with its line in checksums.txt and a PowerShell installer; checksums.txt lists ftlc-x64-windows from this release on, and docs/install.md gives the PowerShell command. The issue is not in the digest's list; it has no example that could be run."
+    }
+   ],
+   "upstream": [
+    1
+   ],
+   "note": "Rests on upstream's bullet 1, checksums.txt and the documents, not on a reader's entry; upstream's documents call the target experimental. No class of effect fits a new release file, so it stands as unknown. The issue stays open: its other items (Windows headers, native build instructions and others) are not part of this change.",
+   "docs": [
+    "docs/install.md",
+    "docs/targets.md"
+   ]
+  },
+  {
+   "id": "0.4.27-c02",
+   "summary": "On arm64, the floating-point comparisons <, <=, > and >= now raise the invalid exception flag when an operand is a quiet NaN; == and != do not.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "codegen-a64",
+   "entries": [
+    "0.4.27-s01-e01"
+   ],
+   "issues": [],
+   "upstream": [],
+   "note": "Read from the source only: arm64 compilers were not run for this record."
+  },
+  {
+   "id": "0.4.27-c03",
+   "summary": "On x64, when several floating-point registers are exchanged at once and a temporary register is needed, a register that already holds a finished result of the exchange is no longer chosen as the temporary.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "codegen-x64",
+   "entries": [
+    "0.4.27-s01-e02"
+   ],
+   "issues": [],
+   "upstream": [],
+   "note": "Read from the source; the reader's two programs gave the same, correct output with both releases."
+  },
+  {
+   "id": "0.4.27-c04",
+   "summary": "In C++ programs, volatile accesses inside FTLC's own C runtime are now kept as volatile; for example std::sin called under FE_UPWARD now returns the value GCC and Clang print.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c-library",
+   "entries": [
+    "0.4.27-s01-e03"
+   ],
+   "issues": [],
+   "upstream": [],
+   "note": "Shown by a test for std::sin under FE_UPWARD; exp, pow and log, and the other rounding modes, gave the same results with both releases. That the function __ftl_directed is behind the difference is inferred from the source."
+  },
+  {
+   "id": "0.4.27-c05",
+   "summary": "When the program defines its own malloc, storage obtained by new, std::map nodes and other runtime allocations now comes from that malloc instead of FTLC's internal free lists.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c-library",
+   "entries": [
+    "0.4.27-s01-e04"
+   ],
+   "issues": [
+    {
+     "issue": 516,
+     "link": "certain",
+     "why": "The issue concerns __ftl_um_aligned, one of the functions the entry describes as new, and the result of its example changes at this release."
+    }
+   ],
+   "upstream": [],
+   "note": "Upstream's docs/differences.md states the new behaviour in a line added at this release: a program that defines its own malloc and free gets the library's allocations through them too. The issue is open and describes a case that starts with this change: when the program's malloc returns an address that is not aligned enough, aligned_alloc returns a block of FTLC's own, which the program later passes to its own free. The issue's example exits with 2 (address not aligned) before this release and with 1 (block unknown to the program's free) from this release on; GCC and Clang builds of it also exit with 1 on the machine used. The variants for calloc, exceptions and aligned allocation were read by the reader, not tested.",
+   "docs": [
+    "docs/differences.md"
+   ]
+  },
+  {
+   "id": "0.4.27-c06",
+   "summary": "A C library function replaced through __attribute__((alias(...))), such as malloc or realloc, is now also used by the calls that FTLC's own library makes and by source files that stand before the replacement on the command line.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c-library",
+   "entries": [
+    "0.4.27-s01-e05"
+   ],
+   "issues": [
+    {
+     "issue": 87,
+     "link": "certain",
+     "why": "Same construct: realloc and free replaced through the alias attribute. The entry describes how the library function itself now forwards to the replacement at the end of the front end's work, which also covers a file compiled earlier; the example prints the result the report expects from this release on."
+    }
+   ],
+   "upstream": [],
+   "note": "Sources differ on the release: the maintainer's comment names 0.5.0 for the issue, while its example changes from '0 1' to '1 1' at 0.4.27 and stays so. The part on the order of files comes from the issue; the reader's test shows the library's own calls. GCC and Clang print '0 1' for the example with the command as given; the report's expected output is for GCC with -fno-builtin."
+  },
+  {
+   "id": "0.4.27-c07",
+   "summary": "An alias attribute on a function whose name begins with 'operator' (for example operator new) no longer replaces the name's lookup entry by the alias target.",
+   "kind": "behaviour",
+   "effect": "unknown",
+   "area": "c++/overload-and-lookup",
+   "entries": [
+    "0.4.27-s01-e06"
+   ],
+   "issues": [],
+   "upstream": [],
+   "note": "No difference was shown: three programs with an aliased operator new behaved the same with both releases. Upstream's docs/differences.md states, in this release and the one before, that containers and strings do not call a replaced operator new."
+  },
+  {
+   "id": "0.4.27-c08",
+   "summary": "In C++, an extern \"C\" definition in the program of a C library function, with the same parameter types as FTLC's own, now also replaces the library's function in source files that stand before it on the command line, as was already done in C.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c-library",
+   "entries": [
+    "0.4.27-s01-e07"
+   ],
+   "issues": [
+    {
+     "issue": 523,
+     "link": "certain",
+     "why": "The issue names the condition the entry describes, in Parser::declare_func_impl, and dates it to 0.4.27; its table shows a replaced getopt_long whose result changes at this release when the parameter types equal those of FTLC's own function. The issue is not in the digest's list, because its main example uses another signature."
+    }
+   ],
+   "upstream": [],
+   "note": "Effect changed from unknown to wrong-code after the issue's table (caller first: -1 with 0.4.26, 42 with 0.4.27); that variant was not run for this record. The reader's three programs, each run with both releases, showed no difference. The issue's main example, where a parameter type differs from FTLC's own, is not covered by this change; the maintainer's comment names 0.5.3 for it."
+  },
+  {
+   "id": "0.4.27-c09",
+   "summary": "A float or double passed as input to an inline assembly statement with an empty or barrier template no longer goes through a conversion to integer, so no inexact or invalid exception flag is raised.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c/front-end",
+   "entries": [
+    "0.4.27-s01-e08"
+   ],
+   "issues": [],
+   "upstream": [],
+   "note": ""
+  },
+  {
+   "id": "0.4.27-c10",
+   "summary": "When four neighbouring floats are loaded directly after stores that may overlap them, the vectorized load is no longer placed ahead of the vectorized store.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "optimizer",
+   "entries": [
+    "0.4.27-s01-e09"
+   ],
+   "issues": [],
+   "upstream": [],
+   "note": ""
+  },
+  {
+   "id": "0.4.27-c11",
+   "summary": "On arm64 Linux, a program that defines its own getpagesize no longer changes the page size that FTLC's library uses internally.",
+   "kind": "behaviour",
+   "effect": "unknown",
+   "area": "c-library",
+   "entries": [
+    "0.4.27-s01-e10"
+   ],
+   "issues": [],
+   "upstream": [],
+   "note": "Read from the source only. On other targets the library uses a constant page size."
+  },
+  {
+   "id": "0.4.27-c12",
+   "summary": "On arm64 Linux systems with pages larger than 4 KiB, freed memory is now returned to the system in whole pages of the actual size, so that live memory next to a freed block is not cleared.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c-library",
+   "entries": [
+    "0.4.27-s01-e11"
+   ],
+   "issues": [
+    {
+     "issue": 222,
+     "link": "certain",
+     "why": "The issue names the two functions the entry describes, __ftl_purge_list and __ftl_purge_lists, and the same rounding of the madvise range to 4096. It is not in the digest's list, because it has no runnable example and the maintainer's comment names another release."
+    }
+   ],
+   "upstream": [],
+   "note": "Effect changed from memory to wrong-code: the issue reports that the system rounds the length up to its own page size and so clears neighbouring live allocations; the reader had noted only that the call could fail. Not run for this record. Sources differ on the release: the maintainer's comment names 0.5.0, while the source of these two functions changes at 0.4.27. The other places the issue lists (lengths for mmap and mremap in malloc.c, a reused thread stack in linux.c) still round to 4096 at the tags 0.4.27 and 0.5.0."
+  },
+  {
+   "id": "0.4.27-c13",
+   "summary": "freopen on a stream other than stdin, stdout and stderr keeps the old descriptor open until the new file is opened, so reopening through /proc/self/fd/N or /dev/fd/N works.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c-library",
+   "entries": [
+    "0.4.27-s01-e12"
+   ],
+   "issues": [],
+   "upstream": [],
+   "note": ""
+  },
+  {
+   "id": "0.4.27-c14",
+   "summary": "After fseek or freopen on stdin, input that std::cin had already buffered is marked as out of date also when the read position happens to be the same.",
+   "kind": "fix",
+   "effect": "unknown",
+   "area": "c++-library",
+   "entries": [
+    "0.4.27-s01-e13"
+   ],
+   "issues": [],
+   "upstream": [],
+   "note": "No difference was shown by three programs. In one of them, which reads through rdbuf()->sgetc() around fseek, both releases return the old character where GCC and Clang return the new one."
+  },
+  {
+   "id": "0.4.27-c15",
+   "summary": "The version number is 0.4.27.",
+   "kind": "internal",
+   "effect": "none-visible",
+   "area": "build-and-release",
+   "entries": [
+    "0.4.27-s01-e14"
+   ],
+   "issues": [],
+   "upstream": [],
+   "note": ""
+  }
+ ],
+ "issues_without_change": [
+  {
+   "issue": 882,
+   "why": "A report about the clock's step on a64-macos. Its result is marked as changing here only because the program prints a measured time, which varies from run to run; no entry concerns it."
+  },
+  {
+   "issue": 898,
+   "why": "An open report about run time on a64. Its result is marked as changing here only because the program prints a measured time, which varies from run to run; no entry concerns it."
+  }
+ ],
+ "remarks": "Upstream's notes for this release have one specific bullet, on the executable for Windows, and one general bullet; the general one is linked to nothing. Three issues are linked that the digest does not list for this release (79, 222, 523); each link says why."
+}

@@ -1,0 +1,282 @@
+{
+ "release": "0.4.28",
+ "previous": "0.4.27",
+ "editor": "Claude Opus 5.6",
+ "changes": [
+  {
+   "id": "0.4.28-c01",
+   "summary": "Inline assembly with an address that combines %rip and an index register is now rejected.",
+   "kind": "stricter",
+   "effect": "compile-rejects",
+   "area": "codegen-x64",
+   "entries": [
+    "0.4.28-s01-e01"
+   ],
+   "issues": [],
+   "upstream": [],
+   "note": "GCC and Clang also reject such an address. For an address that also names a symbol both releases report an error and only the message differs."
+  },
+  {
+   "id": "0.4.28-c02",
+   "summary": "With AVX enabled but not AVX2, 256-bit all-ones, zero and repeated-value vectors are now built with AVX instructions only.",
+   "kind": "fix",
+   "effect": "unknown",
+   "area": "codegen-x64",
+   "entries": [
+    "0.4.28-s01-e02"
+   ],
+   "issues": [],
+   "upstream": [],
+   "note": "Read from the source; the reader's test was inconclusive. That the old code would stop with an illegal instruction on a processor with AVX but without AVX2 follows from the instruction set and was not observed."
+  },
+  {
+   "id": "0.4.28-c03",
+   "summary": "Attributes in [[...]] from a namespace FTLC does not implement (such as [[acme::aligned(64)]]), or not valid in the given language or namespace, are now ignored instead of acting like the known attribute of the same name.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c++/parse",
+   "entries": [
+    "0.4.28-s01-e03"
+   ],
+   "issues": [],
+   "upstream": [],
+   "note": "Tested in C++; the code is shared with C."
+  },
+  {
+   "id": "0.4.28-c04",
+   "summary": "The packed attribute on a single member of a C++ class, as [[gnu::packed]] or as a leading __attribute__((packed)), now takes effect.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c++/classes",
+   "entries": [
+    "0.4.28-s01-e04"
+   ],
+   "issues": [],
+   "upstream": [],
+   "note": "Tested in C++; the code of the [[...]] form is shared with C, where it was not tested."
+  },
+  {
+   "id": "0.4.28-c05",
+   "summary": "[[unsequenced]] and [[reproducible]] no longer let the compiler merge calls as the GNU attributes const and pure do.",
+   "kind": "behaviour",
+   "effect": "wrong-code",
+   "area": "c/front-end",
+   "entries": [
+    "0.4.28-s01-e05"
+   ],
+   "issues": [],
+   "upstream": [],
+   "note": "The reader's test makes the merging visible with a function that has a side effect; the new output is that of GCC and Clang. [[reproducible]] was not tested."
+  },
+  {
+   "id": "0.4.28-c06",
+   "summary": "[[likely]] and [[unlikely]] are now recognised also when they stand in a list with other attributes.",
+   "kind": "fix",
+   "effect": "speed",
+   "area": "optimizer",
+   "entries": [
+    "0.4.28-s01-e06"
+   ],
+   "issues": [],
+   "upstream": [],
+   "note": "A hint affects only the layout of the generated code; not measured."
+  },
+  {
+   "id": "0.4.28-c07",
+   "summary": "__attribute__((__target__(\"...\"))), the spelling with underscores, is now treated like target(\"...\").",
+   "kind": "fix",
+   "effect": "unknown",
+   "area": "c/front-end",
+   "entries": [
+    "0.4.28-s01-e07"
+   ],
+   "issues": [],
+   "upstream": [],
+   "note": "Read from the source; one test ran the same with both releases, the other was inconclusive."
+  },
+  {
+   "id": "0.4.28-c08",
+   "summary": "In C++, converting a pointer between an unrelated type and std::string or std::vector without a cast is now an error.",
+   "kind": "stricter",
+   "effect": "compile-rejects",
+   "area": "c++/overload-and-lookup",
+   "entries": [
+    "0.4.28-s01-e08"
+   ],
+   "issues": [],
+   "upstream": [],
+   "note": "GCC and Clang also reject the reader's test."
+  },
+  {
+   "id": "0.4.28-c09",
+   "summary": "Casting a pointer to a class derived from std::string or std::vector to a pointer to that library base now gives the right address when the base is not at the start of the object.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c++/classes",
+   "entries": [
+    "0.4.28-s01-e09"
+   ],
+   "issues": [],
+   "upstream": [],
+   "note": "One of three changes that give a std::string or std::vector base class its offset within the derived object; the others are on static_cast to a reference and on pointer comparison."
+  },
+  {
+   "id": "0.4.28-c10",
+   "summary": "static_cast from a std::string or std::vector object to a reference to a class derived from it is now accepted when the library base is not at the start of the object.",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "c++/classes",
+   "entries": [
+    "0.4.28-s01-e10"
+   ],
+   "issues": [],
+   "upstream": [],
+   "note": "One of three changes that give a std::string or std::vector base class its offset within the derived object; the others are on pointer casts and on pointer comparison. When the library base is at the start of the object, both releases reject the reference form, which GCC and Clang accept."
+  },
+  {
+   "id": "0.4.28-c11",
+   "summary": "Comparing a pointer to a derived class with a pointer to its std::string or std::vector base is now accepted when the base is not at the start of the object.",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "c++/overload-and-lookup",
+   "entries": [
+    "0.4.28-s01-e11"
+   ],
+   "issues": [],
+   "upstream": [],
+   "note": "One of three changes that give a std::string or std::vector base class its offset within the derived object; the others are on pointer casts and on static_cast to a reference."
+  },
+  {
+   "id": "0.4.28-c12",
+   "summary": "When several source files are compiled together, const, pure, noreturn and nonnull attributes on a function's declaration count only if the file that defines the function also sees them.",
+   "kind": "behaviour",
+   "effect": "wrong-code",
+   "area": "several-files",
+   "entries": [
+    "0.4.28-s01-e12"
+   ],
+   "issues": [],
+   "upstream": [],
+   "note": "In the reader's test, where one file declares a function const although it counts its calls, the new release prints '1 2'; GCC and Clang print '1 1' like the old release. Upstream's notes do not mention the change."
+  },
+  {
+   "id": "0.4.28-c13",
+   "summary": "In constant evaluation, reading a variable whose declaration a switch jumped over is now rejected as reading an uninitialized value.",
+   "kind": "stricter",
+   "effect": "compile-rejects",
+   "area": "c++/constant-evaluation",
+   "entries": [
+    "0.4.28-s01-e13"
+   ],
+   "issues": [],
+   "upstream": [],
+   "note": "A related program, where the variable is assigned before it is read, is accepted by both releases and by Clang and rejected by GCC."
+  },
+  {
+   "id": "0.4.28-c14",
+   "summary": "Forming a pointer to member from a bit-field (&S::a) is now rejected with its own error message.",
+   "kind": "stricter",
+   "effect": "compile-rejects",
+   "area": "c++/classes",
+   "entries": [
+    "0.4.28-s01-e14"
+   ],
+   "issues": [],
+   "upstream": [],
+   "note": "GCC and Clang also reject the reader's test."
+  },
+  {
+   "id": "0.4.28-c15",
+   "summary": "Optimization of functions with very many branches into one block does less work: blocks with more than 512 predecessors are no longer considered for jump threading.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "optimizer",
+   "entries": [
+    "0.4.28-s01-e15"
+   ],
+   "issues": [],
+   "upstream": [],
+   "note": "Not measured. The generated code for such blocks can differ."
+  },
+  {
+   "id": "0.4.28-c16",
+   "summary": "A call of a function marked pure or const that may throw is no longer dropped or merged, so its exception is seen.",
+   "kind": "behaviour",
+   "effect": "wrong-code",
+   "area": "optimizer",
+   "entries": [
+    "0.4.28-s01-e16"
+   ],
+   "issues": [],
+   "upstream": [],
+   "note": "In the reader's test GCC's program prints the same as the new release; the program built with Clang ends abnormally (exit code 134)."
+  },
+  {
+   "id": "0.4.28-c17",
+   "summary": "Loops are examined with less repeated work when memory values are moved into registers.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "optimizer",
+   "entries": [
+    "0.4.28-s01-e17"
+   ],
+   "issues": [],
+   "upstream": [],
+   "note": "Not measured."
+  },
+  {
+   "id": "0.4.28-c18",
+   "summary": "Recursive functions returning int that end in the pattern 'if (f(...)) return 1; return 0;' or 'return f(...) != 0;' are now turned into loops, so deep recursion of this form no longer exhausts the stack.",
+   "kind": "speed",
+   "effect": "wrong-code",
+   "area": "optimizer",
+   "entries": [
+    "0.4.28-s01-e18"
+   ],
+   "issues": [],
+   "upstream": [],
+   "note": "Tested with -O2 and the 'if' form only, at a depth of 20 million calls, where the old release's program ends with a segmentation fault."
+  },
+  {
+   "id": "0.4.28-c19",
+   "summary": "Loading FTLC's built-in library declarations at the start of a compilation takes fewer steps.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "build-and-release",
+   "entries": [
+    "0.4.28-s01-e19"
+   ],
+   "issues": [],
+   "upstream": [],
+   "note": "Not measured."
+  },
+  {
+   "id": "0.4.28-c20",
+   "summary": "The version number is 0.4.28.",
+   "kind": "internal",
+   "effect": "none-visible",
+   "area": "build-and-release",
+   "entries": [
+    "0.4.28-s01-e20"
+   ],
+   "issues": [],
+   "upstream": [],
+   "note": ""
+  }
+ ],
+ "issues_without_change": [
+  {
+   "issue": 568,
+   "why": "An open report about run time. A maintainer's comment names 0.4.28 only as the release to which 0.5.1 is compared; the example's result is the same on both releases, and no entry could be connected."
+  },
+  {
+   "issue": 898,
+   "why": "An open report about run time on a64. Its result is marked as changing here only because the program prints a measured time, which varies from run to run; no entry concerns it."
+  },
+  {
+   "issue": 986,
+   "why": "An open report about run time on a64 and x64. Its result is marked as changing here only because the program prints a measured time, which varies from run to run; no entry concerns it."
+  }
+ ],
+ "remarks": "Upstream's notes for this release have only the general bullet, which is linked to nothing. No issue could be connected with a change; all changes rest on the source difference."
+}

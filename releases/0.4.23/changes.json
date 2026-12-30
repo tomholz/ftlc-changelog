@@ -1,0 +1,316 @@
+{
+ "release": "0.4.23",
+ "previous": "0.4.22",
+ "editor": "Claude Opus 5.6",
+ "changes": [
+  {
+   "id": "0.4.23-c01",
+   "summary": "Executables for arm64 Linux (a64-linux) and macOS on Apple silicon (a64-macos) are now part of the release, next to the one for x86-64 Linux.",
+   "kind": "new",
+   "effect": "unknown",
+   "area": "build-and-release",
+   "entries": [],
+   "issues": [
+    {
+     "issue": 4,
+     "link": "certain",
+     "why": "The issue asks for a prebuilt a64-macos executable, which 0.4.22 did not have; the maintainer's comment announces it from 0.4.23 on, and checksums.txt of this release lists ftlc-a64-macos."
+    }
+   ],
+   "upstream": [
+    1
+   ],
+   "note": "Rests on upstream's bullet 1, checksums.txt and the documents, not on a reader's entry; upstream's documents call both targets experimental. No class of effect fits a new release file, so it stands as unknown. The issue also reports that building from source with Clang on macOS stops at several places; this change does not concern that part. According to the documents, the installation script and 'ftlc upgrade' work on both systems, the arm64 Linux executable needs a CPU with ARMv8.1 (LSE atomics), and the macOS executable is not notarized, so a copy downloaded with a browser needs its quarantine attribute removed.",
+   "docs": [
+    "docs/install.md",
+    "docs/targets/a64-linux.md",
+    "docs/targets/a64-macos.md"
+   ]
+  },
+  {
+   "id": "0.4.23-c02",
+   "summary": "In assembly code, `movl $imm, %reg32` is encoded in 5 bytes (6 for r8d to r15d), one byte shorter than before.",
+   "kind": "behaviour",
+   "effect": "output-format",
+   "area": "codegen-x64",
+   "entries": [
+    "0.4.23-s01-e01"
+   ],
+   "issues": [],
+   "upstream": [],
+   "note": ""
+  },
+  {
+   "id": "0.4.23-c03",
+   "summary": "On hosts other than x86-64 Linux, `--version`, the help texts, `ftlc upgrade` and the internal-error message also print a line saying that FTLC on that system is experimental.",
+   "kind": "new",
+   "effect": "diagnostic",
+   "area": "driver-and-options",
+   "entries": [
+    "0.4.23-s01-e02"
+   ],
+   "issues": [],
+   "upstream": [],
+   "note": "Not tested: the code is absent from the x64-linux build. The arm64 Linux and macOS executables that upstream's bullet 1 names are in a change of their own."
+  },
+  {
+   "id": "0.4.23-c04",
+   "summary": "On arm64 Linux, an ftlc built by FTLC checks at start-up for LSE atomics (ARMv8.1) and, where they are missing, exits with status 1 and a message naming the CPUs it needs.",
+   "kind": "new",
+   "effect": "diagnostic",
+   "area": "driver-and-options",
+   "entries": [
+    "0.4.23-s01-e03"
+   ],
+   "issues": [],
+   "upstream": [],
+   "note": "Read from the source only. Upstream's docs/targets/a64-linux.md describes the same message and exit status, and adds that a program built by FTLC still starts on such a CPU and stops when it executes an atomic operation.",
+   "docs": [
+    "docs/install.md",
+    "docs/targets/a64-linux.md"
+   ]
+  },
+  {
+   "id": "0.4.23-c05",
+   "summary": "A variable initialised in parentheses with a static member of a nested class of a template instance, as in `int x(Alias::Inner::value);`, is accepted where the instance was not yet completed.",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "c++/parse",
+   "entries": [
+    "0.4.23-s01-e04"
+   ],
+   "issues": [],
+   "upstream": [],
+   "note": "Old message in the reader's test: \"expected ')' but found '::'\"."
+  },
+  {
+   "id": "0.4.23-c06",
+   "summary": "In a class derived from std::vector or std::string, `obj.vector::size()` or `obj.basic_string::length()` now calls the base class's member; before, it called a member of the same name in the derived class.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c++/overload-and-lookup",
+   "entries": [
+    "0.4.23-s01-e05"
+   ],
+   "issues": [],
+   "upstream": [],
+   "note": ""
+  },
+  {
+   "id": "0.4.23-c07",
+   "summary": "In a generic lambda without a capture, a constant local variable of the enclosing function used as the right operand of a binary '&', as in 'flags & mask', no longer ends in an internal compiler error; taking the address of such a variable is now reported as 'is not captured'.",
+   "kind": "fix",
+   "effect": "crash",
+   "area": "c++/parse",
+   "entries": [
+    "0.4.23-s01-e06"
+   ],
+   "issues": [
+    {
+     "issue": 1,
+     "link": "certain",
+     "why": "The example has 'flags & mask' in a captureless generic lambda. In Parser::var_value the old code took any '&' directly before the name for the address operator, so the constant was not folded; the entry describes the new test, which uses the recorded position of the unary operator. The example's internal compiler error is gone at this release."
+    }
+   ],
+   "upstream": [],
+   "note": "Effect changed from diagnostic to crash and area from diagnostics to c++/parse: the issue shows the visible effect of the second half of the entry, which the reader's test e06b.cpp (a parenthesised '&(n)') did not show. According to the issue, whether the old release stopped also depended on the function's other local variables. The second effect is the new message: for '&n' without a capture both releases exit with status 1, the old one without a message. The issue names Lowerer::var_slot as the place where the old compiler stopped; the consistency check added there (internal change of this release) exists only in checked builds."
+  },
+  {
+   "id": "0.4.23-c08",
+   "summary": "`__cpp_range_based_for` is now 202211 (before: 201603).",
+   "kind": "behaviour",
+   "effect": "wrong-code",
+   "area": "preprocessor",
+   "entries": [
+    "0.4.23-s01-e07"
+   ],
+   "issues": [],
+   "upstream": [],
+   "note": "The reader's test prints 202211 with GCC and Clang too. Only the macro's value was seen in the source difference, no change to the lifetime rule it stands for."
+  },
+  {
+   "id": "0.4.23-c09",
+   "summary": "The initialiser of a non-constexpr variable template array of class type is now built in the start-up function instead of in the function that first uses the template.",
+   "kind": "fix",
+   "effect": "unknown",
+   "area": "c++/templates",
+   "entries": [
+    "0.4.23-s01-e08"
+   ],
+   "issues": [],
+   "upstream": [],
+   "note": "Not shown by a test: the reader's program, whose elements take temporaries with a destructor, ends in an internal compiler error (signal 11) with both releases and is accepted by GCC and Clang."
+  },
+  {
+   "id": "0.4.23-c10",
+   "summary": "In a local class of a function template, a class-type template parameter can now be used where the use is resolved after the class body, such as in a generic lambda in a member function; before, it was an undeclared identifier.",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "c++/templates",
+   "entries": [
+    "0.4.23-s01-e09"
+   ],
+   "issues": [],
+   "upstream": [],
+   "note": ""
+  },
+  {
+   "id": "0.4.23-c11",
+   "summary": "Template argument deduction now compares the type of an `auto` template argument with the literal in the pattern, so that partial specialisations and overloads for `V<1, T>` and `V<1L, T>` are told apart.",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "c++/templates",
+   "entries": [
+    "0.4.23-s01-e10"
+   ],
+   "issues": [],
+   "upstream": [],
+   "note": ""
+  },
+  {
+   "id": "0.4.23-c12",
+   "summary": "Class template argument deduction through an alias template keeps the type, address or template of a fixed argument, as in `template<class T> using A = Box<T, 'a'>`; before, only an integer value was kept.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c++/templates",
+   "entries": [
+    "0.4.23-s01-e11"
+   ],
+   "issues": [],
+   "upstream": [],
+   "note": "The second effect is compile-accepts: with a pointer or a template as the fixed argument the old release rejected the reader's program."
+  },
+  {
+   "id": "0.4.23-c13",
+   "summary": "An explicit call of the assignment operator, `s.operator=(x)` or `v.operator=(x)`, is accepted for std::string and std::vector objects.",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "c++-library",
+   "entries": [
+    "0.4.23-s01-e12"
+   ],
+   "issues": [],
+   "upstream": [],
+   "note": ""
+  },
+  {
+   "id": "0.4.23-c14",
+   "summary": "Partial specialisations whose fixed template-id arguments or literal arguments differ from the given ones are ruled out sooner: a full match is no longer tried when a specialisation without parameters has another literal value.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "c++/templates",
+   "entries": [
+    "0.4.23-s01-e13"
+   ],
+   "issues": [],
+   "upstream": [],
+   "note": "Compile time only; not measured."
+  },
+  {
+   "id": "0.4.23-c15",
+   "summary": "Names in the arguments of a partial specialisation are looked up where the specialisation was declared, not in the class that uses the template; a member with the same name no longer changes which specialisation is chosen.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c++/templates",
+   "entries": [
+    "0.4.23-s01-e14"
+   ],
+   "issues": [],
+   "upstream": [],
+   "note": ""
+  },
+  {
+   "id": "0.4.23-c16",
+   "summary": "std::binomial_distribution uses a rejection method with tables made in the constructor when min(p, 1-p) times t is large, and draws far fewer random numbers per value; the values for a given seed differ from the previous release.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "c++-library",
+   "entries": [
+    "0.4.23-s01-e15"
+   ],
+   "issues": [],
+   "upstream": [],
+   "note": "The C++ standard leaves the sequence of values open. The distribution object is larger, because it holds the tables."
+  },
+  {
+   "id": "0.4.23-c17",
+   "summary": "strcasestr takes linear time on inputs with many long partial matches; before, the time could grow with the product of both lengths.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "c-library",
+   "entries": [
+    "0.4.23-s01-e16"
+   ],
+   "issues": [],
+   "upstream": [],
+   "note": ""
+  },
+  {
+   "id": "0.4.23-c18",
+   "summary": "calloc of a large block that reuses a freed one clears only its first 8 MB and leaves the rest, already given back to the system, untouched, so that less memory becomes resident.",
+   "kind": "speed",
+   "effect": "memory",
+   "area": "c-library",
+   "entries": [
+    "0.4.23-s01-e17"
+   ],
+   "issues": [],
+   "upstream": [],
+   "note": ""
+  },
+  {
+   "id": "0.4.23-c19",
+   "summary": "`#pragma GCC diagnostic` (or clang) accepts four more warning names as other names of FTLC's own: tautological-compare and logical-op (redundant-expr), reorder-ctor (reorder), delete-non-abstract-non-virtual-dtor (delete-non-virtual-dtor).",
+   "kind": "new",
+   "effect": "diagnostic",
+   "area": "diagnostics",
+   "entries": [
+    "0.4.23-s01-e18"
+   ],
+   "issues": [],
+   "upstream": [],
+   "note": ""
+  },
+  {
+   "id": "0.4.23-c20",
+   "summary": "Internal changes without a visible effect: comma() called without a null check, pre-interned symbols compared instead of strings, fewer copies, shared helpers, unused includes and a parameter removed, a new check in checked builds, the version number.",
+   "kind": "internal",
+   "effect": "none-visible",
+   "area": "other",
+   "entries": [
+    "0.4.23-s01-e19"
+   ],
+   "issues": [],
+   "upstream": [],
+   "note": ""
+  },
+  {
+   "id": "0.4.23-c21",
+   "summary": "The release workflow builds FTLC's two build tools with the previous release's compiler and falls back to g++-14 if that fails.",
+   "kind": "internal",
+   "effect": "none-visible",
+   "area": "build-and-release",
+   "entries": [
+    "0.4.23-s01-e20"
+   ],
+   "issues": [],
+   "upstream": [],
+   "note": ""
+  }
+ ],
+ "issues_without_change": [
+  {
+   "issue": 902,
+   "why": "An open report about run time on a64. Its result is marked as changing here only because the program prints a measured time, which varies from run to run; no entry concerns it."
+  },
+  {
+   "issue": 928,
+   "why": "An open report about run time on a64 that, by its title, starts at 0.5.0. Its result is marked as changing here only because the program prints a measured time, which varies from run to run; no entry concerns it."
+  },
+  {
+   "issue": 1602,
+   "why": "An open report about memory use when a constructor throws while a std::vector grows. Its result is marked as changing here only because the printed memory figure differs by 4 KB; the growth it describes is the same on both releases, and no entry concerns it."
+  }
+ ],
+ "remarks": "Upstream's notes for this release have one specific bullet, on the executables for arm64 Linux and macOS, and one general bullet; the general one is linked to nothing. Most changes rest on the source difference alone."
+}

@@ -1,0 +1,1804 @@
+{
+ "release": "0.4.26",
+ "previous": "0.4.25",
+ "editor": "Claude Opus 5.6",
+ "changes": [
+  {
+   "id": "0.4.26-c01",
+   "summary": "Inline assembly accepts the privileged x64 instructions cli, sti, swapgs, wrmsr, rdmsr, rdpmc, invd, wbinvd, clts, iretq, lgdt, lidt, sgdt, sidt, invlpg, ltr, lldt, str, sldt, lmsw and smsw.",
+   "kind": "new",
+   "effect": "compile-accepts",
+   "area": "codegen-x64",
+   "entries": [
+    "0.4.26-s01-e01"
+   ],
+   "issues": [
+    {
+     "issue": 85,
+     "link": "certain",
+     "why": "Same old message, the instruction is 'not supported by FTLC yet', for ltr and the other instructions the entry lists."
+    }
+   ],
+   "upstream": [],
+   "note": "The maintainer's comment on #85 calls this a partial fix: moves to and from control registers are still missing in 0.4.26."
+  },
+  {
+   "id": "0.4.26-c02",
+   "summary": "The ptest-based intrinsics (_mm_testz_si128, _mm_testc_si128, _mm_testnzc_si128 and their _mm256 forms) now compile to one ptest instruction when the target has SSE4.1 or AVX, and a branch on the result can use its flags directly.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "codegen-x64",
+   "entries": [
+    "0.4.26-s01-e02",
+    "0.4.26-s02-e38",
+    "0.4.26-s03-e12"
+   ],
+   "issues": [],
+   "upstream": [],
+   "note": "Three slices saw parts of one change: the intrinsic and its lowering, the operation in the intermediate code, and the instruction output. The generated assembly shows ptest; the direct use of the flags by a branch was read from the code only."
+  },
+  {
+   "id": "0.4.26-c03",
+   "summary": "When both halves of a 64x64-bit product are computed close together, the low half is taken from the same mul instruction instead of a second imul.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "codegen-x64",
+   "entries": [
+    "0.4.26-s01-e03"
+   ],
+   "issues": [],
+   "upstream": [],
+   "note": ""
+  },
+  {
+   "id": "0.4.26-c04",
+   "summary": "The SSE4.2 string-compare intrinsics (_mm_cmpistri, _mm_cmpestrm and the related ones) are now generated as single instructions with register operands instead of through inline assembly and memory; with AVX the VEX-coded forms are used.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "codegen-x64",
+   "entries": [
+    "0.4.26-s01-e04",
+    "0.4.26-s03-e13"
+   ],
+   "issues": [],
+   "upstream": [],
+   "note": "Two slices saw the two halves of this change: the intrinsics and their lowering, and the register handling and instruction output."
+  },
+  {
+   "id": "0.4.26-c05",
+   "summary": "Storing the low 128 bits of a 256-bit vector no longer needs an extra register copy.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "codegen-x64",
+   "entries": [
+    "0.4.26-s01-e05"
+   ],
+   "issues": [],
+   "upstream": [],
+   "note": ""
+  },
+  {
+   "id": "0.4.26-c06",
+   "summary": "Under register pressure, 64-bit constants that do not fit 32 bits can be recreated at their uses outside loops instead of being kept in a stack slot.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "codegen-x64",
+   "entries": [
+    "0.4.26-s01-e06"
+   ],
+   "issues": [],
+   "upstream": [],
+   "note": ""
+  },
+  {
+   "id": "0.4.26-c07",
+   "summary": "Inline assembly with vector operands moves these operands with VEX-coded instructions (vmovups, vmovd, vmovq) in functions compiled for AVX.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "codegen-x64",
+   "entries": [
+    "0.4.26-s01-e07"
+   ],
+   "issues": [],
+   "upstream": [],
+   "note": "The constant asm_blob_dual, listed under the internal change of 0.4.26-s04-e03, seems to belong to this change."
+  },
+  {
+   "id": "0.4.26-c08",
+   "summary": "Inline assembly with operands that do not match the instruction, in an inline function or template that is never used, is no longer an error.",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "codegen-x64",
+   "entries": [
+    "0.4.26-s01-e08"
+   ],
+   "issues": [],
+   "upstream": [],
+   "note": ""
+  },
+  {
+   "id": "0.4.26-c09",
+   "summary": "Adding or subtracting the result of an unsigned >= or <= comparison uses the carry flag (cmp and sbb/adc) instead of setcc.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "codegen-x64",
+   "entries": [
+    "0.4.26-s01-e09"
+   ],
+   "issues": [],
+   "upstream": [],
+   "note": ""
+  },
+  {
+   "id": "0.4.26-c10",
+   "summary": "A #pragma GCC target between push_options and pop_options no longer defines the feature macros (such as __AVX512F__) for the whole file.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "preprocessor",
+   "entries": [
+    "0.4.26-s01-e10"
+   ],
+   "issues": [],
+   "upstream": [],
+   "note": ""
+  },
+  {
+   "id": "0.4.26-c11",
+   "summary": "The option --embed-dir=<dir> (also --embed-directory) adds a search folder for #embed.",
+   "kind": "new",
+   "effect": "compile-accepts",
+   "area": "driver-and-options",
+   "entries": [
+    "0.4.26-s01-e11"
+   ],
+   "issues": [
+    {
+     "issue": 705,
+     "link": "certain",
+     "why": "The old release's message, unrecognized option '--embed-directory', is the one the reader's test shows for this option; the example builds from this release on."
+    },
+    {
+     "issue": 522,
+     "link": "certain",
+     "why": "Same old message for the same option, and the issue names find_noting_embeds, the function the entry cites."
+    }
+   ],
+   "upstream": [],
+   "note": "Both issues report how the option behaves, not its absence. #705: from this release the example prints '65 65' and '66 66', the reported result (GCC prints '65 66' twice). #522 (a cached result after a new file appears): the recorded run prints 'missing', '66', '65' at this release, which is the result the report expects, so the reported behaviour is not shown by that run."
+  },
+  {
+   "id": "0.4.26-c12",
+   "summary": "The options -m[no-]avx256-split-unaligned-load and -m[no-]avx256-split-unaligned-store are accepted and ignored.",
+   "kind": "looser",
+   "effect": "compile-accepts",
+   "area": "driver-and-options",
+   "entries": [
+    "0.4.26-s01-e12"
+   ],
+   "issues": [],
+   "upstream": [],
+   "note": ""
+  },
+  {
+   "id": "0.4.26-c13",
+   "summary": "-nostdlib++ is reported as not supported, with the reason, instead of as an unrecognized option.",
+   "kind": "behaviour",
+   "effect": "diagnostic",
+   "area": "driver-and-options",
+   "entries": [
+    "0.4.26-s01-e13"
+   ],
+   "issues": [],
+   "upstream": [],
+   "note": ""
+  },
+  {
+   "id": "0.4.26-c14",
+   "summary": "A designated initializer of the form .member{...} is direct initialization and may use an explicit constructor.",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "c++/classes",
+   "entries": [
+    "0.4.26-s01-e14"
+   ],
+   "issues": [
+    {
+     "issue": 201,
+     "link": "certain",
+     "why": "Same construct (.member{...} with an explicit constructor) and the same old message about an initializer list and an explicit constructor."
+    }
+   ],
+   "upstream": [],
+   "note": ""
+  },
+  {
+   "id": "0.4.26-c15",
+   "summary": "Naming std::vector<T>::iterator no longer sets up the reverse iterator types and their operators, which reduces overload work in files with many vector types.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "c++-library",
+   "entries": [
+    "0.4.26-s01-e15",
+    "0.4.26-s03-e23"
+   ],
+   "issues": [
+    {
+     "issue": 93,
+     "link": "certain",
+     "why": "The issue is about reverse-iterator operators being set up whenever an iterator type of std::vector is named; the entries move the reverse iterator types into a helper class of their own, used only for those names."
+    }
+   ],
+   "upstream": [],
+   "note": "Kind and effect changed from internal / none-visible: the issue shows the effect on compile time, which the readers could not see from the difference. Not measured for this record. Entry 0.4.26-s03-e23 also contains an unrelated internal change: the bitwise part of fmod is no longer inlined."
+  },
+  {
+   "id": "0.4.26-c16",
+   "summary": "In C, side effects in typeof(expression) are evaluated also when the expression's type is a pointer to a variable-length array.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c/front-end",
+   "entries": [
+    "0.4.26-s01-e16"
+   ],
+   "issues": [],
+   "upstream": [],
+   "note": ""
+  },
+  {
+   "id": "0.4.26-c17",
+   "summary": "A dependent decltype(...) nested up to four template argument lists deep before '::' is no longer evaluated while the template is read, so such SFINAE conditions in partial specializations are accepted.",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "c++/templates",
+   "entries": [
+    "0.4.26-s01-e17"
+   ],
+   "issues": [
+    {
+     "issue": 178,
+     "link": "certain",
+     "why": "Same construct (decltype inside nested template arguments that are followed by '>::type') and the same function, decl_spec_impl; the issue describes the one-level look-ahead that the entry says was extended."
+    }
+   ],
+   "upstream": [],
+   "note": "Effect changed from unknown: the issue's example is rejected by 0.4.25 and accepted by 0.4.26. The reader's own three programs showed no difference."
+  },
+  {
+   "id": "0.4.26-c18",
+   "summary": "In C, _Atomic on a structure of any size now gives an atomic type of its own, and reading, assigning or passing such an object when it is not lock-free is now atomic (through a lock, or the 16-byte atomic operations).",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c/front-end",
+   "entries": [
+    "0.4.26-s01-e18",
+    "0.4.26-s02-e08"
+   ],
+   "issues": [],
+   "upstream": [],
+   "note": "Two slices saw the two halves: the type, and the copies. The test of the type uses _Generic, whose matching of atomic types also changes at this release (0.4.26-s02-e13). The test of the copies depends on timing in the old release."
+  },
+  {
+   "id": "0.4.26-c19",
+   "summary": "In C, a variable declared '_Atomic auto' has an atomic type.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c/front-end",
+   "entries": [
+    "0.4.26-s01-e19"
+   ],
+   "issues": [],
+   "upstream": [],
+   "note": "The test uses _Generic, whose matching of atomic types also changes at this release (0.4.26-s02-e13)."
+  },
+  {
+   "id": "0.4.26-c20",
+   "summary": "Out-of-class definitions may repeat a class name in the qualified name (A::A::B::f), which names the same class.",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "c++/parse",
+   "entries": [
+    "0.4.26-s01-e20"
+   ],
+   "issues": [
+    {
+     "issue": 194,
+     "link": "certain",
+     "why": "Same construct, a class name repeated in the qualified name of an out-of-class definition; the reader's test has the same form (struct D::D::E)."
+    }
+   ],
+   "upstream": [],
+   "note": "The old release's message differs with the form: a missing default constructor in the issue's example, a missing ';' in the reader's test."
+  },
+  {
+   "id": "0.4.26-c21",
+   "summary": "An enumeration inherited from a base class can now be named through the derived class after 'enum' at namespace scope, as in the return type 'enum A::Type A::f()'.",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "c++/parse",
+   "entries": [
+    "0.4.26-s01-e21"
+   ],
+   "issues": [
+    {
+     "issue": 104,
+     "link": "certain",
+     "why": "Same function (enum_spec, which now also searches the base classes) and the same old message, expected ';' but found '::', for an enumeration named through a derived class."
+    }
+   ],
+   "upstream": [],
+   "note": "Kind changed from looser: GCC and Clang accept the issue's example. The reader's test shows another effect of the same code, an out-of-class definition 'enum class Der::Kind : int {...}' of an enumeration declared in the base; GCC accepts it and Clang rejects it."
+  },
+  {
+   "id": "0.4.26-c22",
+   "summary": "In C, enumeration constants inside the enumerator list have the type C23 gives them (int where the value fits, otherwise the type of the value) instead of the type of the finished enumeration.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c/front-end",
+   "entries": [
+    "0.4.26-s01-e22"
+   ],
+   "issues": [],
+   "upstream": [],
+   "note": ""
+  },
+  {
+   "id": "0.4.26-c23",
+   "summary": "In a class, enumerators used inside their own enumerator list have the type of their initializer, and the enumeration type only after the closing brace.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c++/classes",
+   "entries": [
+    "0.4.26-s01-e23"
+   ],
+   "issues": [
+    {
+     "issue": 105,
+     "link": "certain",
+     "why": "Same construct: an enumerator used inside its own enumerator list in a class has an integer type until the closing brace."
+    }
+   ],
+   "upstream": [],
+   "note": "In the issue's example the difference decides whether a static assertion holds, so the program is rejected by 0.4.25 and accepted by 0.4.26; the reader's test shows it in the output of a built program."
+  },
+  {
+   "id": "0.4.26-c24",
+   "summary": "At namespace scope, a function or variable whose name in parentheses is also the name of a type, as in int (foo)(int x), can be declared.",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "c++/parse",
+   "entries": [
+    "0.4.26-s01-e24"
+   ],
+   "issues": [
+    {
+     "issue": 275,
+     "link": "certain",
+     "why": "Same construct (a declared name in parentheses that is already a type name) and the same old message, 'expected a declarator name'."
+    }
+   ],
+   "upstream": [],
+   "note": "The maintainer names 0.5.0 for #275; the issue's example already changes at 0.4.26. A comment on the issue says that the same form inside a class or function was still rejected by 0.4.26. The reader notes that two pairs of parentheses, int ((bar)(int)), are also still rejected."
+  },
+  {
+   "id": "0.4.26-c25",
+   "summary": "'using S::enumerator;' for an enumerator of a class is accepted at namespace and block scope.",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "c++/parse",
+   "entries": [
+    "0.4.26-s01-e25"
+   ],
+   "issues": [
+    {
+     "issue": 195,
+     "link": "certain",
+     "why": "Same construct ('using S::enumerator;' at block scope) and the same old message, use of undeclared identifier."
+    }
+   ],
+   "upstream": [],
+   "note": ""
+  },
+  {
+   "id": "0.4.26-c26",
+   "summary": "A function that replaces an earlier gnu_inline or weak definition may now use the same goto labels as that definition; this also holds for weak member functions defined in another file.",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "several-files",
+   "entries": [
+    "0.4.26-s01-e26",
+    "0.4.26-s02-e06"
+   ],
+   "issues": [],
+   "upstream": [],
+   "note": "Joined: both entries add the same call, forget_labels, where a definition is replaced. Area changed to several-files for the joined change; the gnu_inline case concerns a single C file."
+  },
+  {
+   "id": "0.4.26-c27",
+   "summary": "In C, sizeof on a parameter that points to a variable-length array uses the bound at function entry, also when the bound's variable changes later.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c/front-end",
+   "entries": [
+    "0.4.26-s01-e27"
+   ],
+   "issues": [],
+   "upstream": [],
+   "note": ""
+  },
+  {
+   "id": "0.4.26-c28",
+   "summary": "A static data member of an aggregate class can now be initialized with braces that initialize its base class, in the class or in an out-of-class definition, and an out-of-class definition may use a parenthesized list of values.",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "c++/classes",
+   "entries": [
+    "0.4.26-s01-e28",
+    "0.4.26-s02-e02"
+   ],
+   "issues": [
+    {
+     "issue": 107,
+     "link": "certain",
+     "why": "Same construct (a static member of a class with a base, initialized with braces inside the class) and the same old message, 'too many initializers'."
+    },
+    {
+     "issue": 192,
+     "link": "certain",
+     "why": "The out-of-class definition of a static aggregate member with a parenthesized value, handled in static_member_definition, which the entry names; the reader's test has the same form."
+    }
+   ],
+   "upstream": [],
+   "note": "Joined: one slice has the initialization inside the class, the other the out-of-class definition."
+  },
+  {
+   "id": "0.4.26-c29",
+   "summary": "An array declared without a bound and then defined with zero elements, or with elements of size zero, has a complete type.",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "c/front-end",
+   "entries": [
+    "0.4.26-s01-e29"
+   ],
+   "issues": [
+    {
+     "issue": 100,
+     "link": "certain",
+     "why": "Same construct and the same old message, sizeof applied to the incomplete type 'int[]'."
+    }
+   ],
+   "upstream": [],
+   "note": ""
+  },
+  {
+   "id": "0.4.26-c30",
+   "summary": "With several source files, the search for global allocation functions such as operator new and operator delete also finds those that are defined only in another file.",
+   "kind": "fix",
+   "effect": "unknown",
+   "area": "several-files",
+   "entries": [
+    "0.4.26-s01-e30"
+   ],
+   "issues": [],
+   "upstream": [],
+   "note": ""
+  },
+  {
+   "id": "0.4.26-c31",
+   "summary": "std::string += object uses a user-defined operator+= that takes the object through a conversion, when the object itself cannot be used as a string.",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "c++/overload-and-lookup",
+   "entries": [
+    "0.4.26-s01-e32"
+   ],
+   "issues": [
+    {
+     "issue": 164,
+     "link": "certain",
+     "why": "Same construct and the same old message, \"cannot use '...' as a string\"."
+    }
+   ],
+   "upstream": [],
+   "note": ""
+  },
+  {
+   "id": "0.4.26-c32",
+   "summary": "In C, a conditional expression between pointers to a variable-length array and to an array of known size has the known-size type.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c/front-end",
+   "entries": [
+    "0.4.26-s01-e33"
+   ],
+   "issues": [],
+   "upstream": [],
+   "note": ""
+  },
+  {
+   "id": "0.4.26-c33",
+   "summary": "<=> between two built-in numbers held as classes by the compiler, such as __int128 or __bf16, no longer considers user-defined operator<=> functions.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c++/overload-and-lookup",
+   "entries": [
+    "0.4.26-s01-e34"
+   ],
+   "issues": [
+    {
+     "issue": 108,
+     "link": "certain",
+     "why": "The issue compares two __bf16 values, a number held as a class by the compiler, with user-defined operator<=> in scope; the entry's change in three_way skips those operators for such numbers."
+    }
+   ],
+   "upstream": [],
+   "note": "In the issue's example the comparison was rejected as ambiguous; in the reader's test a user-defined template was called instead. The size of the ordering type (4 in FTLC, 1 with GCC and Clang) is independent of this change."
+  },
+  {
+   "id": "0.4.26-c34",
+   "summary": "In C, side effects in the array bound of a cast to a pointer to a variable-length array are evaluated.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c/front-end",
+   "entries": [
+    "0.4.26-s01-e35"
+   ],
+   "issues": [],
+   "upstream": [],
+   "note": ""
+  },
+  {
+   "id": "0.4.26-c35",
+   "summary": "In C, an array or structure member taken from a conditional expression, (c ? x : y).a, belongs to a copy, so writing to it does not change x or y.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c/front-end",
+   "entries": [
+    "0.4.26-s01-e36"
+   ],
+   "issues": [],
+   "upstream": [],
+   "note": ""
+  },
+  {
+   "id": "0.4.26-c36",
+   "summary": "__builtin_fmin and __builtin_fmax are now accepted inside a namespace or class that has its own fmin and fmax when <cmath> is included.",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "c++/overload-and-lookup",
+   "entries": [
+    "0.4.26-s01-e37"
+   ],
+   "issues": [
+    {
+     "issue": 171,
+     "link": "certain",
+     "why": "The code in primary_full maps __builtin_fmin and __builtin_fmax to the standard names when the program has functions of these names in a namespace or class, which is the issue's situation; the change exempts these two names."
+    }
+   ],
+   "upstream": [],
+   "note": "Kind and effect changed from unknown, and the summary from the reader's '::fmin and ::fmax': the source shows that the condition concerns the __builtin_ names. The reader's programs used ::fmin and showed no difference."
+  },
+  {
+   "id": "0.4.26-c37",
+   "summary": "An unqualified call with the name of a <cmath> function now also finds a function in the namespace of a library class argument, so abs of a std::chrono::duration is accepted with <cmath> included.",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "c++/overload-and-lookup",
+   "entries": [
+    "0.4.26-s01-e38"
+   ],
+   "issues": [
+    {
+     "issue": 112,
+     "link": "certain",
+     "why": "Same construct: an unqualified call of a <cmath> name (abs) with a std::chrono::duration argument; the entry removes the condition that limited the search to namespaces of user classes."
+    }
+   ],
+   "upstream": [],
+   "note": "Effect changed from unknown: the issue's example is rejected by 0.4.25 and accepted by 0.4.26. The reader's std::chrono, std::complex and std::valarray programs behaved the same with both releases; the one that is kept declares an abs of its own."
+  },
+  {
+   "id": "0.4.26-c38",
+   "summary": "In a template, a function call used as a template argument is treated as dependent when one of its arguments is a dependent value.",
+   "kind": "fix",
+   "effect": "unknown",
+   "area": "c++/templates",
+   "entries": [
+    "0.4.26-s01-e39"
+   ],
+   "issues": [],
+   "upstream": [],
+   "note": ""
+  },
+  {
+   "id": "0.4.26-c39",
+   "summary": "RTLD_NEXT is available from <dlfcn.h>.",
+   "kind": "new",
+   "effect": "missing-name",
+   "area": "headers-and-os-names",
+   "entries": [
+    "0.4.26-s01-e40"
+   ],
+   "issues": [
+    {
+     "issue": 102,
+     "link": "certain",
+     "why": "One of the issue's three examples uses RTLD_NEXT and has the same old message."
+    }
+   ],
+   "upstream": [],
+   "note": "#102 has two more parts: scandir, which is a change of its own at this release, and the xattr functions, whose example is still rejected (the maintainer names 0.5.5)."
+  },
+  {
+   "id": "0.4.26-c40",
+   "summary": "In C, a later initializer without inner braces for a nested structure keeps the members that were set earlier and are not set again.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c/front-end",
+   "entries": [
+    "0.4.26-s01-e41"
+   ],
+   "issues": [],
+   "upstream": [],
+   "note": ""
+  },
+  {
+   "id": "0.4.26-c41",
+   "summary": "In C, if, while, do and switch statements are blocks of their own, so a tag or enumerator declared in the condition does not reach the code after the statement.",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "c/front-end",
+   "entries": [
+    "0.4.26-s01-e42"
+   ],
+   "issues": [],
+   "upstream": [],
+   "note": ""
+  },
+  {
+   "id": "0.4.26-c42",
+   "summary": "When C and C++ files are compiled together, a C function and its extern \"C\" declaration in C++ are now joined also when their parameter types differ, for example a structure declared in a namespace, as long as they are passed in the same way.",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "several-files",
+   "entries": [
+    "0.4.26-s01-e43",
+    "0.4.26-s02-e15"
+   ],
+   "issues": [
+    {
+     "issue": 252,
+     "link": "certain",
+     "why": "A C function that C++ declares extern \"C\" in a namespace, with a structure parameter that has another type there; the entries pair such declarations when only the types differ and link them directly."
+    },
+    {
+     "issue": 276,
+     "link": "certain",
+     "why": "Same construct as #252 and the same old message, 'is declared but never defined'."
+    }
+   ],
+   "upstream": [],
+   "note": "Joined: one entry records the pairs in declare_func_impl, the other uses them in Parser::run. Effect changed from unknown: the issues' examples are rejected by 0.4.25 and accepted by 0.4.26; the readers' five programs, without a namespace, showed no difference. The maintainer names 0.5.0 for #276; its example changes at 0.4.26."
+  },
+  {
+   "id": "0.4.26-c43",
+   "summary": "-Wfunction-pointer-cast now also warns when a function pointer held in a variable or parameter, not only a function named in the cast, is cast to a type through which a call would not reach the function.",
+   "kind": "stricter",
+   "effect": "diagnostic",
+   "area": "diagnostics",
+   "entries": [
+    "0.4.26-s01-e44",
+    "0.4.26-s02-e11"
+   ],
+   "issues": [],
+   "upstream": [],
+   "note": "Joined: one entry records the casts, the other checks them at the end of the program."
+  },
+  {
+   "id": "0.4.26-c44",
+   "summary": "A member template inherited by an outer class can be named without qualification in a nested class.",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "c++/templates",
+   "entries": [
+    "0.4.26-s01-e45"
+   ],
+   "issues": [
+    {
+     "issue": 95,
+     "link": "certain",
+     "why": "Same construct (a member template inherited by the outer class, used in a nested class) and the same old message, 'does not name a type'."
+    }
+   ],
+   "upstream": [],
+   "note": ""
+  },
+  {
+   "id": "0.4.26-c45",
+   "summary": "The headers <linux/perf_event.h>, <asm/unistd.h> and <sys/personality.h> are now available, with struct perf_event_attr, the PERF_ constants, the function personality, system call numbers and the kernel integer types such as __u8 and __u32.",
+   "kind": "new",
+   "effect": "missing-name",
+   "area": "headers-and-os-names",
+   "entries": [
+    "0.4.26-s01-e46",
+    "0.4.26-s03-e06",
+    "0.4.26-s03-e07"
+   ],
+   "issues": [
+    {
+     "issue": 101,
+     "link": "certain",
+     "why": "One of the issue's five examples uses __u8 and __u32 and had the message \"'__u8' does not name a type\"; the entry defines these names, and that example is accepted from this release."
+    }
+   ],
+   "upstream": [],
+   "note": "Joined: the header names and constants are in one slice, the structure and the function in another. The maintainer's comments on #101 name <linux/types.h> for 0.5.5; the example that uses it already changes at 0.4.26. The input and hidraw examples of #101 are still rejected at this release."
+  },
+  {
+   "id": "0.4.26-c46",
+   "summary": "More names of system headers are available: TIOCSCTTY, the LC_*_MASK constants, MADV_DONTFORK, MADV_DOFORK, PROT_GROWSDOWN, PROT_GROWSUP, PF_NETLINK, PF_PACKET, SOL_IP, SOL_TCP, SOL_UDP and SOL_IPV6.",
+   "kind": "new",
+   "effect": "missing-name",
+   "area": "headers-and-os-names",
+   "entries": [
+    "0.4.26-s01-e47"
+   ],
+   "issues": [
+    {
+     "issue": 110,
+     "link": "certain",
+     "why": "Same names and the same old message, for PROT_GROWSDOWN."
+    },
+    {
+     "issue": 172,
+     "link": "certain",
+     "why": "The issue lists the SOL_ and PF_ names that the entry lists; same old message."
+    },
+    {
+     "issue": 136,
+     "link": "certain",
+     "why": "The first part of the issue is the missing TIOCSCTTY; same old message."
+    }
+   ],
+   "upstream": [],
+   "note": "The second part of #136, the size of sun_path on macOS, is not in the difference: the array has 108 bytes in the source of both releases, while the maintainer names 0.4.26 for the issue. The macOS result was not run."
+  },
+  {
+   "id": "0.4.26-c47",
+   "summary": "<sys/ioctl.h> provides the macros _IO, _IOR, _IOW, _IOWR, _IOC and the _IOC_* helpers.",
+   "kind": "new",
+   "effect": "missing-name",
+   "area": "headers-and-os-names",
+   "entries": [
+    "0.4.26-s01-e48"
+   ],
+   "issues": [
+    {
+     "issue": 101,
+     "link": "certain",
+     "why": "Two of the issue's five examples use _IOR and _IOC and have the same old message."
+    }
+   ],
+   "upstream": [],
+   "note": "The maintainer's comment confirms this part for 0.4.26 and names 0.5.5 for the whole issue; its input and hidraw examples are still rejected at this release."
+  },
+  {
+   "id": "0.4.26-c48",
+   "summary": "With several source files, a header with a static constant whose value contains '*', such as 4 * 4, is now shared between files, which lowers memory use and compile time.",
+   "kind": "speed",
+   "effect": "memory",
+   "area": "several-files",
+   "entries": [
+    "0.4.26-s01-e49"
+   ],
+   "issues": [
+    {
+     "issue": 145,
+     "link": "certain",
+     "why": "The issue names the function, file_state_of, and the effect of a '*' in the value of a static constant that the entry describes."
+    }
+   ],
+   "upstream": [],
+   "note": "Kind and effect changed from unknown: the issue's measurements show higher memory use and CPU time for such headers. Not measured for this record."
+  },
+  {
+   "id": "0.4.26-c49",
+   "summary": "In C, arithmetic on a bit-field of type _BitInt(N) keeps the type _BitInt(N) instead of int.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c/front-end",
+   "entries": [
+    "0.4.26-s01-e50"
+   ],
+   "issues": [],
+   "upstream": [],
+   "note": ""
+  },
+  {
+   "id": "0.4.26-c50",
+   "summary": "An aggregate can be initialized with a parenthesized brace list for its first member, as in O o({1, 2, 3}).",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "c++/classes",
+   "entries": [
+    "0.4.26-s01-e51"
+   ],
+   "issues": [
+    {
+     "issue": 185,
+     "link": "certain",
+     "why": "Same construct and the same old message, 'this designated initializer is not supported by FTLC yet'."
+    }
+   ],
+   "upstream": [],
+   "note": ""
+  },
+  {
+   "id": "0.4.26-c51",
+   "summary": "A specialization of another class's member function template can be declared a friend, as in friend int X::peek<Y>(const Y&).",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "c++/parse",
+   "entries": [
+    "0.4.26-s01-e52"
+   ],
+   "issues": [
+    {
+     "issue": 111,
+     "link": "certain",
+     "why": "Same construct (a friend declaration of another class's member template with explicit arguments) and the same old message, expected ';' but found '<'."
+    }
+   ],
+   "upstream": [],
+   "note": ""
+  },
+  {
+   "id": "0.4.26-c52",
+   "summary": "A variable template used inside a class no longer finds names of that class or its bases when it is instantiated.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c++/templates",
+   "entries": [
+    "0.4.26-s01-e53"
+   ],
+   "issues": [
+    {
+     "issue": 167,
+     "link": "certain",
+     "why": "The issue names the same place and cause: body_class_ is not reset when a variable template is instantiated inside a class."
+    }
+   ],
+   "upstream": [],
+   "note": "The reader reports that a form with a member of the class itself, instead of its base, still found the member in both releases; the issue's example, with a constant of the class itself, does change at 0.4.26. The issue says that a member template with the same name is a separate case."
+  },
+  {
+   "id": "0.4.26-c53",
+   "summary": "When function templates are ordered by specialization, only the parameters for which the call has arguments now count, so overloads that differ in parameters with default arguments are no longer ambiguous.",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "c++/overload-and-lookup",
+   "entries": [
+    "0.4.26-s01-e54",
+    "0.4.26-s02-e18"
+   ],
+   "issues": [
+    {
+     "issue": 106,
+     "link": "certain",
+     "why": "Same construct (overloaded function templates whose default arguments are left out) and the same old message, call to 'f' is ambiguous."
+    }
+   ],
+   "upstream": [],
+   "note": "Joined: the two slices have the declarations and the bodies of one change."
+  },
+  {
+   "id": "0.4.26-c54",
+   "summary": "The built-in type traits such as __is_constructible now expand a pattern around a parameter pack, as in __is_constructible(T, A&...).",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c++/templates",
+   "entries": [
+    "0.4.26-s01-e55",
+    "0.4.26-s02-e27"
+   ],
+   "issues": [
+    {
+     "issue": 200,
+     "link": "certain",
+     "why": "The maintainer's comment says that __is_constructible with a pattern such as A&&... works from 0.4.26, which is what the entries describe."
+    }
+   ],
+   "upstream": [],
+   "note": "The example of #200 uses std::is_constructible_v in a requires-clause and is rejected by both releases; it is accepted from 0.5.5, the release the maintainer names for the whole issue."
+  },
+  {
+   "id": "0.4.26-c55",
+   "summary": "A class or enumeration defined in a member declaration after a specifier such as `static` or `mutable` (`static struct In { ... } x;`) is now a member of the enclosing class instead of a name in the surrounding scope.",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "c++/classes",
+   "entries": [
+    "0.4.26-s02-e01"
+   ],
+   "issues": [
+    {
+     "issue": 86,
+     "link": "certain",
+     "why": "Same construct: a structure defined in the declaration of a static data member."
+    }
+   ],
+   "upstream": [],
+   "note": "The old release's message differs: 'no type named' in the issue's example, a redefinition in the reader's test. The enumeration half was not shown separately."
+  },
+  {
+   "id": "0.4.26-c56",
+   "summary": "List initialization chooses between an `initializer_list` constructor and the other constructors more exactly: braced elements that no constructor of the element class takes rule the list constructor out, string literals count as const lvalue arrays, and `{}` is accepted for an element class whose constructor takes an `initializer_list` and otherwise defaulted parameters.",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "c++/overload-and-lookup",
+   "entries": [
+    "0.4.26-s02-e03"
+   ],
+   "issues": [
+    {
+     "issue": 113,
+     "link": "certain",
+     "why": "Same construct as the reader's second test (braced elements that no constructor of the element class takes); the maintainer's comment describes the same fallback."
+    },
+    {
+     "issue": 187,
+     "link": "certain",
+     "why": "The string-literal case: the literal now counts as a const array when the elements are checked."
+    },
+    {
+     "issue": 196,
+     "link": "certain",
+     "why": "The empty-braces case: {} for an element class whose constructor takes an initializer_list; same old message as in the reader's test."
+    }
+   ],
+   "upstream": [],
+   "note": "The maintainer's comment on #113 calls it partly fixed: the std::map / std::pair form is still rejected in 0.4.26."
+  },
+  {
+   "id": "0.4.26-c57",
+   "summary": "The compiler-generated move constructor of a class now moves the members also when it was first used for a const object; before, it copied them, or was rejected for members that can only be moved.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c++/classes",
+   "entries": [
+    "0.4.26-s02-e04"
+   ],
+   "issues": [
+    {
+     "issue": 141,
+     "link": "certain",
+     "why": "The issue names the function, implicit_copy_fn, and the cause the entry describes: the const of the first use goes into the function kept for the class."
+    }
+   ],
+   "upstream": [],
+   "note": "Kind and effect changed from unknown: the first example of the issue gives a different result with 0.4.26, and the second, rejected before, is accepted. The reader's two programs showed no difference."
+  },
+  {
+   "id": "0.4.26-c58",
+   "summary": "A constructor can delegate to another constructor of its class when a base class has the same name in another namespace (`struct A : n::A { A() : A(3, 4) {} ... };`).",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "c++/classes",
+   "entries": [
+    "0.4.26-s02-e05"
+   ],
+   "issues": [
+    {
+     "issue": 176,
+     "link": "certain",
+     "why": "Same construct and the same old message, no matching constructor for initialization of the base class."
+    }
+   ],
+   "upstream": [],
+   "note": ""
+  },
+  {
+   "id": "0.4.26-c59",
+   "summary": "A user-defined binary operator with one `__int128` operand and one enumeration operand is now called; before, built-in 128-bit arithmetic was used.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c++/overload-and-lookup",
+   "entries": [
+    "0.4.26-s02-e07"
+   ],
+   "issues": [
+    {
+     "issue": 153,
+     "link": "certain",
+     "why": "Same construct: &, | and ^ between unsigned __int128 and an enumeration with a user-defined operator."
+    }
+   ],
+   "upstream": [],
+   "note": ""
+  },
+  {
+   "id": "0.4.26-c60",
+   "summary": "Assigning an rvalue to a class that has a template operator=(T&&) and no implicit move assignment, for example because it declares a destructor or a copy constructor, now calls the template.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c++/overload-and-lookup",
+   "entries": [
+    "0.4.26-s02-e09"
+   ],
+   "issues": [
+    {
+     "issue": 189,
+     "link": "certain",
+     "why": "Same construct: an rvalue assigned to a class whose only fitting assignment is a template operator=(T&&)."
+    }
+   ],
+   "upstream": [],
+   "note": "The reader's test has a user-declared copy constructor, the issue a user-declared destructor."
+  },
+  {
+   "id": "0.4.26-c61",
+   "summary": "`&S::g<int>()`, the address of what a static member function template returns, is now accepted.",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "c++/parse",
+   "entries": [
+    "0.4.26-s02-e10"
+   ],
+   "issues": [
+    {
+     "issue": 126,
+     "link": "certain",
+     "why": "Same construct: & applied to the call of a qualified static member function template with explicit arguments."
+    }
+   ],
+   "upstream": [],
+   "note": "The old release's message depends on the form and differs between the issue and the reader's test."
+  },
+  {
+   "id": "0.4.26-c62",
+   "summary": "A call through a pointer to member function, or through a cast pointer to a static member function, now reaches its target when the program also casts function pointers of a corresponding signature; before, the call did nothing and returned 0.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c++/classes",
+   "entries": [
+    "0.4.26-s02-e12"
+   ],
+   "issues": [
+    {
+     "issue": 123,
+     "link": "certain",
+     "why": "The issue names build_fn_dispatchers and the missing member functions in the list of targets, as the entry does; same result, the call is not made."
+    },
+    {
+     "issue": 124,
+     "link": "certain",
+     "why": "The same function: the object argument was dropped by the argument conversion that the entry says is now skipped for member functions."
+    },
+    {
+     "issue": 157,
+     "link": "certain",
+     "why": "The issue names the condition in build_fn_dispatchers that left out static member functions; the entry says they are now considered like ordinary functions."
+    },
+    {
+     "issue": 217,
+     "link": "probable",
+     "why": "A static member function called from C through a function pointer; the issue says that an ordinary function works, which fits the removed condition. The part played by the different member name was not traced."
+    }
+   ],
+   "upstream": [],
+   "note": "In the example of #124 the old release rejected the program instead ('too few arguments to function call'). For static member functions the reader's test showed no difference, while the example of #157 changes at this release. #217 is open and has a second example (a renamed member read in the C file) that is not part of the recorded run."
+  },
+  {
+   "id": "0.4.26-c63",
+   "summary": "`_Generic` now distinguishes pointers to `_Atomic` types from pointers to the plain type, and pointers to different enumeration types.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c/front-end",
+   "entries": [
+    "0.4.26-s02-e13"
+   ],
+   "issues": [
+    {
+     "issue": 1450,
+     "link": "certain",
+     "why": "The example selects with _Generic on a pointer to an atomic type; the entry's change in c_match makes that atomic type visible, and the example's result changes at this release."
+    }
+   ],
+   "upstream": [],
+   "note": "#1450 began to differ here: its example prints 1 up to 0.4.25 and 0 from 0.4.26, GCC and Clang print 1. The report is about typeof_unqual, which keeps the atomic type; that code is the same in both releases, and before this change _Generic did not show it."
+  },
+  {
+   "id": "0.4.26-c64",
+   "summary": "With several C++ source files, an `extern \"C\"` function may be declared in one file as returning a pointer or reference to one class and in another file to another class.",
+   "kind": "looser",
+   "effect": "compile-accepts",
+   "area": "several-files",
+   "entries": [
+    "0.4.26-s02-e14"
+   ],
+   "issues": [],
+   "upstream": [],
+   "note": ""
+  },
+  {
+   "id": "0.4.26-c65",
+   "summary": "A converting constructor template whose first parameter does not depend on the template parameters no longer makes a class a candidate for arguments that do not convert to that parameter.",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "c++/overload-and-lookup",
+   "entries": [
+    "0.4.26-s02-e16"
+   ],
+   "issues": [
+    {
+     "issue": 160,
+     "link": "certain",
+     "why": "Same construct: a converting constructor template whose first parameter is fixed by the class made another overload a candidate."
+    }
+   ],
+   "upstream": [],
+   "note": "The issue's example was rejected as ambiguous, the reader's test with a failed conversion."
+  },
+  {
+   "id": "0.4.26-c66",
+   "summary": "A braced list with a single std::vector, {v}, is now an exact match for a parameter of that vector type.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c++/overload-and-lookup",
+   "entries": [
+    "0.4.26-s02-e17"
+   ],
+   "issues": [
+    {
+     "issue": 177,
+     "link": "certain",
+     "why": "Same construct, {v} for a std::vector parameter where v is such a vector, and the same function, conv_seq."
+    }
+   ],
+   "upstream": [],
+   "note": "The issue's example was rejected by 0.4.25; in the reader's test another overload was called."
+  },
+  {
+   "id": "0.4.26-c67",
+   "summary": "When a member function has only `&` overloads that fit and the `&&` one is deleted, a call on an rvalue now reports the call of the deleted function instead of a missing ref-qualifier match.",
+   "kind": "behaviour",
+   "effect": "diagnostic",
+   "area": "diagnostics",
+   "entries": [
+    "0.4.26-s02-e19"
+   ],
+   "issues": [],
+   "upstream": [],
+   "note": ""
+  },
+  {
+   "id": "0.4.26-c68",
+   "summary": "A member reached through '->' of a library class such as std::optional now counts as an lvalue when a '&' or '&&' member function is chosen, so *v->front().id is accepted.",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "c++/overload-and-lookup",
+   "entries": [
+    "0.4.26-s02-e20"
+   ],
+   "issues": [
+    {
+     "issue": 186,
+     "link": "certain",
+     "why": "The issue names ref_qual_viable and the comma expression that '->' makes, which is the case the reader supposed."
+    }
+   ],
+   "upstream": [],
+   "note": "Kind and effect changed from unknown: the issue's example is rejected by 0.4.25 and accepted by 0.4.26. The reader's three programs used comma expressions written in the source and showed no difference."
+  },
+  {
+   "id": "0.4.26-c69",
+   "summary": "A conversion function template with a defaulted template parameter before the deduced one (`template <class X = int, class T> operator T*()`) is now used for implicit conversions.",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "c++/templates",
+   "entries": [
+    "0.4.26-s02-e21"
+   ],
+   "issues": [
+    {
+     "issue": 97,
+     "link": "certain",
+     "why": "Same construct: a conversion function template with a defaulted parameter before the deduced one."
+    }
+   ],
+   "upstream": [],
+   "note": ""
+  },
+  {
+   "id": "0.4.26-c70",
+   "summary": "A concept in a namespace is now used in 'template <C T>' when a type or class template of the same name exists in an outer namespace or in the standard library.",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "c++/templates",
+   "entries": [
+    "0.4.26-s02-e22"
+   ],
+   "issues": [
+    {
+     "issue": 147,
+     "link": "certain",
+     "why": "Same construct and the same old message, \"'T' does not name a type\"."
+    },
+    {
+     "issue": 121,
+     "link": "certain",
+     "why": "Same construct with a class template of std:: as the outer name; one of the old release's two messages is the one in the reader's test."
+    }
+   ],
+   "upstream": [],
+   "note": ""
+  },
+  {
+   "id": "0.4.26-c71",
+   "summary": "An explicit specialization of a member function template now matches the template with the same const and ref-qualifier when several are overloaded.",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "c++/templates",
+   "entries": [
+    "0.4.26-s02-e23"
+   ],
+   "issues": [],
+   "upstream": [],
+   "note": ""
+  },
+  {
+   "id": "0.4.26-c72",
+   "summary": "An explicit specialization of a member function template with a trailing parameter pack that its parameters do not determine is now accepted; the pack is taken as empty.",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "c++/templates",
+   "entries": [
+    "0.4.26-s02-e24"
+   ],
+   "issues": [
+    {
+     "issue": 175,
+     "link": "certain",
+     "why": "Same construct and the same old message, no declaration in the class matches this definition."
+    }
+   ],
+   "upstream": [],
+   "note": ""
+  },
+  {
+   "id": "0.4.26-c73",
+   "summary": "Conversion function templates of an explicit specialization of a class template can now be defined outside the class (`template <class U> A<int>::operator U*() const { ... }`).",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "c++/templates",
+   "entries": [
+    "0.4.26-s02-e25"
+   ],
+   "issues": [],
+   "upstream": [],
+   "note": ""
+  },
+  {
+   "id": "0.4.26-c74",
+   "summary": "A constrained function template may now be declared more than once before its definition without making calls ambiguous.",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "c++/templates",
+   "entries": [
+    "0.4.26-s02-e26"
+   ],
+   "issues": [],
+   "upstream": [],
+   "note": ""
+  },
+  {
+   "id": "0.4.26-c75",
+   "summary": "Enumeration values that come from a pack expansion with a pattern (`f<(E)(1 - (int)es)...>()`) keep their enumeration type as template arguments, so `decltype` of an `auto` parameter gives the enumeration.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c++/templates",
+   "entries": [
+    "0.4.26-s02-e28"
+   ],
+   "issues": [
+    {
+     "issue": 149,
+     "link": "certain",
+     "why": "The same function, expand_pattern_arg, and the same cause: the enumeration type of the expanded values was not kept."
+    }
+   ],
+   "upstream": [],
+   "note": "In the issue's example the call was rejected by 0.4.25; the reader's test shows the type in the output of a built program."
+  },
+  {
+   "id": "0.4.26-c76",
+   "summary": "A string literal or braced list as template argument (`f<\"abc\">()`) is now accepted when other overloads of the function template take a type at that position.",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "c++/templates",
+   "entries": [
+    "0.4.26-s02-e29"
+   ],
+   "issues": [
+    {
+     "issue": 148,
+     "link": "certain",
+     "why": "Same construct and the same old message, 'expression is not an integer constant'."
+    }
+   ],
+   "upstream": [],
+   "note": ""
+  },
+  {
+   "id": "0.4.26-c77",
+   "summary": "A `std::` name followed by template arguments is no longer read as a concept because the program has a concept of the same name in its own namespace.",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "c++/parse",
+   "entries": [
+    "0.4.26-s02-e30"
+   ],
+   "issues": [
+    {
+     "issue": 170,
+     "link": "certain",
+     "why": "Same construct and the same old message, 'called object is not a function'; the issue names the function concept_id_at."
+    }
+   ],
+   "upstream": [],
+   "note": ""
+  },
+  {
+   "id": "0.4.26-c78",
+   "summary": "A new-expression with a dependent type is no longer analysed while a template is read, and an invalid one in a function template's signature removes the template from the choice instead of being an error.",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "c++/templates",
+   "entries": [
+    "0.4.26-s02-e31",
+    "0.4.26-s01-e31"
+   ],
+   "issues": [
+    {
+     "issue": 128,
+     "link": "certain",
+     "why": "Same construct: a new-expression in sizeof in the signature of a function template that is used as a substitution test."
+    }
+   ],
+   "upstream": [],
+   "note": "Joined: the old message of the reader's test ('int' to '<template parameter>') comes from analysing the initialization of a dependent type, which entry 0.4.26-s01-e31 removes; that entry's own three programs showed no difference."
+  },
+  {
+   "id": "0.4.26-c79",
+   "summary": "Constructors and static member functions of class templates that are defined outside the class can give their function parameter pack another name than in the class.",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "c++/templates",
+   "entries": [
+    "0.4.26-s02-e32"
+   ],
+   "issues": [
+    {
+     "issue": 127,
+     "link": "certain",
+     "why": "Same construct: an out-of-class constructor whose parameter pack has a name that the declaration does not have."
+    }
+   ],
+   "upstream": [],
+   "note": "The old release's message depends on the use: a pack expansion without a pack in the issue's example, sizeof... of a non-pack in the reader's test."
+  },
+  {
+   "id": "0.4.26-c80",
+   "summary": "`__PRETTY_FUNCTION__` now names the member for a template argument that points to a subobject, for example `(& s.S::a)`; before, it gave `(& s)` or `0`.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "diagnostics",
+   "entries": [
+    "0.4.26-s02-e33"
+   ],
+   "issues": [
+    {
+     "issue": 122,
+     "link": "certain",
+     "why": "The issue is about the text of pointers to subobjects in __PRETTY_FUNCTION__; the first two of its three lines change at this release as the entry says."
+    }
+   ],
+   "upstream": [],
+   "note": "The maintainer's comment calls this a partial fix: the third line of the example, a class value that holds such a pointer, still prints 0 in 0.4.26, and 0.5.5 is named for the whole issue. The type is written differently from GCC in both releases, and Clang uses another form."
+  },
+  {
+   "id": "0.4.26-c81",
+   "summary": "The warning on uninitialized variables now also finds a variable used in a call whose class result is passed by reference to another function (`use(mk(x))`).",
+   "kind": "stricter",
+   "effect": "diagnostic",
+   "area": "diagnostics",
+   "entries": [
+    "0.4.26-s02-e34"
+   ],
+   "issues": [],
+   "upstream": [],
+   "note": ""
+  },
+  {
+   "id": "0.4.26-c82",
+   "summary": "Vector shifts by a constant count held in a vector now use the immediate form of the instruction in more cases, among them 512-bit vectors and counts that become constant only after a loop is unrolled.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "optimizer",
+   "entries": [
+    "0.4.26-s02-e35",
+    "0.4.26-s03-e14"
+   ],
+   "issues": [],
+   "upstream": [],
+   "note": "Joined: the body of the pass is in one slice, its call in the other. Shown in the generated assembly only."
+  },
+  {
+   "id": "0.4.26-c83",
+   "summary": "A branch that chooses between two or more values is no longer turned into conditional moves when one of the values is a constant that does not fit in 32 bits.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "optimizer",
+   "entries": [
+    "0.4.26-s02-e36"
+   ],
+   "issues": [],
+   "upstream": [],
+   "note": ""
+  },
+  {
+   "id": "0.4.26-c84",
+   "summary": "Larger functions with one remaining call site, in a loop, are now inlined when constant arguments, or constants stored in a local object passed by address, make enough of the function fall away.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "optimizer",
+   "entries": [
+    "0.4.26-s02-e37"
+   ],
+   "issues": [],
+   "upstream": [],
+   "note": ""
+  },
+  {
+   "id": "0.4.26-c85",
+   "summary": "scanf and its relatives now report a matching failure for a field that only begins a number, such as '1e', '2e+' or '0x' without digits; before, they stored a value and counted a conversion.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c-library",
+   "entries": [
+    "0.4.26-s03-e01",
+    "0.4.26-s03-e02"
+   ],
+   "issues": [
+    {
+     "issue": 724,
+     "link": "certain",
+     "why": "The issue is about %i with '0x' and '0xg', the inputs of the reader's test, and its example changes at this release as the entry says."
+    }
+   ],
+   "upstream": [],
+   "note": "Joined: docs/differences.md describes both cases in one line added at this release and states the behaviour as intended, following the C standard where glibc differs. The GCC and Clang runs of this record, with the glibc installed here, give the same result as 0.4.26, so the kind stays fix. #724 reports the new result and expects '1 0 / 1 0', which it gives for GCC 12.2 with glibc and which FTLC printed up to 0.4.25; its reporter closed it.",
+   "docs": [
+    "docs/differences.md"
+   ]
+  },
+  {
+   "id": "0.4.26-c86",
+   "summary": "newlocale now accepts names that start with \"C.\" such as \"C.UTF-8\", and sets errno to ENOENT when it rejects a name.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c-library",
+   "entries": [
+    "0.4.26-s03-e03"
+   ],
+   "issues": [
+    {
+     "issue": 266,
+     "link": "certain",
+     "why": "Same function and name: newlocale with C.UTF-8 returned null before and is accepted now."
+    }
+   ],
+   "upstream": [],
+   "note": ""
+  },
+  {
+   "id": "0.4.26-c87",
+   "summary": "fread of a block at least as large as the stream buffer now reads straight into the caller's memory, with far fewer read system calls.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "c-library",
+   "entries": [
+    "0.4.26-s03-e04"
+   ],
+   "issues": [
+    {
+     "issue": 134,
+     "link": "certain",
+     "why": "The issue is about one read call for each byte in fread on an unbuffered stream; the entry's direct read into the caller's memory covers it, and the reader's count of read calls shows it."
+    }
+   ],
+   "upstream": [],
+   "note": "The issue was measured on macOS; the times of its example on x64-linux were not judged."
+  },
+  {
+   "id": "0.4.26-c88",
+   "summary": "<link.h> now provides a complete struct dl_phdr_info and the function dl_iterate_phdr.",
+   "kind": "new",
+   "effect": "missing-name",
+   "area": "headers-and-os-names",
+   "entries": [
+    "0.4.26-s03-e05"
+   ],
+   "issues": [
+    {
+     "issue": 174,
+     "link": "certain",
+     "why": "Same function; the old release did not know dl_iterate_phdr."
+    }
+   ],
+   "upstream": [],
+   "note": ""
+  },
+  {
+   "id": "0.4.26-c89",
+   "summary": "Many masked AVX-512VL, BW and DQ intrinsics for 128-bit and 256-bit vectors are now available, such as _mm256_mask_add_pd, _mm_maskz_div_ps, _mm256_maskz_loadu_ps and _mm256_maskz_cvttps_epi32, together with the masked aligned loads and stores of _mm512 doubles.",
+   "kind": "new",
+   "effect": "missing-name",
+   "area": "headers-and-os-names",
+   "entries": [
+    "0.4.26-s03-e08"
+   ],
+   "issues": [],
+   "upstream": [],
+   "note": ""
+  },
+  {
+   "id": "0.4.26-c90",
+   "summary": "The AVX-512VL approximations _mm_rcp14_ps, _mm256_rcp14_ps, _mm_rsqrt14_ps, _mm256_rsqrt14_ps, their pd forms and their _mask_ and _maskz_ forms are now available.",
+   "kind": "new",
+   "effect": "missing-name",
+   "area": "headers-and-os-names",
+   "entries": [
+    "0.4.26-s03-e09"
+   ],
+   "issues": [
+    {
+     "issue": 109,
+     "link": "certain",
+     "why": "Same name, _mm_rcp14_pd, and the same old message."
+    }
+   ],
+   "upstream": [],
+   "note": "The maintainer names 0.5.0 in the closing comment and 0.4.26 for these names in an earlier one; the example changes at 0.4.26."
+  },
+  {
+   "id": "0.4.26-c91",
+   "summary": "The AVX-512 intrinsics _mm512_set4_ps, _mm512_set4_pd, _mm512_setr4_ps, _mm512_setr4_pd, _mm512_setr4_epi32, _mm512_setr4_epi64, _mm512_setzero and _mm512_undefined are now available.",
+   "kind": "new",
+   "effect": "missing-name",
+   "area": "headers-and-os-names",
+   "entries": [
+    "0.4.26-s03-e10"
+   ],
+   "issues": [],
+   "upstream": [],
+   "note": ""
+  },
+  {
+   "id": "0.4.26-c92",
+   "summary": "More MMX and SSE intrinsics on __m64 are now available: conversions such as _mm_cvtps_pi32, _mm_cvtpi32_ps, _mm_cvtps_pi16 and _mm_cvtpi16_ps, shifts by a vector count such as _mm_sll_pi16, and _m_to_int.",
+   "kind": "new",
+   "effect": "missing-name",
+   "area": "headers-and-os-names",
+   "entries": [
+    "0.4.26-s03-e11"
+   ],
+   "issues": [
+    {
+     "issue": 166,
+     "link": "certain",
+     "why": "The issue lists the shift, conversion and _m_to_int names of the entry; same old message."
+    },
+    {
+     "issue": 42,
+     "link": "certain",
+     "why": "The remaining part of the issue at 0.4.25 is _mm_sll_pi16 and the related shifts; same old message."
+    }
+   ],
+   "upstream": [],
+   "note": "The maintainer names 0.4.24 for most of #42 and 0.4.26 for these intrinsics; the example is accepted from 0.4.26."
+  },
+  {
+   "id": "0.4.26-c93",
+   "summary": "The loop vectorizer now relies on restrict parameters, so loops over them no longer get run-time overlap checks; it also recognises the underlying object of an address with a scaled index added.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "optimizer",
+   "entries": [
+    "0.4.26-s03-e15"
+   ],
+   "issues": [],
+   "upstream": [],
+   "note": ""
+  },
+  {
+   "id": "0.4.26-c94",
+   "summary": "Shifting a sign-extended int left by 32 or more in a 64-bit type no longer emits the sign extension.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "optimizer",
+   "entries": [
+    "0.4.26-s03-e16"
+   ],
+   "issues": [],
+   "upstream": [],
+   "note": ""
+  },
+  {
+   "id": "0.4.26-c95",
+   "summary": "std::unique_ptr<T, D> can now be constructed or assigned from a std::unique_ptr<T> with the default deleter when D can be made from it.",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "c++-library",
+   "entries": [
+    "0.4.26-s03-e17"
+   ],
+   "issues": [
+    {
+     "issue": 140,
+     "link": "certain",
+     "why": "The issue names the same two members and the read of the other pointer's __d, which the entry says is replaced by get_deleter()."
+    }
+   ],
+   "upstream": [],
+   "note": "Kind and effect changed from internal / none-visible: the issue's example is rejected by 0.4.25 and accepted by 0.4.26. The reader's test used custom deleters only and showed no difference."
+  },
+  {
+   "id": "0.4.26-c96",
+   "summary": "In loops that test a byte or 16-bit value they have just loaded, the second load of the same value, and arithmetic repeated on it, are now removed.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "optimizer",
+   "entries": [
+    "0.4.26-s03-e18"
+   ],
+   "issues": [],
+   "upstream": [],
+   "note": ""
+  },
+  {
+   "id": "0.4.26-c97",
+   "summary": "Jump threading now also handles a decision block at the end of a loop: an incoming path on which the loop is known to continue can go straight back to the loop start.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "optimizer",
+   "entries": [
+    "0.4.26-s03-e19"
+   ],
+   "issues": [],
+   "upstream": [],
+   "note": ""
+  },
+  {
+   "id": "0.4.26-c98",
+   "summary": "A load through a pointer that was chosen between several addresses before a loop can now be moved out of the loop when each of those addresses was already accessed.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "optimizer",
+   "entries": [
+    "0.4.26-s03-e20"
+   ],
+   "issues": [],
+   "upstream": [],
+   "note": ""
+  },
+  {
+   "id": "0.4.26-c99",
+   "summary": "When an int loop index is widened to 64 bits, int values computed from it are now taken from the widened value in more cases, so the same sum is not computed twice.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "optimizer",
+   "entries": [
+    "0.4.26-s03-e21"
+   ],
+   "issues": [],
+   "upstream": [],
+   "note": ""
+  },
+  {
+   "id": "0.4.26-c100",
+   "summary": "Programs built with -fprofile-generate for macOS and Windows now write their profile at exit.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "optimizer",
+   "entries": [
+    "0.4.26-s03-e22"
+   ],
+   "issues": [
+    {
+     "issue": 155,
+     "link": "certain",
+     "why": "The issue names instrument_profile and the search for a system call operation, which the entry says now also finds a function call."
+    }
+   ],
+   "upstream": [],
+   "note": "Effect changed from unknown: a built program behaves differently. Not run for this record, which has x64-linux only. The maintainer's comment calls #155 partly fixed: training on Windows needs more work."
+  },
+  {
+   "id": "0.4.26-c101",
+   "summary": "The functions scandir, alphasort and versionsort of <dirent.h> are now available.",
+   "kind": "new",
+   "effect": "missing-name",
+   "area": "c-library",
+   "entries": [
+    "0.4.26-s04-e01"
+   ],
+   "issues": [
+    {
+     "issue": 102,
+     "link": "certain",
+     "why": "One of the issue's three examples uses scandir and has the same old message."
+    }
+   ],
+   "upstream": [],
+   "note": "#102 has two more parts: RTLD_NEXT, which is a change of its own at this release, and the xattr functions, whose example is still rejected (the maintainer names 0.5.5)."
+  },
+  {
+   "id": "0.4.26-c102",
+   "summary": "A compiler thread that waits for work now spins once and then sleeps until work arrives, instead of possibly spinning again and again; this lowers processor use while waiting.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "other",
+   "entries": [
+    "0.4.26-s04-e02"
+   ],
+   "issues": [],
+   "upstream": [],
+   "note": ""
+  },
+  {
+   "id": "0.4.26-c103",
+   "summary": "Internal: the version number becomes 0.4.26, and a constant that marks an inline assembly text as having two forms is added.",
+   "kind": "internal",
+   "effect": "none-visible",
+   "area": "other",
+   "entries": [
+    "0.4.26-s04-e03"
+   ],
+   "issues": [],
+   "upstream": [],
+   "note": ""
+  },
+  {
+   "id": "0.4.26-c104",
+   "summary": "The documentation now says that getaddrinfo has no DNS on Linux only, and uses the system's resolver on macOS and Windows.",
+   "kind": "internal",
+   "effect": "none-visible",
+   "area": "other",
+   "entries": [],
+   "docs": [
+    "docs/differences.md"
+   ],
+   "issues": [
+    {
+     "issue": 137,
+     "link": "certain",
+     "why": "The issue asks for this correction of docs/differences.md."
+    }
+   ],
+   "upstream": [],
+   "note": "Rests on the changed line in docs/differences.md alone; no entry shows a change in the behaviour of getaddrinfo. The second question of the issue, on reusing unchanged C files, is not part of this change."
+  }
+ ],
+ "issues_without_change": [
+  {
+   "issue": 882,
+   "why": "A report about the clock on macOS in later releases. Its result is marked as changing here only because the program prints a measured time; no entry concerns it."
+  },
+  {
+   "issue": 928,
+   "why": "A report about run time on a64 that starts at 0.5.0. Its result is marked as changing here only because the program prints a measured time; no entry concerns it."
+  }
+ ],
+ "remarks": "Upstream's notes for this release have only the general bullet, which is linked to nothing. The changes rest on the source difference, on issues that the maintainer closed as fixed in 0.4.26, and on two changed statements in docs/differences.md (scanf, and name resolution by getaddrinfo). Three issues that were filed later describe behaviour that starts at this release: #705 (--embed-directory with several objects), #724 (scanf with '0x') and #1450 (typeof_unqual of an atomic type, shown by _Generic). For #252, #275 and #276 the examples are accepted from this release; the maintainer names 0.5.0 for the last two. Speed and memory changes were not measured, and changes for macOS and Windows were not run."
+}

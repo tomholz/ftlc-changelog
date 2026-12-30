@@ -1,0 +1,1112 @@
+{
+ "release": "0.5.3",
+ "previous": "0.5.2",
+ "editor": "Claude Opus 5.6",
+ "changes": [
+  {
+   "id": "0.5.3-c01",
+   "summary": "FTLC's own source can now be built with GCC 14 on aarch64: the spin loops use the 'yield' instruction there, and lambdas in the wasm backend call members through an explicit pointer; the version number is 0.5.3.",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "build-and-release",
+   "entries": [
+    "0.5.3-s01-e01"
+   ],
+   "issues": [
+    {
+     "issue": 223,
+     "link": "certain",
+     "why": "The issue names the two places the entry describes: the pause builtin in TaskQueue::wait and TaskQueue::help, and the member calls inside the explicit-object lambdas of FuncGen::find_stackable."
+    }
+   ],
+   "upstream": [],
+   "note": "Kind and effect changed from internal / none-visible: the issue shows that the change matters to people who build FTLC from source with GCC 14 on aarch64. The compiler's output is not affected. No build was made for this record; the maintainer's comment says it was checked by cross-compiling, not on an arm64 host."
+  },
+  {
+   "id": "0.5.3-c02",
+   "summary": "Symbols that file-scope assembly defines or refers to are now taken into account when members of a static library are selected, so a library member whose function is written in file-scope asm, or is only called from it, is linked in.",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "linker-and-objects",
+   "entries": [
+    "0.5.3-s01-e02"
+   ],
+   "issues": [
+    {
+     "issue": 208,
+     "link": "certain",
+     "why": "Same construct (an archive member written in assembly, selected by its symbols) and the same old message, 'is declared but never defined', as in the reader's asm-archive test."
+    }
+   ],
+   "upstream": [],
+   "note": "The issue uses an assembly file as the archive member, the reader's tests use file-scope asm in C; both change at 0.5.3."
+  },
+  {
+   "id": "0.5.3-c03",
+   "summary": "The size in __attribute__((vector_size(...))) may now depend on template parameters in the declaration of a function template.",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "c++/templates",
+   "entries": [
+    "0.5.3-s01-e03"
+   ],
+   "issues": [
+    {
+     "issue": 146,
+     "link": "certain",
+     "why": "Same construct and the same old message, 'expression is not an integer constant', as in the reader's vector-size-dependent3 test."
+    }
+   ],
+   "upstream": [],
+   "note": "The reader notes that a form with the attribute between the return type and the name is still rejected in 0.5.3 and accepted by GCC and Clang."
+  },
+  {
+   "id": "0.5.3-c04",
+   "summary": "The word 'friend' is now accepted after the type or another specifier in a class member declaration, as in 'int friend f(const A&);'.",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "c++/parse",
+   "entries": [
+    "0.5.3-s01-e04"
+   ],
+   "issues": [
+    {
+     "issue": 874,
+     "link": "certain",
+     "why": "Same construct ('friend' after the return type) and the same old message as in the reader's friend-after-type test."
+    }
+   ],
+   "upstream": [],
+   "note": ""
+  },
+  {
+   "id": "0.5.3-c05",
+   "summary": "A 'struct S' in a new-expression now refers to the existing class also when a placement argument or a cv-qualifier stands between 'new' and 'struct', as in 'new (p) struct S' or 'new const struct S'.",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "c++/parse",
+   "entries": [
+    "0.5.3-s01-e05"
+   ],
+   "issues": [
+    {
+     "issue": 378,
+     "link": "certain",
+     "why": "Same old message, 'invalid use of incomplete type ... in a new-expression', and the same function, Parser::struct_spec, which looked only at the token directly after 'new'."
+    }
+   ],
+   "upstream": [],
+   "note": "The reader's test shows the cv-qualified form, the issue the placement form; the summary covers both."
+  },
+  {
+   "id": "0.5.3-c06",
+   "summary": "Finishing an unscoped enum no longer goes through all names recorded before it, so classes with many enums compile faster.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "c++/parse",
+   "entries": [
+    "0.5.3-s01-e06"
+   ],
+   "issues": [
+    {
+     "issue": 869,
+     "link": "certain",
+     "why": "The issue names the function and the loops the entry describes: Parser::enum_spec and its three name lists."
+    }
+   ],
+   "upstream": [],
+   "note": "Not measured for this record; the issue's comments give shorter compile times for 0.5.3."
+  },
+  {
+   "id": "0.5.3-c07",
+   "summary": "A variable whose initializer begins with a functional cast of a call or of a parenthesized expression, as in 'T p(float(f(a)), 1)', is now read as a variable rather than as a function declaration.",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "c++/parse",
+   "entries": [
+    "0.5.3-s01-e07"
+   ],
+   "issues": [
+    {
+     "issue": 688,
+     "link": "certain",
+     "why": "The issue names the function the entry describes, Parser::starts_with_functional_cast, and the same two cases: a call and an extra parenthesis inside the cast."
+    }
+   ],
+   "upstream": [],
+   "note": "The reader's own tests show no difference between the two releases; the linked issue's example does change at 0.5.3. Both are recorded. Effect set from the issue's example, which was rejected before."
+  },
+  {
+   "id": "0.5.3-c08",
+   "summary": "An explicit instantiation that matches several overloaded function templates now instantiates the more specialized one instead of the first that fits.",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "c++/templates",
+   "entries": [
+    "0.5.3-s01-e08"
+   ],
+   "issues": [
+    {
+     "issue": 375,
+     "link": "certain",
+     "why": "Same construct (an explicit instantiation that fits two function templates) in the same function, Parser::top_level; the example has two files, the case the reader names as the one where the code runs."
+    }
+   ],
+   "upstream": [],
+   "note": "The reader's own tests show no difference between the two releases; the linked issue's example does change at 0.5.3. Both are recorded. Effect set from the issue's example, which was rejected before."
+  },
+  {
+   "id": "0.5.3-c09",
+   "summary": "Classes, templates and inline functions that two files take from the same header are no longer treated as different definitions when they differ only in __FILE__, each naming its own file, or in the internal name that std::bind is replaced by.",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "several-files",
+   "entries": [
+    "0.5.3-s01-e09"
+   ],
+   "issues": [
+    {
+     "issue": 179,
+     "link": "certain",
+     "why": "The entry's second half, 'bind' and its internal name counting as equal in Parser::tu_first_difference, is the case of the issue's example."
+    },
+    {
+     "issue": 371,
+     "link": "certain",
+     "why": "Same construct (__FILE__ in a definition that two files see) and the same function, Parser::tu_first_difference."
+    }
+   ],
+   "upstream": [],
+   "note": "Effect changed from diagnostic: the example of #179 was rejected with 'redefinition' before and builds with 0.5.3. The reader's test shows the -Wodr warning for __FILE__; the reader's tests of classes and of std::bind show no difference. The example of #371 could not be measured because the second copy of its header was not extracted; there the maintainer's comment names 0.5.3."
+  },
+  {
+   "id": "0.5.3-c10",
+   "summary": "Static data members and static local variables of a scoped enumeration type or std::byte can now be initialized with braces from an integer, as in 'static std::byte b{7};'.",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "c++/classes",
+   "entries": [
+    "0.5.3-s01-e10"
+   ],
+   "issues": [
+    {
+     "issue": 873,
+     "link": "certain",
+     "why": "Same construct and the same old message, a failed conversion of 'int' to the enumeration, as in the reader's static-enum-brace test."
+    }
+   ],
+   "upstream": [],
+   "note": ""
+  },
+  {
+   "id": "0.5.3-c11",
+   "summary": "A member function template brought into a class with a using-declaration is now found in a qualified call with template arguments, as in 'B::f<int>(1)'.",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "c++/overload-and-lookup",
+   "entries": [
+    "0.5.3-s01-e11"
+   ],
+   "issues": [
+    {
+     "issue": 309,
+     "link": "certain",
+     "why": "Same construct, function (Parser::qualified_member) and old message, 'no matching member template', as in the reader's test."
+    }
+   ],
+   "upstream": [],
+   "note": ""
+  },
+  {
+   "id": "0.5.3-c12",
+   "summary": "An expression such as 'V::size()' or 'typename T::type()' that depends on a template parameter is now accepted inside a constant expression in a function template's declaration, for example as an array bound.",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "c++/templates",
+   "entries": [
+    "0.5.3-s01-e12"
+   ],
+   "issues": [
+    {
+     "issue": 707,
+     "link": "certain",
+     "why": "Same old message, \"cannot convert 'int' to '<dependent template>'\", for a dependent 'name()' in a function template's declaration as in the reader's dependent-value-init2 test."
+    }
+   ],
+   "upstream": [],
+   "note": "The reader describes value-initialization of a dependent type; the issue's example has a dependent static call in an array bound, which takes the same form."
+  },
+  {
+   "id": "0.5.3-c13",
+   "summary": "A local pointer-to-member declaration whose class name has template arguments at any position, such as 'int (ns::A<int>::B<char>::*p)', is now recognized as a declaration.",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "c++/parse",
+   "entries": [
+    "0.5.3-s01-e13"
+   ],
+   "issues": [
+    {
+     "issue": 862,
+     "link": "certain",
+     "why": "Same construct, function (Parser::starts_decl) and old message, \"expected '(' but found '::'\", as in the reader's test."
+    }
+   ],
+   "upstream": [],
+   "note": ""
+  },
+  {
+   "id": "0.5.3-c14",
+   "summary": "In programs of several files, a virtual member function of a class template that is defined outside the class in a header is now also generated for instances first constructed in a later file.",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "several-files",
+   "entries": [
+    "0.5.3-s01-e14"
+   ],
+   "issues": [
+    {
+     "issue": 144,
+     "link": "certain",
+     "why": "The issue names the condition in Parser::end_translation_unit that the entry describes: definitions read with an earlier file did not count."
+    }
+   ],
+   "upstream": [],
+   "note": "The reader's own tests show no difference between the two releases; the linked issue's example does change at 0.5.3. Both are recorded. The issue shows one visible result: names of the later file's anonymous namespace were not found. Effect set from it."
+  },
+  {
+   "id": "0.5.3-c15",
+   "summary": "Files with many 'operator co_await' declarations are prepared faster: the tokens are removed in one pass instead of one by one.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "c++/parse",
+   "entries": [
+    "0.5.3-s01-e15"
+   ],
+   "issues": [
+    {
+     "issue": 864,
+     "link": "certain",
+     "why": "Same construct ('operator co_await') and cause (each one moved all later tokens)."
+    }
+   ],
+   "upstream": [],
+   "note": "Not measured for this record; the issue's comments give shorter compile times for 0.5.3. The maintainer's comment speaks of co_await expressions, the issue and the entry of 'operator co_await' declarations."
+  },
+  {
+   "id": "0.5.3-c16",
+   "summary": "Overload resolution now ranks conversions to a class above conversions to its library base class, so for a class derived from one that derives from std::string or std::vector the overload for the nearer base is chosen.",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "c++/overload-and-lookup",
+   "entries": [
+    "0.5.3-s01-e16"
+   ],
+   "issues": [
+    {
+     "issue": 685,
+     "link": "certain",
+     "why": "Same class shape and the same old message, a call that is ambiguous, as in the reader's library-base-rank test."
+    }
+   ],
+   "upstream": [],
+   "note": ""
+  },
+  {
+   "id": "0.5.3-c17",
+   "summary": "A friend declaration of a class template specialization now looks up its template arguments in the scope of the class that contains it, so 'friend struct Peek<Tag>;' with a nested Tag gives access even if another Tag exists outside.",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "c++/classes",
+   "entries": [
+    "0.5.3-s01-e17"
+   ],
+   "issues": [
+    {
+     "issue": 380,
+     "link": "certain",
+     "why": "Same construct and function, Parser::friend_spec_ok: the arguments of a befriended specialization were looked up outside the class."
+    }
+   ],
+   "upstream": [],
+   "note": ""
+  },
+  {
+   "id": "0.5.3-c18",
+   "summary": "Access checks in a friend function no longer search for duplicates among the classes that befriend a function of that name, so programs with many such classes compile faster.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "c++/classes",
+   "entries": [
+    "0.5.3-s01-e18"
+   ],
+   "issues": [
+    {
+     "issue": 867,
+     "link": "certain",
+     "why": "The issue names the function and the search the entry describes, in Parser::access_classes."
+    }
+   ],
+   "upstream": [],
+   "note": "Not measured for this record; the issue's comments give shorter compile times for 0.5.3 and attribute the growth that remains to the lookup of the operator, tracked in #493."
+  },
+  {
+   "id": "0.5.3-c19",
+   "summary": "Definitions outside a class template that repeat the class name, such as 'A<T>::A::f()', are now accepted.",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "c++/templates",
+   "entries": [
+    "0.5.3-s01-e19"
+   ],
+   "issues": [
+    {
+     "issue": 314,
+     "link": "certain",
+     "why": "Same construct ('A<T>::A::f') and the same function, Parser::member_path_written."
+    }
+   ],
+   "upstream": [],
+   "note": ""
+  },
+  {
+   "id": "0.5.3-c20",
+   "summary": "The value of a constexpr variable template declared with 'auto' is now remembered for each set of arguments instead of being evaluated at every use.",
+   "kind": "fix",
+   "effect": "crash",
+   "area": "c++/constant-evaluation",
+   "entries": [
+    "0.5.3-s01-e20"
+   ],
+   "issues": [
+    {
+     "issue": 863,
+     "link": "certain",
+     "why": "Same construct, a constexpr variable template declared with 'auto' whose value was evaluated at every use."
+    }
+   ],
+   "upstream": [],
+   "note": "Kind and effect changed from speed: with the issue's example 0.5.2 stops with the internal error 'token stream capacity exceeded' and 0.5.3 compiles it. The change also shortens compile time according to the issue's comments; that was not measured for this record."
+  },
+  {
+   "id": "0.5.3-c21",
+   "summary": "In a program with C and C++ files, a C file can now declare a type or variable with the name of a namespace from a C++ file.",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "several-files",
+   "entries": [
+    "0.5.3-s01-e21"
+   ],
+   "issues": [
+    {
+     "issue": 325,
+     "link": "certain",
+     "why": "Same construct, function (Parser::declare_checked) and old message, 'redefinition of', as in the reader's test."
+    }
+   ],
+   "upstream": [],
+   "note": ""
+  },
+  {
+   "id": "0.5.3-c22",
+   "summary": "Many more constants of the system headers are available: RESOLVE_*, SPLICE_F_*, CLOSE_RANGE_*, S_IREAD/S_IWRITE/S_IEXEC, EREMOTE, EAI_SYSTEM, SI_*, BUS_*, PR_TASK_PERF_EVENTS_*, PIPE_BUF, and the system call numbers for openat2, sched_getaffinity and (x64) arch_prctl.",
+   "kind": "new",
+   "effect": "missing-name",
+   "area": "headers-and-os-names",
+   "entries": [
+    "0.5.3-s01-e22"
+   ],
+   "issues": [
+    {
+     "issue": 450,
+     "link": "certain",
+     "why": "PIPE_BUF, EREMOTE and SYS_arch_prctl are names the entry lists."
+    },
+    {
+     "issue": 455,
+     "link": "certain",
+     "why": "RESOLVE_* and SYS_openat2 are names the entry lists; struct open_how is in the change on functions and types."
+    },
+    {
+     "issue": 687,
+     "link": "certain",
+     "why": "S_IREAD, S_IWRITE and S_IEXEC are names the entry lists."
+    },
+    {
+     "issue": 700,
+     "link": "certain",
+     "why": "SYS_sched_getaffinity and the BUS_* names are in the entry; the issue's other names are in two other changes."
+    },
+    {
+     "issue": 709,
+     "link": "certain",
+     "why": "The source difference adds both PR_TASK_PERF_EVENTS_* names to the table of header constants the entry describes."
+    },
+    {
+     "issue": 876,
+     "link": "certain",
+     "why": "The SPLICE_F_* flags are in the entry; the functions are in the change on functions and types."
+    }
+   ],
+   "upstream": [
+    1
+   ],
+   "note": "PR_TASK_PERF_EVENTS_DISABLE and PR_TASK_PERF_EVENTS_ENABLE are not in the reader's summary; they were added to it from the source difference. The example of #700 could not be measured; there the maintainer's comment names 0.5.3."
+  },
+  {
+   "id": "0.5.3-c23",
+   "summary": "<cpuid.h> now defines more feature bits: bit_PCLMULQDQ, bit_GFNI, bit_VAES, bit_VPCLMULQDQ, bit_AVX512VBMI, bit_AVX512VBMI2, bit_AVX512VNNI, bit_AVX512BITALG, bit_AVX512VPOPCNTDQ and bit_LAHF_LM.",
+   "kind": "new",
+   "effect": "missing-name",
+   "area": "headers-and-os-names",
+   "entries": [
+    "0.5.3-s01-e23"
+   ],
+   "issues": [
+    {
+     "issue": 329,
+     "link": "certain",
+     "why": "The ten names of the issue's example are the ten names of the entry."
+    }
+   ],
+   "upstream": [],
+   "note": "The reader notes that GCC's <cpuid.h> does not define bit_PCLMULQDQ and Clang's does."
+  },
+  {
+   "id": "0.5.3-c24",
+   "summary": "With NDEBUG defined, the word 'assert' that reaches the program through another macro and is not a call, for example as a member name, keeps its name.",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "preprocessor",
+   "entries": [
+    "0.5.3-s01-e24"
+   ],
+   "issues": [
+    {
+     "issue": 382,
+     "link": "certain",
+     "why": "Same construct and the same internal name, '__ftl_assert_off', in the old message as in the reader's test."
+    }
+   ],
+   "upstream": [],
+   "note": ""
+  },
+  {
+   "id": "0.5.3-c25",
+   "summary": "A class defined inside a function can now use a namespace alias declared in that function.",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "c++/classes",
+   "entries": [
+    "0.5.3-s01-e25"
+   ],
+   "issues": [
+    {
+     "issue": 401,
+     "link": "certain",
+     "why": "Same construct and the same old message, 'use of undeclared identifier' for the alias, as in the reader's test."
+    }
+   ],
+   "upstream": [],
+   "note": ""
+  },
+  {
+   "id": "0.5.3-c26",
+   "summary": "Between constructors taking std::initializer_list of different element types, conversions of the elements to a class type now count in the ranking, so S{1, 2} calls the initializer_list<int> constructor also when one for a class constructible from int is declared first.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c++/overload-and-lookup",
+   "entries": [
+    "0.5.3-s01-e26"
+   ],
+   "issues": [
+    {
+     "issue": 365,
+     "link": "certain",
+     "why": "Same construct, function (Parser::list_init) and result: the constructor for a list of a class type was called by the old release."
+    }
+   ],
+   "upstream": [],
+   "note": ""
+  },
+  {
+   "id": "0.5.3-c27",
+   "summary": "Comparing a class that has a defaulted operator== with a library class such as std::string or std::string_view now also considers other operator== functions.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c++/overload-and-lookup",
+   "entries": [
+    "0.5.3-s01-e27"
+   ],
+   "issues": [
+    {
+     "issue": 317,
+     "link": "certain",
+     "why": "Same construct and the same function, Parser::binary_class_operands: with a library class as one operand the other comparison functions were not considered."
+    }
+   ],
+   "upstream": [],
+   "note": "The reader's test compiled with 0.5.2 and gave another result; the issue's example was rejected as ambiguous. The effect stays wrong-code; compile-accepts holds as well."
+  },
+  {
+   "id": "0.5.3-c28",
+   "summary": "Dereferencing and indexing an expression that depends on a template parameter gives a dependent value while a template's declaration is read.",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "c++/templates",
+   "entries": [
+    "0.5.3-s01-e28"
+   ],
+   "issues": [
+    {
+     "issue": 311,
+     "link": "certain",
+     "why": "The issue names the two functions of the entry, deref and index, and the old message is the pointer check the entry describes."
+    }
+   ],
+   "upstream": [],
+   "note": "The reader's own tests show no difference between the two releases; the linked issue's example does change at 0.5.3. Both are recorded. Effect set from the issue's example, which was rejected before. The reader notes that 'K<*T::p>' as a return type is still rejected in 0.5.3 and accepted by GCC and Clang."
+  },
+  {
+   "id": "0.5.3-c29",
+   "summary": "A variable of the enclosing function can now be named in decltype inside a lambda that does not capture it in more cases, such as a structured binding or 'decltype(x)::value'.",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "c++/parse",
+   "entries": [
+    "0.5.3-s01-e29"
+   ],
+   "issues": [
+    {
+     "issue": 306,
+     "link": "certain",
+     "why": "Same construct, function (use_var) and old message, 'is not captured', as in the reader's test."
+    }
+   ],
+   "upstream": [],
+   "note": "The reader's test shows a structured binding, the issue 'decltype(x)::value' with a parameter; the summary covers both."
+  },
+  {
+   "id": "0.5.3-c30",
+   "summary": "The return type 'auto&' of a lambda no longer takes over 'const' from the declaration that the lambda initializes, so with 'const auto h = [](int& x) -> auto& { return x; };' the call h(v) can be assigned to.",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "c++/parse",
+   "entries": [
+    "0.5.3-s01-e30"
+   ],
+   "issues": [
+    {
+     "issue": 303,
+     "link": "certain",
+     "why": "Same construct, function (lambda_expr) and old message, 'assignment of read-only location', as in the reader's test."
+    }
+   ],
+   "upstream": [],
+   "note": ""
+  },
+  {
+   "id": "0.5.3-c31",
+   "summary": "A generic lambda with a default capture that is nested in another lambda now captures 'this' in more cases, also when the enclosing lambda holds it under another name.",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "c++/parse",
+   "entries": [
+    "0.5.3-s01-e31"
+   ],
+   "issues": [
+    {
+     "issue": 691,
+     "link": "certain",
+     "why": "The issue names the function and the cause the entry describes: in Parser::generic_lambda 'this' was looked for only under the variable's name."
+    }
+   ],
+   "upstream": [],
+   "note": "The reader's own tests show no difference between the two releases; the linked issue's example does change at 0.5.3. Both are recorded. Effect set from the issue's example, which was rejected before."
+  },
+  {
+   "id": "0.5.3-c32",
+   "summary": "std::vector<int> v{std::from_range, r} now constructs the vector from the range.",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "c++-library",
+   "entries": [
+    "0.5.3-s01-e32"
+   ],
+   "issues": [
+    {
+     "issue": 318,
+     "link": "certain",
+     "why": "Same construct, function (vector_from_list) and old message, \"cannot convert 'const std::from_range_t' to 'int'\", as in the reader's test."
+    }
+   ],
+   "upstream": [],
+   "note": ""
+  },
+  {
+   "id": "0.5.3-c33",
+   "summary": "A function with C linkage defined in a C++ file now replaces the C library function of the same name in every file order also when its parameter types differ in detail from the library's, for example 'char *const *' for 'char **'.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "several-files",
+   "entries": [
+    "0.5.3-s01-e33"
+   ],
+   "issues": [
+    {
+     "issue": 523,
+     "link": "certain",
+     "why": "The example defines a library function whose parameter type differs from the bundled one only in a const, the condition the entry describes; its result changes at 0.5.3."
+    }
+   ],
+   "upstream": [],
+   "note": "The reader's own tests show no difference between the two releases; the linked issue's example does change at 0.5.3. Both are recorded. Effect set from it: with the caller's file first, the library's function was called before and the program's own is called now."
+  },
+  {
+   "id": "0.5.3-c34",
+   "summary": "Vector intrinsics whose immediate argument is a constant expression that depends on a template parameter, such as the rounding mode of _mm_cvtps_ph, are now accepted.",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "c++/templates",
+   "entries": [
+    "0.5.3-s01-e34"
+   ],
+   "issues": [
+    {
+     "issue": 708,
+     "link": "certain",
+     "why": "_mm_cvtps_ph expands to __builtin_ftl_vop with the immediate inside the operation code, the argument the entry says is now folded to a constant; the old message is the one given when that argument is not a constant."
+    }
+   ],
+   "upstream": [],
+   "note": "The reader found no affected program; kind, effect, area and summary are set from the issue's example. It concerns x64."
+  },
+  {
+   "id": "0.5.3-c35",
+   "summary": "A lambda with its own template parameter list, '[]<class T>(T t) {...}', is now accepted as a template argument in more places.",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "c++/templates",
+   "entries": [
+    "0.5.3-s01-e35"
+   ],
+   "issues": [
+    {
+     "issue": 711,
+     "link": "certain",
+     "why": "Same construct, a lambda with a template parameter list inside a template argument; the '<' after ']' was read as a comparison."
+    }
+   ],
+   "upstream": [],
+   "note": ""
+  },
+  {
+   "id": "0.5.3-c36",
+   "summary": "In a templated conversion operator, an explicit object parameter ('this const S& self') is now noticed also when the target type is long, such as std::vector<std::vector<T>>.",
+   "kind": "fix",
+   "effect": "unknown",
+   "area": "c++/templates",
+   "entries": [
+    "0.5.3-s01-e36"
+   ],
+   "issues": [
+    {
+     "issue": 347,
+     "link": "certain",
+     "why": "A comment in the issue describes the entry's case, a conversion template with an explicit object parameter and a long target type, and names the same cause; the maintainer's comment says that 0.5.3 fixes this case."
+    }
+   ],
+   "upstream": [],
+   "note": "The reader's three test programs are rejected by both releases and accepted by GCC and Clang, while the maintainer's comment on #347 states the case as fixed in 0.5.3. Both are recorded; whether the example in the issue's comment changes at 0.5.3 needs a run. The measured example of #347 is its title case, which changed at 0.5.2. The maintainer keeps the issue open for one more case."
+  },
+  {
+   "id": "0.5.3-c37",
+   "summary": "In programs of several files, an explicit specialization of a member function template that is defined in a source file is now always generated, even if that file does not use it.",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "several-files",
+   "entries": [
+    "0.5.3-s01-e37"
+   ],
+   "issues": [
+    {
+     "issue": 323,
+     "link": "certain",
+     "why": "The issue names the function and the cause the entry describes: Parser::member_specialization did not generate the specialization in the file that defines it."
+    }
+   ],
+   "upstream": [],
+   "note": "The reader's own tests show no difference between the two releases; the linked issue's example does change at 0.5.3. Both are recorded. The issue shows one visible result: names of the defining file's anonymous namespace were not found. Effect set from it."
+  },
+  {
+   "id": "0.5.3-c38",
+   "summary": "The parameters of an explicit specialization of a member function are now looked up in the class, so a nested type can be named without qualification.",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "c++/templates",
+   "entries": [
+    "0.5.3-s01-e38"
+   ],
+   "issues": [
+    {
+     "issue": 308,
+     "link": "certain",
+     "why": "Same construct, function (member_specialization) and old message, 'does not name a type', as in the reader's test."
+    }
+   ],
+   "upstream": [],
+   "note": ""
+  },
+  {
+   "id": "0.5.3-c39",
+   "summary": "Specializing a std template, as 'std::hash<K>' or inside 'namespace std', now works when the program has a global template or other name that is the same, such as its own 'hash'.",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "c++/templates",
+   "entries": [
+    "0.5.3-s01-e39"
+   ],
+   "issues": [
+    {
+     "issue": 404,
+     "link": "certain",
+     "why": "Same construct, a specialization of std::hash in a program with a global 'hash'; the issue also covers the form inside namespace std that the reader tested."
+    }
+   ],
+   "upstream": [],
+   "note": "One of the issue's two programs compiled with 0.5.2 and attached the specialization to the program's own template, so wrong-code holds for it as well; the other was rejected."
+  },
+  {
+   "id": "0.5.3-c40",
+   "summary": "A member class template that is defined outside its class in a header is recognized as the same definition when a second file includes the header.",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "several-files",
+   "entries": [
+    "0.5.3-s01-e40"
+   ],
+   "issues": [
+    {
+     "issue": 180,
+     "link": "certain",
+     "why": "Same construct and function, Parser::template_decl: an identical definition of a member class template that a second file reads again."
+    }
+   ],
+   "upstream": [],
+   "note": "The reader's own tests show no difference between the two releases; the linked issue's example does change at 0.5.3. Both are recorded. In the issue's example two classes each have a member template of the same name. Effect set from it."
+  },
+  {
+   "id": "0.5.3-c41",
+   "summary": "A variable template declared 'extern' in one file or header can now be defined in a later file of the program.",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "several-files",
+   "entries": [
+    "0.5.3-s01-e41"
+   ],
+   "issues": [
+    {
+     "issue": 324,
+     "link": "certain",
+     "why": "Same construct, function (extern_var_template) and old message, 'is declared but never defined', as in the reader's test."
+    }
+   ],
+   "upstream": [],
+   "note": "The reader notes that GCC rejects the explicit instantiation in the reader's test and Clang accepts it."
+  },
+  {
+   "id": "0.5.3-c42",
+   "summary": "std::enable_if no longer requires the class given as its second argument to be complete or completable.",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "c++/templates",
+   "entries": [
+    "0.5.3-s01-e42"
+   ],
+   "issues": [
+    {
+     "issue": 612,
+     "link": "certain",
+     "why": "The issue names the list in Parser::instantiate_class to which the entry says enable_if was added."
+    }
+   ],
+   "upstream": [],
+   "note": "The reader notes a test with an incomplete class that is still rejected in 0.5.3, with another message, and accepted by GCC and Clang."
+  },
+  {
+   "id": "0.5.3-c43",
+   "summary": "The 'auto' parameters of a generic lambda keep their types when a class template is instantiated while the lambda's parameters are read.",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "c++/templates",
+   "entries": [
+    "0.5.3-s01-e43"
+   ],
+   "issues": [
+    {
+     "issue": 692,
+     "link": "certain",
+     "why": "The issue names the cause the entry describes: the list of types for the lambda's 'auto' parameters was still set while a class template was instantiated."
+    }
+   ],
+   "upstream": [],
+   "note": "The reader's own tests show no difference between the two releases; the linked issue's example does change at 0.5.3. Both are recorded. Effect set from the issue's example, which was rejected before."
+  },
+  {
+   "id": "0.5.3-c44",
+   "summary": "Inside a class, a member function or member template with the same name as a concept is now found ahead of the concept, as in 'ready<char>(3)'.",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "c++/overload-and-lookup",
+   "entries": [
+    "0.5.3-s01-e44"
+   ],
+   "issues": [
+    {
+     "issue": 312,
+     "link": "certain",
+     "why": "Same construct, function (concept_id_at) and old message, 'called object is not a function', as in the reader's test."
+    }
+   ],
+   "upstream": [],
+   "note": ""
+  },
+  {
+   "id": "0.5.3-c45",
+   "summary": "A partial specialization of the form 'template <class T, T* P> struct X<P>' now matches a pointer argument such as X<&i>.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c++/templates",
+   "entries": [
+    "0.5.3-s01-e45"
+   ],
+   "issues": [
+    {
+     "issue": 683,
+     "link": "certain",
+     "why": "Same form of partial specialization with the address of an object as argument, in the same function, Parser::match_partial."
+    }
+   ],
+   "upstream": [],
+   "note": "In the issue's example the primary template is only declared, so 0.5.2 rejected the program; in the reader's test the primary template was used instead. The effect stays wrong-code; compile-accepts holds as well."
+  },
+  {
+   "id": "0.5.3-c46",
+   "summary": "In a pack expansion or fold expression, a qualified name such as A<T>::value or ::b is no longer confused with a function parameter pack of the same name.",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "c++/templates",
+   "entries": [
+    "0.5.3-s01-e46"
+   ],
+   "issues": [
+    {
+     "issue": 358,
+     "link": "certain",
+     "why": "The issue names the two functions of the entry, pack_size and pack_slots, and the same confusion of a qualified name with a pack."
+    }
+   ],
+   "upstream": [],
+   "note": ""
+  },
+  {
+   "id": "0.5.3-c47",
+   "summary": "More POSIX and Linux functions are available: renameat, renameat2, fchmodat, mkdirat, mknodat, mknod, preadv, pwritev, splice, vmsplice, sendfile, getresuid, getresgid, sched_getparam, sched_setparam and close_range, and the types struct open_how and __kernel_long_t and its relatives.",
+   "kind": "new",
+   "effect": "missing-name",
+   "area": "c-library",
+   "entries": [
+    "0.5.3-s01-e47"
+   ],
+   "issues": [
+    {
+     "issue": 449,
+     "link": "certain",
+     "why": "preadv and pwritev are functions the entry lists."
+    },
+    {
+     "issue": 455,
+     "link": "certain",
+     "why": "struct open_how is a type the entry lists; the constants are in the change on header constants."
+    },
+    {
+     "issue": 482,
+     "link": "certain",
+     "why": "sched_getparam and sched_setparam are functions the entry lists."
+    },
+    {
+     "issue": 598,
+     "link": "certain",
+     "why": "close_range is a function the entry lists."
+    },
+    {
+     "issue": 600,
+     "link": "certain",
+     "why": "mkdirat and fchmodat are functions the entry lists."
+    },
+    {
+     "issue": 700,
+     "link": "certain",
+     "why": "getresuid, getresgid and the __kernel_*_t types are in the entry; the issue's other names are in two other changes."
+    },
+    {
+     "issue": 876,
+     "link": "certain",
+     "why": "splice and vmsplice are functions the entry lists; the flags are in the change on header constants."
+    }
+   ],
+   "upstream": [
+    1
+   ],
+   "note": "Upstream speaks of Linux library names; the reader notes that some of the functions are also there for other targets. The example of #700 could not be measured; there the maintainer's comment names 0.5.3."
+  },
+  {
+   "id": "0.5.3-c48",
+   "summary": "posix_spawn_file_actions_addclosefrom_np is now available.",
+   "kind": "new",
+   "effect": "missing-name",
+   "area": "c-library",
+   "entries": [
+    "0.5.3-s01-e48"
+   ],
+   "issues": [
+    {
+     "issue": 605,
+     "link": "certain",
+     "why": "Same function name and the same old message, 'use of undeclared identifier', as in the reader's test."
+    }
+   ],
+   "upstream": [
+    1
+   ],
+   "note": "Upstream's bullet 1 does not name this function; it is linked for its words 'and others'."
+  },
+  {
+   "id": "0.5.3-c49",
+   "summary": "On macOS, std::chrono::steady_clock::now() now reads the runtime clock number 4 (CLOCK_MONOTONIC_RAW in the numbering of Linux) instead of number 1 (CLOCK_MONOTONIC).",
+   "kind": "behaviour",
+   "effect": "unknown",
+   "area": "c++-library",
+   "entries": [
+    "0.5.3-s01-e49"
+   ],
+   "issues": [
+    {
+     "issue": 882,
+     "link": "certain",
+     "why": "Not listed in the digest. The issue is about the step size of this clock on a64-macos and names the function and clock of the entry; a comment by the reporter says that 0.5.3 switches steady_clock::now() to clock 4."
+    }
+   ],
+   "upstream": [],
+   "note": "Limited to macOS, not run here. According to the issue's comments, the runtime's timed waits still read the former clock in 0.5.3 and follow in 0.5.5."
+  },
+  {
+   "id": "0.5.3-c50",
+   "summary": "std::sqrt now has an overload for long double, so its address can be taken as 'long double (*)(long double)'.",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "c++-library",
+   "entries": [
+    "0.5.3-s01-e50"
+   ],
+   "issues": [
+    {
+     "issue": 319,
+     "link": "certain",
+     "why": "Same cause, the missing long double overload of std::sqrt; the issue's example is a call that was ambiguous because of it."
+    }
+   ],
+   "upstream": [],
+   "note": "The reader's test takes the function's address; the issue shows a call after 'using std::sqrt;' with <complex> included."
+  },
+  {
+   "id": "0.5.3-c51",
+   "summary": "Library containers and std::stable_sort no longer call a function named 'free' from the namespace of the element type when they release memory.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c++-library",
+   "entries": [
+    "0.5.3-s01-e51"
+   ],
+   "issues": [
+    {
+     "issue": 230,
+     "link": "certain",
+     "why": "Same cause, unqualified calls of free in the library containers; the old message names the program's own free."
+    }
+   ],
+   "upstream": [],
+   "note": "Where the program's own free is a deleted function, 0.5.2 rejected the program, as in the measured example; where it can be called, it was called, as in the reader's test."
+  },
+  {
+   "id": "0.5.3-c52",
+   "summary": "std::vector::insert now accepts forward iterators that have 'last - first' but no operator[].",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "c++-library",
+   "entries": [
+    "0.5.3-s01-e52"
+   ],
+   "issues": [
+    {
+     "issue": 381,
+     "link": "certain",
+     "why": "Same construct and the same old message, 'no operator[] for' the iterator, as in the reader's test."
+    }
+   ],
+   "upstream": [],
+   "note": ""
+  },
+  {
+   "id": "0.5.3-c53",
+   "summary": "The AVX-512 intrinsics _mm512_mask_permutexvar_ps/pd and _mm512_maskz_permutexvar_ps/pd are now available.",
+   "kind": "new",
+   "effect": "missing-name",
+   "area": "headers-and-os-names",
+   "entries": [
+    "0.5.3-s01-e53"
+   ],
+   "issues": [
+    {
+     "issue": 356,
+     "link": "certain",
+     "why": "The four intrinsics of the issue are the four of the entry."
+    }
+   ],
+   "upstream": [],
+   "note": "The reader's test shows that the names compile, not their results; the machine has no AVX-512."
+  },
+  {
+   "id": "0.5.3-c54",
+   "summary": "nl_langinfo now returns day and month names, AM/PM and the date and time formats, and <langinfo.h> has the item names (ABDAY_1, DAY_1, ABMON_1, MON_1, AM_STR, D_T_FMT and so on).",
+   "kind": "new",
+   "effect": "missing-name",
+   "area": "c-library",
+   "entries": [
+    "0.5.3-s01-e54"
+   ],
+   "issues": [
+    {
+     "issue": 700,
+     "link": "certain",
+     "why": "D_FMT is one of the item names the entry describes; the issue's other names are in two other changes."
+    }
+   ],
+   "upstream": [
+    1
+   ],
+   "note": "The example of #700 could not be measured; there the maintainer's comment names 0.5.3. Upstream's bullet 1 does not name nl_langinfo; it is linked for its words 'and others'."
+  }
+ ],
+ "issues_without_change": [
+  {
+   "issue": 928,
+   "why": "An open report about run time on a64 that starts at 0.5.0. Its result is marked as changing here only because the program prints a measured time; no entry concerns it."
+  },
+  {
+   "issue": 929,
+   "why": "An open report about run time on a64 that starts at 0.5.0. Its result is marked as changing here only because the program prints a measured time; no entry concerns it."
+  }
+ ],
+ "remarks": "Upstream's notes for this release have one specific bullet, on Linux library names, and one general bullet; the general one is linked to nothing. Most changes rest on the source difference together with issues that the maintainer closed as fixed in 0.5.3. Compile-time changes were not measured for this record."
+}

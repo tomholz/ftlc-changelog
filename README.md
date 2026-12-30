@@ -11,15 +11,41 @@ The aim here is to add to those notes, for users and for the maintainers: which 
 differently from one release to the next, measured on the released binaries, and what the source differences
 between releases show.
 
-## What it will contain
+## Start here
 
-- One page per release, and a `CHANGELOG.md` over all of them. Every entry says how it is known: **tested** on
-  the released binaries, **stated upstream**, or **read from the source difference**.
-- A table of public issue examples against releases: in which release an example starts to behave as expected,
-  and in which it stops.
-- The data behind the pages as JSON, the scripts that produce it, and a description of the method with its
-  measured error rate and its limits.
+- **[CHANGELOG.md](CHANGELOG.md)**: all releases in one table, newest first.
+- **`releases/<version>/README.md`**: the page of a release. Every change says how it is known: **tested** on
+  the released binaries, stated by **upstream**, or *read* from the source difference.
+- **[METHODS.md](METHODS.md)**: how the record is made, what was measured about its reliability, and its limits.
+  Please read it before quoting a number from here.
+
+## What a release page can answer
+
+- I am moving from release A to B: what may stop compiling, and what behaves differently?
+- At which release did the example of issue #N start to behave as expected, and did it stop again later?
+- What does a release change that upstream's notes do not name?
+
+## What is in the repository
+
+| Path | Content |
+|---|---|
+| `releases/<v>/README.md` | the page of a release, generated |
+| `releases/<v>/changes.json` | the changes of a release with the reader entries, issues and upstream statements each rests on |
+| `releases/<v>/record.md` | the scripted record: files, size of the change, options, warnings, headers, upstream's notes |
+| `data/issues.jsonl` | every public issue with a runnable example against every release ([description](data/README.md)) |
+| `readings/<v>/` | the readers' entries on the source difference, with their test programs ([description](readings/README.md)) |
+| `tools/` | the scripts and the instructions given to the AI agents that did the reading and the joining |
+
+The data files are JSON with documented fields, so that other tools, and other agents, can use them without
+reading the pages.
+
+## Made with AI agents
+
+The reading, the joining and the scripts were done by AI agents under the direction of the repository's
+owner, who read the result before publication. The instructions the agents worked from are published with
+the tools, and METHODS.md reports how the result was checked. Corrections are welcome: please open an issue
+and name the change.
 
 ## Licence
 
-MIT, see [LICENSE](LICENSE).
+MIT, see [LICENSE](LICENSE). Text quoted from upstream's notes and docs is upstream's, under FTLC's licence.

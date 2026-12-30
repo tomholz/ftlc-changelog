@@ -1,0 +1,139 @@
+{
+ "release": "0.5.4",
+ "previous": "0.5.3",
+ "editor": "Claude Opus 5.6",
+ "changes": [
+  {
+   "id": "0.5.4-c01",
+   "summary": "The musttail attribute, in the spellings __attribute__((musttail)), [[gnu::musttail]] and [[clang::musttail]], is now read: a call returned with it is not inlined and is made as a jump when all its arguments are passed in registers, on x86-64 and WebAssembly at -O0 as well.",
+   "kind": "new",
+   "effect": "wrong-code",
+   "area": "codegen-x64",
+   "entries": [
+    "0.5.4-s01-e01"
+   ],
+   "issues": [
+    {
+     "issue": 408,
+     "link": "certain",
+     "why": "The issue is about this attribute and lists the case at -O0 that the reader's test shows; the maintainer's comment describes this change for 0.5.4."
+    }
+   ],
+   "upstream": [
+    1
+   ],
+   "note": "The issue stays open: its example passes seven arguments, one of them on the stack; that call is still an ordinary call, and the example's result is the same on both releases. Shown by a test at -O0 on x64-linux; the effect on inlining and the WebAssembly part were read. Upstream's docs/differences.md adds the condition that nothing in the caller's frame can reach the callee.",
+   "docs": [
+    "docs/differences.md"
+   ]
+  },
+  {
+   "id": "0.5.4-c02",
+   "summary": "A new warning, -Wmusttail, on by default, tells when a musttail return does not become a tail call, and why.",
+   "kind": "new",
+   "effect": "diagnostic",
+   "area": "diagnostics",
+   "entries": [
+    "0.5.4-s01-e02"
+   ],
+   "issues": [
+    {
+     "issue": 408,
+     "link": "certain",
+     "why": "The issue asks for a message when the attribute has no effect; its example passes an argument on the stack, one of the reasons the new warning gives and the subject of one of the reader's tests."
+    }
+   ],
+   "upstream": [
+    1
+   ],
+   "note": "Sources differ on other compilers: upstream's docs/differences.md says that GCC and Clang reject a musttail call that FTLC leaves as an ordinary call. In the reader's tests both reject the forms with a value that is not a call and with a destructor, both accept the form with arguments on the stack, and for a call through a pointer at -O0 GCC accepts and Clang rejects. The table's result for the issue's example does not change, because a warning does not change the exit status.",
+   "docs": [
+    "docs/differences.md"
+   ]
+  },
+  {
+   "id": "0.5.4-c03",
+   "summary": "An -O option on a command that links object files is now the optimization level of that link, also when the objects were compiled with a higher one; without the option the highest level among the inputs is used, as before.",
+   "kind": "fix",
+   "effect": "unknown",
+   "area": "driver-and-options",
+   "entries": [
+    "0.5.4-s01-e03"
+   ],
+   "issues": [
+    {
+     "issue": 392,
+     "link": "certain",
+     "why": "Same construct as the reader's test: an object compiled with -O3 is linked with -O0 and with -O3 and the two programs are compared; the issue also names the line in driver/main.cpp that the entry describes, and the maintainer's comment names 0.5.4."
+    }
+   ],
+   "upstream": [
+    2
+   ],
+   "note": "Kind changed from behaviour to fix: the issue reports that -O0 on the command had no effect, and its example gives the expected result from this release on. The effect stays unknown because no class fits: what differs is the generated code and, according to the issue, the debug information, not the program's output. In the reader's test, which links only an object file, GCC and Clang make the same program at both levels, because their object files hold finished machine code."
+  },
+  {
+   "id": "0.5.4-c04",
+   "summary": "A single output of more than 64 KiB to stdout is now written completely after a short write, and a failed write sets errno and the error state of stdout.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c-library",
+   "entries": [
+    "0.5.4-s01-e04"
+   ],
+   "issues": [
+    {
+     "issue": 524,
+     "link": "certain",
+     "why": "Same function, __ftl_put_str, and the same two cases as the reader's tests, a write cut short by a signal and a failed write; the example gives the expected result from this release on, and the maintainer's comment names 0.5.4."
+    }
+   ],
+   "upstream": [],
+   "note": "The setting of errno is shown by the issue's example, not by the reader's tests. According to the maintainer's comment a write interrupted before anything was written (EINTR) is not repeated, as in glibc."
+  },
+  {
+   "id": "0.5.4-c05",
+   "summary": "Internal: the release workflow can use another runner and prints a summary with the time of the self-compilation, and the version number changes.",
+   "kind": "internal",
+   "effect": "none-visible",
+   "area": "build-and-release",
+   "entries": [
+    "0.5.4-s01-e05"
+   ],
+   "issues": [],
+   "upstream": [],
+   "note": ""
+  }
+ ],
+ "issues_without_change": [
+  {
+   "issue": 429,
+   "why": "An open report about run time. The maintainer's comment names 0.5.4 only as the release to which 0.5.5 is compared; no entry could be connected."
+  },
+  {
+   "issue": 502,
+   "why": "An open report about run time. The maintainer's comment names 0.5.4 only as the release to which 0.5.5 is compared; no entry could be connected."
+  },
+  {
+   "issue": 503,
+   "why": "An open report about run time. The maintainer's comment names 0.5.4 only as the release to which 0.5.5 is compared; no entry could be connected."
+  },
+  {
+   "issue": 526,
+   "why": "An open report about run time. The maintainer's comment names 0.5.4 only as the release to which 0.5.5 is compared; no entry could be connected."
+  },
+  {
+   "issue": 549,
+   "why": "An open report about run time. The maintainer's comment names 0.5.4 only as the release to which 0.5.5 is compared; no entry could be connected."
+  },
+  {
+   "issue": 882,
+   "why": "A report about the clock's step on a64-macos. Its result is marked as changing here only because the program prints a measured time, which varies from run to run; no entry concerns it."
+  },
+  {
+   "issue": 928,
+   "why": "An open report about run time on a64 that starts at 0.5.0. Its result is marked as changing here only because the program prints a measured time, which varies from run to run; no entry concerns it."
+  }
+ ],
+ "remarks": "Both specific bullets of upstream's notes are linked; the general one is linked to nothing. Every change with a visible effect is connected with an issue."
+}
