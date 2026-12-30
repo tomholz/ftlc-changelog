@@ -1,0 +1,1074 @@
+{
+ "release": "0.5.2",
+ "previous": "0.5.1",
+ "slice": "slice-01",
+ "reader": "Claude Opus 5.6",
+ "entries": [
+  {
+   "id": "0.5.2-s01-e01",
+   "summary": "In inline assembly, an .else or .elseif branch after an .elseif whose condition is false is now assembled.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "codegen-x64",
+   "targets": [
+    "x64-linux",
+    "x64-windows"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0001"
+   ],
+   "evidence": [
+    {
+     "file": "src/arch/x64/att_asm.cpp",
+     "function": "GasExpander::stmt",
+     "what": "A false .elseif leaves the conditional open for later branches; before, it marked the conditional as already taken, so the later branches were skipped."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-01/elseif.c",
+     "command": "$FTLC -O3 elseif.c -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "0 0\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "3 4\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "3 4\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "3 4\n"
+     }
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "0.5.2-s01-e02",
+   "summary": "A type declared inside a member function is now found when the class has a data member or member function of the same name.",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "c++/parse",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0002",
+    "H0003",
+    "H0008",
+    "H0011"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/parser_impl.h",
+     "function": "Parser::block_type_in_method",
+     "what": "New helper: true for a type declared in a block of the member function being parsed."
+    },
+    {
+     "file": "src/front/parse_stmts.cpp",
+     "function": "Parser::starts_decl",
+     "what": "A field of the same name no longer makes the statement an expression when the name is such a local type."
+    },
+    {
+     "file": "src/front/parse_decls.cpp",
+     "function": "Parser::is_type_start, Parser::member_hides_base_type",
+     "what": "The checks for member functions and for types hidden by members skip such local types."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-01/local_type_field.cpp",
+     "command": "$FTLC  local_type_field.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "local_type_field.cpp:6:11: error: expected '(' but found 'identifier'"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "10\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "10\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "10\n"
+     }
+    },
+    {
+     "path": "tests/slice-01/local_type_method.cpp",
+     "command": "$FTLC  local_type_method.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "local_type_method.cpp:6:11: error: use of undeclared identifier 'x'"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "14\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "14\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "14\n"
+     }
+    },
+    {
+     "path": "tests/slice-01/local_type_base.cpp",
+     "command": "$FTLC  local_type_base.cpp -o p && ./p",
+     "shows_difference": false,
+     "old": {
+      "rc": 0,
+      "stdout": "16 5\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "16 5\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "16 5\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "16 5\n"
+     }
+    }
+   ],
+   "notes": "The base-class part (H0002) showed no difference in local_type_base.cpp; it is known from reading only."
+  },
+  {
+   "id": "0.5.2-s01-e03",
+   "summary": "The parser no longer looks for a nested name in a class template specialization whose instantiation gave no type.",
+   "kind": "fix",
+   "effect": "unknown",
+   "area": "c++/templates",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0004",
+    "H0005"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/parse_decls.cpp",
+     "function": "Parser::decl_spec_impl",
+     "what": "nested_type() is called only when instantiate_class() returned a type; before, a null result was passed on, and nested_type_full() reads through it when \"::\" follows."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-01/nested_null.cpp",
+     "command": "$FTLC  nested_null.cpp -o p && ./p",
+     "shows_difference": false,
+     "old": {
+      "rc": 0,
+      "stdout": "2 0 0 1\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "2 0 0 1\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "2 0 0 1\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "2 0 0 1\n"
+     }
+    }
+   ],
+   "notes": "The test shows no difference; no program that reaches the null result was found."
+  },
+  {
+   "id": "0.5.2-s01-e04",
+   "summary": "A new-expression for a volatile type now has a pointer to volatile as its type.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c++/classes",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0006"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/parse_decls.cpp",
+     "function": "Parser::new_expr",
+     "what": "The volatile qualifier of the written type is added to the allocated type; before, only const was kept."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-01/new_volatile.cpp",
+     "command": "$FTLC  new_volatile.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "0 0 9\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "1 1 9\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "1 1 9\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "1 1 9\n"
+     }
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "0.5.2-s01-e05",
+   "summary": "A variable declared extern inside a function and defined nowhere is now reported as an error at link time.",
+   "kind": "stricter",
+   "effect": "compile-rejects",
+   "area": "linker-and-objects",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0007"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/parse_stmts.cpp",
+     "function": "Parser::local_decl",
+     "what": "A global first made by a block-scope extern declaration is marked as undefined, except in the runtime and in inline functions; before, it had no mark and the program linked."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-01/extern_local.cpp",
+     "command": "$FTLC  extern_local.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": ""
+     },
+     "new": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "extern_local.cpp:1:25: error: 'never_defined' is declared but never defined"
+     },
+     "gcc": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "collect2: error: ld returned 1 exit status"
+     },
+     "clang": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "clang++: error: linker command failed with exit code 1 (use -v to see invocation)"
+     }
+    },
+    {
+     "path": "tests/slice-01/extern_local_c.c",
+     "command": "$FTLC -O3 extern_local_c.c -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": ""
+     },
+     "new": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "extern_local_c.c:1:29: error: 'never_defined' is declared but never defined"
+     },
+     "gcc": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "collect2: error: ld returned 1 exit status"
+     },
+     "clang": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "clang: error: linker command failed with exit code 1 (use -v to see invocation)"
+     }
+    }
+   ],
+   "notes": "GCC and Clang also fail at link time."
+  },
+  {
+   "id": "0.5.2-s01-e06",
+   "summary": "The address of an undefined weak variable declared extern inside a function is now null.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "linker-and-objects",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0007"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/parse_stmts.cpp",
+     "function": "Parser::local_decl",
+     "what": "With a weak attribute or #pragma weak, the variable is marked as a weak undefined symbol; before, it had no such mark."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-01/extern_local_weak.c",
+     "command": "$FTLC -O3 extern_local_weak.c -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "0\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "1\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "1\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "1\n"
+     }
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "0.5.2-s01-e07",
+   "summary": "Returning a local std::vector from a function whose return type is a class constructed from it now moves the vector instead of copying it.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c++/classes",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0009"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/parse_stmts.cpp",
+     "function": "Parser::finish_return",
+     "what": "The returned local goes through as_xvalue(), which also marks an owning library type as moved from; before, only the xvalue flag was set."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-01/return_owning.cpp",
+     "command": "$FTLC  return_owning.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "0 1\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "1 1\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "1 1\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "1 1\n"
+     }
+    }
+   ],
+   "notes": "The test compares the data pointer before and after. For a constructor that takes std::string&&, the old release already kept the pointer."
+  },
+  {
+   "id": "0.5.2-s01-e08",
+   "summary": "In a command with several C++ sources, inline virtual functions of a header shared by the group of sources are no longer compiled only because the header belongs to the main source.",
+   "kind": "behaviour",
+   "effect": "unknown",
+   "area": "several-files",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0010"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/parser.cpp",
+     "function": "Parser::end_translation_unit",
+     "what": "Unused virtual members of non-template classes are queued for compilation when they stand in the main source; those in a group header are now left out."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-01/group_header",
+     "command": "$FTLC a.cpp b.cpp -o p && ./p && echo ok",
+     "shows_difference": false,
+     "old": {
+      "rc": 0,
+      "stdout": "ok\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "ok\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "ok\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "ok\n"
+     }
+    }
+   ],
+   "notes": "The test shows no difference."
+  },
+  {
+   "id": "0.5.2-s01-e09",
+   "summary": "A constant expression can now read the elements of a constexpr object's flexible array member.",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "c++/constant-evaluation",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0012"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/sema_consteval.cpp",
+     "function": "ConstEval::var_addr",
+     "what": "The evaluated copy of a constant global has the size of its data when that is larger than its type; before, it had the size of the type."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-01/constexpr_flex.cpp",
+     "command": "$FTLC  constexpr_flex.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "constexpr_flex.cpp:4:15: error: constexpr variable 'k' must be initialized by a constant expression"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "98\n"
+     },
+     "gcc": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "constexpr_flex.cpp:4:24: error: nonzero array subscript ‘1’ is used with array of type ‘const char []’ with unknown bounds"
+     },
+     "clang": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "constexpr_flex.cpp:3:20: error: constexpr variable 's' must be initialized by a constant expression"
+     }
+    }
+   ],
+   "notes": "A flexible array member is an extension in C++; GCC and Clang both reject this test, with different messages."
+  },
+  {
+   "id": "0.5.2-s01-e10",
+   "summary": "In constant evaluation, an assignment to an object of an empty class no longer copies or clears its byte of storage.",
+   "kind": "fix",
+   "effect": "unknown",
+   "area": "c++/constant-evaluation",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0013",
+    "H0015"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/sema_consteval.cpp",
+     "function": "ConstEval::touch_empty, ConstEval::eval",
+     "what": "For an empty class the assignment only checks that the destination can be written; before, it copied or zeroed the byte unless the target was a member known to overlap another."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-01/constexpr_empty.cpp",
+     "command": "$FTLC  constexpr_empty.cpp -o p && ./p",
+     "shows_difference": false,
+     "old": {
+      "rc": 0,
+      "stdout": "1 2 3\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "1 2 3\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "1 2 3\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "1 2 3\n"
+     }
+    }
+   ],
+   "notes": "The test shows no difference."
+  },
+  {
+   "id": "0.5.2-s01-e11",
+   "summary": "The offsetof idiom (unsigned long)&((S*)0)->member, stored in a const variable, can now be used as an array bound in C++.",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "c++/constant-evaluation",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0014"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/sema_consteval.cpp",
+     "function": "ConstEval::eval",
+     "what": "Where pointer-to-integer casts are restricted, a cast of a pointer with a plain numeric value (no object, no function) is now evaluated; before, every such cast failed."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-01/offset_enum.cpp",
+     "command": "$FTLC  offset_enum.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "offset_enum.cpp:6:9: error: expression is not an integer constant"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "4 0 20\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "4 0 20\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "4 0 20\n"
+     }
+    },
+    {
+     "path": "tests/slice-01/offset_enum.c",
+     "command": "$FTLC -O3 offset_enum.c -o p && ./p",
+     "shows_difference": false,
+     "old": {
+      "rc": 0,
+      "stdout": "4 16\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "4 16\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "4 16\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "4 16\n"
+     }
+    }
+   ],
+   "notes": "The C test behaves the same with both releases. Clang accepts the C++ test with a warning that the bound is an extension."
+  },
+  {
+   "id": "0.5.2-s01-e12",
+   "summary": "push_back on a std::vector now converts a non-const argument of another class type with its non-const conversion operator.",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0016"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/sema_library.cpp",
+     "function": "Parser::vector_method",
+     "what": "The argument is treated as const only when it has the element type; before, it was treated as const always, for classes with member templates."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-01/push_back_conv.cpp",
+     "command": "$FTLC  push_back_conv.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "push_back_conv.cpp:12:72: error: cannot convert 'const Y' to 'int'"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "1 5\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "1 5\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "1 5\n"
+     }
+    }
+   ],
+   "notes": "Concerns classes that have a member template (see as_const_source)."
+  },
+  {
+   "id": "0.5.2-s01-e13",
+   "summary": "A member template conversion operator whose target starts with '::' is now recognized as a conversion.",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "c++/templates",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0017"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/sema_templates.cpp",
+     "function": "Parser::member_template",
+     "what": "\"operator\" followed by \"::\" is recorded as a conversion function template; before, it was not."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-01/conv_template_global.cpp",
+     "command": "$FTLC  conv_template_global.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "conv_template_global.cpp:6:29: error: cannot convert 'A' to 'n::W<int>' in initialization"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "4\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "4\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "4\n"
+     }
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "0.5.2-s01-e14",
+   "summary": "The qualified type of a non-type template parameter is now looked up where the template is declared, not in the class that uses the template.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c++/templates",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0018",
+    "H0019"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/sema_templates.cpp",
+     "function": "Parser::nttp_int_type_of",
+     "what": "The type is parsed in a fresh scope without a current class, and the parser state is restored after; before, only the position and namespace were switched."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-01/nttp_shadow.cpp",
+     "command": "$FTLC  nttp_shadow.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "8011\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "1004\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "1004\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "1004\n"
+     }
+    }
+   ],
+   "notes": "An earlier form with an unqualified type name (a global alias, hidden by a class of the same name at the place of use) was rejected by both releases and accepted by GCC and Clang."
+  },
+  {
+   "id": "0.5.2-s01-e15",
+   "summary": "With optimization, a function that gets the address of a local struct twice in one call, whole and as a member, now sees its own write through the second pointer.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "optimizer",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0020"
+   ],
+   "evidence": [
+    {
+     "file": "src/ir/constants.cpp",
+     "function": "image_before",
+     "what": "The propagation of constant struct contents into a callee stops when the call uses the same local more than once; before, the second use was ignored."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-01/const_copy_alias.c",
+     "command": "$FTLC -O3 const_copy_alias.c -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "12\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "19\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "19\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "19\n"
+     }
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "0.5.2-s01-e16",
+   "summary": "When a local 8-bit or 16-bit variable is kept in a register, more stored values are now narrowed to the variable's width and sign.",
+   "kind": "fix",
+   "effect": "unknown",
+   "area": "optimizer",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0021"
+   ],
+   "evidence": [
+    {
+     "file": "src/ir/mem2reg.cpp",
+     "function": "promote_allocas_impl",
+     "what": "The check whether a stored value may lie outside the range of the variable now covers wider loads, arithmetic, shifts, bit operations, casts and remainders; before, operations it did not list were taken as in range."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-01/narrow_pun.c",
+     "command": "$FTLC -O3 narrow_pun.c -o p && ./p",
+     "shows_difference": false,
+     "old": {
+      "rc": 0,
+      "stdout": "-56000 63897 3654 1\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "-56000 63897 3654 1\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "-56000 63897 3654 1\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "-56000 63897 3654 1\n"
+     }
+    }
+   ],
+   "notes": "The test shows no difference. If a stored value was out of range before, a later read could give the wrong value; also some values known to be in range are no longer converted."
+  },
+  {
+   "id": "0.5.2-s01-e17",
+   "summary": "Loops with a bound of the form start + constant are no longer fully unrolled when the additions may wrap around.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "optimizer",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0022"
+   ],
+   "evidence": [
+    {
+     "file": "src/ir/unroll.cpp",
+     "function": "FullUnroller",
+     "what": "The case \"next < begin + constant\" now requires that both additions are marked as free of signed overflow."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-01/unroll_wrap.c",
+     "command": "$FTLC -O3 unroll_wrap.c -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "4 4 4 0\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "4 1 4 0\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "4 1 4 0\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "4 1 4 0\n"
+     }
+    }
+   ],
+   "notes": "The test counts with unsigned arithmetic converted to int, near INT_MAX."
+  },
+  {
+   "id": "0.5.2-s01-e18",
+   "summary": "SSE and AVX load and store intrinsics for float and double now work on memory that holds objects of another type.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "headers-and-os-names",
+   "targets": [
+    "x64-linux",
+    "x64-windows"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0023",
+    "H0024",
+    "H0025",
+    "H0026",
+    "H0027",
+    "H0028"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/intrinsics.hpp",
+     "function": "_mm_load_ss, _mm_store_ss, _mm_storel_pd, _mm_loadr_ps, _mm256_broadcast_ss, _mm_stream_si32 and others",
+     "what": "These functions access memory with __builtin_memcpy; before, they used a plain float, double or integer access, which the optimizer may reorder with accesses of another type."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-01/intrin_alias.c",
+     "command": "$FTLC -O3 intrin_alias.c -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "1 3.000000 1\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "40000000 3.000000 4000000000000000\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "40000000 3.000000 4000000000000000\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "40000000 3.000000 4000000000000000\n"
+     }
+    },
+    {
+     "path": "tests/slice-01/intrin_unaligned.c",
+     "command": "$FTLC -O3 intrin_unaligned.c -o p && ./p",
+     "shows_difference": false,
+     "old": {
+      "rc": 0,
+      "stdout": "2.500000\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "2.500000\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "2.500000\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "2.500000\n"
+     }
+    }
+   ],
+   "notes": "The aliasing test shows the difference; the test with an unaligned address does not. The test calls _mm_store_ss, _mm_load_ss and _mm_storel_pd; the other functions are changed in the same way."
+  },
+  {
+   "id": "0.5.2-s01-e19",
+   "summary": "Copy assignment of a std::shared_future to itself now keeps its shared state.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0029"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/threads.hpp",
+     "function": "shared_future::operator=",
+     "what": "Self-assignment does nothing; before, the state pointer was cleared and then copied from the cleared object."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-01/shared_future_self.cpp",
+     "command": "$FTLC  shared_future_self.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "0\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "1\n6\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "1\n6\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "1\n6\n"
+     }
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "0.5.2-s01-e20",
+   "summary": "sem_open now applies the process umask to the mode of a semaphore it creates.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0030"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/runtime/posix_more.c",
+     "function": "sem_open",
+     "what": "The file is created by open() with the given mode; before, it was created with mode 0600 and then set to the exact mode with fchmod()."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-01/sem_umask.c",
+     "command": "$FTLC -O3 sem_umask.c -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "0 666\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "0 600\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "0 600\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "0 600\n"
+     }
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "0.5.2-s01-e21",
+   "summary": "Internal: the version number changes.",
+   "kind": "internal",
+   "effect": "none-visible",
+   "area": "build-and-release",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0031"
+   ],
+   "evidence": [
+    {
+     "file": "src/version.h",
+     "function": "",
+     "what": "The version string names the new release."
+    }
+   ],
+   "tests": [],
+   "notes": ""
+  }
+ ],
+ "not_explained": []
+}

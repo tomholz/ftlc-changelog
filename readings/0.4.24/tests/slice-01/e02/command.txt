@@ -1,0 +1,1 @@
+$FTLC -O2 -S a.c -o a.s && head -30 a.s

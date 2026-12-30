@@ -1,0 +1,1 @@
+$FTLC -Wall -c a.cpp -o a.o 2>/dev/null; $FTLC -Wall a.o b.cpp -o p 2>&1; ./p

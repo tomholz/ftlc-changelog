@@ -1,0 +1,1 @@
+$FTLC a.c b.c -o p && ./p

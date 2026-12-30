@@ -1,0 +1,1 @@
+$FTLC -c a.c -o a.o && echo ok

@@ -1,0 +1,2852 @@
+{
+ "release": "0.5.7",
+ "previous": "0.5.6",
+ "slice": "slice-06",
+ "reader": "Claude Opus 5.6",
+ "entries": [
+  {
+   "id": "0.5.7-s06-e01",
+   "summary": "std::is_default_constructible is now false for a std::priority_queue whose comparator has no default constructor.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0495"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/adaptors.hpp",
+     "function": "priority_queue::priority_queue",
+     "what": "The default constructor now has the constraint that Compare() is valid; before it was declared without one."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-06/e01-pq-default.cpp",
+     "command": "$FTLC  e01-pq-default.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "1 1\n"
+     },
+     "new": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "0 1\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "0 1\n"
+     },
+     "clang": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "0 1\n"
+     }
+    }
+   ],
+   "notes": "The visible difference is the value of a type trait, or a constraint that depends on it."
+  },
+  {
+   "id": "0.5.7-s06-e02",
+   "summary": "std::priority_queue::swap now also swaps an empty comparator, so a swap function that the program defines for it is called.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0496"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/adaptors.hpp",
+     "function": "priority_queue::swap",
+     "what": "The comparator is now always swapped through argument-dependent lookup; before this was skipped for an empty comparator type."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-06/e02-pq-swap.cpp",
+     "command": "$FTLC  e02-pq-swap.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "0 1\n"
+     },
+     "new": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "1 1\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "1 1\n"
+     },
+     "clang": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "1 1\n"
+     }
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "0.5.7-s06-e03",
+   "summary": "std::copy, copy_n, copy_backward, move and move_backward now call the assignment operator that overload resolution selects for a trivially copyable class when that operator is not trivial; before they copied the bytes.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0498",
+    "H0499",
+    "H0500",
+    "H0503"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/algorithm.hpp",
+     "function": "__ftl_bulk_assign_v",
+     "what": "New condition for the byte copy: the element assignment from the source's lvalue (or rvalue, for the move algorithms) must be trivial, and the destination must not be volatile; before, a trivially copyable element type was enough."
+    },
+    {
+     "file": "src/rt/prelude/algorithm.hpp",
+     "function": "move, move_backward",
+     "what": "A single element of class type now goes through the element loop instead of the byte-copy helper."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-06/e03-copy-assign.cpp",
+     "command": "$FTLC  e03-copy-assign.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "0 1 2\n0 1 2\n0 1 2\n"
+     },
+     "new": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "100 101 102\n100 101 102\n100 101 102\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "100 101 102\n100 101 102\n100 101 102\n"
+     },
+     "clang": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "100 101 102\n100 101 102\n100 101 102\n"
+     }
+    },
+    {
+     "path": "tests/slice-06/e03-copy-moveonly.cpp",
+     "command": "$FTLC  e03-copy-moveonly.cpp -o p && ./p",
+     "shows_difference": false,
+     "old": {
+      "rc": 1,
+      "first_error": "e03-copy-moveonly.cpp:10:3: error: call to deleted copy assignment operator of 'M'",
+      "stdout": ""
+     },
+     "new": {
+      "rc": 1,
+      "first_error": "e03-copy-moveonly.cpp:10:3: error: call to deleted copy assignment operator of 'M'",
+      "stdout": ""
+     },
+     "gcc": {
+      "rc": 1,
+      "first_error": "/usr/include/c++/16/bits/stl_algobase.h:405:16: error: use of deleted function ‘constexpr M& M::operator=(const M&)’",
+      "stdout": ""
+     },
+     "clang": {
+      "rc": 1,
+      "first_error": "/usr/bin/../lib/gcc/x86_64-redhat-linux/16/../../../../include/c++/16/bits/stl_algobase.h:405:9: error: object of type 'M' cannot be assigned because its copy assignment operator is implicitly deleted",
+      "stdout": ""
+     }
+    },
+    {
+     "path": "tests/slice-06/e03-move-one.cpp",
+     "command": "$FTLC  e03-move-one.cpp -o p && ./p",
+     "shows_difference": false,
+     "old": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "4 5\n4 4\n"
+     },
+     "new": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "4 5\n4 4\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "4 5\n4 4\n"
+     },
+     "clang": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "4 5\n4 4\n"
+     }
+    }
+   ],
+   "notes": "The two tests without a difference use types with a deleted copy assignment; both releases already handled them alike."
+  },
+  {
+   "id": "0.5.7-s06-e04",
+   "summary": "std::ranges::iter_move and iter_swap now pass the iterator to a user-defined iter_move or iter_swap with its own constness and value category; before it was always passed as a const lvalue, and an iter_swap that takes non-const references was not called.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0501",
+    "H0502"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/algorithm.hpp",
+     "function": "__ftl_imove, __ftl_adl_imove, __ftl_imove_nx",
+     "what": "The parameter is now a forwarding reference and is forwarded to iter_move; before it was const I&, with a second overload for iterators whose operator* is not const."
+    },
+    {
+     "file": "src/rt/prelude/algorithm.hpp",
+     "function": "__ftl_iswap",
+     "what": "The two iterators are now forwarded to iter_swap; before they were const references."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-06/e04-iter-move.cpp",
+     "command": "$FTLC  e04-iter-move.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "2 2 2\n"
+     },
+     "new": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "1 2 3\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "1 2 3\n"
+     },
+     "clang": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "1 2 3\n"
+     }
+    },
+    {
+     "path": "tests/slice-06/e04-iter-swap.cpp",
+     "command": "$FTLC  e04-iter-swap.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "1 2\n"
+     },
+     "new": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "lvalue\nrvalue\n1 2\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "lvalue\nrvalue\n1 2\n"
+     },
+     "clang": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "lvalue\nrvalue\n1 2\n"
+     }
+    }
+   ],
+   "notes": "The customization point objects themselves are in ranges.hpp, outside this slice."
+  },
+  {
+   "id": "0.5.7-s06-e05",
+   "summary": "std::inplace_merge no longer moves the elements at the front of the first half that are already in place, and moves nothing when the two halves are already in order.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0504"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/algorithm.hpp",
+     "function": "inplace_merge",
+     "what": "The first half is now scanned for the first element greater than the start of the second half; only the rest is moved to the temporary vector. Before, the whole first half was moved there."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-06/e05-inplace-merge.cpp",
+     "command": "$FTLC  e05-inplace-merge.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "elements moved\n"
+     },
+     "new": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "no moves for ordered halves\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "elements moved\n"
+     },
+     "clang": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "elements moved\n"
+     }
+    }
+   ],
+   "notes": "The test counts element moves, not time. GCC's library also moves elements in this case."
+  },
+  {
+   "id": "0.5.7-s06-e06",
+   "summary": "std::search now looks for the first element of the pattern in a loop of its own.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0505"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/algorithm.hpp",
+     "function": "search",
+     "what": "A tight loop now advances to the first element that matches the start of the pattern, and only then compares the rest; before both were one nested loop. The result is the same in both forms."
+    }
+   ],
+   "tests": [],
+   "notes": "Speed is not measured; no difference in results is expected."
+  },
+  {
+   "id": "0.5.7-s06-e07",
+   "summary": "std::unique_copy from input iterators to a forward iterator with the same value type no longer makes a copy of the element; it compares with the last element written.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0506"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/algorithm.hpp",
+     "function": "unique_copy",
+     "what": "A new branch compares with *out when the output iterator is a forward iterator of the same value type; before a local copy of the element was kept."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-06/e07-unique-copy.cpp",
+     "command": "$FTLC  e07-unique-copy.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "3 1 2 3 copies 1\n"
+     },
+     "new": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "3 1 2 3 copies 0\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "3 1 2 3 copies 0\n"
+     },
+     "clang": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "3 1 2 3 copies 0\n"
+     }
+    }
+   ],
+   "notes": "The output is the same; the number of copy constructions differs. By reading, a value type without a copy constructor is accepted in this case too."
+  },
+  {
+   "id": "0.5.7-s06-e08",
+   "summary": "The loops that count equal elements in std::is_permutation add 0 or 1 instead of branching.",
+   "kind": "internal",
+   "effect": "none-visible",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0507"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/algorithm.hpp",
+     "function": "__ftl_same_counts",
+     "what": "The counters are increased with a conditional expression instead of an if statement; the counts are the same."
+    }
+   ],
+   "tests": [],
+   "notes": "Possibly meant to let the loop be vectorized; the hunk does not say so."
+  },
+  {
+   "id": "0.5.7-s06-e09",
+   "summary": "std::boyer_moore_searcher and boyer_moore_horspool_searcher now use a skip table for integer elements with the default comparison; before both used the plain search.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0508"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/algorithm.hpp",
+     "function": "__ftl_skip_searcher",
+     "what": "New common base class with a table of 256 skip distances. It is used for random access iterators over the same integral type with equal_to, and falls back to the plain search for other types or after too many repeated comparisons."
+    }
+   ],
+   "tests": [],
+   "notes": "Speed is not measured. A searcher object with the table is about 1 KB larger."
+  },
+  {
+   "id": "0.5.7-s06-e10",
+   "summary": "std::gcd and std::lcm with a bool or a non-integer argument are now rejected with a static assertion.",
+   "kind": "stricter",
+   "effect": "compile-rejects",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0509"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/algorithm.hpp",
+     "function": "gcd, lcm",
+     "what": "Both now have a static_assert that the two types are integral and not bool; before there was no check."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-06/e10-gcd-bool.cpp",
+     "command": "$FTLC  e10-gcd-bool.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": ""
+     },
+     "new": {
+      "rc": 1,
+      "first_error": "e10-gcd-bool.cpp:2:26: error: static assertion failed: std::gcd and std::lcm need integer types other than bool",
+      "stdout": ""
+     },
+     "gcc": {
+      "rc": 1,
+      "first_error": "/usr/include/c++/16/numeric:184:28: error: static assertion failed: std::gcd arguments must not be bool",
+      "stdout": ""
+     },
+     "clang": {
+      "rc": 1,
+      "first_error": "/usr/bin/../lib/gcc/x86_64-redhat-linux/16/../../../../include/c++/16/numeric:184:21: error: static assertion failed due to requirement 'bool(2) == 2': std::gcd arguments must not be bool",
+      "stdout": ""
+     }
+    },
+    {
+     "path": "tests/slice-06/e10-lcm-bool.cpp",
+     "command": "$FTLC  e10-lcm-bool.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": ""
+     },
+     "new": {
+      "rc": 1,
+      "first_error": "e10-lcm-bool.cpp:2:26: error: static assertion failed: std::gcd and std::lcm need integer types other than bool",
+      "stdout": ""
+     },
+     "gcc": {
+      "rc": 1,
+      "first_error": "/usr/include/c++/16/numeric:199:43: error: static assertion failed: std::lcm arguments must not be bool",
+      "stdout": ""
+     },
+     "clang": {
+      "rc": 1,
+      "first_error": "/usr/bin/../lib/gcc/x86_64-redhat-linux/16/../../../../include/c++/16/numeric:199:36: error: static assertion failed due to requirement 'bool(2) == 2': std::lcm arguments must not be bool",
+      "stdout": ""
+     }
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "0.5.7-s06-e11",
+   "summary": "std::search_n now has the standard template parameters (iterator, count type, value type, predicate), so a call that names them explicitly compiles.",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0510"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/algorithm_more.hpp",
+     "function": "search_n",
+     "what": "The count is now of a template parameter type Size; before it was a long, and the second template parameter was the value type."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-06/e11-search-n-args.cpp",
+     "command": "$FTLC  e11-search-n-args.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "first_error": "e11-search-n-args.cpp:5:29: error: called object is not a function",
+      "stdout": ""
+     },
+     "new": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "1\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "1\n"
+     },
+     "clang": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "1\n"
+     }
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "0.5.7-s06-e12",
+   "summary": "std::partial_sort_copy now accepts an output element type that can be assigned from the input element but not constructed from it.",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0511"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/algorithm_more.hpp",
+     "function": "partial_sort_copy",
+     "what": "The input element is now assigned to *rf and moved from there; before a value of the output type was initialized from it. Elements are now reached with *(rf + k) instead of rf[k]."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-06/e12-partial-sort-copy.cpp",
+     "command": "$FTLC  e12-partial-sort-copy.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "first_error": "e12-partial-sort-copy.cpp:16:3: error: cannot convert from 'int' to 'std::V' in the initialization of 'v'",
+      "stdout": ""
+     },
+     "new": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "1 2 3\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "1 2 3\n"
+     },
+     "clang": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "1 2 3\n"
+     }
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "0.5.7-s06-e13",
+   "summary": "The pointer overload of std::midpoint no longer takes part in overload resolution for pointers to void or to functions.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0512"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/algorithm_more.hpp",
+     "function": "midpoint",
+     "what": "The pointer overload now requires an object type."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-06/e13-midpoint.cpp",
+     "command": "$FTLC  e13-midpoint.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "1 1 1\n"
+     },
+     "new": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "1 0 0\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "1 0 0\n"
+     },
+     "clang": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "1 0 0\n"
+     }
+    }
+   ],
+   "notes": "Visible in a requires expression or similar check, which is now false."
+  },
+  {
+   "id": "0.5.7-s06-e14",
+   "summary": "std::to_chars and the integer form of std::from_chars no longer take part in overload resolution for enumerations, classes and other types that are not integers.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0513",
+    "H0515"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/algorithm_more.hpp",
+     "function": "from_chars, to_chars",
+     "what": "The constraint is now is_integral_v and not bool; before it was only not bool and not floating point."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-06/e14-charconv.cpp",
+     "command": "$FTLC  e14-charconv.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "111 111\n"
+     },
+     "new": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "100 100\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "100 100\n"
+     },
+     "clang": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "100 100\n"
+     }
+    }
+   ],
+   "notes": "Visible in a requires expression; a call with an enumeration, which the earlier constraint allowed, is by reading now rejected."
+  },
+  {
+   "id": "0.5.7-s06-e15",
+   "summary": "std::advance no longer uses operator-- of an iterator whose category is not bidirectional, so a wrapper of a forward iterator with an operator-- that cannot be instantiated now compiles.",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0516"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/algorithm_more.hpp",
+     "function": "advance",
+     "what": "The backward loop is now compiled only for bidirectional iterators; before the existence of operator-- was enough."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-06/e15-advance.cpp",
+     "command": "$FTLC  e15-advance.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "first_error": "e15-advance.cpp:13:24: error: no 'operator--' for 'std::forward_list<int>::iterator'",
+      "stdout": ""
+     },
+     "new": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "3\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "3\n"
+     },
+     "clang": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "3\n"
+     }
+    }
+   ],
+   "notes": "By reading, a negative distance for a forward iterator that has a working operator-- now has no effect."
+  },
+  {
+   "id": "0.5.7-s06-e16",
+   "summary": "std::rotate by one position on contiguous trivially copyable elements now moves the block at once.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0517"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/algorithm_more.hpp",
+     "function": "rotate",
+     "what": "New cases for last - mid == 1 and mid - first == 1 save one element and shift the others with move_backward or move; before the general algorithm was used."
+    }
+   ],
+   "tests": [],
+   "notes": "Speed is not measured."
+  },
+  {
+   "id": "0.5.7-s06-e17",
+   "summary": "Building a pair in a container with a polymorphic or scoped allocator from a non-const pair lvalue now passes its members as non-const lvalues.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0518"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/alloc_containers.hpp",
+     "function": "__ftl_ua_pair",
+     "what": "New overload for pair<U, V>& that passes o.first and o.second; before the const pair<U, V>& overload was chosen."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-06/e17-pmr-pair.cpp",
+     "command": "$FTLC  e17-pmr-pair.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "2 2\n"
+     },
+     "new": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "1 1\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "1 1\n"
+     },
+     "clang": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "1 1\n"
+     }
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "0.5.7-s06-e18",
+   "summary": "Vectors and strings with a custom allocator now exchange propagating allocators with the allocator's own swap function, and move-assign them on container move assignment; before the allocators were copied.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0519",
+    "H0520",
+    "H0522"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/alloc_containers.hpp",
+     "function": "__ftl_aswap",
+     "what": "Now calls swap through argument-dependent lookup; before it made a copy and two copy assignments."
+    },
+    {
+     "file": "src/rt/prelude/alloc_containers.hpp",
+     "function": "vector::__take, __ftl_astring::operator=",
+     "what": "The allocator is now move-assigned from the other container."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-06/e18-alloc-swap.cpp",
+     "command": "$FTLC  e18-alloc-swap.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "swap calls 0 ids 2 1\ncopy assignments 1 move assignments 0\n"
+     },
+     "new": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "swap calls 1 ids 2 1\ncopy assignments 0 move assignments 1\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "swap calls 1 ids 2 1\ncopy assignments 0 move assignments 1\n"
+     },
+     "clang": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "swap calls 1 ids 2 1\ncopy assignments 0 move assignments 1\n"
+     }
+    }
+   ],
+   "notes": "The test uses std::vector; the string change (H0522) is read."
+  },
+  {
+   "id": "0.5.7-s06-e19",
+   "summary": "Move assignment between two non-empty node handles keeps the target's allocator when the allocator does not propagate on move assignment, and swap of node handles calls the allocator's swap function.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0529",
+    "H0530"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/alloc_nodes.hpp",
+     "function": "__ftl_anode_handle::operator=",
+     "what": "With both handles non-empty and no propagation, the node is destroyed and replaced, and the allocator stays; before the other handle's allocator was always taken."
+    },
+    {
+     "file": "src/rt/prelude/alloc_nodes.hpp",
+     "function": "__ftl_anode_handle::swap",
+     "what": "Two non-empty handles now swap their pointers and pass the allocators to __ftl_aswap; before three move assignments were made."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-06/e19-node-handle.cpp",
+     "command": "$FTLC  e19-node-handle.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "swap: keys 2 1 ids 2 1 calls 0\nmove: key 1 id 1 empty 1\n"
+     },
+     "new": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "swap: keys 2 1 ids 2 1 calls 1\nmove: key 1 id 2 empty 1\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "swap: keys 2 1 ids 2 1 calls 1\nmove: key 1 id 2 empty 1\n"
+     },
+     "clang": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "swap: keys 2 1 ids 2 1 calls 1\nmove: key 1 id 2 empty 1\n"
+     }
+    }
+   ],
+   "notes": "The code is used for containers with a custom allocator."
+  },
+  {
+   "id": "0.5.7-s06-e20",
+   "summary": "std::hash is no longer enabled for std::basic_string with a character traits class other than std::char_traits.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0528"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/alloc_containers.hpp",
+     "function": "__ftl_astring::__ftl_hash",
+     "what": "The hash function now requires that the traits type is char_traits<C>."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-06/e20-hash-traits.cpp",
+     "command": "$FTLC  e20-hash-traits.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "1 1 1\n"
+     },
+     "new": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "1 1 0\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "1 1 0\n"
+     },
+     "clang": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "1 1 0\n"
+     }
+    }
+   ],
+   "notes": "Visible as a disabled std::hash specialization; by reading, an unordered container with such a key and the default hash is now rejected."
+  },
+  {
+   "id": "0.5.7-s06-e21",
+   "summary": "For macOS, the headers mach/thread_act.h and mach/thread_policy.h are available, with thread_policy_set and thread_affinity_policy, and mach_host_self, host_page_size, host_statistics64, vm_allocate, vm_statistics64 and thread_array_t are declared.",
+   "kind": "new",
+   "effect": "missing-name",
+   "area": "headers-and-os-names",
+   "targets": [
+    "a64-macos"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0531",
+    "H0532",
+    "H0533",
+    "H0534"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/apple.hpp",
+     "function": "(header section list)",
+     "what": "mach/thread_act.h and mach/thread_policy.h are added to the headers that this section provides."
+    },
+    {
+     "file": "src/rt/prelude/apple.hpp",
+     "function": "(declarations)",
+     "what": "The types and functions are added as wrappers of the system functions."
+    }
+   ],
+   "tests": [],
+   "notes": "Limited to macOS, which cannot be run here."
+  },
+  {
+   "id": "0.5.7-s06-e22",
+   "summary": "Comparing or subtracting a vector or string iterator and an object that converts to that iterator type now compiles when the object is the right operand.",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0535"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/array_optional.hpp",
+     "function": "__ftl_contig_iter",
+     "what": "The comparison and difference operators are now friends whose right operand is the iterator type itself, so a conversion is possible; before they were member templates that deduced it. The operators <, >, <=, >= and != are also written out."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-06/e22-iter-convert.cpp",
+     "command": "$FTLC  e22-iter-convert.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "first_error": "e22-iter-convert.cpp:8:28: error: invalid operands 'std::vector<int>::iterator' and 'Box' to binary 'operator=='",
+      "stdout": ""
+     },
+     "new": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "1 3\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "1 3\n"
+     },
+     "clang": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "1 3\n"
+     }
+    },
+    {
+     "path": "tests/slice-06/e22-iter-offsets.cpp",
+     "command": "$FTLC  e22-iter-offsets.cpp -o p && ./p",
+     "shows_difference": false,
+     "old": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "2 3 2 4 2 2 3\n"
+     },
+     "new": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "2 3 2 4 2 2 3\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "2 3 2 4 2 2 3\n"
+     },
+     "clang": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "2 3 2 4 2 2 3\n"
+     }
+    },
+    {
+     "path": "tests/slice-06/e22-sign-conversion",
+     "command": "$FTLC -Wsign-conversion -Werror a.cpp -o p && ./p",
+     "shows_difference": false,
+     "old": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": ""
+     },
+     "new": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": ""
+     },
+     "gcc": {
+      "rc": 1,
+      "first_error": "a.cpp:5:24: error: conversion to ‘__gnu_cxx::__normal_iterator<int*, std::vector<int> >::difference_type’ {aka ‘long int’} from ‘long unsigned int’ may change the sign of the result [-Werror=sign-conv",
+      "stdout": ""
+     },
+     "clang": {
+      "rc": 1,
+      "first_error": "a.cpp:5:24: error: implicit conversion changes signedness: 'unsigned long' to 'difference_type' (aka 'long') [-Werror,-Wsign-conversion]",
+      "stdout": ""
+     }
+    }
+   ],
+   "notes": "The hunk also adds overloads of the offset operators for int and unsigned long; the tests with offsets of several types show no difference. GCC and Clang report the unsigned offset with -Wsign-conversion, both FTLC releases do not."
+  },
+  {
+   "id": "0.5.7-s06-e23",
+   "summary": "std::string_view can now be constructed from a contiguous range whose size comes from size() when its end sentinel cannot be subtracted from the iterator.",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0536"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/array_optional.hpp",
+     "function": "__ftl_sv_from_range, __ftl_rsized",
+     "what": "The constraint now accepts a member size(), a free size(r), or a sized sentinel; before it required a sized sentinel."
+    },
+    {
+     "file": "src/rt/prelude/array_optional.hpp",
+     "function": "__ftl_sv_rsize",
+     "what": "The length can now also come from a free function size(r), and size() must return an integer other than bool."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-06/e23-sv-range.cpp",
+     "command": "$FTLC  e23-sv-range.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "first_error": "e23-sv-range.cpp:13:20: error: no matching constructor for call to 'std::string_view(R)'",
+      "stdout": ""
+     },
+     "new": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "hell\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "hell\n"
+     },
+     "clang": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "hell\n"
+     }
+    }
+   ],
+   "notes": "The hunk also declares __ranges_enable_borrowed_range, which std::span uses in format.hpp, outside this slice."
+  },
+  {
+   "id": "0.5.7-s06-e24",
+   "summary": "Selecting an element type of a very long pack (std::tuple_element, std::get, __type_pack_element) no longer needs one nested instantiation per position, so a tuple of 3000 elements no longer reaches the instantiation depth limit.",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0542"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/array_optional.hpp",
+     "function": "__ftl_nth",
+     "what": "The element is now found through a base class indexed by an index sequence; before the template was instantiated recursively, once per position."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-06/e24-pack-element.cpp",
+     "command": "$FTLC  e24-pack-element.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "first_error": "e24-pack-element.cpp:8:63: error: template instantiation depth exceeds the maximum of 1024 (instantiating class '__ftl_nth<#af63d5ea335126f0df535dd468ae78a5>'; the limit is fixed: -ftemplate-depth= ha",
+      "stdout": ""
+     },
+     "new": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "2999\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "2999\n"
+     },
+     "clang": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "2999\n"
+     }
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "0.5.7-s06-e25",
+   "summary": "A std::tuple can now be assigned from a std::array when its elements can be assigned, but not constructed, from the array's elements.",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0543"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/array_optional.hpp",
+     "function": "tuple::operator=",
+     "what": "New non-const assignment operators from const array<U, N>& and array<U, N>&&; before only the const-qualified ones existed, and other cases went through a temporary tuple."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-06/e25-tuple-array.cpp",
+     "command": "$FTLC  e25-tuple-array.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "first_error": "e25-tuple-array.cpp:12:7: error: no matching constructor for call to 'std::tuple<V, V>(std::array<int, 2>)'",
+      "stdout": ""
+     },
+     "new": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "3 4\n5 6\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "3 4\n5 6\n"
+     },
+     "clang": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "3 4\n5 6\n"
+     }
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "0.5.7-s06-e26",
+   "summary": "std::optional::or_else now accepts a function that returns a reference to, or a const, optional of the same type.",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0544"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/array_optional.hpp",
+     "function": "__ftl_opt_returns",
+     "what": "The function's return type is now compared after removing the reference and const; before it had to be exactly the optional type."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-06/e26-or-else.cpp",
+     "command": "$FTLC  e26-or-else.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "first_error": "e26-or-else.cpp:6:14: error: no matching member function for call to 'or_else((lambda))'",
+      "stdout": ""
+     },
+     "new": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "7 8\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "7 8\n"
+     },
+     "clang": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "7 8\n"
+     }
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "0.5.7-s06-e27",
+   "summary": "std::optional<std::nullopt_t> and std::optional<std::in_place_t> are now rejected with a static assertion.",
+   "kind": "stricter",
+   "effect": "compile-rejects",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0545"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/array_optional.hpp",
+     "function": "optional",
+     "what": "New static_assert on the element type."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-06/e27-optional-nullopt.cpp",
+     "command": "$FTLC  e27-optional-nullopt.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": ""
+     },
+     "new": {
+      "rc": 1,
+      "first_error": "e27-optional-nullopt.cpp:2:45: error: static assertion failed",
+      "stdout": ""
+     },
+     "gcc": {
+      "rc": 1,
+      "first_error": "/usr/include/c++/16/optional:826:21: error: static assertion failed",
+      "stdout": ""
+     },
+     "clang": {
+      "rc": 1,
+      "first_error": "/usr/bin/../lib/gcc/x86_64-redhat-linux/16/../../../../include/c++/16/optional:826:21: error: static assertion failed due to requirement '__is_valid_contained_type_for_optional<std::in_place_t>'",
+      "stdout": ""
+     }
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "0.5.7-s06-e28",
+   "summary": "std::optional::value_or now rejects an argument that converts to the element type only explicitly.",
+   "kind": "stricter",
+   "effect": "compile-rejects",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0546"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/array_optional.hpp",
+     "function": "optional::value_or",
+     "what": "Both forms now have a static_assert that the argument is implicitly convertible to T."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-06/e28-value-or.cpp",
+     "command": "$FTLC  e28-value-or.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": ""
+     },
+     "new": {
+      "rc": 1,
+      "first_error": "e28-value-or.cpp:3:43: error: static assertion failed",
+      "stdout": ""
+     },
+     "gcc": {
+      "rc": 1,
+      "first_error": "/usr/include/c++/16/optional:1315:25: error: static assertion failed",
+      "stdout": ""
+     },
+     "clang": {
+      "rc": 1,
+      "first_error": "/usr/bin/../lib/gcc/x86_64-redhat-linux/16/../../../../include/c++/16/optional:1315:18: error: static assertion failed due to requirement 'is_convertible_v<int, X>'",
+      "stdout": ""
+     }
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "0.5.7-s06-e29",
+   "summary": "std::optional::transform with a function that returns an lvalue reference is now rejected before C++26.",
+   "kind": "stricter",
+   "effect": "compile-rejects",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0547"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/array_optional.hpp",
+     "function": "__ftl_opt_transform",
+     "what": "New static_assert that the language mode is C++26 in the branch for references; before it returned an optional reference in every mode."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-06/e29-transform-ref.cpp",
+     "command": "$FTLC  e29-transform-ref.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": ""
+     },
+     "new": {
+      "rc": 1,
+      "first_error": "e29-transform-ref.cpp:5:54: error: static assertion failed: transform to a reference needs C++26",
+      "stdout": ""
+     },
+     "gcc": {
+      "rc": 1,
+      "first_error": "/usr/include/c++/16/optional:264:15: error: non-static data member ‘std::_Optional_payload_base<int&>::_Storage<int&, true>::_M_value’ in a union may not have reference type ‘int&’",
+      "stdout": ""
+     },
+     "clang": {
+      "rc": 1,
+      "first_error": "/usr/bin/../lib/gcc/x86_64-redhat-linux/16/../../../../include/c++/16/optional:264:8: error: union member '_M_value' has reference type 'int &'",
+      "stdout": ""
+     }
+    }
+   ],
+   "notes": "The default mode is C++23."
+  },
+  {
+   "id": "0.5.7-s06-e30",
+   "summary": "std::cmp_equal, cmp_less and the other integer comparison functions, and std::in_range, now reject bool, character types and types that are not integers.",
+   "kind": "stricter",
+   "effect": "compile-rejects",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0548"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/c_headers.hpp",
+     "function": "cmp_equal, cmp_less, in_range",
+     "what": "New static_assert with the list of excluded types; the other comparison functions call these two."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-06/e30-cmp.cpp",
+     "command": "$FTLC  e30-cmp.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": ""
+     },
+     "new": {
+      "rc": 1,
+      "first_error": "e30-cmp.cpp:2:21: error: static assertion failed: an integer type is needed: not bool, a character type or a floating-point type",
+      "stdout": ""
+     },
+     "gcc": {
+      "rc": 1,
+      "first_error": "/usr/include/c++/16/bits/intcmp.h:52:59: error: static assertion failed",
+      "stdout": ""
+     },
+     "clang": {
+      "rc": 1,
+      "first_error": "/usr/bin/../lib/gcc/x86_64-redhat-linux/16/../../../../include/c++/16/bits/intcmp.h:52:21: error: static assertion failed due to requirement 'std::integral_constant<bool, false>::value'",
+      "stdout": ""
+     }
+    },
+    {
+     "path": "tests/slice-06/e30-in-range.cpp",
+     "command": "$FTLC  e30-in-range.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": ""
+     },
+     "new": {
+      "rc": 1,
+      "first_error": "e30-in-range.cpp:2:21: error: static assertion failed: an integer type is needed: not bool, a character type or a floating-point type",
+      "stdout": ""
+     },
+     "gcc": {
+      "rc": 1,
+      "first_error": "/usr/include/c++/16/bits/intcmp.h:102:60: error: static assertion failed",
+      "stdout": ""
+     },
+     "clang": {
+      "rc": 1,
+      "first_error": "/usr/bin/../lib/gcc/x86_64-redhat-linux/16/../../../../include/c++/16/bits/intcmp.h:102:21: error: static assertion failed due to requirement 'std::integral_constant<bool, false>::value'",
+      "stdout": ""
+     }
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "0.5.7-s06-e31",
+   "summary": "std::ratio with a zero denominator or with the smallest intmax_t value is now rejected, and ratio_add, ratio_multiply and the related templates accept only std::ratio types.",
+   "kind": "stricter",
+   "effect": "compile-rejects",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0549",
+    "H0550"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/chrono.hpp",
+     "function": "ratio",
+     "what": "New static_assert on the numerator and denominator."
+    },
+    {
+     "file": "src/rt/prelude/chrono.hpp",
+     "function": "ratio_add, ratio_subtract, ratio_multiply, ratio_divide, ratio_equal_v, ratio_less_v",
+     "what": "The parameters are now constrained to specializations of ratio."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-06/e31-ratio-zero.cpp",
+     "command": "$FTLC  e31-ratio-zero.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": ""
+     },
+     "new": {
+      "rc": 1,
+      "first_error": "e31-ratio-zero.cpp:2:31: error: static assertion failed: ratio: zero denominator or value out of range",
+      "stdout": ""
+     },
+     "gcc": {
+      "rc": 1,
+      "first_error": "/usr/include/c++/16/ratio:273:26: error: static assertion failed: denominator cannot be zero",
+      "stdout": ""
+     },
+     "clang": {
+      "rc": 1,
+      "first_error": "/usr/bin/../lib/gcc/x86_64-redhat-linux/16/../../../../include/c++/16/ratio:273:21: error: static assertion failed due to requirement '0L != 0': denominator cannot be zero",
+      "stdout": ""
+     }
+    },
+    {
+     "path": "tests/slice-06/e31-ratio-min.cpp",
+     "command": "$FTLC  e31-ratio-min.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": ""
+     },
+     "new": {
+      "rc": 1,
+      "first_error": "e31-ratio-min.cpp:3:38: error: static assertion failed: ratio: zero denominator or value out of range",
+      "stdout": ""
+     },
+     "gcc": {
+      "rc": 1,
+      "first_error": "/usr/include/c++/16/ratio:274:26: error: static assertion failed: out of range",
+      "stdout": ""
+     },
+     "clang": {
+      "rc": 1,
+      "first_error": "/usr/bin/../lib/gcc/x86_64-redhat-linux/16/../../../../include/c++/16/ratio:274:21: error: static assertion failed due to requirement '-9223372036854775808L >= -9223372036854775807L': out of range",
+      "stdout": ""
+     }
+    },
+    {
+     "path": "tests/slice-06/e31-ratio-sfinae.cpp",
+     "command": "$FTLC  e31-ratio-sfinae.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "1 1\n"
+     },
+     "new": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "1 0\n"
+     },
+     "gcc": {
+      "rc": 1,
+      "first_error": "/usr/include/c++/16/ratio:561:53: error: static assertion failed: both template arguments must be a std::ratio",
+      "stdout": ""
+     },
+     "clang": {
+      "rc": 1,
+      "first_error": "/usr/bin/../lib/gcc/x86_64-redhat-linux/16/../../../../include/c++/16/ratio:561:21: error: static assertion failed due to requirement 'std::__are_both_ratios()': both template arguments must be a std:",
+      "stdout": ""
+     }
+    }
+   ],
+   "notes": "In e31-ratio-sfinae.cpp, GCC and Clang (both with GCC's library) stop with a static assertion where the new release makes the requirement false."
+  },
+  {
+   "id": "0.5.7-s06-e32",
+   "summary": "std::chrono::duration with a duration as its representation, or with a period that is not a positive std::ratio, is now rejected.",
+   "kind": "stricter",
+   "effect": "compile-rejects",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0551"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/chrono.hpp",
+     "function": "duration",
+     "what": "Two new static_asserts on Rep and Period."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-06/e32-duration-rep.cpp",
+     "command": "$FTLC  e32-duration-rep.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": ""
+     },
+     "new": {
+      "rc": 1,
+      "first_error": "e32-duration-rep.cpp:2:58: error: static assertion failed: duration: Rep cannot be a duration",
+      "stdout": ""
+     },
+     "gcc": {
+      "rc": 1,
+      "first_error": "/usr/include/c++/16/bits/chrono.h:517:45: error: static assertion failed: rep cannot be a std::chrono::duration",
+      "stdout": ""
+     },
+     "clang": {
+      "rc": 1,
+      "first_error": "/usr/bin/../lib/gcc/x86_64-redhat-linux/16/../../../../include/c++/16/bits/chrono.h:517:16: error: static assertion failed due to requirement '!std::chrono::__is_duration<std::chrono::duration<long, s",
+      "stdout": ""
+     }
+    },
+    {
+     "path": "tests/slice-06/e32-duration-negative.cpp",
+     "command": "$FTLC  e32-duration-negative.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": ""
+     },
+     "new": {
+      "rc": 1,
+      "first_error": "e32-duration-negative.cpp:2:60: error: static assertion failed: duration: Period must be a positive std::ratio",
+      "stdout": ""
+     },
+     "gcc": {
+      "rc": 1,
+      "first_error": "/usr/include/c++/16/bits/chrono.h:521:36: error: static assertion failed: period must be positive",
+      "stdout": ""
+     },
+     "clang": {
+      "rc": 1,
+      "first_error": "/usr/bin/../lib/gcc/x86_64-redhat-linux/16/../../../../include/c++/16/bits/chrono.h:521:16: error: static assertion failed due to requirement 'std::ratio<-1, 2>::num > 0': period must be positive",
+      "stdout": ""
+     }
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "0.5.7-s06-e33",
+   "summary": "std::chrono::duration_cast, floor, ceil and round are now left out of overload resolution when the target is not a duration, and std::chrono::abs when the representation is unsigned.",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0552",
+    "H0553",
+    "H0556"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/chrono.hpp",
+     "function": "abs",
+     "what": "Now requires a signed representation."
+    },
+    {
+     "file": "src/rt/prelude/chrono.hpp",
+     "function": "duration_cast, floor, ceil, round",
+     "what": "Now require that the target type is a duration, for durations and for time points."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-06/e33-chrono-sfinae.cpp",
+     "command": "$FTLC  e33-chrono-sfinae.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "first_error": "e33-chrono-sfinae.cpp:6:62: error: invalid operands 'std::chrono::duration<long, std::ratio<1, 1>>' and 'int' to binary 'operator<'",
+      "stdout": ""
+     },
+     "new": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "1 0  1 0  1 0\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "1 0  1 0  1 0\n"
+     },
+     "clang": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "1 0  1 0  1 0\n"
+     }
+    }
+   ],
+   "notes": "In the test, asking whether floor<int> is valid was an error inside the library before and is now false. By reading, a direct call of abs with an unsigned representation is now rejected."
+  },
+  {
+   "id": "0.5.7-s06-e34",
+   "summary": "Writing a std::chrono::duration with a class type as its representation to a stream now compiles.",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0554"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/chrono.hpp",
+     "function": "operator<<",
+     "what": "With a field width set, representations that are not ordinary numbers are now written through a string stream; before all went through the number formatter. The old code was compiled for every duration."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-06/e34-duration-width.cpp",
+     "command": "$FTLC  e34-duration-width.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "first_error": "e34-duration-width.cpp:12:39: error: invalid operands 'R' and 'int' to binary 'operator<'",
+      "stdout": ""
+     },
+     "new": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "[    <5>s]\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "[    <5>s]\n"
+     },
+     "clang": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "[    <5>s]\n"
+     }
+    },
+    {
+     "path": "tests/slice-06/e34-duration-char.cpp",
+     "command": "$FTLC  e34-duration-char.cpp -o p && ./p",
+     "shows_difference": false,
+     "old": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "[   65s]\n[   65s]\n"
+     },
+     "new": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "[   65s]\n[   65s]\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "[   65s]\n[   65s]\n"
+     },
+     "clang": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "[   65s]\n[   65s]\n"
+     }
+    }
+   ],
+   "notes": "The width applies to the whole text. Durations of char and signed char print the same in both releases."
+  },
+  {
+   "id": "0.5.7-s06-e35",
+   "summary": "std::chrono::time_point::min and max now use the duration's own min and max, so a specialization of duration_values is respected.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0555"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/chrono.hpp",
+     "function": "time_point::min, time_point::max",
+     "what": "Now return Dur::min() and Dur::max(); before they used numeric_limits of the representation."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-06/e35-timepoint-min.cpp",
+     "command": "$FTLC  e35-timepoint-min.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "0 0\n"
+     },
+     "new": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "-5 5\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "-5 5\n"
+     },
+     "clang": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "-5 5\n"
+     }
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "0.5.7-s06-e36",
+   "summary": "std::chrono::parse now supports %U and %W (week of the year, together with a year and a weekday) and %c.",
+   "kind": "new",
+   "effect": "wrong-code",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0557",
+    "H0558",
+    "H0559",
+    "H0560"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/chrono.hpp",
+     "function": "__ftl_chrono_parse",
+     "what": "New cases for U, W and c."
+    },
+    {
+     "file": "src/rt/prelude/chrono.hpp",
+     "function": "__ftl_parsed_days",
+     "what": "A date is now also computed from year, week number and weekday."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-06/e36-parse-week.cpp",
+     "command": "$FTLC  e36-parse-week.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "failed\nfailed\nfailed\n"
+     },
+     "new": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "2024-03-11\n2024-03-04\n2024-03-05 10:20:30\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "2024-03-11\n2024-03-04\n2024-03-05 10:20:30\n"
+     },
+     "clang": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "2024-03-11\n2024-03-04\n2024-03-05 10:20:30\n"
+     }
+    }
+   ],
+   "notes": "Before, the stream was set to the failed state for these conversions."
+  },
+  {
+   "id": "0.5.7-s06-e37",
+   "summary": "The one-argument functions of <cmath> such as std::sin and std::floor now return _Float32 or _Float64 (std::float32_t, std::float64_t) for arguments of these types.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0562",
+    "H0563"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/cmath.hpp",
+     "function": "__FTL_MATH1L",
+     "what": "New template for the extended floating-point types that computes in float or double and converts the result back."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-06/e37-types.cpp",
+     "command": "$FTLC  e37-types.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "_Float16 1111\n_Float32 0000\n_Float64 0000\n"
+     },
+     "new": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "_Float16 1111\n_Float32 1111\n_Float64 1111\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "_Float16 1111\n_Float32 1111\n_Float64 1111\n"
+     },
+     "clang": {
+      "rc": 1,
+      "first_error": "e37-types.cpp:6:59: error: call to 'sin' is ambiguous",
+      "stdout": ""
+     }
+    },
+    {
+     "path": "tests/slice-06/e37-math-ext.cpp",
+     "command": "$FTLC  e37-math-ext.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 132,
+      "first_error": "",
+      "stdout": ""
+     },
+     "new": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "_Float16 1111 111\n0.479 0.793 0.707\n_Float32 1111 111\n0.479 0.794 0.707\n_Float64 1111 111\n0.479 0.794 0.707\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "_Float16 1111 111\n0.479 0.793 0.707\n_Float32 1111 111\n0.479 0.794 0.707\n_Float64 1111 111\n0.479 0.794 0.707\n"
+     },
+     "clang": {
+      "rc": 1,
+      "first_error": "e37-math-ext.cpp:6:66: error: call to 'sin' is ambiguous",
+      "stdout": ""
+     }
+    }
+   ],
+   "notes": "_Float16 already gave its own type in the functions tested. Clang rejects the test: it finds the call ambiguous with GCC's library. The old program of e37-math-ext.cpp stops for the reason in entry e49."
+  },
+  {
+   "id": "0.5.7-s06-e38",
+   "summary": "std::fmin and std::fmax have separate overloads for double.",
+   "kind": "internal",
+   "effect": "unknown",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0565"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/cmath.hpp",
+     "function": "fmin, fmax",
+     "what": "New inline double overloads with the same comparison as the template; before double arguments went to other declarations."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-06/e38-fmin.cpp",
+     "command": "$FTLC  e38-fmin.cpp -o p && ./p",
+     "shows_difference": false,
+     "old": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "1 2 3\n"
+     },
+     "new": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "1 2 3\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "1 2 3\n"
+     },
+     "clang": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "1 2 3\n"
+     }
+    },
+    {
+     "path": "tests/slice-06/e38-fmin-call",
+     "command": "$FTLC -O2 -S a.cpp -o a.s && if grep -qE \"call.*f(min|max)|jmp.*f(min|max)\" a.s; then echo calls; else echo no calls; fi",
+     "shows_difference": false,
+     "old": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "no calls\n"
+     },
+     "new": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "no calls\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "calls\n"
+     },
+     "clang": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "no calls\n"
+     }
+    }
+   ],
+   "notes": "Two tests, one of them on the generated code at -O2, show no difference."
+  },
+  {
+   "id": "0.5.7-s06-e39",
+   "summary": "exp, sin, cos, tan, sinh, cosh and tanh of std::complex<long double> are now computed with long double precision and range where long double is the 80-bit format.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c++-library",
+   "targets": [
+    "x64-linux"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0566",
+    "H0567"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/cmath.hpp",
+     "function": "__ftl_ld_k",
+     "what": "New cases for these functions that use the long double functions, with scaling for large arguments."
+    },
+    {
+     "file": "src/rt/prelude/cmath.hpp",
+     "function": "__ftl_cker",
+     "what": "Finite arguments of these functions now go to __ftl_ld_k when long double has 64 significant bits."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-06/e39-complex-ld.cpp",
+     "command": "$FTLC  e39-complex-ld.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "exp 1.92381144152202865 0.595104616276507348\nsin 0.673425559952578912 0.232909967312626837\ncos 0.799518995599034832 -0.196177359161461201\ntan 0.727037186243520095 0.469705165967558125\nsinh 0.724702690423285389 0.370927803938964351\ncosh 1.19910875109874304 0.224176812337542913\ntanh 0.639835930263179864 0.189717091519086917\nbig inf inf\n"
+     },
+     "new": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "exp 1.92381144152202857 0.595104616276507321\nsin 0.673425559952578934 0.232909967312626829\ncos 0.799518995599034762 -0.196177359161461224\ntan 0.727037186243520047 0.469705165967558174\nsinh 0.724702690423285458 0.370927803938964378\ncosh 1.19910875109874312 0.224176812337542943\ntanh 0.639835930263180001 0.189717091519086916\nbig 2.09701060846159884e+868 3.26590052030137072e+868\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "exp 1.92381144152202857 0.595104616276507321\nsin 0.673425559952578934 0.232909967312626829\ncos 0.799518995599034762 -0.196177359161461224\ntan 0.727037186243520047 0.469705165967558174\nsinh 0.724702690423285458 0.370927803938964378\ncosh 1.19910875109874312 0.224176812337542943\ntanh 0.639835930263180001 0.189717091519086916\nbig 2.09701060846159884e+868 3.26590052030137072e+868\n"
+     },
+     "clang": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "exp 1.92381144152202857 0.595104616276507321\nsin 0.673425559952578934 0.232909967312626829\ncos 0.799518995599034762 -0.196177359161461224\ntan 0.727037186243520047 0.469705165967558174\nsinh 0.724702690423285458 0.370927803938964378\ncosh 1.19910875109874312 0.224176812337542943\ntanh 0.639835930263180001 0.189717091519086916\nbig 2.09701060846159884e+868 3.26590052030137072e+868\n"
+     }
+    }
+   ],
+   "notes": "In the test the last digits change, and exp(2000 + i) is finite where it was infinite before."
+  },
+  {
+   "id": "0.5.7-s06-e40",
+   "summary": "compare_exchange_strong and compare_exchange_weak of std::atomic for a type with padding now ignore the padding bytes.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0568"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/core.hpp",
+     "function": "__ftl_acasv",
+     "what": "New function: when the exchange fails, the two values are compared with their padding cleared, and the exchange is tried again if they are equal. Types without padding use the earlier code."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-06/e40-atomic-padding.cpp",
+     "command": "$FTLC  e40-atomic-padding.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "0 1 2\n"
+     },
+     "new": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "1 3 4\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "1 3 4\n"
+     },
+     "clang": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "1 3 4\n"
+     }
+    }
+   ],
+   "notes": "std::atomic and std::atomic_ref call the new function in threads.hpp, outside this slice."
+  },
+  {
+   "id": "0.5.7-s06-e41",
+   "summary": "On x64, atomic_thread_fence(memory_order_seq_cst) and __sync_synchronize are now a locked instruction on the stack instead of mfence.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "codegen-x64",
+   "targets": [
+    "x64-linux",
+    "x64-windows"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0569",
+    "H0570"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/core.hpp",
+     "function": "__atomic_thread_fence, __sync_synchronize",
+     "what": "The sequentially consistent fence now asks the code generator for another form (6 | 1 << 8); __sync_synchronize now calls __atomic_thread_fence(5)."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-06/e41-fence",
+     "command": "$FTLC -S a.cpp -o a.s && grep -oE \"mfence|lock [a-z]+\" a.s | sort -u",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "mfence\n"
+     },
+     "new": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "lock orq\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "lock orq\n"
+     },
+     "clang": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": ""
+     }
+    }
+   ],
+   "notes": "The test shows the generated instruction, not its speed. The code generator's part is outside this slice."
+  },
+  {
+   "id": "0.5.7-s06-e42",
+   "summary": "std::locale::combine with the wchar_t codecvt facet of a UTF-8 locale now takes over the UTF-8 conversion.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0571"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/core.hpp",
+     "function": "locale::combine",
+     "what": "When the facet is codecvt<wchar_t, char, ...> and the other locale holds no facet object for it, the other locale's UTF-8 setting is now copied."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-06/e42-locale-combine.cpp",
+     "command": "$FTLC  e42-locale-combine.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "0\n"
+     },
+     "new": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "2\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "2\n"
+     },
+     "clang": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "2\n"
+     }
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "0.5.7-s06-e43",
+   "summary": "std::is_error_code_enum and is_error_condition_enum are now derived from std::true_type or std::false_type.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0572",
+    "H0573"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/exceptions.hpp",
+     "function": "is_error_code_enum, is_error_condition_enum",
+     "what": "The templates now derive from bool_constant; before they only had a static member value. The specializations for io_errc and errc became part of the primary template."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-06/e43-error-enum.cpp",
+     "command": "$FTLC  e43-error-enum.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "0 0 0\n"
+     },
+     "new": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "1 1 1\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "1 1 1\n"
+     },
+     "clang": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "1 1 1\n"
+     }
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "0.5.7-s06-e44",
+   "summary": "std::stable_partition now moves the elements that satisfy the predicate directly to their place and keeps one temporary vector instead of two.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0574"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/exceptions.hpp",
+     "function": "stable_partition",
+     "what": "Only the elements that do not satisfy the predicate go into a vector, which is reserved at the start; an element already in place is not moved."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-06/e44-stable-partition.cpp",
+     "command": "$FTLC  e44-stable-partition.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "elements moved\n"
+     },
+     "new": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "no moves when all satisfy the predicate\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "no moves when all satisfy the predicate\n"
+     },
+     "clang": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "no moves when all satisfy the predicate\n"
+     }
+    }
+   ],
+   "notes": "The test counts element moves, not time."
+  },
+  {
+   "id": "0.5.7-s06-e45",
+   "summary": "std::optional::and_then with a function that does not return an optional is now rejected.",
+   "kind": "stricter",
+   "effect": "compile-rejects",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0547"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/array_optional.hpp",
+     "function": "__ftl_opt_and_then",
+     "what": "New static_assert that the result type is an optional."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-06/e29-and-then.cpp",
+     "command": "$FTLC  e29-and-then.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": ""
+     },
+     "new": {
+      "rc": 1,
+      "first_error": "e29-and-then.cpp:2:85: error: static assertion failed: and_then needs a function that returns an optional",
+      "stdout": ""
+     },
+     "gcc": {
+      "rc": 1,
+      "first_error": "/usr/include/c++/16/optional:1343:25: error: static assertion failed: the function passed to std::optional<T>::and_then must return a std::optional",
+      "stdout": ""
+     },
+     "clang": {
+      "rc": 1,
+      "first_error": "/usr/bin/../lib/gcc/x86_64-redhat-linux/16/../../../../include/c++/16/optional:1343:18: error: static assertion failed due to requirement '__is_optional_v<int>': the function passed to std::optional<T",
+      "stdout": ""
+     }
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "0.5.7-s06-e46",
+   "summary": "std::chrono::parse now fails when %C is given without a year of the century, accepts a time zone offset without a sign, and ends a month or weekday name where it no longer matches instead of at the next character that is not a letter.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0557",
+    "H0558",
+    "H0559",
+    "H0561"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/chrono.hpp",
+     "function": "__ftl_chrono_read",
+     "what": "The century is now combined only when a two-digit year was read; before a missing one counted as 0."
+    },
+    {
+     "file": "src/rt/prelude/chrono.hpp",
+     "function": "__ftl_chrono_parse",
+     "what": "The sign of %z is now optional; names are matched letter by letter against the table; %C and %F accept a sign, and a width given with %F applies to the year."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-06/e36-parse-other.cpp",
+     "command": "$FTLC  e36-parse-other.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "%C 2000\n%F %T %z failed\n%bx failed\n%F %H:%M:%5S 2024-03-05 10:00:01.234\n"
+     },
+     "new": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "%C failed\n%F %T %z 2024-03-05 08:30:00\n%bx Mar\n%F %H:%M:%5S 2024-03-05 10:00:01.230\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "%C failed\n%F %T %z 2024-03-05 08:30:00\n%bx Mar\n%F %H:%M:%5S 2024-03-05 10:00:01.234\n"
+     },
+     "clang": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "%C failed\n%F %T %z 2024-03-05 08:30:00\n%bx Mar\n%F %H:%M:%5S 2024-03-05 10:00:01.234\n"
+     }
+    }
+   ],
+   "notes": "The sign and width of %C and %F are read only. The last output line of the test belongs to entry e47."
+  },
+  {
+   "id": "0.5.7-s06-e47",
+   "summary": "In std::chrono::parse, a width given with %S now limits how many digits of the fraction are read.",
+   "kind": "behaviour",
+   "effect": "wrong-code",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0558"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/chrono.hpp",
+     "function": "__ftl_chrono_parse",
+     "what": "With a width, the number of fraction digits is now the width minus the digits and the point already read; before the width had no influence on the fraction."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-06/e36-parse-other.cpp",
+     "command": "$FTLC  e36-parse-other.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "%C 2000\n%F %T %z failed\n%bx failed\n%F %H:%M:%5S 2024-03-05 10:00:01.234\n"
+     },
+     "new": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "%C failed\n%F %T %z 2024-03-05 08:30:00\n%bx Mar\n%F %H:%M:%5S 2024-03-05 10:00:01.230\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "%C failed\n%F %T %z 2024-03-05 08:30:00\n%bx Mar\n%F %H:%M:%5S 2024-03-05 10:00:01.234\n"
+     },
+     "clang": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "%C failed\n%F %T %z 2024-03-05 08:30:00\n%bx Mar\n%F %H:%M:%5S 2024-03-05 10:00:01.234\n"
+     }
+    }
+   ],
+   "notes": "The last output line of the test shows it: 01.234567 read with %5S gives 01.230 in the new release and 01.234 in the old one. GCC and Clang, both with GCC's library, give 01.234."
+  },
+  {
+   "id": "0.5.7-s06-e48",
+   "summary": "std::chrono::parse now reads the fraction of a second after the decimal point character of the stream's locale.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0557",
+    "H0558"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/chrono.hpp",
+     "function": "__ftl_chrono_point",
+     "what": "New function that returns decimal_point() of the stream's numpunct facet, or '.' when there is none; before the character was always '.'."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-06/e36-parse-point.cpp",
+     "command": "$FTLC  e36-parse-point.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "37230000 0\n"
+     },
+     "new": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "37230500 0\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "37230500 0\n"
+     },
+     "clang": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "37230500 0\n"
+     }
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "0.5.7-s06-e49",
+   "summary": "A program that calls std::pow or std::hypot with two _Float32 arguments no longer stops with an illegal instruction.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0562",
+    "H0564"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/cmath.hpp",
+     "function": "__FTL_MATH2L",
+     "what": "The two-argument functions now convert to the standard type of the same format before the call; before they called the same name with arguments of the unchanged type."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-06/e37-pow-hypot",
+     "command": "$FTLC a.cpp -o p && echo built && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 132,
+      "first_error": "",
+      "stdout": "built\n"
+     },
+     "new": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "built\n81\n5\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "built\n81\n5\n"
+     },
+     "clang": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "built\n81\n5\n"
+     }
+    }
+   ],
+   "notes": "The program was built by the old release and stopped at run time, before its first output. The code is shared by the other two-argument functions of the macro."
+  },
+  {
+   "id": "0.5.7-s06-e50",
+   "summary": "std::chrono::duration::period is now the reduced ratio, for example ratio<1, 2> for a duration declared with ratio<2, 4>.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0551"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/chrono.hpp",
+     "function": "duration::period",
+     "what": "The member type is now P::type; before it was P."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-06/e32-duration-period.cpp",
+     "command": "$FTLC  e32-duration-period.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "0\n"
+     },
+     "new": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "1\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "1\n"
+     },
+     "clang": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "1\n"
+     }
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "0.5.7-s06-e51",
+   "summary": "std::search_n on random access iterators now calls the predicate fewer times.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0510"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/algorithm_more.hpp",
+     "function": "search_n",
+     "what": "New branch that checks each window from its end and skips past the last element that does not match; before every element was visited."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-06/e11-search-n-calls.cpp",
+     "command": "$FTLC  e11-search-n-calls.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "1000 500 calls or more\n"
+     },
+     "new": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "1000 fewer than 500 calls\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "1000 fewer than 500 calls\n"
+     },
+     "clang": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "1000 fewer than 500 calls\n"
+     }
+    }
+   ],
+   "notes": "The test counts predicate calls, not time."
+  },
+  {
+   "id": "0.5.7-s06-e52",
+   "summary": "Library code for vectors and strings works on the plain pointers inside their iterators.",
+   "kind": "internal",
+   "effect": "none-visible",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0497",
+    "H0521",
+    "H0523",
+    "H0524",
+    "H0525",
+    "H0526",
+    "H0527",
+    "H0537",
+    "H0538",
+    "H0539",
+    "H0540",
+    "H0541"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/algorithm.hpp",
+     "function": "__ftl_wrapped_v, __ftl_unwrap",
+     "what": "New helpers that take the pointer out of a vector or string iterator."
+    },
+    {
+     "file": "src/rt/prelude/alloc_containers.hpp",
+     "function": "__ftl_astring::__off",
+     "what": "New function for the offset of an iterator, used by insert, erase and replace instead of iterator arithmetic."
+    },
+    {
+     "file": "src/rt/prelude/array_optional.hpp",
+     "function": "__ftl_vec_extend, __ftl_range_assign, __ftl_vec_assign",
+     "what": "Iterators are now replaced by their pointers before the work, which gives the same elements."
+    }
+   ],
+   "tests": [],
+   "notes": "Possibly fewer template instantiations and faster unoptimized code; the hunks do not say so and nothing was measured."
+  },
+  {
+   "id": "0.5.7-s06-e53",
+   "summary": "std::from_chars for 8-byte integers in base 10 now reads the first digits eight at a time, as the smaller types already did.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0514"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/algorithm_more.hpp",
+     "function": "from_chars",
+     "what": "The digit loop with __ftl_dec_prefix8 is now used for every integer size; before types larger than 4 bytes had a separate loop."
+    }
+   ],
+   "tests": [],
+   "notes": "Speed is not measured."
+  }
+ ],
+ "not_explained": []
+}

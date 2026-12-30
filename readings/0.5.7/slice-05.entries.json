@@ -1,0 +1,1567 @@
+{
+ "release": "0.5.7",
+ "previous": "0.5.6",
+ "slice": "slice-05",
+ "reader": "Claude Opus 5.6",
+ "entries": [
+  {
+   "id": "0.5.7-s05-e01",
+   "summary": "Straight-line code that does the same operation on four neighbouring values is now turned into vector instructions for more operations: integer min/max, shifts by differing amounts, 64-bit multiplication by constants below 2^32, negation, bitwise not, byte swap, floating-point absolute value and negation, and fused multiply-add.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "optimizer",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0403",
+    "H0404",
+    "H0405",
+    "H0406",
+    "H0407",
+    "H0408",
+    "H0430"
+   ],
+   "evidence": [
+    {
+     "file": "src/ir/slp.cpp",
+     "function": "Pass::emit",
+     "what": "Emits vector forms for select-based min/max, variable shifts, 64-bit multiply, neg, not, fneg, abs and three-operand fused multiply-add; before, only the plain two-operand operation, constant shifts and rotates were emitted."
+    },
+    {
+     "file": "src/ir/slp.cpp",
+     "function": "Pass::accumulators",
+     "what": "Also places new instructions in the function's first block, where vector constants go, when the loop's preheader is another block."
+    },
+    {
+     "file": "src/ir/vectorize.cpp",
+     "function": "abs_source / select_minmax",
+     "what": "The recognisers for absolute value and min/max are made available to this pass."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-05/slp_minmax",
+     "command": "$FTLC -O2 -mavx2 -S a.c -o a.s && grep -E -o '\\b(vpminsd|vpmaxsd)\\b' a.s | sort -u",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": ""
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "vpminsd\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "vpminsd\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "vpminsd\n"
+     }
+    },
+    {
+     "path": "tests/slice-05/slp_shift",
+     "command": "$FTLC -O2 -mavx2 -S a.c -o a.s && grep -E -o '\\b(vpsllvd|vpsravd|vpsrad)\\b' a.s | sort -u",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": ""
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "vpsravd\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "vpsravd\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "vpsravd\n"
+     }
+    },
+    {
+     "path": "tests/slice-05/slp_const2",
+     "command": "$FTLC -O2 -S a.c -o a.s && $FTLC -O2 a.c -o p && ./p",
+     "shows_difference": false,
+     "old": {
+      "rc": 0,
+      "stdout": "4320 1488 2560 3696 4320 1488 2560 3696 \n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "4320 1488 2560 3696 4320 1488 2560 3696 \n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "4320 1488 2560 3696 4320 1488 2560 3696 \n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "4320 1488 2560 3696 4320 1488 2560 3696 \n"
+     }
+    },
+    {
+     "path": "tests/slice-05/values.c",
+     "command": "$FTLC -O2 -march=native values.c -o p && ./p",
+     "shows_difference": false,
+     "old": {
+      "rc": 0,
+      "stdout": "mul 823fb46f332e6006\nand 3dfc4e6a307a2215\nsub 275a0bb062d337f4\ncount 28d98f49cfce4ea1\nbits 41ead45dc9dbfc8d\nucmp d8b7cd90d7f62f6\nptr 36f3d3bcc5499e81\nfloat-to-unsigned d9fa49af1b5e65f4\nne f354ba554c9fc3\ntwo a44ba94dae0a8199\nshift 456ad2a437f134d4\nlanes64 96855dd6cb3e68d5\nlanes32 e443024d36b0b6e6\nfloat-lanes 43aa492a506a4f0f\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "mul 823fb46f332e6006\nand 3dfc4e6a307a2215\nsub 275a0bb062d337f4\ncount 28d98f49cfce4ea1\nbits 41ead45dc9dbfc8d\nucmp d8b7cd90d7f62f6\nptr 36f3d3bcc5499e81\nfloat-to-unsigned d9fa49af1b5e65f4\nne f354ba554c9fc3\ntwo a44ba94dae0a8199\nshift 456ad2a437f134d4\nlanes64 96855dd6cb3e68d5\nlanes32 e443024d36b0b6e6\nfloat-lanes 43aa492a506a4f0f\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "mul 823fb46f332e6006\nand 3dfc4e6a307a2215\nsub 275a0bb062d337f4\ncount 28d98f49cfce4ea1\nbits 41ead45dc9dbfc8d\nucmp d8b7cd90d7f62f6\nptr 36f3d3bcc5499e81\nfloat-to-unsigned d9fa49af1b5e65f4\nne f354ba554c9fc3\ntwo a44ba94dae0a8199\nshift 456ad2a437f134d4\nlanes64 96855dd6cb3e68d5\nlanes32 e443024d36b0b6e6\nfloat-lanes 43aa492a506a4f0f\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "mul 823fb46f332e6006\nand 3dfc4e6a307a2215\nsub 275a0bb062d337f4\ncount 28d98f49cfce4ea1\nbits 41ead45dc9dbfc8d\nucmp d8b7cd90d7f62f6\nptr 36f3d3bcc5499e81\nfloat-to-unsigned d9fa49af1b5e65f4\nne f354ba554c9fc3\ntwo a44ba94dae0a8199\nshift 456ad2a437f134d4\nlanes64 96855dd6cb3e68d5\nlanes32 e443024d36b0b6e6\nfloat-lanes 43aa492a506a4f0f\n"
+     }
+    }
+   ],
+   "notes": "Speed change, not measured, so it stays 'read'. The test looks only at which vector instructions appear in the assembly. values.c compares results of such code (also built with -O2 and with -O2 -mavx2 -mfma): both releases, GCC and Clang print the same. slp_const2 was a try for a wrong result from the change in accumulators; both releases compute the same. Most x86 forms are AVX2 encodings."
+  },
+  {
+   "id": "0.5.7-s05-e02",
+   "summary": "Loops that convert float to unsigned int are now vectorized with AVX2.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "optimizer",
+   "targets": [
+    "x64-linux",
+    "x64-windows"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0409",
+    "H0410",
+    "H0411"
+   ],
+   "evidence": [
+    {
+     "file": "src/ir/vectorize.cpp",
+     "function": "FloatVectorizer::match_offsets",
+     "what": "Accepts a float to 64-bit integer conversion whose only use in the loop is a truncation to 32 bits; before, only conversions to a 32-bit integer were accepted."
+    },
+    {
+     "file": "src/ir/vectorize.cpp",
+     "function": "FloatVectorizer",
+     "what": "Converts both x and x - 2^31 and combines them, so that values from 2^31 up come out right."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-05/float_to_u32",
+     "command": "$FTLC -O2 -mavx2 -S a.c -o a.s && grep -E -o '\\b(vcvttps2dq)\\b' a.s | sort -u",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": ""
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "vcvttps2dq\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "vcvttps2dq\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "vcvttps2dq\n"
+     }
+    },
+    {
+     "path": "tests/slice-05/values.c",
+     "command": "$FTLC -O2 -march=native values.c -o p && ./p",
+     "shows_difference": false,
+     "old": {
+      "rc": 0,
+      "stdout": "mul 823fb46f332e6006\nand 3dfc4e6a307a2215\nsub 275a0bb062d337f4\ncount 28d98f49cfce4ea1\nbits 41ead45dc9dbfc8d\nucmp d8b7cd90d7f62f6\nptr 36f3d3bcc5499e81\nfloat-to-unsigned d9fa49af1b5e65f4\nne f354ba554c9fc3\ntwo a44ba94dae0a8199\nshift 456ad2a437f134d4\nlanes64 96855dd6cb3e68d5\nlanes32 e443024d36b0b6e6\nfloat-lanes 43aa492a506a4f0f\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "mul 823fb46f332e6006\nand 3dfc4e6a307a2215\nsub 275a0bb062d337f4\ncount 28d98f49cfce4ea1\nbits 41ead45dc9dbfc8d\nucmp d8b7cd90d7f62f6\nptr 36f3d3bcc5499e81\nfloat-to-unsigned d9fa49af1b5e65f4\nne f354ba554c9fc3\ntwo a44ba94dae0a8199\nshift 456ad2a437f134d4\nlanes64 96855dd6cb3e68d5\nlanes32 e443024d36b0b6e6\nfloat-lanes 43aa492a506a4f0f\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "mul 823fb46f332e6006\nand 3dfc4e6a307a2215\nsub 275a0bb062d337f4\ncount 28d98f49cfce4ea1\nbits 41ead45dc9dbfc8d\nucmp d8b7cd90d7f62f6\nptr 36f3d3bcc5499e81\nfloat-to-unsigned d9fa49af1b5e65f4\nne f354ba554c9fc3\ntwo a44ba94dae0a8199\nshift 456ad2a437f134d4\nlanes64 96855dd6cb3e68d5\nlanes32 e443024d36b0b6e6\nfloat-lanes 43aa492a506a4f0f\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "mul 823fb46f332e6006\nand 3dfc4e6a307a2215\nsub 275a0bb062d337f4\ncount 28d98f49cfce4ea1\nbits 41ead45dc9dbfc8d\nucmp d8b7cd90d7f62f6\nptr 36f3d3bcc5499e81\nfloat-to-unsigned d9fa49af1b5e65f4\nne f354ba554c9fc3\ntwo a44ba94dae0a8199\nshift 456ad2a437f134d4\nlanes64 96855dd6cb3e68d5\nlanes32 e443024d36b0b6e6\nfloat-lanes 43aa492a506a4f0f\n"
+     }
+    }
+   ],
+   "notes": "Speed change, not measured, so it stays 'read'. The test looks only at which vector instructions appear in the assembly. values.c compares results of such code (also built with -O2 and with -O2 -mavx2 -mfma): both releases, GCC and Clang print the same."
+  },
+  {
+   "id": "0.5.7-s05-e03",
+   "summary": "Loops with a conditional `&=` or `-=` on an accumulator, and conditional accumulators of 64-bit integers, are now vectorized; subtracting accumulators and 32-bit counts of 64-bit comparisons are handled in more loops.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "optimizer",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0414",
+    "H0417",
+    "H0421",
+    "H0424"
+   ],
+   "evidence": [
+    {
+     "file": "src/ir/vectorize.cpp",
+     "function": "IntVectorizer (reduction matching)",
+     "what": "The conditional form accepts And and Sub besides Add, Xor and Or, and no longer requires 32-bit lanes; plain Sub and a 32-bit count in a loop of 64-bit lanes are accepted."
+    },
+    {
+     "file": "src/ir/vectorize.cpp",
+     "function": "IntVectorizer (reduction emission)",
+     "what": "For And, lanes whose condition is false are or-ed with all ones; partial results of a Sub reduction are added at the end."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-05/cond_and",
+     "command": "$FTLC -O2 -mavx2 -S a.c -o a.s && grep -E -o '\\b(vpcmpgtd|vpandn?|vpor)\\b' a.s | sort -u",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": ""
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "vpand\nvpcmpgtd\nvpor\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "vpand\nvpcmpgtd\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "vpand\nvpcmpgtd\n"
+     }
+    },
+    {
+     "path": "tests/slice-05/cond_sub",
+     "command": "$FTLC -O2 -mavx2 -S a.c -o a.s && grep -E -o '\\b(vpcmpgtd|vpsubd|vpaddd)\\b' a.s | sort -u",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": ""
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "vpaddd\nvpcmpgtd\nvpsubd\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "vpaddd\nvpcmpgtd\nvpsubd\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "vpaddd\nvpcmpgtd\nvpsubd\n"
+     }
+    },
+    {
+     "path": "tests/slice-05/values.c",
+     "command": "$FTLC -O2 -march=native values.c -o p && ./p",
+     "shows_difference": false,
+     "old": {
+      "rc": 0,
+      "stdout": "mul 823fb46f332e6006\nand 3dfc4e6a307a2215\nsub 275a0bb062d337f4\ncount 28d98f49cfce4ea1\nbits 41ead45dc9dbfc8d\nucmp d8b7cd90d7f62f6\nptr 36f3d3bcc5499e81\nfloat-to-unsigned d9fa49af1b5e65f4\nne f354ba554c9fc3\ntwo a44ba94dae0a8199\nshift 456ad2a437f134d4\nlanes64 96855dd6cb3e68d5\nlanes32 e443024d36b0b6e6\nfloat-lanes 43aa492a506a4f0f\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "mul 823fb46f332e6006\nand 3dfc4e6a307a2215\nsub 275a0bb062d337f4\ncount 28d98f49cfce4ea1\nbits 41ead45dc9dbfc8d\nucmp d8b7cd90d7f62f6\nptr 36f3d3bcc5499e81\nfloat-to-unsigned d9fa49af1b5e65f4\nne f354ba554c9fc3\ntwo a44ba94dae0a8199\nshift 456ad2a437f134d4\nlanes64 96855dd6cb3e68d5\nlanes32 e443024d36b0b6e6\nfloat-lanes 43aa492a506a4f0f\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "mul 823fb46f332e6006\nand 3dfc4e6a307a2215\nsub 275a0bb062d337f4\ncount 28d98f49cfce4ea1\nbits 41ead45dc9dbfc8d\nucmp d8b7cd90d7f62f6\nptr 36f3d3bcc5499e81\nfloat-to-unsigned d9fa49af1b5e65f4\nne f354ba554c9fc3\ntwo a44ba94dae0a8199\nshift 456ad2a437f134d4\nlanes64 96855dd6cb3e68d5\nlanes32 e443024d36b0b6e6\nfloat-lanes 43aa492a506a4f0f\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "mul 823fb46f332e6006\nand 3dfc4e6a307a2215\nsub 275a0bb062d337f4\ncount 28d98f49cfce4ea1\nbits 41ead45dc9dbfc8d\nucmp d8b7cd90d7f62f6\nptr 36f3d3bcc5499e81\nfloat-to-unsigned d9fa49af1b5e65f4\nne f354ba554c9fc3\ntwo a44ba94dae0a8199\nshift 456ad2a437f134d4\nlanes64 96855dd6cb3e68d5\nlanes32 e443024d36b0b6e6\nfloat-lanes 43aa492a506a4f0f\n"
+     }
+    }
+   ],
+   "notes": "Speed change, not measured, so it stays 'read'. The test looks only at which vector instructions appear in the assembly. values.c compares results of such code (also built with -O2 and with -O2 -mavx2 -mfma): both releases, GCC and Clang print the same."
+  },
+  {
+   "id": "0.5.7-s05-e04",
+   "summary": "Loops that multiply all elements of an integer array together are now vectorized.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "optimizer",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0415",
+    "H0416",
+    "H0418",
+    "H0420"
+   ],
+   "evidence": [
+    {
+     "file": "src/ir/vectorize.cpp",
+     "function": "IntVectorizer (reduction matching)",
+     "what": "Mul is accepted as a reduction in 32-bit lanes, also for 8- and 16-bit accumulators, when the full instruction set (AVX2 or NEON) is there."
+    },
+    {
+     "file": "src/ir/vectorize.cpp",
+     "function": "IntVectorizer::vmake",
+     "what": "Mul becomes the packed multiply instruction; the accumulator starts at 1."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-05/mul_reduction",
+     "command": "$FTLC -O2 -mavx2 -S a.c -o a.s && grep -E -o '\\b(vpmulld)\\b' a.s | sort -u",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": ""
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "vpmulld\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": ""
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "vpmulld\n"
+     }
+    },
+    {
+     "path": "tests/slice-05/values.c",
+     "command": "$FTLC -O2 -march=native values.c -o p && ./p",
+     "shows_difference": false,
+     "old": {
+      "rc": 0,
+      "stdout": "mul 823fb46f332e6006\nand 3dfc4e6a307a2215\nsub 275a0bb062d337f4\ncount 28d98f49cfce4ea1\nbits 41ead45dc9dbfc8d\nucmp d8b7cd90d7f62f6\nptr 36f3d3bcc5499e81\nfloat-to-unsigned d9fa49af1b5e65f4\nne f354ba554c9fc3\ntwo a44ba94dae0a8199\nshift 456ad2a437f134d4\nlanes64 96855dd6cb3e68d5\nlanes32 e443024d36b0b6e6\nfloat-lanes 43aa492a506a4f0f\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "mul 823fb46f332e6006\nand 3dfc4e6a307a2215\nsub 275a0bb062d337f4\ncount 28d98f49cfce4ea1\nbits 41ead45dc9dbfc8d\nucmp d8b7cd90d7f62f6\nptr 36f3d3bcc5499e81\nfloat-to-unsigned d9fa49af1b5e65f4\nne f354ba554c9fc3\ntwo a44ba94dae0a8199\nshift 456ad2a437f134d4\nlanes64 96855dd6cb3e68d5\nlanes32 e443024d36b0b6e6\nfloat-lanes 43aa492a506a4f0f\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "mul 823fb46f332e6006\nand 3dfc4e6a307a2215\nsub 275a0bb062d337f4\ncount 28d98f49cfce4ea1\nbits 41ead45dc9dbfc8d\nucmp d8b7cd90d7f62f6\nptr 36f3d3bcc5499e81\nfloat-to-unsigned d9fa49af1b5e65f4\nne f354ba554c9fc3\ntwo a44ba94dae0a8199\nshift 456ad2a437f134d4\nlanes64 96855dd6cb3e68d5\nlanes32 e443024d36b0b6e6\nfloat-lanes 43aa492a506a4f0f\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "mul 823fb46f332e6006\nand 3dfc4e6a307a2215\nsub 275a0bb062d337f4\ncount 28d98f49cfce4ea1\nbits 41ead45dc9dbfc8d\nucmp d8b7cd90d7f62f6\nptr 36f3d3bcc5499e81\nfloat-to-unsigned d9fa49af1b5e65f4\nne f354ba554c9fc3\ntwo a44ba94dae0a8199\nshift 456ad2a437f134d4\nlanes64 96855dd6cb3e68d5\nlanes32 e443024d36b0b6e6\nfloat-lanes 43aa492a506a4f0f\n"
+     }
+    }
+   ],
+   "notes": "Speed change, not measured, so it stays 'read'. The test looks only at which vector instructions appear in the assembly. values.c compares results of such code (also built with -O2 and with -O2 -mavx2 -mfma): both releases, GCC and Clang print the same. GCC's assembly at -O2 has no vpmulld for this loop, Clang's has."
+  },
+  {
+   "id": "0.5.7-s05-e05",
+   "summary": "With AVX-512 enabled, vectorized loops use its instructions for 64-bit minimum, maximum, multiplication and absolute value, for 32- and 64-bit leading and trailing zero counts, and (on the Ice Lake level of AVX-512) for population counts; 64-bit leading and trailing zero counts were not vectorized before.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "optimizer",
+   "targets": [
+    "x64-linux",
+    "x64-windows"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0412",
+    "H0419",
+    "H0422",
+    "H0423",
+    "H0432",
+    "H0433",
+    "H0434",
+    "H0437",
+    "H0438",
+    "H0439",
+    "H0440",
+    "H0441"
+   ],
+   "evidence": [
+    {
+     "file": "src/ir/vectorize.cpp",
+     "function": "IntVectorizer::minmax / lane_enc",
+     "what": "With native64_ set (AVX-512 enabled) the EVEX 64-bit forms are used; before, a 64-bit compare and blend, or a multiply built from 32-bit parts."
+    },
+    {
+     "file": "src/ir/vectorize_lanes.cpp",
+     "function": "LanesVectorizer (Clz, Ctz, Popcnt)",
+     "what": "Uses vplzcnt when AVX-512 is enabled, for lane widths 4 and 8, and vpopcnt with Avx512Icl; before, only 32-bit counts were accepted and were computed through a float conversion."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-05/avx512_min64",
+     "command": "$FTLC -O2 -march=x86-64-v4 -S a.c -o a.s && grep -E -o '\\b(vpminsq|vpmullq|vpabsq|vpcmpgtq)\\b' a.s | sort -u",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "vpcmpgtq\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "vpminsq\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "vpminsq\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "vpminsq\n"
+     }
+    },
+    {
+     "path": "tests/slice-05/avx512_clz64",
+     "command": "$FTLC -O2 -march=x86-64-v4 -S a.c -o a.s && grep -E -o '\\b(vplzcntq|vplzcntd|lzcntq?)\\b' a.s | sort -u",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "lzcntq\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "lzcntq\nvplzcntq\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "lzcntq\nvplzcntq\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "lzcntq\nvplzcntq\n"
+     }
+    }
+   ],
+   "notes": "Speed change, not measured, so it stays 'read'. The test looks only at which vector instructions appear in the assembly. H0412 and H0432 also carry the changed order of attempts described in another entry."
+  },
+  {
+   "id": "0.5.7-s05-e06",
+   "summary": "For some integer loops the choice between two vectorization methods changes: the more general lane method is tried before the 32-bit-lane form of the integer method.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "optimizer",
+   "targets": [
+    "x64-linux",
+    "x64-windows"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0412",
+    "H0413",
+    "H0432"
+   ],
+   "evidence": [
+    {
+     "file": "src/ir/vectorize.cpp",
+     "function": "vectorize_loops",
+     "what": "When the lane vectorizer is going to run, the integer vectorizer first skips its 32-bit fallback (put_off) and is run once more afterwards if it skipped something."
+    }
+   ],
+   "tests": [],
+   "notes": "Which loops benefit is not visible in the code; no test tried."
+  },
+  {
+   "id": "0.5.7-s05-e07",
+   "summary": "Loops that walk a pointer up to an end pointer (`for (; p < e; p++)`) over 2-, 4- or 8-byte elements are now vectorized.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "optimizer",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0425",
+    "H0431",
+    "H0436"
+   ],
+   "evidence": [
+    {
+     "file": "src/ir/vectorize.cpp",
+     "function": "pointer_latch_tests",
+     "what": "Rewrites the unsigned 'pointer below end' test into 'pointer not equal to a computed end' for the time of vectorization; loops that are not vectorized get the original test back."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-05/pointer_loop",
+     "command": "$FTLC -O2 -mavx2 -S a.c -o a.s && grep -E -o '\\b(vpaddd|vpaddq)\\b' a.s | sort -u",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": ""
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "vpaddd\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "vpaddd\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "vpaddd\n"
+     }
+    },
+    {
+     "path": "tests/slice-05/values.c",
+     "command": "$FTLC -O2 -march=native values.c -o p && ./p",
+     "shows_difference": false,
+     "old": {
+      "rc": 0,
+      "stdout": "mul 823fb46f332e6006\nand 3dfc4e6a307a2215\nsub 275a0bb062d337f4\ncount 28d98f49cfce4ea1\nbits 41ead45dc9dbfc8d\nucmp d8b7cd90d7f62f6\nptr 36f3d3bcc5499e81\nfloat-to-unsigned d9fa49af1b5e65f4\nne f354ba554c9fc3\ntwo a44ba94dae0a8199\nshift 456ad2a437f134d4\nlanes64 96855dd6cb3e68d5\nlanes32 e443024d36b0b6e6\nfloat-lanes 43aa492a506a4f0f\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "mul 823fb46f332e6006\nand 3dfc4e6a307a2215\nsub 275a0bb062d337f4\ncount 28d98f49cfce4ea1\nbits 41ead45dc9dbfc8d\nucmp d8b7cd90d7f62f6\nptr 36f3d3bcc5499e81\nfloat-to-unsigned d9fa49af1b5e65f4\nne f354ba554c9fc3\ntwo a44ba94dae0a8199\nshift 456ad2a437f134d4\nlanes64 96855dd6cb3e68d5\nlanes32 e443024d36b0b6e6\nfloat-lanes 43aa492a506a4f0f\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "mul 823fb46f332e6006\nand 3dfc4e6a307a2215\nsub 275a0bb062d337f4\ncount 28d98f49cfce4ea1\nbits 41ead45dc9dbfc8d\nucmp d8b7cd90d7f62f6\nptr 36f3d3bcc5499e81\nfloat-to-unsigned d9fa49af1b5e65f4\nne f354ba554c9fc3\ntwo a44ba94dae0a8199\nshift 456ad2a437f134d4\nlanes64 96855dd6cb3e68d5\nlanes32 e443024d36b0b6e6\nfloat-lanes 43aa492a506a4f0f\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "mul 823fb46f332e6006\nand 3dfc4e6a307a2215\nsub 275a0bb062d337f4\ncount 28d98f49cfce4ea1\nbits 41ead45dc9dbfc8d\nucmp d8b7cd90d7f62f6\nptr 36f3d3bcc5499e81\nfloat-to-unsigned d9fa49af1b5e65f4\nne f354ba554c9fc3\ntwo a44ba94dae0a8199\nshift 456ad2a437f134d4\nlanes64 96855dd6cb3e68d5\nlanes32 e443024d36b0b6e6\nfloat-lanes 43aa492a506a4f0f\n"
+     }
+    }
+   ],
+   "notes": "Speed change, not measured, so it stays 'read'. The test looks only at which vector instructions appear in the assembly. values.c compares results of such code (also built with -O2 and with -O2 -mavx2 -mfma): both releases, GCC and Clang print the same."
+  },
+  {
+   "id": "0.5.7-s05-e08",
+   "summary": "Loops whose body has an if/else on a bit test (`if (a[i] & 4)`) or on an unsigned comparison can be flattened and vectorized in more cases.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "optimizer",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0426",
+    "H0427",
+    "H0428",
+    "H0429",
+    "H0435"
+   ],
+   "evidence": [
+    {
+     "file": "src/ir/vectorize.cpp",
+     "function": "flatten_loop",
+     "what": "Accepts a 32-bit And with a constant as the condition and turns it into a comparison with zero; undone if the loop is not vectorized."
+    },
+    {
+     "file": "src/ir/vectorize.cpp",
+     "function": "mask_compare",
+     "what": "The accepted comparisons now run up to Uge, so unsigned ones are included; before, up to Sge."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-05/bit_test",
+     "command": "$FTLC -O2 -mavx2 -S a.c -o a.s && grep -E -o '\\b(vpmaskmovd|vpmulld|vpblendvb|vpcmpeqd|vpaddd)\\b' a.s | sort -u",
+     "shows_difference": false,
+     "old": {
+      "rc": 0,
+      "stdout": "vpaddd\nvpcmpeqd\nvpmaskmovd\nvpmulld\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "vpaddd\nvpcmpeqd\nvpmaskmovd\nvpmulld\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": ""
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "vpaddd\nvpcmpeqd\n"
+     }
+    },
+    {
+     "path": "tests/slice-05/values.c",
+     "command": "$FTLC -O2 -march=native values.c -o p && ./p",
+     "shows_difference": false,
+     "old": {
+      "rc": 0,
+      "stdout": "mul 823fb46f332e6006\nand 3dfc4e6a307a2215\nsub 275a0bb062d337f4\ncount 28d98f49cfce4ea1\nbits 41ead45dc9dbfc8d\nucmp d8b7cd90d7f62f6\nptr 36f3d3bcc5499e81\nfloat-to-unsigned d9fa49af1b5e65f4\nne f354ba554c9fc3\ntwo a44ba94dae0a8199\nshift 456ad2a437f134d4\nlanes64 96855dd6cb3e68d5\nlanes32 e443024d36b0b6e6\nfloat-lanes 43aa492a506a4f0f\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "mul 823fb46f332e6006\nand 3dfc4e6a307a2215\nsub 275a0bb062d337f4\ncount 28d98f49cfce4ea1\nbits 41ead45dc9dbfc8d\nucmp d8b7cd90d7f62f6\nptr 36f3d3bcc5499e81\nfloat-to-unsigned d9fa49af1b5e65f4\nne f354ba554c9fc3\ntwo a44ba94dae0a8199\nshift 456ad2a437f134d4\nlanes64 96855dd6cb3e68d5\nlanes32 e443024d36b0b6e6\nfloat-lanes 43aa492a506a4f0f\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "mul 823fb46f332e6006\nand 3dfc4e6a307a2215\nsub 275a0bb062d337f4\ncount 28d98f49cfce4ea1\nbits 41ead45dc9dbfc8d\nucmp d8b7cd90d7f62f6\nptr 36f3d3bcc5499e81\nfloat-to-unsigned d9fa49af1b5e65f4\nne f354ba554c9fc3\ntwo a44ba94dae0a8199\nshift 456ad2a437f134d4\nlanes64 96855dd6cb3e68d5\nlanes32 e443024d36b0b6e6\nfloat-lanes 43aa492a506a4f0f\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "mul 823fb46f332e6006\nand 3dfc4e6a307a2215\nsub 275a0bb062d337f4\ncount 28d98f49cfce4ea1\nbits 41ead45dc9dbfc8d\nucmp d8b7cd90d7f62f6\nptr 36f3d3bcc5499e81\nfloat-to-unsigned d9fa49af1b5e65f4\nne f354ba554c9fc3\ntwo a44ba94dae0a8199\nshift 456ad2a437f134d4\nlanes64 96855dd6cb3e68d5\nlanes32 e443024d36b0b6e6\nfloat-lanes 43aa492a506a4f0f\n"
+     }
+    }
+   ],
+   "notes": "Three loops with a bit test were tried (the last one is kept): both releases vectorize them, so the case that needs the change was not found. values.c compares results of such code (also built with -O2 and with -O2 -mavx2 -mfma): both releases, GCC and Clang print the same."
+  },
+  {
+   "id": "0.5.7-s05-e09",
+   "summary": "Loops counted with an `int` and ended by `!=` (`for (int i = s; i != n; i++)`) are now treated like loops ended by `<`, and more index computations are widened to 64 bits, so that such loops can be vectorized.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "optimizer",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0442",
+    "H0443"
+   ],
+   "evidence": [
+    {
+     "file": "src/ir/widen.cpp",
+     "function": "widen_sign_extensions",
+     "what": "For a step of 1 with signed arithmetic and no calls in the loop, the test 'not equal' becomes 'less than'; a second, wrapping counter with the same step and constant bounds is replaced by the first counter plus a constant."
+    },
+    {
+     "file": "src/ir/widen.cpp",
+     "function": "Widener::widenable",
+     "what": "A left shift by a constant without signed overflow can now be widened."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-05/ne_loop",
+     "command": "$FTLC -O2 -mavx2 -S a.c -o a.s && grep -E -o '\\b(vpaddd|vpaddq|vpgather[dq]d|movslq)\\b' a.s | sort -u",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "movslq\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "movslq\nvpaddd\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "movslq\nvpaddd\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "movslq\nvpaddd\n"
+     }
+    },
+    {
+     "path": "tests/slice-05/values.c",
+     "command": "$FTLC -O2 -march=native values.c -o p && ./p",
+     "shows_difference": false,
+     "old": {
+      "rc": 0,
+      "stdout": "mul 823fb46f332e6006\nand 3dfc4e6a307a2215\nsub 275a0bb062d337f4\ncount 28d98f49cfce4ea1\nbits 41ead45dc9dbfc8d\nucmp d8b7cd90d7f62f6\nptr 36f3d3bcc5499e81\nfloat-to-unsigned d9fa49af1b5e65f4\nne f354ba554c9fc3\ntwo a44ba94dae0a8199\nshift 456ad2a437f134d4\nlanes64 96855dd6cb3e68d5\nlanes32 e443024d36b0b6e6\nfloat-lanes 43aa492a506a4f0f\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "mul 823fb46f332e6006\nand 3dfc4e6a307a2215\nsub 275a0bb062d337f4\ncount 28d98f49cfce4ea1\nbits 41ead45dc9dbfc8d\nucmp d8b7cd90d7f62f6\nptr 36f3d3bcc5499e81\nfloat-to-unsigned d9fa49af1b5e65f4\nne f354ba554c9fc3\ntwo a44ba94dae0a8199\nshift 456ad2a437f134d4\nlanes64 96855dd6cb3e68d5\nlanes32 e443024d36b0b6e6\nfloat-lanes 43aa492a506a4f0f\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "mul 823fb46f332e6006\nand 3dfc4e6a307a2215\nsub 275a0bb062d337f4\ncount 28d98f49cfce4ea1\nbits 41ead45dc9dbfc8d\nucmp d8b7cd90d7f62f6\nptr 36f3d3bcc5499e81\nfloat-to-unsigned d9fa49af1b5e65f4\nne f354ba554c9fc3\ntwo a44ba94dae0a8199\nshift 456ad2a437f134d4\nlanes64 96855dd6cb3e68d5\nlanes32 e443024d36b0b6e6\nfloat-lanes 43aa492a506a4f0f\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "mul 823fb46f332e6006\nand 3dfc4e6a307a2215\nsub 275a0bb062d337f4\ncount 28d98f49cfce4ea1\nbits 41ead45dc9dbfc8d\nucmp d8b7cd90d7f62f6\nptr 36f3d3bcc5499e81\nfloat-to-unsigned d9fa49af1b5e65f4\nne f354ba554c9fc3\ntwo a44ba94dae0a8199\nshift 456ad2a437f134d4\nlanes64 96855dd6cb3e68d5\nlanes32 e443024d36b0b6e6\nfloat-lanes 43aa492a506a4f0f\n"
+     }
+    }
+   ],
+   "notes": "Speed change, not measured, so it stays 'read'. The test looks only at which vector instructions appear in the assembly. values.c compares results of such code (also built with -O2 and with -O2 -mavx2 -mfma): both releases, GCC and Clang print the same. The change relies on signed overflow being undefined; a loop with s > n is undefined in the source as well."
+  },
+  {
+   "id": "0.5.7-s05-e10",
+   "summary": "On ARM64 the placement of functions takes the final address of the code in the file into account, so that alignment of loops holds in the finished executable.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "codegen-a64",
+   "targets": [
+    "a64-linux",
+    "a64-macos"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0444",
+    "H0445"
+   ],
+   "evidence": [
+    {
+     "file": "src/os/linux/elf.cpp",
+     "function": "text_start",
+     "what": "New function that gives the file offset of the code, with a fixed number of program headers (8 for position-independent, 4 otherwise) in place of the exact count."
+    },
+    {
+     "file": "src/os/macos/macho.cpp",
+     "function": "text_start",
+     "what": "The same for Mach-O."
+    },
+    {
+     "file": "src/arch/a64/codegen.cpp",
+     "function": "(function layout)",
+     "what": "Calls text_start and shifts a function when that gives fewer loops split over a boundary."
+    }
+   ],
+   "tests": [],
+   "notes": "The use in codegen.cpp is outside this slice; that it is new was seen from the absence of text_start and split_loops at the old tag. On x64 Linux the start of the code may move by a few bytes."
+  },
+  {
+   "id": "0.5.7-s05-e11",
+   "summary": "On macOS, `realpath` now uses the system's `realpath$DARWIN_EXTSN` variant.",
+   "kind": "behaviour",
+   "effect": "unknown",
+   "area": "c-library",
+   "targets": [
+    "a64-macos"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0446"
+   ],
+   "evidence": [
+    {
+     "file": "src/os/macos/macho.cpp",
+     "function": "write_executable",
+     "what": "The import name _realpath gets the suffix $DARWIN_EXTSN; before, the plain symbol was imported."
+    }
+   ],
+   "tests": [],
+   "notes": "Which calls behave differently depends on macOS (the extended variant is the one its headers select by default, and it accepts a null result buffer); not checked."
+  },
+  {
+   "id": "0.5.7-s05-e12",
+   "summary": "In macOS executables, the sizes of the rebase, bind and export tables in the load command are now multiples of 8.",
+   "kind": "behaviour",
+   "effect": "output-format",
+   "area": "linker-and-objects",
+   "targets": [
+    "a64-macos"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0447"
+   ],
+   "evidence": [
+    {
+     "file": "src/os/macos/macho.cpp",
+     "function": "write_executable",
+     "what": "The three sizes are rounded up to 8; before, they were the exact byte counts."
+    }
+   ],
+   "tests": [],
+   "notes": "Probably for tools that check these sizes; the code gives no reason."
+  },
+  {
+   "id": "0.5.7-s05-e13",
+   "summary": "On macOS, object files written with `-c` now start with a Mach-O header and carry FTLC's data in a note load command; before, they began with FTLC's own marker.",
+   "kind": "behaviour",
+   "effect": "output-format",
+   "area": "linker-and-objects",
+   "targets": [
+    "a64-macos"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0448"
+   ],
+   "evidence": [
+    {
+     "file": "src/os/macos/macho.cpp",
+     "function": "object_file",
+     "what": "Writes a Mach-O header and one load command of type 0x31 named FTLC before the payload."
+    },
+    {
+     "file": "src/os/macos/macho.cpp",
+     "function": "object_unit_section",
+     "what": "Reads the new form and still accepts the old one."
+    }
+   ],
+   "tests": [],
+   "notes": "The load command 0x31 is a note (LC_NOTE), not a section with machine code. Objects of the earlier release still pass this check; whether their content is accepted is decided elsewhere."
+  },
+  {
+   "id": "0.5.7-s05-e14",
+   "summary": "For Windows targets, the stack size reserved in the executable can now be set with the linker option `--stack` (`-Wl,--stack,<bytes>`); the default stays 8 MiB.",
+   "kind": "new",
+   "effect": "unknown",
+   "area": "linker-and-objects",
+   "targets": [
+    "x64-windows"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0449"
+   ],
+   "evidence": [
+    {
+     "file": "src/os/windows/pe.h",
+     "function": "write_pe",
+     "what": "The header's stack reserve comes from the variable windows_stack_reserve instead of a fixed 8 MiB."
+    },
+    {
+     "file": "src/driver/main.cpp",
+     "function": "(linker options)",
+     "what": "Sets the variable from --stack, with 65536 as the least value."
+    }
+   ],
+   "tests": [],
+   "notes": "The option's code is in another slice."
+  },
+  {
+   "id": "0.5.7-s05-e15",
+   "summary": "A plugin can carry a pointer to data of its own (`userdata`), and every plugin hook can reach the plugin it runs for through a new `plugin` field.",
+   "kind": "new",
+   "effect": "missing-name",
+   "area": "plugins",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0450",
+    "H0451",
+    "H0454",
+    "H0455",
+    "H0456",
+    "H0457",
+    "H0458",
+    "H0459",
+    "H0460",
+    "H0461",
+    "H0462",
+    "H0464"
+   ],
+   "evidence": [
+    {
+     "file": "src/plugin/plugin.h",
+     "function": "Plugin, Diags, FileIn, Explain",
+     "what": "New members: Plugin::userdata, and a pointer to the current plugin in the objects handed to hooks."
+    },
+    {
+     "file": "src/plugin/load.cpp",
+     "function": "Loader::hook_in",
+     "what": "Fills in the pointer for load, shape and infer; the other files do the same for check, collect, emit, derive and explain."
+    }
+   ],
+   "tests": [],
+   "notes": "Concerns people who build ftlc with plugins of their own; the released compilers list no plugins, so no test is possible."
+  },
+  {
+   "id": "0.5.7-s05-e16",
+   "summary": "A plugin attribute on a function declared `= delete` is now always reported as being on a deleted function, also when another overload of that name exists.",
+   "kind": "fix",
+   "effect": "unknown",
+   "area": "plugins",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0452",
+    "H0453",
+    "H0463"
+   ],
+   "evidence": [
+    {
+     "file": "src/plugin/derive.cpp",
+     "function": "plugin_attributes",
+     "what": "Records whether the marked declaration contains `= delete`."
+    },
+    {
+     "file": "src/plugin/view.cpp",
+     "function": "Parser::run_derive",
+     "what": "Reports the error when that mark is set; before, only when no other declaration of the name was found."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-05/e-plug",
+     "command": "$FTLC --plugins && $FTLC a.cpp -o p && ./p",
+     "shows_difference": false,
+     "old": {
+      "rc": 0,
+      "stdout": ""
+     },
+     "new": {
+      "rc": 0,
+      "stdout": ""
+     },
+     "gcc": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "g++: error: unrecognized command-line option ‘--plugins’; did you mean ‘--plugin=’?"
+     },
+     "clang": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "clang++: error: unknown argument: '--plugins'"
+     }
+    }
+   ],
+   "notes": "The released compilers have no plugins built in (`--plugins` prints nothing), so the test cannot show the change."
+  },
+  {
+   "id": "0.5.7-s05-e17",
+   "summary": "Wide-string functions (`wcslen`, `wcsnlen`, `wcschr`, `wmemchr`, `wcscpy`, `wcsncpy`, `wcscmp`) work on 16 bytes at a time.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "c-library",
+   "targets": [
+    "x64-linux",
+    "x64-windows"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0466"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/arch/x64.c",
+     "function": "__ftl_wscan, __ftl_wcopy, __ftl_wcsdiff16",
+     "what": "New helpers that search, copy and compare wide strings with 128-bit vectors."
+    }
+   ],
+   "tests": [],
+   "notes": "The callers are in src/rt/runtime/wchar.c, outside this slice."
+  },
+  {
+   "id": "0.5.7-s05-e18",
+   "summary": "On processors with AVX2, `strrchr`, `memchr`, `memrchr` and string comparison use 32-byte steps on longer inputs; `strspn`, `strcspn` and `strpbrk` use vectors for one more set character and a lookup table after 64 characters.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "c-library",
+   "targets": [
+    "x64-linux",
+    "x64-windows"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0467",
+    "H0468",
+    "H0469",
+    "H0470",
+    "H0471",
+    "H0472"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/arch/x64.c",
+     "function": "__ftl_strrchr32, __ftl_memrchr32, __ftl_strdiff32, memchr",
+     "what": "New 32-byte loops, entered when AVX2 is there and at least 64 (memchr: more than 96) bytes remain."
+    },
+    {
+     "file": "src/rt/arch/x64.c",
+     "function": "__ftl_span, __ftl_span_table",
+     "what": "Sets of up to five compared bytes are matched with vectors (before four); long spans go on with a 256-byte table."
+    }
+   ],
+   "tests": [],
+   "notes": ""
+  },
+  {
+   "id": "0.5.7-s05-e19",
+   "summary": "On x64 Linux, `sched_getcpu` asks the kernel's vDSO instead of making a system call.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "c-library",
+   "targets": [
+    "x64-linux"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0473",
+    "H0474",
+    "H0475"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/os/linux.c",
+     "function": "sched_getcpu",
+     "what": "Calls __vdso_getcpu when the vDSO has it, else the system call as before."
+    }
+   ],
+   "tests": [],
+   "notes": ""
+  },
+  {
+   "id": "0.5.7-s05-e20",
+   "summary": "The variable `__libc_single_threaded` (`<sys/single_threaded.h>`) is now available on Linux; it is 1 until the first thread is created.",
+   "kind": "new",
+   "effect": "missing-name",
+   "area": "headers-and-os-names",
+   "targets": [
+    "x64-linux",
+    "a64-linux"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0476",
+    "H0477"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/os/linux.c",
+     "function": "__libc_single_threaded",
+     "what": "New variable, set to 0 in __ftl_thread_create_stack."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-05/single_threaded.c",
+     "command": "$FTLC  single_threaded.c -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "single_threaded.c:6:16: error: use of undeclared identifier '__libc_single_threaded'"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "1 0\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "1 0\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "1 0\n"
+     }
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "0.5.7-s05-e21",
+   "summary": "When a thread is created, the creating thread's signal mask is restored from its own copy and no longer from the new thread's memory, which a detached thread may already have given back.",
+   "kind": "fix",
+   "effect": "unknown",
+   "area": "c-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0477"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/os/linux.c",
+     "function": "__ftl_thread_create_stack",
+     "what": "The saved mask is a local variable; before, it was read from the new thread's block after the thread had started."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-05/detached.c",
+     "command": "$FTLC -O2 -pthread detached.c -o p && ./p",
+     "shows_difference": false,
+     "old": {
+      "rc": 0,
+      "stdout": "bad 0\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "bad 0\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "bad 0\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "bad 0\n"
+     }
+    }
+   ],
+   "notes": "The case depends on timing; 80000 detached threads from four creators showed no difference. The consequence for a program (a wrong mask or a fault) is inferred from the code."
+  },
+  {
+   "id": "0.5.7-s05-e22",
+   "summary": "`getloadavg` on Linux works without `/proc` or a free file descriptor, and gives values in steps of 1/65536 instead of two decimals.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c-library",
+   "targets": [
+    "x64-linux",
+    "a64-linux"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0478"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/os/linux.c",
+     "function": "getloadavg",
+     "what": "Uses the sysinfo system call; before, it opened and parsed /proc/loadavg."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-05/getloadavg.c",
+     "command": "$FTLC  getloadavg.c -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "-1\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "3\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "3\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "3\n"
+     }
+    }
+   ],
+   "notes": "The test shows the call without a free file descriptor; the finer steps are read from the code."
+  },
+  {
+   "id": "0.5.7-s05-e23",
+   "summary": "The types of `<linux/if_alg.h>` (`struct sockaddr_alg`, `struct sockaddr_alg_new`, `struct af_alg_iv`) are now available.",
+   "kind": "new",
+   "effect": "missing-name",
+   "area": "headers-and-os-names",
+   "targets": [
+    "x64-linux",
+    "a64-linux"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0479"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/os/linux.c",
+     "function": "sockaddr_alg, af_alg_iv",
+     "what": "New declarations."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-05/if_alg.c",
+     "command": "$FTLC  if_alg.c -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "if_alg.c:5:23: error: variable has incomplete type 'struct sockaddr_alg'"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "88 4 38\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "88 4 38\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "88 4 38\n"
+     }
+    }
+   ],
+   "notes": "The header's ALG_ constants are in another slice."
+  },
+  {
+   "id": "0.5.7-s05-e24",
+   "summary": "The joystick interface of `<linux/joystick.h>` (`struct js_event`, `struct js_corr`) is now available.",
+   "kind": "new",
+   "effect": "missing-name",
+   "area": "headers-and-os-names",
+   "targets": [
+    "x64-linux",
+    "a64-linux"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0480"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/os/linux.c",
+     "function": "js_event, js_corr",
+     "what": "New declarations."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-05/joystick.c",
+     "command": "$FTLC  joystick.c -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "joystick.c:4:30: error: use of undeclared identifier 'JS_EVENT_BUTTON'"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "8 36 3\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "8 36 3\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "8 36 3\n"
+     }
+    }
+   ],
+   "notes": "The JS_ and JSIOC names are in another slice."
+  },
+  {
+   "id": "0.5.7-s05-e25",
+   "summary": "`mount`, `umount` and `umount2` (`<sys/mount.h>`) are now available on Linux.",
+   "kind": "new",
+   "effect": "missing-name",
+   "area": "headers-and-os-names",
+   "targets": [
+    "x64-linux",
+    "a64-linux"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0481"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/os/linux.c",
+     "function": "mount, umount2, umount",
+     "what": "New functions that make the system calls."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-05/mount.c",
+     "command": "$FTLC  mount.c -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "mount.c:5:11: error: use of undeclared identifier 'mount'"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "-1 -1 -1\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "-1 -1 -1\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "-1 -1 -1\n"
+     }
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "0.5.7-s05-e26",
+   "summary": "`struct sigevent` now has the glibc-internal member `_sigev_un` (with `_tid` and `_sigev_thread`), which some programs use directly.",
+   "kind": "new",
+   "effect": "missing-name",
+   "area": "headers-and-os-names",
+   "targets": [
+    "x64-linux",
+    "a64-linux"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0482"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/os/linux.c",
+     "function": "sigevent",
+     "what": "The union gains a member _sigev_un that overlays the existing ones."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-05/sigevent.c",
+     "command": "$FTLC  sigevent.c -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "sigevent.c:6:5: error: no member named '_sigev_un' in 'struct sigevent'"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "64 7\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "64 7\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "64 7\n"
+     }
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "0.5.7-s05-e27",
+   "summary": "On macOS, `stat` now fills in the file's creation time (`st_birthtimespec`).",
+   "kind": "new",
+   "effect": "missing-name",
+   "area": "c-library",
+   "targets": [
+    "a64-macos"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0483"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/os/macos.c",
+     "function": "__ftl_mac_stat_out",
+     "what": "Copies the system's birth time into the result."
+    }
+   ],
+   "tests": [],
+   "notes": "The member and the name st_birthtime are declared outside this slice."
+  },
+  {
+   "id": "0.5.7-s05-e28",
+   "summary": "On macOS, directory entries keep the system's own layout, with `d_namlen`.",
+   "kind": "behaviour",
+   "effect": "missing-name",
+   "area": "headers-and-os-names",
+   "targets": [
+    "a64-macos"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0484"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/os/macos.c",
+     "function": "__FTL_NR_getdents64",
+     "what": "Copies each entry whole; before, it was rewritten to the Linux layout without the name length."
+    }
+   ],
+   "tests": [],
+   "notes": "The matching struct dirent, with d_namlen on Apple targets, is in src/rt/runtime/posix.c, outside this slice."
+  },
+  {
+   "id": "0.5.7-s05-e29",
+   "summary": "On macOS, socket addresses have the system's layout: a length byte (`sa_len`, `sin_len`) followed by a one-byte family.",
+   "kind": "behaviour",
+   "effect": "missing-name",
+   "area": "headers-and-os-names",
+   "targets": [
+    "a64-macos"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0485"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/os/macos.c",
+     "function": "__ftl_mac_addr, __ftl_mac_addr_out",
+     "what": "Read and write the family in the second byte; before, in a two-byte field as on Linux."
+    }
+   ],
+   "tests": [],
+   "notes": "The struct definitions are in src/rt/runtime/posix.c, outside this slice."
+  },
+  {
+   "id": "0.5.7-s05-e30",
+   "summary": "On macOS, `setsockopt` supports the source-specific and protocol-independent multicast options (`IP_ADD_SOURCE_MEMBERSHIP`, `IP_BLOCK_SOURCE`, `MCAST_JOIN_GROUP`, `MCAST_JOIN_SOURCE_GROUP` and their counterparts).",
+   "kind": "new",
+   "effect": "unknown",
+   "area": "c-library",
+   "targets": [
+    "a64-macos"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0486",
+    "H0489"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/os/macos_sys.h",
+     "function": "__ftl_mac_ip, __ftl_mac_ip6",
+     "what": "New rows that map options 37 to 40 and 42 to 47 to the system's numbers."
+    },
+    {
+     "file": "src/rt/os/macos.c",
+     "function": "__ftl_mac_group",
+     "what": "Converts the group request structures to the system's layout."
+    }
+   ],
+   "tests": [],
+   "notes": "The MCAST_ and IP_..._SOURCE names are defined outside this slice."
+  },
+  {
+   "id": "0.5.7-s05-e31",
+   "summary": "On macOS, `pthread_get_stackaddr_np`, `pthread_get_stacksize_np`, `pthread_mach_thread_np`, `backtrace` and `backtrace_symbols` are now available.",
+   "kind": "new",
+   "effect": "missing-name",
+   "area": "headers-and-os-names",
+   "targets": [
+    "a64-macos"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0487",
+    "H0488"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/os/macos.c",
+     "function": "(the functions named)",
+     "what": "New functions that call the system's; the array of backtrace_symbols is copied into memory of FTLC's own malloc, so that the program can free it."
+    }
+   ],
+   "tests": [],
+   "notes": ""
+  },
+  {
+   "id": "0.5.7-s05-e32",
+   "summary": "On macOS, `kevent` with `EVFILT_SIGNAL` now translates signal numbers between FTLC's and the system's numbering, in both directions.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c-library",
+   "targets": [
+    "a64-macos"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0487"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/os/macos.c",
+     "function": "__ftl_mac_kevent",
+     "what": "For filter -6 the ident is mapped on the way in and on the way out; before, it was passed unchanged."
+    }
+   ],
+   "tests": [],
+   "notes": "Matters for signals whose numbers differ between the two numberings."
+  },
+  {
+   "id": "0.5.7-s05-e33",
+   "summary": "On Windows, a trailing `/` or `/.` in a path is recognised correctly when the path contains non-ASCII characters.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c-library",
+   "targets": [
+    "x64-windows"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0490"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/os/windows.c",
+     "function": "__ftl_win_path",
+     "what": "Looks at the end of the converted UTF-16 path; before, it used the UTF-16 length as an index into the UTF-8 string."
+    }
+   ],
+   "tests": [],
+   "notes": ""
+  },
+  {
+   "id": "0.5.7-s05-e34",
+   "summary": "On Windows, memory reserved with `mmap` and committed on first use is tracked correctly after `munmap` or `mprotect(PROT_NONE)` of a part of it, and up to 4096 such areas are tracked instead of 64.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c-library",
+   "targets": [
+    "x64-windows"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0491",
+    "H0492",
+    "H0493",
+    "H0494"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/os/windows.c",
+     "function": "__ftl_win_unlazy",
+     "what": "New function that cuts a range out of the tracked areas and splits an area when the range lies inside it; before, munmap handled only a range at the start or end of an area."
+    },
+    {
+     "file": "src/rt/os/windows.c",
+     "function": "__FTL_NR_mprotect",
+     "what": "Removes the range from the tracked areas when all access is taken away, so that a later access is no longer answered by committing the page."
+    },
+    {
+     "file": "src/rt/os/windows.c",
+     "function": "__ftl_win_commit",
+     "what": "Does not commit below the start of the area."
+    }
+   ],
+   "tests": [],
+   "notes": "When the table is full, mmap falls back to committing the memory at once, in both releases."
+  },
+  {
+   "id": "0.5.7-s05-e35",
+   "summary": "No visible change: on wasm the fused multiply-add check no longer stores its result in a variable.",
+   "kind": "internal",
+   "effect": "none-visible",
+   "area": "c-library",
+   "targets": [
+    "wasm"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0465"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/arch/wasm.c",
+     "function": "__ftl_fma_check",
+     "what": "Returns 1; the variable is a constant on this target now."
+    }
+   ],
+   "tests": [],
+   "notes": ""
+  }
+ ],
+ "not_explained": []
+}

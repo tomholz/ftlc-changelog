@@ -1,0 +1,1 @@
+mkdir res && mv blob.bin res/ && $FTLC --embed-dir=res main.c -o p && ./p

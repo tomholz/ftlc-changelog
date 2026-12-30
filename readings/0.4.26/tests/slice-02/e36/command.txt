@@ -1,0 +1,1 @@
+$FTLC -O2 -S a.c -o t.s; echo "ptest $(grep -c ptest t.s) setcc $(grep -c "\bset" t.s) call $(grep -c "\bcall" t.s)"

@@ -1,0 +1,950 @@
+{
+ "release": "0.4.28",
+ "previous": "0.4.27",
+ "slice": "slice-01",
+ "reader": "Claude Opus 5.6",
+ "entries": [
+  {
+   "id": "0.4.28-s01-e01",
+   "summary": "Inline assembly with an address that combines %rip and an index register is now rejected.",
+   "kind": "stricter",
+   "effect": "compile-rejects",
+   "area": "codegen-x64",
+   "targets": [
+    "x64-linux",
+    "x64-windows"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0001"
+   ],
+   "evidence": [
+    {
+     "file": "src/arch/x64/att_asm.cpp",
+     "function": "Assembler",
+     "what": "An operand with rip as base and a further part gives an error; before, a numeric address of this form was assembled."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-01/rip2.c",
+     "command": "$FTLC rip2.c -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0
+     },
+     "new": {
+      "rc": 1,
+      "first_error": "rip2.c:3:3: error: cannot assemble this inline assembly: a rip-relative address cannot have an index register in \"leaq 0(%%rip,%1,4), %0\""
+     },
+     "gcc": {
+      "rc": 1,
+      "first_error": "rip2.c:3: Error: `0(%rip,%rax,4)' is not a valid base/index expression"
+     },
+     "clang": {
+      "rc": 1,
+      "first_error": "rip2.c:3:11: error: %rip as base register can not have an index register"
+     }
+    },
+    {
+     "path": "tests/slice-01/rip.c",
+     "command": "$FTLC rip.c -o p && ./p",
+     "shows_difference": false,
+     "old": {
+      "rc": 1,
+      "first_error": "rip.c:5:3: error: cannot assemble this inline assembly: undefined label 'table' (symbols are not supported by FTLC yet) in \"movl table(%%rip,%1,4), %0\""
+     },
+     "new": {
+      "rc": 1,
+      "first_error": "rip.c:5:3: error: cannot assemble this inline assembly: a rip-relative address cannot have an index register in \"movl table(%%rip,%1,4), %0\""
+     },
+     "gcc": {
+      "rc": 1,
+      "first_error": "rip.c:5: Error: `table(%rip,%rax,4)' is not a valid base/index expression"
+     },
+     "clang": {
+      "rc": 1,
+      "first_error": "rip.c:5:11: error: %rip as base register can not have an index register"
+     }
+    }
+   ],
+   "notes": "In rip.c, which uses a symbol, both releases reject the code and only the message differs."
+  },
+  {
+   "id": "0.4.28-s01-e02",
+   "summary": "With AVX enabled but not AVX2, 256-bit all-ones, zero and repeated-value vectors are now built with AVX instructions only.",
+   "kind": "fix",
+   "effect": "unknown",
+   "area": "codegen-x64",
+   "targets": [
+    "x64-linux",
+    "x64-windows"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0002",
+    "H0003",
+    "H0004"
+   ],
+   "evidence": [
+    {
+     "file": "src/arch/x64/codegen.cpp",
+     "function": "FuncGen",
+     "what": "All-ones uses a 128-bit compare plus vinsertf128 without AVX2; before, the 256-bit vpcmpeqd, an AVX2 instruction."
+    },
+    {
+     "file": "src/arch/x64/codegen.cpp",
+     "function": "FuncGen, Op::Splat",
+     "what": "A value in a register is repeated with vunpcklpd/vshufps and a copy to the upper half without AVX2; before, the register form of vbroadcastss/sd, also AVX2. With AVX2 the value is broadcast straight from its register or spill slot."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-01/avx1",
+     "command": "$FTLC -mavx -O2 -c a.c -o a.o && objdump -d --no-show-raw-insn a.o | grep -E \"[xy]mm\"",
+     "shows_difference": false,
+     "old": {
+      "rc": 1
+     },
+     "new": {
+      "rc": 1
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "   0:\tvbroadcastss 0x0(%rip),%ymm0        # 9 <ones+0x9>\n   9:\tvmovdqu %ymm0,(%rdi)\n  20:\tvaddss %xmm0,%xmm0,%xmm0\n  24:\tvshufps $0x0,%xmm0,%xmm0,%xmm0\n  29:\tvinsertf128 $0x1,%xmm0,%ymm0,%ymm0\n  2f:\tvmovups %ymm0,(%rdi)\n  40:\tvaddsd %xmm0,%xmm0,%xmm0\n  44:\tvmovddup %xmm0,%xmm0\n  48:\tvinsertf128 $0x1,%xmm0,%ymm0,%ymm0\n  4e:\tvmovupd %ymm0,(%rdi)\n  60:\tvxorps %xmm0,%xmm0,%xmm0\n  64:\tvmovups %ymm0,(%r"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "   0:\tvxorps %xmm0,%xmm0,%xmm0\n   4:\tvcmptrueps %ymm0,%ymm0,%ymm0\n   9:\tvmovups %ymm0,(%rdi)\n  20:\tvaddss %xmm0,%xmm0,%xmm0\n  24:\tvshufps $0x0,%xmm0,%xmm0,%xmm0\n  29:\tvmovups %xmm0,0x10(%rdi)\n  2e:\tvmovups %xmm0,(%rdi)\n  40:\tvaddsd %xmm0,%xmm0,%xmm0\n  44:\tvmovddup %xmm0,%xmm0\n  48:\tvinsertf128 $0x1,%xmm0,%ymm0,%ymm0\n  4e:\tvmovups %ymm0,(%rdi)\n  60:\tvxorps %xmm0,%xmm0,%xmm0\n  64:\tvmovups %ymm0,(%rd"
+     }
+    }
+   ],
+   "notes": "The test tried to compare the instructions with objdump, but it listed no vector instructions for the objects of either FTLC release, so it is inconclusive. That the old code stops with an illegal instruction on an AVX-only processor follows from the instruction set and was not observed."
+  },
+  {
+   "id": "0.4.28-s01-e03",
+   "summary": "Attributes in [[...]] from a namespace FTLC does not implement (such as [[acme::aligned(64)]]), or not valid in the given language or namespace, are now ignored instead of acting like the known attribute of the same name.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c++/parse",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0005",
+    "H0017",
+    "H0018",
+    "H0020",
+    "H0023",
+    "H0024",
+    "H0025",
+    "H0045"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/parser.cpp",
+     "function": "attribute_applies, drop_foreign_attributes",
+     "what": "Each attribute is checked against its namespace and the language, and others are removed before the list is evaluated; before, mostly only the name was looked at."
+    },
+    {
+     "file": "src/front/parser.cpp",
+     "function": "strip_attributes",
+     "what": "Names are matched only at the top level of the list, not inside arguments, also for fallthrough."
+    },
+    {
+     "file": "src/front/lexer.h",
+     "function": "using_namespace",
+     "what": "Moved here from the plugin code so that 'using ns:' lists are handled too."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-01/foreign.cpp",
+     "command": "$FTLC foreign.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "64 1 2\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "4 1 2\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "4 1 2\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "4 1 2\n"
+     }
+    }
+   ],
+   "notes": "The code is shared with C; the test is C++."
+  },
+  {
+   "id": "0.4.28-s01-e04",
+   "summary": "The packed attribute on a single member of a C++ class, as [[gnu::packed]] or as a leading __attribute__((packed)), now takes effect.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c++/classes",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0012",
+    "H0019",
+    "H0022",
+    "H0024",
+    "H0025",
+    "H0026"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/parser.cpp",
+     "function": "strip_attributes",
+     "what": "A packed attribute at a member inside a class body becomes a packed-field mark; before, the [[...]] form was handled only for classes and enums, and the leading __attribute__ form only in C."
+    },
+    {
+     "file": "src/front/parse_decls.cpp",
+     "function": "Parser::is_type_start",
+     "what": "The mark can now start a declaration."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-01/packed.cpp",
+     "command": "$FTLC packed.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "8 8 8\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "5 5 5\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "5 5 5\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "5 5 5\n"
+     }
+    }
+   ],
+   "notes": "The code of the [[...]] form is shared with C; C was not tested."
+  },
+  {
+   "id": "0.4.28-s01-e05",
+   "summary": "[[unsequenced]] and [[reproducible]] no longer let the compiler merge calls as the GNU attributes const and pure do.",
+   "kind": "behaviour",
+   "effect": "wrong-code",
+   "area": "c/front-end",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0016",
+    "H0017"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/parser.cpp",
+     "function": "fn_attr_bit",
+     "what": "The two names no longer map to Const and Pure, and they are not in the list of attributes that are kept."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-01/unseq.c",
+     "command": "$FTLC unseq.c -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "1 1 2 2\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "1 2 3 4\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "1 2 3 4\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "1 2 3 4\n"
+     }
+    }
+   ],
+   "notes": "The function in the test has a side effect, so it does not keep the promise of [[unsequenced]]; the test only makes the merging visible. [[reproducible]] was not tested."
+  },
+  {
+   "id": "0.4.28-s01-e06",
+   "summary": "[[likely]] and [[unlikely]] are now recognised also when they stand in a list with other attributes.",
+   "kind": "fix",
+   "effect": "speed",
+   "area": "optimizer",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0024",
+    "H0026"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/parser.cpp",
+     "function": "strip_attributes",
+     "what": "The hint is taken from any position of the list; before, only when it was the sole attribute."
+    }
+   ],
+   "tests": [],
+   "notes": "A branch hint affects only the generated code layout; not measured."
+  },
+  {
+   "id": "0.4.28-s01-e07",
+   "summary": "__attribute__((__target__(\"...\"))), the spelling with underscores, is now treated like target(\"...\").",
+   "kind": "fix",
+   "effect": "unknown",
+   "area": "c/front-end",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0021"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/parser.cpp",
+     "function": "strip_attributes",
+     "what": "The name is compared after removing the underscores, and target and vector_size are recognised only at the top level of the attribute list."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-01/target.c",
+     "command": "$FTLC target.c -o p && ./p",
+     "shows_difference": false,
+     "old": {
+      "rc": 0,
+      "stdout": "4\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "4\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "4\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "4\n"
+     }
+    },
+    {
+     "path": "tests/slice-01/target2",
+     "command": "$FTLC -O3 -c a.c -o a.o && objdump -d --no-show-raw-insn a.o | grep -c ymm",
+     "shows_difference": false,
+     "old": {
+      "rc": 1,
+      "stdout": "0\n"
+     },
+     "new": {
+      "rc": 1,
+      "stdout": "0\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "3\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "12\n"
+     }
+    }
+   ],
+   "notes": "target.c compiled and ran the same with both releases; target2 is inconclusive, because objdump listed no such instructions for the objects of either FTLC release."
+  },
+  {
+   "id": "0.4.28-s01-e08",
+   "summary": "In C++, converting a pointer between an unrelated type and std::string or std::vector without a cast is now an error.",
+   "kind": "stricter",
+   "effect": "compile-rejects",
+   "area": "c++/overload-and-lookup",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0011"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/lint.cpp",
+     "function": "pointer conversion check",
+     "what": "Pointers to the library's string and vector types are now checked for being the same type or a base class; before, such pairs passed."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-01/convert.cpp",
+     "command": "$FTLC convert.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0
+     },
+     "new": {
+      "rc": 1,
+      "first_error": "convert.cpp:6:10: error: cannot convert '&s' from 'std::string*' to 'A*' in the initialization of 'a'"
+     },
+     "gcc": {
+      "rc": 1,
+      "first_error": "convert.cpp:6:10: error: cannot convert ‘std::string*’ {aka ‘std::__cxx11::basic_string<char>*’} to ‘A*’ in initialization"
+     },
+     "clang": {
+      "rc": 1,
+      "first_error": "convert.cpp:6:6: error: cannot initialize a variable of type 'A *' with an rvalue of type 'std::string *' (aka 'basic_string<char> *')"
+     }
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "0.4.28-s01-e09",
+   "summary": "Casting a pointer to a class derived from std::string or std::vector to a pointer to that library base now gives the right address when the base is not at the start of the object.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c++/classes",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0013",
+    "H0029",
+    "H0032",
+    "H0038"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/sema_arith_ext.cpp",
+     "function": "Parser::cast_full",
+     "what": "The cast goes through upcast for library bases too; before, only for ordinary class bases, and the address stayed unchanged."
+    },
+    {
+     "file": "src/front/sema_overload.cpp",
+     "function": "Parser::upcast",
+     "what": "Uses the offset that lib_base_of now returns."
+    },
+    {
+     "file": "src/front/parse_exprs.cpp",
+     "function": "Parser::finish_named_cast",
+     "what": "reinterpret_cast to a pointer to a library type goes through void*, so it stays free of this adjustment."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-01/libbase2.cpp",
+     "command": "$FTLC libbase2.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 139
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "text 7 1 1\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "text 7 1 1\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "text 7 1 1\n"
+     }
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "0.4.28-s01-e10",
+   "summary": "static_cast from a std::string or std::vector object to a reference to a class derived from it is now accepted when the library base is not at the start of the object.",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "c++/classes",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0014",
+    "H0029"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/parse_exprs.cpp",
+     "function": "Parser::downcast",
+     "what": "Library base classes are looked up with their offset; before, only ordinary base classes."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-01/libbase.cpp",
+     "command": "$FTLC libbase.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "first_error": "libbase.cpp:11:29: error: invalid 'static_cast' from type 'std::string' to type 'D&'"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "text text 1 1 1 5\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "text text 1 1 1 5\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "text text 1 1 1 5\n"
+     }
+    },
+    {
+     "path": "tests/slice-01/down0.cpp",
+     "command": "$FTLC down0.cpp -o p && ./p",
+     "shows_difference": false,
+     "old": {
+      "rc": 1,
+      "first_error": "down0.cpp:8:29: error: invalid 'static_cast' from type 'std::string' to type 'D&'"
+     },
+     "new": {
+      "rc": 1,
+      "first_error": "down0.cpp:8:29: error: invalid 'static_cast' from type 'std::string' to type 'D&'"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "5 5\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "5 5\n"
+     }
+    }
+   ],
+   "notes": "When the library base is at the start of the object, both releases reject the reference form (down0.cpp), which GCC and Clang accept. For the pointer form the old release gave no error in libbase.cpp; that it left the address unadjusted there was read, not tested."
+  },
+  {
+   "id": "0.4.28-s01-e11",
+   "summary": "Comparing a pointer to a derived class with a pointer to its std::string or std::vector base is now accepted when the base is not at the start of the object.",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "c++/overload-and-lookup",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0029",
+    "H0036",
+    "H0038"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/sema_exprs.cpp",
+     "function": "Parser::binary",
+     "what": "The derived pointer is converted with its offset; before, only a base at offset 0 was handled."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-01/cmp.cpp",
+     "command": "$FTLC cmp.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "first_error": "cmp.cpp:9:25: error: comparison between distinct pointer types 'std::string*' and 'D*' lacks a cast"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "1\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "1\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "1\n"
+     }
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "0.4.28-s01-e12",
+   "summary": "When several source files are compiled together, const, pure, noreturn and nonnull attributes on a function's declaration count only if the file that defines the function also sees them.",
+   "kind": "behaviour",
+   "effect": "wrong-code",
+   "area": "several-files",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0015",
+    "H0027",
+    "H0030",
+    "H0031",
+    "H0033"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/sema_classes.cpp",
+     "function": "Parser::declaration_attrs",
+     "what": "Records in which file, and through which header, each such attribute was seen."
+    },
+    {
+     "file": "src/front/parser.cpp",
+     "function": "Parser::facts_of_defining_unit",
+     "what": "Removes attributes the defining file did not see; before, an attribute from any file applied to the shared function."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-01/units",
+     "command": "$FTLC -O2 a.cpp b.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "1 1\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "1 2\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "1 1\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "1 1\n"
+     }
+    }
+   ],
+   "notes": "In the test the declaration in one file says const although the function counts its calls. GCC and Clang print 1 1 like the old release, the new release prints 1 2."
+  },
+  {
+   "id": "0.4.28-s01-e13",
+   "summary": "In constant evaluation, reading a variable whose declaration a switch jumped over is now rejected as reading an uninitialized value.",
+   "kind": "stricter",
+   "effect": "compile-rejects",
+   "area": "c++/constant-evaluation",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0034",
+    "H0035"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/sema_consteval.cpp",
+     "function": "ConstEval::jumped_past",
+     "what": "Declarations passed over on the way to the case label get fresh storage marked uninitialized; before, they were skipped without that."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-01/jump2.cpp",
+     "command": "$FTLC jump2.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0
+     },
+     "new": {
+      "rc": 1,
+      "first_error": "jump2.cpp:8:15: error: constexpr variable 'v' must be initialized by a constant expression"
+     },
+     "gcc": {
+      "rc": 1,
+      "first_error": "jump2.cpp:4:20: error: the value of ‘x’ is not usable in a constant expression"
+     },
+     "clang": {
+      "rc": 1,
+      "first_error": "jump2.cpp:8:15: error: constexpr variable 'v' must be initialized by a constant expression"
+     }
+    },
+    {
+     "path": "tests/slice-01/jump.cpp",
+     "command": "$FTLC jump.cpp -o p && ./p",
+     "shows_difference": false,
+     "old": {
+      "rc": 0,
+      "stdout": "5 9\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "5 9\n"
+     },
+     "gcc": {
+      "rc": 1,
+      "first_error": "jump.cpp:9:25: error: non-constant condition for static assertion"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "5 9\n"
+     }
+    }
+   ],
+   "notes": "jump.cpp, where the variable is assigned first, is accepted by both releases and by Clang and rejected by GCC."
+  },
+  {
+   "id": "0.4.28-s01-e14",
+   "summary": "Forming a pointer to member from a bit-field (&S::a) is now rejected with its own error message.",
+   "kind": "stricter",
+   "effect": "compile-rejects",
+   "area": "c++/classes",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0037"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/sema_funcptr.cpp",
+     "function": "Parser::member_pointer_at",
+     "what": "A bit-field member gives 'cannot take the address of a bit-field'; before, there was no check at this point."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-01/bitfield.cpp",
+     "command": "$FTLC bitfield.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1
+     },
+     "new": {
+      "rc": 1,
+      "first_error": "bitfield.cpp:3:12: error: cannot take the address of a bit-field"
+     },
+     "gcc": {
+      "rc": 1,
+      "first_error": "bitfield.cpp:3:16: error: invalid pointer to bit-field ‘S::a’"
+     },
+     "clang": {
+      "rc": 1,
+      "first_error": "bitfield.cpp:3:12: error: address of bit-field requested"
+     }
+    }
+   ],
+   "notes": "The old release compiles the test without a message; its exit code 1 is the value of the bit-field returned by main."
+  },
+  {
+   "id": "0.4.28-s01-e15",
+   "summary": "Optimization of functions with very many branches into one block does less work: blocks with more than 512 predecessors are no longer considered for jump threading.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "optimizer",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0039",
+    "H0040"
+   ],
+   "evidence": [
+    {
+     "file": "src/ir/jumpthread.cpp",
+     "function": "thread_decided_branches",
+     "what": "New limit max_threaded_preds = 512."
+    }
+   ],
+   "tests": [],
+   "notes": "Not measured. The generated code for such blocks can differ."
+  },
+  {
+   "id": "0.4.28-s01-e16",
+   "summary": "A call of a function marked pure or const that may throw is no longer dropped or merged, so its exception is seen.",
+   "kind": "behaviour",
+   "effect": "wrong-code",
+   "area": "optimizer",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0041"
+   ],
+   "evidence": [
+    {
+     "file": "src/ir/lower.cpp",
+     "function": "Lowerer",
+     "what": "Pure and Const are removed from functions that may throw; before, only NoReturn was."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-01/purethrow.cpp",
+     "command": "$FTLC purethrow.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "no exception\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "exception\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "exception\n"
+     },
+     "clang": {
+      "rc": 134
+     }
+    }
+   ],
+   "notes": "GCC prints 'exception' like the new release; the program built with Clang ends abnormally (exit code 134)."
+  },
+  {
+   "id": "0.4.28-s01-e17",
+   "summary": "Loops are examined with less repeated work when memory values are moved into registers.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "optimizer",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0042"
+   ],
+   "evidence": [
+    {
+     "file": "src/ir/promote.cpp",
+     "function": "Promoter",
+     "what": "Blocks without stores or calls are remembered and skipped, and loop membership is found by walking the dominator tree; before, every block was scanned for each enclosing loop."
+    }
+   ],
+   "tests": [],
+   "notes": "Not measured."
+  },
+  {
+   "id": "0.4.28-s01-e18",
+   "summary": "Recursive functions returning int that end in the pattern 'if (f(...)) return 1; return 0;' or 'return f(...) != 0;' are now turned into loops, so deep recursion of this form no longer exhausts the stack.",
+   "kind": "speed",
+   "effect": "wrong-code",
+   "area": "optimizer",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0043",
+    "H0044"
+   ],
+   "evidence": [
+    {
+     "file": "src/ir/tailrec.cpp",
+     "function": "return_boolean_calls",
+     "what": "If all returned values are 0 or 1, the test of the recursive call's result is replaced by returning it directly, which makes it a tail call."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-01/tail.c",
+     "command": "$FTLC -O2 tail.c -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 139
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "1\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "1\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "1\n"
+     }
+    }
+   ],
+   "notes": "Tested with -O2 and a recursion 20 million calls deep; the old release's program ends with a segmentation fault. Only the 'if' form was tested."
+  },
+  {
+   "id": "0.4.28-s01-e19",
+   "summary": "Loading FTLC's built-in library declarations at the start of a compilation takes fewer steps.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "build-and-release",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0006",
+    "H0007",
+    "H0008",
+    "H0009",
+    "H0010",
+    "H0028"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/libimage.cpp",
+     "function": "Filter",
+     "what": "Loops over the library records use local pointers and reserve space ahead; the results are the same."
+    },
+    {
+     "file": "src/front/parser_impl.h",
+     "function": "Parser",
+     "what": "The table of pending declarations is resized once instead of inside the loop."
+    }
+   ],
+   "tests": [],
+   "notes": "Not measured."
+  },
+  {
+   "id": "0.4.28-s01-e20",
+   "summary": "The version number is 0.4.28.",
+   "kind": "internal",
+   "effect": "none-visible",
+   "area": "build-and-release",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0046"
+   ],
+   "evidence": [
+    {
+     "file": "src/version.h",
+     "function": "ftlc_public_version",
+     "what": "0.4.27 became 0.4.28."
+    }
+   ],
+   "tests": [],
+   "notes": ""
+  }
+ ],
+ "not_explained": []
+}

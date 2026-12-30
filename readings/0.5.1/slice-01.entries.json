@@ -1,0 +1,106 @@
+{
+ "release": "0.5.1",
+ "previous": "0.5.0",
+ "slice": "slice-01",
+ "reader": "Claude Opus 5.6",
+ "entries": [
+  {
+   "id": "0.5.1-s01-e01",
+   "summary": "A call to a function with 16 or more overloads, one of which takes a std::vector or std::string, no longer ends in an internal compiler error.",
+   "kind": "fix",
+   "effect": "crash",
+   "area": "c++/overload-and-lookup",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0002"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/sema_overload.cpp",
+     "function": "Parser::narrow_by_class",
+     "what": "The preselection of candidates by parameter class asks for conversion data only when is_class() holds, which excludes std::vector and std::string; before, is_struct() let these two through."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-01/e01_vector_param.cpp",
+     "command": "$FTLC  e01_vector_param.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 4,
+      "stdout": "",
+      "first_error": "ftlc: internal compiler error: narrow_by_class"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "103\n3\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "103\n3\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "103\n3\n"
+     }
+    },
+    {
+     "path": "tests/slice-01/e01_string_param.cpp",
+     "command": "$FTLC  e01_string_param.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 4,
+      "stdout": "",
+      "first_error": "ftlc: internal compiler error: narrow_by_class"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "103\n102\n3\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "103\n102\n3\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "103\n102\n3\n"
+     }
+    }
+   ],
+   "notes": "The preselection runs only for 16 or more candidates. The old release prints \"internal compiler error: narrow_by_class\"."
+  },
+  {
+   "id": "0.5.1-s01-e02",
+   "summary": "Internal: an assignment through a conditional expression is written as if/else, and the version number changes.",
+   "kind": "internal",
+   "effect": "none-visible",
+   "area": "build-and-release",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0001",
+    "H0003"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/sema_exprs.cpp",
+     "function": "Parser::qualified_type",
+     "what": "Setting the atomic or the volatile flag of a type is spelled with if/else in place of (a ? x : y) = true; the meaning is the same."
+    },
+    {
+     "file": "src/version.h",
+     "function": "",
+     "what": "The version string names the new release."
+    }
+   ],
+   "tests": [],
+   "notes": ""
+  }
+ ],
+ "not_explained": []
+}

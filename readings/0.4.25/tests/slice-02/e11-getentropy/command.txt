@@ -1,0 +1,1 @@
+gcc -x c intr.txt -o intr && $FTLC a.cpp -o p && ./intr ./p

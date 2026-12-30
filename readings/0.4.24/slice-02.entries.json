@@ -1,0 +1,1468 @@
+{
+ "release": "0.4.24",
+ "previous": "0.4.23",
+ "slice": "slice-02",
+ "reader": "Claude Opus 5.6",
+ "entries": [
+  {
+   "id": "0.4.24-s02-e01",
+   "summary": "A variable template declared with 'extern' and defined later in the same file is now accepted; before, the definition was reported as a redefinition.",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "c++/templates",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0108"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/sema_templates.cpp",
+     "function": "Parser::extern_var_template",
+     "what": "New function that finds an earlier 'extern' declaration of the same variable template; its caller then puts the definition in its place instead of declaring a second template."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-02/extern_var_template.cpp",
+     "command": "$FTLC  extern_var_template.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "first_error": "extern_var_template.cpp:4:1: error: redefinition of 'width'",
+      "stdout": ""
+     },
+     "new": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "41 44\n"
+     },
+     "gcc": {
+      "rc": 1,
+      "first_error": "collect2: error: ld returned 1 exit status",
+      "stdout": ""
+     },
+     "clang": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "41 44\n"
+     }
+    }
+   ],
+   "notes": "Clang accepts the test; GCC compiles it but does not emit the variables, so its link fails. The call site is in another slice."
+  },
+  {
+   "id": "0.4.24-s02-e02",
+   "summary": "In a program built from C and C++ sources together, the matching of functions with function pointer types no longer treats a scoped enumeration ('enum class') parameter or result as its underlying integer type.",
+   "kind": "fix",
+   "effect": "unknown",
+   "area": "several-files",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0109"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/sema_templates.cpp",
+     "function": "Parser::type_key_to",
+     "what": "In the comparison used for mixed C and C++ programs, a scoped enumeration now keeps its own type key; before, every enumeration got the key of its integer type."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-02/enum_fnptr",
+     "command": "$FTLC -O1 a.cpp b.c -o p && ./p",
+     "shows_difference": false,
+     "old": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "101 202 6\n"
+     },
+     "new": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "101 202 6\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "101 202 6\n"
+     },
+     "clang": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "101 202 6\n"
+     }
+    }
+   ],
+   "notes": "Two forms of use gave the same result with both releases; which program is affected was not found."
+  },
+  {
+   "id": "0.4.24-s02-e03",
+   "summary": "The source position shown with a '-Wperf' note about a call that was not inlined is now searched from the definition of the calling function, not from its first declaration.",
+   "kind": "fix",
+   "effect": "diagnostic",
+   "area": "diagnostics",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0110"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/warnings.cpp",
+     "function": "report_inline_notes",
+     "what": "The search for the callee's name starts at the caller's definition line when that is known; before it started at the line of the declaration."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-02/perf_note_place",
+     "command": "$FTLC -O2 -Wperf a.cpp -o p 2>&1 | grep perf; true",
+     "shows_difference": false,
+     "old": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": ""
+     },
+     "new": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": ""
+     },
+     "gcc": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "g++: error: unrecognized command-line option ‘-Wperf’\n"
+     },
+     "clang": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "warning: unknown warning option '-Wperf' [-Wunknown-warning-option]\n"
+     }
+    }
+   ],
+   "notes": "The test program did not make either release print such a note."
+  },
+  {
+   "id": "0.4.24-s02-e04",
+   "summary": "The '-Wpadding' warning now offers its fix-it for a class whose default member initializers do not name other members; before, some initializers with calls, constants or lambdas were said to refer to other members.",
+   "kind": "fix",
+   "effect": "diagnostic",
+   "area": "diagnostics",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0111"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/warnings.cpp",
+     "function": "Parser::check_padding",
+     "what": "An initializer that is stored for later evaluation counts as referring to other members only when its tokens name 'this', a field or a method of the class."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-02/pad_fixit",
+     "command": "$FTLC -Wall -Wno-unused-field a.cpp -o p 2>&1 | grep -E \"order the members|fix-it\" ; true",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "    help: order the members value, count, kind, tail, last (no fix-it: the default initializer of 'kind' refers to other members)\n"
+     },
+     "new": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "    help: order the members value, count, kind, tail, last\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": ""
+     },
+     "clang": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": ""
+     }
+    }
+   ],
+   "notes": "GCC and Clang have no such warning; they print nothing here."
+  },
+  {
+   "id": "0.4.24-s02-e05",
+   "summary": "'__builtin_frame_address(0)' now returns the frame pointer of the function; before it returned the stack pointer, which lies below the function's local variables.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "codegen-x64",
+   "targets": [
+    "x64-linux",
+    "x64-windows",
+    "a64-linux",
+    "a64-macos"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0112",
+    "H0167"
+   ],
+   "evidence": [
+    {
+     "file": "src/support/common.h",
+     "function": "AsmOp",
+     "what": "The operation StackPtr is replaced by FrameAddr."
+    },
+    {
+     "file": "src/ir/inline.cpp",
+     "function": "pins_frame",
+     "what": "The function that uses it is still kept as a frame of its own; only the name changes here."
+    },
+    {
+     "file": "src/arch/x64/codegen.cpp",
+     "function": "FrameAddr case",
+     "what": "Reads RBP instead of RSP, and a function that uses it keeps its frame pointer (these lines are in another slice)."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-02/frame_address.c",
+     "command": "$FTLC -O1 frame_address.c -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "below or at the locals\n"
+     },
+     "new": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "above the locals\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "above the locals\n"
+     },
+     "clang": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "above the locals\n"
+     }
+    }
+   ],
+   "notes": "The generated code is in another slice: there arm64 reads the frame pointer register too, and WebAssembly still returns the stack pointer."
+  },
+  {
+   "id": "0.4.24-s02-e06",
+   "summary": "Small functions marked always_inline that take part in a group of mutually recursive functions are now inlined at more call sites, within fixed size limits.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "optimizer",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0113",
+    "H0114",
+    "H0115",
+    "H0116",
+    "H0117",
+    "H0118"
+   ],
+   "evidence": [
+    {
+     "file": "src/ir/inline.cpp",
+     "function": "inline_calls",
+     "what": "A call to an always_inline member of a recursive group with at most 32 instructions is inlined even when the usual size and call-site rules refuse it; calls exposed that way have a budget of 16 instructions. In very large groups these small functions are handled in a sixth round of their own."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-02/recursive_wrapper.cpp",
+     "command": "$FTLC -O2 recursive_wrapper.cpp -o p && ./p",
+     "shows_difference": false,
+     "old": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "23\n"
+     },
+     "new": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "23\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "23\n"
+     },
+     "clang": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "23\n"
+     },
+     "note": "The assembly (-O2 -S) of the two releases is the same too."
+    }
+   ],
+   "notes": "No program was found whose generated code differs."
+  },
+  {
+   "id": "0.4.24-s02-e07",
+   "summary": "Copies of a structure made of several SIMD vectors now go through vector registers and use the alignment of the vectors; before, such a structure was copied as plain memory.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "optimizer",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0119"
+   ],
+   "evidence": [
+    {
+     "file": "src/ir/lower.cpp",
+     "function": "vector_object_align",
+     "what": "A structure with more than one field, all of them vectors at aligned offsets, now has the smallest of their alignments; before the answer was 0 (unknown) as soon as a second field existed."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-02/vector_pair_asm",
+     "command": "$FTLC -O2 -S a.c -o a.s && sed -n \"/copy:/,/ret/p\" a.s | grep -cE \"mov.*xmm\"",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "first_error": "",
+      "stdout": "0\n"
+     },
+     "new": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "4\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "4\n"
+     },
+     "clang": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "4\n"
+     },
+     "note": "Counts moves with xmm registers in the generated assembly of a function that copies a structure of two __m128: the old release uses four 8-byte loads and stores through integer registers."
+    }
+   ],
+   "notes": "Shown in the generated assembly only; no time was measured."
+  },
+  {
+   "id": "0.4.24-s02-e08",
+   "summary": "The alias analysis now looks through '*&' in an access path, so that a union member or bit-field reached that way is recognised as such.",
+   "kind": "fix",
+   "effect": "unknown",
+   "area": "optimizer",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0120"
+   ],
+   "evidence": [
+    {
+     "file": "src/ir/lower.cpp",
+     "function": "class_path",
+     "what": "A dereference of an address-of expression is now followed to the object below it; before, the walk ended there and the access counted as an ordinary typed one."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-02/union_deref.c",
+     "command": "$FTLC -O2 union_deref.c -o p && ./p",
+     "shows_difference": false,
+     "old": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "40000000 40000000\n"
+     },
+     "new": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "40000000 40000000\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "40000000 40000000\n"
+     },
+     "clang": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "40000000 40000000\n"
+     }
+    }
+   ],
+   "notes": "Before, stores and loads through such a path could be treated as not overlapping; the test program gave the right result with both releases."
+  },
+  {
+   "id": "0.4.24-s02-e09",
+   "summary": "A condition that compares '__builtin_expect(...)' with 0 using '==' is now used as a branch hint, with the direction reversed.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "optimizer",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0121"
+   ],
+   "evidence": [
+    {
+     "file": "src/ir/lower.cpp",
+     "function": "expected_branch_direction",
+     "what": "'== 0' is now followed like '!= 0', and turns the expected direction round; before only casts, '!' and '!= 0' were followed."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-02/expect_eq0.c",
+     "command": "$FTLC -O2 expect_eq0.c -o p && ./p",
+     "shows_difference": false,
+     "old": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "106 4\n"
+     },
+     "new": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "106 4\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "106 4\n"
+     },
+     "clang": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "106 4\n"
+     },
+     "note": "The assembly (-O2 -S) of the two releases is the same too."
+    }
+   ],
+   "notes": "No program was found whose generated code differs."
+  },
+  {
+   "id": "0.4.24-s02-e10",
+   "summary": "A condition with '&&' or '||' inside '__builtin_expect' or '__builtin_expect_with_probability' now branches directly on its parts, without first computing the 0 or 1 value; this shortens the code at -O0.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "optimizer",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0122",
+    "H0123"
+   ],
+   "evidence": [
+    {
+     "file": "src/ir/lower.cpp",
+     "function": "expect_short_circuit_arg",
+     "what": "New function that finds the '&&' or '||' expression below the builtin when its other arguments are constants; 'cond' then lowers it as an ordinary short-circuit condition."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-02/expect_and_asm",
+     "command": "$FTLC -O0 -S a.c -o a.s && sed -n \"/^f:/,/ret/p\" a.s | grep -cE \"test|cmp\"",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "6\n"
+     },
+     "new": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "3\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "7\n"
+     },
+     "clang": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "4\n"
+     },
+     "note": "Counts the test and compare instructions of a function in the generated assembly at -O0. At -O2 the two releases give the same code."
+    }
+   ],
+   "notes": "Shown in the generated assembly only; no time was measured."
+  },
+  {
+   "id": "0.4.24-s02-e11",
+   "summary": "'-fprofile-use' now warns when the profile file is missing or does not belong to the program; before, the profile was left out without a message.",
+   "kind": "new",
+   "effect": "diagnostic",
+   "area": "driver-and-options",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0124",
+    "H0125"
+   ],
+   "evidence": [
+    {
+     "file": "src/ir/profile.cpp",
+     "function": "attach_profile",
+     "what": "Returns 1 for a missing or empty profile, 2 for one that does not match, 0 when used; before it returned nothing. The driver prints the warning from that value."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-02/profile_use",
+     "command": "$FTLC -O2 -fprofile-use a.cpp -o p 2>&1 && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": ""
+     },
+     "new": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "ftlc: warning: -fprofile-use: p.ftlprof: no profile: the result is the plain build\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "a.cpp: In function ‘int main(int, char**)’:\na.cpp:1:47: warning: ‘<case>/p-a.gcda’ profile count data file not found [-Wmissing-profile]\n    1 | int main(int argc, char**) { return argc - 1; }\n      |                                               ^\n"
+     },
+     "clang": {
+      "rc": 1,
+      "first_error": "",
+      "stdout": "clang++: error: Error in reading profile default.profdata: No such file or directory\n"
+     }
+    }
+   ],
+   "notes": "The message itself is in another slice. Clang stops with an error in this case, GCC gives a warning. Only the missing profile was tested."
+  },
+  {
+   "id": "0.4.24-s02-e12",
+   "summary": "Chains of comparisons that are turned into a switch with two distinct targets and a default can now be lowered to tests and branches in the same step as those with one target.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "optimizer",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0126"
+   ],
+   "evidence": [
+    {
+     "file": "src/ir/switch.cpp",
+     "function": "form_switches",
+     "what": "A switch formed by this pass is lowered right away when its block has at most three successors; before only with exactly two."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-02/switch3.c",
+     "command": "$FTLC -O2 switch3.c -o p && ./p",
+     "shows_difference": false,
+     "old": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "abb 52\n"
+     },
+     "new": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "abb 52\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "abb 52\n"
+     },
+     "clang": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "abb 52\n"
+     },
+     "note": "The assembly (-O2 -S) of the two releases is the same too."
+    }
+   ],
+   "notes": "No program was found whose generated code differs."
+  },
+  {
+   "id": "0.4.24-s02-e13",
+   "summary": "In the symbol table of an executable, functions and variables from unnamed namespaces, names used more than once and names with a number suffix are now local symbols, placed before the global ones; before, every symbol was global.",
+   "kind": "fix",
+   "effect": "output-format",
+   "area": "linker-and-objects",
+   "targets": [
+    "x64-linux",
+    "a64-linux"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0127",
+    "H0128"
+   ],
+   "evidence": [
+    {
+     "file": "src/os/linux/elf.cpp",
+     "function": "symbol table writer",
+     "what": "Symbols are collected first, then written in two passes, local and global, and the section header records the number of local symbols; before each was written as global and the count was 1."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-02/symtab_local",
+     "command": "$FTLC -g -O0 a.cpp -o p && readelf -sW p | grep -E \"inner|visible\" | awk \"{print \\$4, \\$5, \\$8}\" | sort",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "FUNC GLOBAL (anonymous1)::inner\nFUNC GLOBAL visible\n"
+     },
+     "new": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "FUNC GLOBAL visible\nFUNC LOCAL (anonymous1)::inner\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "FUNC GLOBAL _Z7visiblei\nFUNC LOCAL _ZN12_GLOBAL__N_1L5innerEi\n"
+     },
+     "clang": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "FUNC GLOBAL _Z7visiblei\nFUNC LOCAL _ZN12_GLOBAL__N_15innerEi\n"
+     }
+    }
+   ],
+   "notes": "FTLC writes readable names, GCC and Clang mangled ones; the binding agrees with both."
+  },
+  {
+   "id": "0.4.24-s02-e14",
+   "summary": "Library templates no longer fail to compile with 'call to addressof is ambiguous' when the element type's namespace has a function template named 'addressof' of its own.",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0129",
+    "H0130",
+    "H0131",
+    "H0132",
+    "H0133",
+    "H0134",
+    "H0135",
+    "H0136",
+    "H0137",
+    "H0143",
+    "H0144",
+    "H0145",
+    "H0146",
+    "H0147",
+    "H0148",
+    "H0149",
+    "H0150",
+    "H0151",
+    "H0152",
+    "H0153",
+    "H0154",
+    "H0155",
+    "H0156",
+    "H0157",
+    "H0158",
+    "H0159",
+    "H0160"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/array_optional.hpp",
+     "function": "optional",
+     "what": "Calls 'std::addressof' with its namespace; before the unqualified call also found the program's function through argument-dependent lookup. The same change is made in the insert iterators, stream iterators, set, list, forward_list, unordered_set, lock, unique_lock, shared_lock, packaged_task, async, common_iterator, basic_const_iterator, ref_view, the ranges memory algorithms and function_ref."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-02/adl_addressof.cpp",
+     "command": "$FTLC  adl_addressof.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "first_error": "adl_addressof.cpp:24:73: error: call to 'addressof' is ambiguous",
+      "stdout": ""
+     },
+     "new": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "1 2 3 4\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "1 2 3 4\n"
+     },
+     "clang": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "1 2 3 4\n"
+     }
+    },
+    {
+     "path": "tests/slice-02/adl_addressof2.cpp",
+     "command": "$FTLC  adl_addressof2.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "first_error": "adl_addressof2.cpp:23:57: error: call to 'addressof' is ambiguous",
+      "stdout": ""
+     },
+     "new": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "1 2 3 4\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "1 2 3 4\n"
+     },
+     "clang": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "1 2 3 4\n"
+     }
+    }
+   ],
+   "notes": "The tests cover back_inserter, optional, list, set, forward_list, unordered_set, unique_lock, lock and async; the other places are read only."
+  },
+  {
+   "id": "0.4.24-s02-e15",
+   "summary": "<elf.h> now declares the type Elf64_Rel for C++ programs.",
+   "kind": "new",
+   "effect": "missing-name",
+   "area": "headers-and-os-names",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0138"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/c_headers.hpp",
+     "function": "Elf64_Rel",
+     "what": "New structure with the members r_offset and r_info."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-02/elf64_rel.cpp",
+     "command": "$FTLC  elf64_rel.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "first_error": "elf64_rel.cpp:4:5: error: use of undeclared identifier 'Elf64_Rel'",
+      "stdout": ""
+     },
+     "new": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "16 23\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "16 23\n"
+     },
+     "clang": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "16 23\n"
+     }
+    }
+   ],
+   "notes": "In a C source the name is still unknown with both releases."
+  },
+  {
+   "id": "0.4.24-s02-e16",
+   "summary": "Iterating over a std::filesystem::path no longer splits the whole path into a list first; an iterator now holds only its position and the current element.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0139",
+    "H0140"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/filesystem.hpp",
+     "function": "__path_iter",
+     "what": "Increment and decrement find the next element in the path's text; before, begin() built a vector of all elements, and copying an iterator copied that vector."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-02/path_iter.cpp",
+     "command": "$FTLC  path_iter.cpp -o p && ./p",
+     "shows_difference": false,
+     "old": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "[][x][lib][usr][/] 1 1\n(//)\n"
+     },
+     "new": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "[][x][lib][usr][/] 1 1\n(//)\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "[][x][lib][usr][/] 1 0\n(//)\n"
+     },
+     "clang": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "[][x][lib][usr][/] 1 0\n(//)\n"
+     }
+    },
+    {
+     "path": "tests/slice-02/path_iter_alloc.cpp",
+     "command": "$FTLC  path_iter_alloc.cpp -o p && ./p",
+     "shows_difference": false,
+     "old": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "9 elements, allocations: none\n"
+     },
+     "new": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "9 elements, allocations: none\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "9 elements, allocations: none\n"
+     },
+     "clang": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "9 elements, allocations: none\n"
+     },
+     "note": "The count of calls to a replaced operator new is 0 with both releases."
+    }
+   ],
+   "notes": "The elements are the same with both releases. An iterator now refers to the path object, so it must not outlive it."
+  },
+  {
+   "id": "0.4.24-s02-e17",
+   "summary": "std::filesystem::is_empty on a directory now stops at the first entry; before it read the whole directory.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0141"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/filesystem.hpp",
+     "function": "is_empty",
+     "what": "Opens the directory and reads until the first name other than '.' and '..'; before it built a directory_iterator, which lists every entry."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-02/is_empty.cpp",
+     "command": "$FTLC  is_empty.cpp -o p && ./p",
+     "shows_difference": false,
+     "old": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "1 0 0 13\n"
+     },
+     "new": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "1 0 0 13\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "1 0 0 13\n"
+     },
+     "clang": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "1 0 0 13\n"
+     }
+    }
+   ],
+   "notes": "The results and the error code for a directory without permissions are the same with both releases."
+  },
+  {
+   "id": "0.4.24-s02-e18",
+   "summary": "std::span now accepts a range or span of pointers when only a qualification conversion is needed, for example std::vector<int*> to std::span<const int* const>.",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0142"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/format.hpp",
+     "function": "__ftl_span_elem",
+     "what": "For pointer and pointer-to-member elements the test is now the array conversion 'U(*)[]' to 'T(*)[]'; before both element types had to be the same apart from the outer const and volatile."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-02/span_ptr.cpp",
+     "command": "$FTLC  span_ptr.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "first_error": "span_ptr.cpp:9:32: error: no matching constructor for call to 'std::span<const int* const, 18446744073709551615>(std::vector<int*>)'",
+      "stdout": ""
+     },
+     "new": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "7 7\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "7 7\n"
+     },
+     "clang": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "7 7\n"
+     }
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "0.4.24-s02-e19",
+   "summary": "<netinet/in.h> now provides the constants in6addr_any and in6addr_loopback.",
+   "kind": "new",
+   "effect": "missing-name",
+   "area": "headers-and-os-names",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0161"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/runtime/posix.c",
+     "function": "in6addr_any, in6addr_loopback",
+     "what": "New definitions of the two addresses."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-02/in6addr.c",
+     "command": "$FTLC  in6addr.c -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "first_error": "in6addr.c:5:19: error: use of undeclared identifier 'in6addr_loopback'",
+      "stdout": ""
+     },
+     "new": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "1 1 1\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "1 1 1\n"
+     },
+     "clang": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "1 1 1\n"
+     }
+    }
+   ],
+   "notes": "GCC and Clang use the same C library here, so they count as one reference."
+  },
+  {
+   "id": "0.4.24-s02-e20",
+   "summary": "sysconf now answers 1024 for the group and user record buffer sizes (names 69 and 70); before it returned -1.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0162"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/runtime/posix.c",
+     "function": "sysconf",
+     "what": "Names 69 and 70 return 1024, and 173 (symbolic link loop limit) returns -1 without setting errno; before all three ended in the default case with errno 22."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-02/sysconf_names.c",
+     "command": "$FTLC  sysconf_names.c -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "-1 -1 -1\n"
+     },
+     "new": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "1024 1024 -1\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "1024 1024 -1\n"
+     },
+     "clang": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "1024 1024 -1\n"
+     }
+    }
+   ],
+   "notes": "GCC and Clang use the same C library here, so they count as one reference. The test uses numbers because the names _SC_GETGR_R_SIZE_MAX, _SC_GETPW_R_SIZE_MAX and _SC_SYMLOOP_MAX do not appear in the old release's sources."
+  },
+  {
+   "id": "0.4.24-s02-e21",
+   "summary": "regcomp now checks repeat counts itself: a count above 32767 is refused with REG_ESIZE, and '\\{,n\\}' in a basic expression means 0 to n.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0163",
+    "H0164"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/runtime/posix_more.c",
+     "function": "__ftl_re_interval",
+     "what": "New function that reads '{m,n}' for both syntaxes, returns the POSIX error codes and writes a normal form; before the text was passed on, with a special case for '{,' in extended expressions only."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-02/regex_interval.c",
+     "command": "$FTLC  regex_interval.c -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "a{2,1}: compile error 10\na{1: compile error 9\na{x}: compile error 10\na{40000}: no match\na\\{2,1\\}: compile error 10\na\\{1: compile error 9\na{,2}: 0-2\na\\{,2\\}: compile error 10\n"
+     },
+     "new": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "a{2,1}: compile error 10\na{1: compile error 9\na{x}: compile error 10\na{40000}: compile error 15\na\\{2,1\\}: compile error 10\na\\{1: compile error 9\na{,2}: 0-2\na\\{,2\\}: 0-2\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "a{2,1}: compile error 10\na{1: compile error 9\na{x}: compile error 10\na{40000}: compile error 15\na\\{2,1\\}: compile error 10\na\\{1: compile error 9\na{,2}: 0-2\na\\{,2\\}: 0-2\n"
+     },
+     "clang": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "a{2,1}: compile error 10\na{1: compile error 9\na{x}: compile error 10\na{40000}: compile error 15\na\\{2,1\\}: compile error 10\na\\{1: compile error 9\na{,2}: 0-2\na\\{,2\\}: 0-2\n"
+     }
+    }
+   ],
+   "notes": "GCC and Clang use the same C library here, so they count as one reference."
+  },
+  {
+   "id": "0.4.24-s02-e22",
+   "summary": "regcomp now refuses, with REG_ERANGE, bracket ranges that begin or end with a character class or continue another range ('[a-c-e]'), and with REG_ICASE compares the ends of a range without regard to case.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0163"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/runtime/posix_more.c",
+     "function": "__ftl_re_posix",
+     "what": "The bracket parser now keeps track of the start of a range and its end, and writes a case-insensitive range out as the matching characters (__ftl_re_fold_range); before the characters were copied through."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-02/regex_range.c",
+     "command": "$FTLC  regex_range.c -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "[z-a]: compile error 11\n[a-c-e]: no match\n[[:digit:]-z]: no match\n[Z-a]: 0-1\n[Y-b]: 0-1\n[a-c]: 0-1\n"
+     },
+     "new": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "[z-a]: compile error 11\n[a-c-e]: compile error 11\n[[:digit:]-z]: compile error 11\n[Z-a]: compile error 11\n[Y-b]: compile error 11\n[a-c]: 0-1\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "[z-a]: compile error 11\n[a-c-e]: compile error 11\n[[:digit:]-z]: compile error 11\n[Z-a]: compile error 11\n[Y-b]: compile error 11\n[a-c]: 0-1\n"
+     },
+     "clang": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "[z-a]: compile error 11\n[a-c-e]: compile error 11\n[[:digit:]-z]: compile error 11\n[Z-a]: compile error 11\n[Y-b]: compile error 11\n[a-c]: 0-1\n"
+     }
+    }
+   ],
+   "notes": "GCC and Clang use the same C library here, so they count as one reference."
+  },
+  {
+   "id": "0.4.24-s02-e23",
+   "summary": "The GNU anchors '\\`' and \"\\'\" in POSIX regular expressions now match the start and the end of the whole text; before they did not match there.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0163",
+    "H0165",
+    "H0166"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/runtime/regex.c",
+     "function": "__ftl_rx_atom, __ftl_rx_assert",
+     "what": "The two escapes become anchors with a flag that ties them to the ends of the text, also with REG_NEWLINE."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-02/regex_anchor.c",
+     "command": "$FTLC  regex_anchor.c -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "\\`b: no match\n\\`a: no match\nb\\': no match\na\\': no match\n"
+     },
+     "new": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "\\`b: no match\n\\`a: 0-1\nb\\': 2-3\na\\': no match\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "\\`b: no match\n\\`a: 0-1\nb\\': 2-3\na\\': no match\n"
+     },
+     "clang": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "\\`b: no match\n\\`a: 0-1\nb\\': 2-3\na\\': no match\n"
+     }
+    }
+   ],
+   "notes": "GCC and Clang use the same C library here, so they count as one reference."
+  },
+  {
+   "id": "0.4.24-s02-e24",
+   "summary": "In basic regular expressions '\\+' and '\\?' at the start of an expression are now ordinary characters, '\\?' after another repetition is applied to it, and '*' after '\\<', '\\>', '\\b' or '\\B' is an ordinary character.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0163",
+    "H0164"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/runtime/posix_more.c",
+     "function": "__ftl_re_posix",
+     "what": "The translation now remembers whether the last item was a repetition and whether an anchor or word boundary came before, and rewrites the operators accordingly."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-02/regex_star.c",
+     "command": "$FTLC  regex_star.c -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "\\+a: compile error 8\n\\?a: compile error 8\na*\\?: 0-2\na\\+\\?b: no match\n^*a: 0-2\n\\(*a\\): 0-2\n$*: compile error 13\n\\<*a: compile error 13\n\\(^a\\): 0-1\n"
+     },
+     "new": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "\\+a: 0-2\n\\?a: 0-2\na*\\?: 0-2\na\\+\\?b: 0-1\n^*a: 0-2\n\\(*a\\): 0-2\n$*: compile error 13\n\\<*a: no match\n\\(^a\\): 0-1\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "\\+a: 0-2\n\\?a: 0-2\na*\\?: 0-2\na\\+\\?b: 0-1\n^*a: 0-2\n\\(*a\\): 0-2\n$*: compile error 13\n\\<*a: no match\n\\(^a\\): 0-1\n"
+     },
+     "clang": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "\\+a: 0-2\n\\?a: 0-2\na*\\?: 0-2\na\\+\\?b: 0-1\n^*a: 0-2\n\\(*a\\): 0-2\n$*: compile error 13\n\\<*a: no match\n\\(^a\\): 0-1\n"
+     }
+    }
+   ],
+   "notes": "GCC and Clang use the same C library here, so they count as one reference."
+  },
+  {
+   "id": "0.4.24-s02-e25",
+   "summary": "regcomp now refuses, with REG_BADRPT, a basic regular expression in which '*' or '\\{n\\}' directly follows another repetition, such as 'a**'.",
+   "kind": "stricter",
+   "effect": "wrong-code",
+   "area": "c-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0163",
+    "H0164"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/runtime/posix_more.c",
+     "function": "__ftl_re_posix",
+     "what": "Returns error 13 when '*' or an interval follows a repetition in a basic expression; before the pattern was compiled."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-02/regex_double.c",
+     "command": "$FTLC  regex_double.c -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "a**: 0-3\na\\{1\\}*: 0-3\na*\\{2\\}: 0-3\na**: 0-3\na{1}{2}: 0-2\na+?: 0-3\n"
+     },
+     "new": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "a**: compile error 13\na\\{1\\}*: compile error 13\na*\\{2\\}: compile error 13\na**: 0-3\na{1}{2}: 0-2\na+?: 0-3\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "a**: compile error 13\na\\{1\\}*: compile error 13\na*\\{2\\}: compile error 13\na**: 0-3\na{1}{2}: 0-2\na+?: 0-3\n"
+     },
+     "clang": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "a**: compile error 13\na\\{1\\}*: compile error 13\na*\\{2\\}: compile error 13\na**: 0-3\na{1}{2}: 0-2\na+?: 0-3\n"
+     }
+    }
+   ],
+   "notes": "GCC and Clang use the same C library here, so they count as one reference. The C library refuses the same patterns."
+  },
+  {
+   "id": "0.4.24-s02-e26",
+   "summary": "When a link command has both source files and object files made by FTLC, warnings about the object files' sources are no longer printed a second time.",
+   "kind": "fix",
+   "effect": "diagnostic",
+   "area": "diagnostics",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0168",
+    "H0169",
+    "H0170"
+   ],
+   "evidence": [
+    {
+     "file": "src/support/diag.cpp",
+     "function": "warning_text, line_in_quiet_file",
+     "what": "A warning whose line belongs to a file in the new list of quiet files is dropped; the driver fills the list with the units read from object files."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-02/quiet_objects",
+     "command": "$FTLC -Wall -c a.cpp -o a.o 2>first.txt; $FTLC -Wall a.o b.cpp -o p 2>second.txt; grep -c \"a.cpp.*warning\" first.txt; grep -c \"a.cpp.*warning\" second.txt; grep -c \"b.cpp.*warning\" second.txt; true",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "1\n1\n1\n"
+     },
+     "new": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "1\n0\n1\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "1\n0\n1\n"
+     },
+     "clang": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "1\n0\n1\n"
+     }
+    }
+   ],
+   "notes": "The driver's part is in another slice."
+  },
+  {
+   "id": "0.4.24-s02-e27",
+   "summary": "Four new warnings are on by default: -Wreorder-init-list, -Wconstexpr-off-end, -Wincomplete-parameter and -Wrange-for-list-decay.",
+   "kind": "new",
+   "effect": "diagnostic",
+   "area": "diagnostics",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0171"
+   ],
+   "evidence": [
+    {
+     "file": "src/support/diag.h",
+     "function": "FTL_WARNINGS",
+     "what": "Adds the four names to the table of warnings, in the default group."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-02/new_warnings",
+     "command": "$FTLC a.cpp -o p 2>&1 | grep -oE \"\\[-W[a-z-]+\\]|error: .*\" | sort; true",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "[-Wreturn-type]\n"
+     },
+     "new": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "[-Wconstexpr-off-end]\n[-Wincomplete-parameter]\n[-Wrange-for-list-decay]\n[-Wreorder-init-list]\n[-Wreturn-type]\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "error: deducing from brace-enclosed initializer list requires ‘#include <initializer_list>’\nerror: designator order for field ‘Pair::first’ does not match declaration order in ‘Pair’\nerror: ‘<anonymous>’ has incomplete type\nerror: ‘constexpr’ call flows off the end of the function\n"
+     },
+     "clang": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "[-Wreorder-init-list]\nerror: cannot deduce type of initializer list because std::initializer_list was not found; include <initializer_list>\nerror: constexpr variable 'bad' must be initialized by a constant expression\nerror: variable has incomplete type 'Later'\n"
+     }
+    }
+   ],
+   "notes": "The checks that give the warnings are in another slice. GCC reports errors for the four constructs; Clang warns about the first and reports an error for the incomplete type and the constexpr variable. In the test both also ask for <initializer_list>."
+  },
+  {
+   "id": "0.4.24-s02-e28",
+   "summary": "The version number changes from 0.4.23 to 0.4.24.",
+   "kind": "internal",
+   "effect": "none-visible",
+   "area": "build-and-release",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0172"
+   ],
+   "evidence": [
+    {
+     "file": "src/version.h",
+     "function": "ftlc_public_version",
+     "what": "The version text is 0.4.24."
+    }
+   ],
+   "tests": [],
+   "notes": ""
+  }
+ ],
+ "not_explained": []
+}

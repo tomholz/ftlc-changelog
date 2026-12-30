@@ -1,0 +1,1 @@
+$FTLC -c b.c -o b.o && $FTLC run a.c b.o --

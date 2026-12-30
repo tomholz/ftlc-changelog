@@ -1,0 +1,1070 @@
+{
+ "release": "0.4.23",
+ "previous": "0.4.22",
+ "slice": "slice-01",
+ "reader": "Claude Opus 5.6",
+ "entries": [
+  {
+   "id": "0.4.23-s01-e01",
+   "summary": "In assembly code, `movl $imm, %reg32` is encoded in 5 bytes (6 for r8d to r15d), one byte shorter than before.",
+   "kind": "behaviour",
+   "effect": "output-format",
+   "area": "codegen-x64",
+   "targets": [
+    "x64-linux",
+    "x64-windows"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0004"
+   ],
+   "evidence": [
+    {
+     "file": "src/arch/x64/att_asm.cpp",
+     "function": "Assembler",
+     "what": "A 32-bit immediate move to a register uses opcode B8+r; before, it used the general form C7 /0."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-01/e01.c",
+     "command": "$FTLC  e01.c -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "6 7 5\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "5 6 5\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "5 6 5\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "5 6 5\n"
+     }
+    }
+   ],
+   "notes": "The instruction does the same; code that depends on label distances sees the new length, which is also that of GCC and Clang."
+  },
+  {
+   "id": "0.4.23-s01-e02",
+   "summary": "On hosts other than x86-64 Linux, `--version`, the help texts, `ftlc upgrade` and the internal-error message also print a line saying that FTLC on that system is experimental.",
+   "kind": "new",
+   "effect": "diagnostic",
+   "area": "driver-and-options",
+   "targets": [
+    "a64-linux",
+    "a64-macos",
+    "x64-windows",
+    "wasm"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0016",
+    "H0017",
+    "H0018",
+    "H0019",
+    "H0025",
+    "H0030",
+    "H0031",
+    "H0032",
+    "H0123",
+    "H0126"
+   ],
+   "evidence": [
+    {
+     "file": "src/targets.h",
+     "function": "host_is_experimental",
+     "what": "New constant, true for every target but x86-64 Linux, with a name for each system."
+    },
+    {
+     "file": "src/driver/upgrade.cpp",
+     "function": "experimental_host",
+     "what": "Builds the line; it is printed under `if constexpr (host_is_experimental)` in the help, version, upgrade and crash paths."
+    },
+    {
+     "file": "src/support/diag.cpp",
+     "function": "internal_error",
+     "what": "Prints the same line after an internal compiler error."
+    }
+   ],
+   "tests": [],
+   "notes": "Cannot be run here: the code is absent from the x86-64 Linux build. The value depends on the compiler's own build target."
+  },
+  {
+   "id": "0.4.23-s01-e03",
+   "summary": "On arm64 Linux, an ftlc built by FTLC checks at start-up for LSE atomics (ARMv8.1) and, where they are missing, exits with status 1 and a message naming the CPUs it needs.",
+   "kind": "new",
+   "effect": "diagnostic",
+   "area": "driver-and-options",
+   "targets": [
+    "a64-linux"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0003",
+    "H0027",
+    "H0028"
+   ],
+   "evidence": [
+    {
+     "file": "src/driver/main.cpp",
+     "function": "__ftl_cpu_gate",
+     "what": "New arm64 version: reads the AT_HWCAP entry of the auxiliary vector, tests bit 8 (atomics), writes the message and exits."
+    },
+    {
+     "file": "src/arch/a64/codegen.cpp",
+     "function": "Executable::begin",
+     "what": "The entry code calls a program function named `__ftl_cpu_gate` with the initial stack pointer, before main."
+    }
+   ],
+   "tests": [],
+   "notes": "Only arm64 Linux; not runnable here. The call is made for any program that defines a function with that reserved name."
+  },
+  {
+   "id": "0.4.23-s01-e04",
+   "summary": "A variable initialised in parentheses with a static member of a nested class of a template instance, as in `int x(Alias::Inner::value);`, is accepted where the instance was not yet completed.",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "c++/parse",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0049"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/parse_decls.cpp",
+     "function": "Parser::starts_with_functional_cast",
+     "what": "Completes a lazily instantiated class before looking up the next name of the qualified name; before, the nested class was not found."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-01/e04.cpp",
+     "command": "$FTLC  e04.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e04.cpp:8:17: error: expected ')' but found '::'"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "5 2\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "5 2\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "5 2\n"
+     }
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "0.4.23-s01-e05",
+   "summary": "In a class derived from std::vector or std::string, `obj.vector::size()` or `obj.basic_string::length()` now calls the base class's member; before, it called a member of the same name in the derived class.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c++/overload-and-lookup",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0055"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/parse_exprs.cpp",
+     "function": "Parser::postfix_full",
+     "what": "When the qualifier names no ordinary base, the names `vector` and `basic_string` are matched to the library base class."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-01/e05.cpp",
+     "command": "$FTLC  e05.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "-1 -1 -2\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "3 3 4\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "3 3 4\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "3 3 4\n"
+     }
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "0.4.23-s01-e06",
+   "summary": "Taking the address of a constant local variable in a generic lambda that does not capture it is now reported as \"'n' is not captured\"; before, the compiler stopped with exit status 1 and no message.",
+   "kind": "fix",
+   "effect": "diagnostic",
+   "area": "diagnostics",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0056"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/parse_exprs.cpp",
+     "function": "Parser::var_value",
+     "what": "If the operand of `&` is a constant that is not a local of the closure's call operator, a 'not captured' error is given."
+    },
+    {
+     "file": "src/front/parse_exprs.cpp",
+     "function": "Parser::var_value",
+     "what": "Whether a name is the operand of a unary `&` is now taken from the recorded position of that operator (`amp_pos_`) instead of guessed from the tokens before it."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-01/e06.cpp",
+     "command": "$FTLC  e06.cpp -o p && ./p",
+     "shows_difference": true,
+     "message_only": true,
+     "old": {
+      "rc": 1,
+      "stdout": ""
+     },
+     "new": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e06.cpp:3:41: error: 'n' is not captured"
+     },
+     "gcc": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e06.cpp:3:41: error: ‘n’ is not captured [-Wtemplate-body]"
+     },
+     "clang": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e06.cpp:3:41: error: variable 'n' cannot be implicitly captured in a lambda with no capture-default specified"
+     }
+    },
+    {
+     "path": "tests/slice-01/e06b.cpp",
+     "command": "$FTLC  e06b.cpp -o p && ./p",
+     "shows_difference": false,
+     "old": {
+      "rc": 0,
+      "stdout": "6\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "6\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "6\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "6\n"
+     }
+    }
+   ],
+   "notes": "Both releases reject the program with exit status 1; only the message is new. The second change of the hunk (how a unary `&` is recognised) is not shown by a test: e06b.cpp works in both releases."
+  },
+  {
+   "id": "0.4.23-s01-e07",
+   "summary": "`__cpp_range_based_for` is now 202211 (before: 201603).",
+   "kind": "behaviour",
+   "effect": "wrong-code",
+   "area": "preprocessor",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0062"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/predef.cpp",
+     "function": "cxx_feature_macros",
+     "what": "The value of the macro in the table changes."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-01/e07.cpp",
+     "command": "$FTLC  e07.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "201603\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "202211\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "202211\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "202211\n"
+     }
+    }
+   ],
+   "notes": "202211 is the C++23 value (lifetime of temporaries in the range initialiser). This slice has only the macro's value, no change to the lifetime rule itself."
+  },
+  {
+   "id": "0.4.23-s01-e08",
+   "summary": "The initialiser of a non-constexpr variable template array of class type is now built in the start-up function instead of in the function that first uses the template.",
+   "kind": "fix",
+   "effect": "unknown",
+   "area": "c++/templates",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0065"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/sema_classes.cpp",
+     "function": "Parser::var_template_ref",
+     "what": "`fn_` is set to the global initialisation function while the initialiser list is parsed, so that temporaries in it belong to that function; before, only the later array construction ran under it."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-01/e08.cpp",
+     "command": "$FTLC  e08.cpp -o p && ./p",
+     "shows_difference": false,
+     "old": {
+      "rc": 4,
+      "stdout": "",
+      "first_error": "ftlc: internal compiler error (signal 11) while compiling e08.cpp"
+     },
+     "new": {
+      "rc": 4,
+      "stdout": "",
+      "first_error": "ftlc: internal compiler error (signal 11) while compiling e08.cpp"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "a4 x2\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "a4 x2\n"
+     }
+    }
+   ],
+   "notes": "The code suggests that temporaries in such an initialiser were attached to the wrong function. The test, whose elements take temporaries with a destructor, ends in an internal compiler error (signal 11) in both releases, and is accepted by GCC and Clang; a form with only int temporaries worked in both."
+  },
+  {
+   "id": "0.4.23-s01-e09",
+   "summary": "In a local class of a function template, a class-type template parameter can now be used where the use is resolved after the class body, such as in a generic lambda in a member function; before, it was an undeclared identifier.",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "c++/templates",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0067"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/sema_classes.cpp",
+     "function": "Parser::class_body",
+     "what": "The names kept for a local class now include global variables whose name starts with `__nttp` (the objects of class-type template arguments); before, all global variables were skipped."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-01/e09.cpp",
+     "command": "$FTLC  e09.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e09.cpp:6:50: error: use of undeclared identifier 'p'"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "213 437\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "213 437\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "213 437\n"
+     }
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "0.4.23-s01-e10",
+   "summary": "Template argument deduction now compares the type of an `auto` template argument with the literal in the pattern, so that partial specialisations and overloads for `V<1, T>` and `V<1L, T>` are told apart.",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "c++/templates",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0073",
+    "H0074",
+    "H0075",
+    "H0076",
+    "H0077",
+    "H0104"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/sema_deduce.cpp",
+     "function": "Deduction::value",
+     "what": "For a parameter declared `auto`, a literal in the pattern matches only if its type is the same as the argument's; before, only the values were compared."
+    },
+    {
+     "file": "src/front/sema_templates.cpp",
+     "function": "Parser::instantiate_class",
+     "what": "A dependent template-id now keeps the type of its value arguments."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-01/e10.cpp",
+     "command": "$FTLC  e10.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e10.cpp:9:40: error: ambiguous partial specializations of 'Q'"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "1 2 0 1 2\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "1 2 0 1 2\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "1 2 0 1 2\n"
+     }
+    }
+   ],
+   "notes": "The old release reports ambiguous partial specialisations."
+  },
+  {
+   "id": "0.4.23-s01-e11",
+   "summary": "Class template argument deduction through an alias template keeps the type, address or template of a fixed argument, as in `template<class T> using A = Box<T, 'a'>`; before, only an integer value was kept.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c++/templates",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0074",
+    "H0078",
+    "H0079"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/sema_deduce.cpp",
+     "function": "Parser::ctad_deduce_alias",
+     "what": "A fixed non-type argument is copied with elem_targ (type, object, function, template) instead of its number alone; the same in ctad_subst."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-01/e11.cpp",
+     "command": "$FTLC  e11.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "4 0\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "1 1\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "1 1\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "1 1\n"
+     },
+     "note": "'a' was taken as the int 97: another type and size."
+    },
+    {
+     "path": "tests/slice-01/e11b.cpp",
+     "command": "$FTLC  e11b.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e11b.cpp:10:8: error: deduced 'Ptr<int, 0>', which the alias template does not name"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "7 2.5 1\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "7 2.5 1\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "7 2.5 1\n"
+     },
+     "note": "Address and template template arguments: rejected before."
+    }
+   ],
+   "notes": "With a pointer or a template as the fixed argument the old release rejected the program (e11b.cpp)."
+  },
+  {
+   "id": "0.4.23-s01-e12",
+   "summary": "An explicit call of the assignment operator, `s.operator=(x)` or `v.operator=(x)`, is accepted for std::string and std::vector objects.",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0090",
+    "H0091"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/sema_library.cpp",
+     "function": "Parser::string_method, Parser::vector_method",
+     "what": "A call of `operator=` with one argument is turned into an ordinary assignment; before, there was no such member."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-01/e12.cpp",
+     "command": "$FTLC  e12.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e12.cpp:14:4: error: no member named 'operator=' in 'std::string'"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "q 3 yy 2\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "q 3 yy 2\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "q 3 yy 2\n"
+     }
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "0.4.23-s01-e13",
+   "summary": "Partial specialisations whose fixed template-id arguments or literal arguments differ from the given ones are ruled out sooner: a full match is no longer tried when a specialisation without parameters has another literal value.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "c++/templates",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0105",
+    "H0107"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/sema_templates.cpp",
+     "function": "Parser::match_partial",
+     "what": "The early filter also covers plain values when the specialisation has no template parameters; the memo-checking mode still runs the full match and stops if the two disagree."
+    }
+   ],
+   "tests": [],
+   "notes": "Compile time only; not measured."
+  },
+  {
+   "id": "0.4.23-s01-e14",
+   "summary": "Names in the arguments of a partial specialisation are looked up where the specialisation was declared, not in the class that uses the template; a member with the same name no longer changes which specialisation is chosen.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c++/templates",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0106"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/sema_templates.cpp",
+     "function": "Parser::match_partial",
+     "what": "While the arguments are parsed again to verify a match, the current class is set to the specialisation's owner, or to none; before, it stayed the class of the using code."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-01/e14.cpp",
+     "command": "$FTLC  e14.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "0 1\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "1 0\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "1 0\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "1 0\n"
+     }
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "0.4.23-s01-e15",
+   "summary": "std::binomial_distribution uses a rejection method with tables made in the constructor when min(p, 1-p) times t is large, and draws far fewer random numbers per value; the values for a given seed differ from the previous release.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0113"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/random.hpp",
+     "function": "binomial_distribution",
+     "what": "The constructor prepares ten regions around the mode, and __reject picks from them; before, each call split the problem repeatedly with two gamma draws per step. Small cases keep the sequential search."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-01/e15.cpp",
+     "command": "$FTLC  e15.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "few calls: 0, mean ok: 1\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "few calls: 1, mean ok: 1\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "few calls: 0, mean ok: 1\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "few calls: 0, mean ok: 1\n"
+     },
+     "note": "Fewer than 4 engine calls per value on average, with 1000000 trials and p = 0.3."
+    },
+    {
+     "path": "tests/slice-01/e15b.cpp",
+     "command": "$FTLC  e15b.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "401 411 406 366 407 407 409 405 \n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "381 382 412 413 406 402 371 361 \n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "391 409 407 402 390 397 399 417 \n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "391 409 407 402 390 397 399 417 \n"
+     },
+     "note": "The values for one seed."
+    }
+   ],
+   "notes": "The C++ standard leaves the sequence open; both releases differ from libstdc++ (one reference for GCC and Clang). The object is larger (it holds the tables). The new method is used when t*min(p,1-p) is at least 24 and the mode is far enough from 0."
+  },
+  {
+   "id": "0.4.23-s01-e16",
+   "summary": "strcasestr takes linear time on inputs with many long partial matches; before, the time could grow with the product of both lengths.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "c-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0114"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/runtime/cstring.c",
+     "function": "strcasestr",
+     "what": "Counts its work and, beyond a limit, continues in the new __ftl_casestr_linear, which compares a rolling hash and verifies a hit with strncasecmp."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-01/e16.c",
+     "command": "$FTLC  e16.c -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 124,
+      "stdout": ""
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "1\n2900000\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "1\n2900000\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "1\n2900000\n"
+     },
+     "note": "The old release was stopped by the sandbox's time limit (exit status 124)."
+    }
+   ],
+   "notes": "3000000 characters searched for 100000 characters."
+  },
+  {
+   "id": "0.4.23-s01-e17",
+   "summary": "calloc of a large block that reuses a freed one clears only its first 8 MB and leaves the rest, already given back to the system, untouched, so that less memory becomes resident.",
+   "kind": "speed",
+   "effect": "memory",
+   "area": "c-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0117",
+    "H0118",
+    "H0119",
+    "H0120"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/runtime/malloc.c",
+     "function": "calloc, __ftl_alloc",
+     "what": "The memset is limited to __FTL_BIG_KEEP bytes (8 MB less 16); before, it covered the whole block."
+    },
+    {
+     "file": "src/rt/runtime/malloc.c",
+     "function": "__ftl_free_slow",
+     "what": "A freed block above 8 MB is kept for reuse only if madvise succeeded in dropping the rest; before, the result was not looked at."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-01/e17.c",
+     "command": "$FTLC  e17.c -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "resident after calloc below 30 MB: 0, nonzero bytes: 0\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "resident after calloc below 30 MB: 1, nonzero bytes: 0\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "resident after calloc below 30 MB: 1, nonzero bytes: 0\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "resident after calloc below 30 MB: 1, nonzero bytes: 0\n"
+     }
+    }
+   ],
+   "notes": "Applies to blocks of more than 8 MB up to 64 MB that the allocator keeps for reuse."
+  },
+  {
+   "id": "0.4.23-s01-e18",
+   "summary": "`#pragma GCC diagnostic` (or clang) accepts four more warning names as other names of FTLC's own: tautological-compare and logical-op (redundant-expr), reorder-ctor (reorder), delete-non-abstract-non-virtual-dtor (delete-non-virtual-dtor).",
+   "kind": "new",
+   "effect": "diagnostic",
+   "area": "diagnostics",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0124"
+   ],
+   "evidence": [
+    {
+     "file": "src/support/diag_options.cpp",
+     "function": "pragma_aliases",
+     "what": "Four pairs are added to the table that is used for pragmas only, not for command-line options."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-01/e18.cpp",
+     "command": "$FTLC -Wall -Wextra -Werror e18.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e18.cpp:5:23: error: both sides of '==' are 'a': it is always true [-Werror=redundant-expr]"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": ""
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": ""
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": ""
+     }
+    },
+    {
+     "path": "tests/slice-01/e18b.cpp",
+     "command": "$FTLC -Wall -Wextra -Werror e18b.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e18b.cpp:7:49: error: deleting an object of polymorphic class type 'B' which has a non-virtual destructor [-Werror=delete-non-virtual-dtor]"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": ""
+     },
+     "gcc": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e18b.cpp:5:19: error: ‘A::y’ will be initialized after [-Werror=reorder]"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": ""
+     },
+     "note": "GCC does not know the Clang name reorder-ctor and still warns."
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "0.4.23-s01-e19",
+   "summary": "Internal changes without a visible effect: comma() called without a null check, pre-interned symbols compared instead of strings, fewer copies, shared helpers, unused includes and a parameter removed, a new check in checked builds, the version number.",
+   "kind": "internal",
+   "effect": "none-visible",
+   "area": "other",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0005",
+    "H0006",
+    "H0007",
+    "H0008",
+    "H0009",
+    "H0010",
+    "H0011",
+    "H0012",
+    "H0013",
+    "H0014",
+    "H0015",
+    "H0020",
+    "H0021",
+    "H0022",
+    "H0023",
+    "H0024",
+    "H0026",
+    "H0029",
+    "H0033",
+    "H0034",
+    "H0035",
+    "H0036",
+    "H0037",
+    "H0038",
+    "H0039",
+    "H0040",
+    "H0041",
+    "H0042",
+    "H0043",
+    "H0044",
+    "H0045",
+    "H0046",
+    "H0047",
+    "H0048",
+    "H0050",
+    "H0051",
+    "H0052",
+    "H0053",
+    "H0054",
+    "H0057",
+    "H0058",
+    "H0059",
+    "H0060",
+    "H0061",
+    "H0063",
+    "H0064",
+    "H0066",
+    "H0068",
+    "H0069",
+    "H0070",
+    "H0071",
+    "H0072",
+    "H0080",
+    "H0081",
+    "H0082",
+    "H0083",
+    "H0084",
+    "H0085",
+    "H0086",
+    "H0087",
+    "H0088",
+    "H0089",
+    "H0092",
+    "H0093",
+    "H0094",
+    "H0095",
+    "H0096",
+    "H0097",
+    "H0098",
+    "H0099",
+    "H0100",
+    "H0101",
+    "H0102",
+    "H0103",
+    "H0108",
+    "H0109",
+    "H0110",
+    "H0111",
+    "H0112",
+    "H0115",
+    "H0116",
+    "H0121",
+    "H0122",
+    "H0125",
+    "H0127",
+    "H0128",
+    "H0129",
+    "H0130",
+    "H0131",
+    "H0132"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/sema_exprs.cpp",
+     "function": "Parser::comma",
+     "what": "Already returned the other operand when one is null, so the removed null checks at its callers change nothing."
+    },
+    {
+     "file": "src/front/parser_state.cpp",
+     "function": "Parser::pattern_pack",
+     "what": "The parameter `param` was true at every call and is removed."
+    },
+    {
+     "file": "src/ir/lower.cpp",
+     "function": "Lowerer::var_slot",
+     "what": "A consistency check that exists only when FTL_CHECKED is defined."
+    },
+    {
+     "file": "src/rt/runtime/string.c",
+     "function": "__ftl_str_shrink",
+     "what": "The text is copied straight from the heap block, which is freed afterwards; same result."
+    },
+    {
+     "file": "src/support/support.cpp",
+     "function": "read_fd",
+     "what": "The buffer is no longer cleared before the file is read into it."
+    }
+   ],
+   "tests": [],
+   "notes": ""
+  },
+  {
+   "id": "0.4.23-s01-e20",
+   "summary": "The release workflow builds FTLC's two build tools with the previous release's compiler and falls back to g++-14 if that fails.",
+   "kind": "internal",
+   "effect": "none-visible",
+   "area": "build-and-release",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0001",
+    "H0002"
+   ],
+   "evidence": [
+    {
+     "file": ".github/workflows/release.yml",
+     "function": "Generated sources",
+     "what": "mkembed and mkimage are compiled by seed/ftlc -O3 when it works; before, always by g++-14."
+    }
+   ],
+   "tests": [],
+   "notes": ""
+  }
+ ],
+ "not_explained": []
+}

@@ -1,0 +1,2340 @@
+{
+ "release": "0.5.7",
+ "previous": "0.5.6",
+ "slice": "slice-02",
+ "reader": "Claude Opus 5.6",
+ "entries": [
+  {
+   "id": "0.5.7-s02-e01",
+   "summary": "The expression naming a bit-field output or in/out operand of an extended asm statement is evaluated once; before, it was evaluated once for each read and write, so side effects such as a function call happened twice.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "codegen-x64",
+   "targets": [
+    "x64-linux"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0129",
+    "H0130"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/parse_stmts.cpp",
+     "function": "Parser::asm_blob",
+     "what": "Bit-field lvalues now go through bind_once before the asm; before, only operands that are not bit-fields had their address pinned."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-02/asm-bitfield.cpp",
+     "command": "$FTLC  asm-bitfield.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "2 0 3\n3 9 0 1\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "1 3 0\n2 0 9 1\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "1 3 0\n2 0 9 1\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "1 3 0\n2 0 9 1\n"
+     }
+    }
+   ],
+   "notes": "The test uses x64 assembly."
+  },
+  {
+   "id": "0.5.7-s02-e02",
+   "summary": "An extended asm statement with more general operands than free registers is accepted when some of them may live in memory (for example \"g\"): the surplus operands are passed in memory instead of the error 'too many register operands'.",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "codegen-x64",
+   "targets": [
+    "x64-linux"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0130",
+    "H0131"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/parse_stmts.cpp",
+     "function": "Parser::asm_blob",
+     "what": "The new operand kind 's' (value kept in its stack slot) is loaded before and stored back after the asm like a register operand."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-02/asm-many.cpp",
+     "command": "$FTLC  asm-many.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "first_error": "asm-many.cpp:5:5: error: cannot assemble this inline assembly: too many register operands",
+      "stdout": ""
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "136\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "136\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "136\n"
+     }
+    }
+   ],
+   "notes": "The hunks here only fill and read back the slots; the choice of the operands is made in hunks of another slice."
+  },
+  {
+   "id": "0.5.7-s02-e03",
+   "summary": "With several source files, a static function in one file no longer collides with a function of the same name that file-scope asm defines in another file.",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "several-files",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0132"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/parse_stmts.cpp",
+     "function": "Parser::define_asm_functions",
+     "what": "A function with a body and internal linkage is skipped; before, it was reported as a multiple definition."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-02/asm-static",
+     "command": "$FTLC a.c b.c -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "first_error": "b.c:1:12: error: multiple definition of 'pick' (file-scope asm defines it too)",
+      "stdout": ""
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "1 2\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "1 2\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "1 2\n"
+     }
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "0.5.7-s02-e04",
+   "summary": "A block-scope 'extern' declaration with __attribute__((weak)) inside an inline function is now weak: the address of an undefined variable is null there.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c++/parse",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0133"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/parse_stmts.cpp",
+     "function": "Parser::local_decl",
+     "what": "The weak mark is now set in inline functions too; before, both the weak and the undefined mark were skipped when the enclosing function was declared inline."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-02/weak-inline.cpp",
+     "command": "$FTLC  weak-inline.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "1\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "0\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "0\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "0\n"
+     }
+    }
+   ],
+   "notes": "In 0.5.6 the same program linked and reported a non-null address."
+  },
+  {
+   "id": "0.5.7-s02-e05",
+   "summary": "In C++, a const static local variable of a class, array or floating type is recorded as const, so its initial value can be used where the compiler folds constants (seen with __builtin_constant_p).",
+   "kind": "behaviour",
+   "effect": "unknown",
+   "area": "c++/constant-evaluation",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0134"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/parse_stmts.cpp",
+     "function": "Parser::local_decl",
+     "what": "is_const of a static local is now taken from decl_const in C++; before, it was the C-only flag, set later only for integers with a constant initializer and for constexpr."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-02/static-const.cpp",
+     "command": "$FTLC  static-const.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "7 0 0 1\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "7 1 1 1\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "7 0 1 0\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "7 1 1 1\n"
+     }
+    },
+    {
+     "path": "tests/slice-02/static-const-ref.cpp",
+     "command": "$FTLC  static-const-ref.cpp -o p && ./p",
+     "shows_difference": false,
+     "old": {
+      "rc": 11,
+      "stdout": ""
+     },
+     "new": {
+      "rc": 11,
+      "stdout": ""
+     },
+     "gcc": {
+      "rc": 1,
+      "first_error": "static-const-ref.cpp:9:16: error: invalid conversion from ‘const int*’ to ‘int*’ [-fpermissive]",
+      "stdout": ""
+     },
+     "clang": {
+      "rc": 1,
+      "first_error": "static-const-ref.cpp:9:10: error: cannot initialize a variable of type 'int *' with an lvalue of type 'const int[2]'",
+      "stdout": ""
+     }
+    }
+   ],
+   "notes": "GCC prints 0 1 0 for the three __builtin_constant_p calls and Clang 1 1 1, like the new release. No difference was found in type traits, overload resolution or structured bindings (earlier forms of the test). That the changed output comes from this hunk is inferred from the code. In the second test both releases accept 'int* bad = arr;' for a const array, which GCC and Clang reject."
+  },
+  {
+   "id": "0.5.7-s02-e06",
+   "summary": "In C++, a std::function (or similar wrapper) can be declared with '=' in the condition of an if statement: 'if (std::function<int()> f = g())'.",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "c++/parse",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0135"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/parse_stmts.cpp",
+     "function": "Parser::local_decl",
+     "what": "After the initializer of a function wrapper, a condition may now end with ')' or ';'; before, ';' was always required."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-02/if-function.cpp",
+     "command": "$FTLC  if-function.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "first_error": "if-function.cpp:5:47: error: expected ';' but found ')'",
+      "stdout": ""
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "set 5\nempty\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "set 5\nempty\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "set 5\nempty\n"
+     }
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "0.5.7-s02-e07",
+   "summary": "A constexpr pointer to member declared inside a function can be used in constant expressions, for example in static_assert or as a template argument.",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "c++/constant-evaluation",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0136",
+    "H0137"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/parse_stmts.cpp",
+     "function": "Parser::finish_local",
+     "what": "The two steps that evaluate a local constexpr pointer at compile time and keep its value no longer leave out pointers to members."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-02/constexpr-memptr-ok.cpp",
+     "command": "$FTLC  constexpr-memptr-ok.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "first_error": "constexpr-memptr-ok.cpp:8:19: error: non-constant condition for static assertion",
+      "stdout": ""
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "4\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "4\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "4\n"
+     }
+    },
+    {
+     "path": "tests/slice-02/constexpr-memptr.cpp",
+     "command": "$FTLC  constexpr-memptr.cpp -o p && ./p",
+     "shows_difference": false,
+     "old": {
+      "rc": 1,
+      "first_error": "constexpr-memptr.cpp:4:19: error: constexpr variable 'fixed' must be initialized by a constant expression",
+      "stdout": ""
+     },
+     "new": {
+      "rc": 1,
+      "first_error": "constexpr-memptr.cpp:4:19: error: constexpr variable 'fixed' must be initialized by a constant expression",
+      "stdout": ""
+     },
+     "gcc": {
+      "rc": 1,
+      "first_error": "constexpr-memptr.cpp:4:32: error: the value of ‘run’ is not usable in a constant expression",
+      "stdout": ""
+     },
+     "clang": {
+      "rc": 1,
+      "first_error": "constexpr-memptr.cpp:4:24: error: constexpr variable 'fixed' must be initialized by a constant expression",
+      "stdout": ""
+     }
+    }
+   ],
+   "notes": "A pointer to member with a non-constant initializer was and is rejected (second test)."
+  },
+  {
+   "id": "0.5.7-s02-e08",
+   "summary": "In C++, a statement can start with __remove_cv(T), __remove_reference(T), __remove_cvref(T), __remove_pointer(T) or __underlying_type(E) used as the type of a declaration.",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "c++/parse",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0138"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/parse_stmts.cpp",
+     "function": "Parser::starts_decl",
+     "what": "These names followed by '(' are now looked at in the same way as decltype."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-02/trait-type-stmt.cpp",
+     "command": "$FTLC  trait-type-stmt.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "first_error": "trait-type-stmt.cpp:4:5: error: use of undeclared identifier '__remove_cv'",
+      "stdout": ""
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "1 2 3 4 5 2\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "1 2 3 4 5 2\n"
+     },
+     "clang": {
+      "rc": 1,
+      "first_error": "trait-type-stmt.cpp:5:27: error: expected '(' for function-style cast or type construction",
+      "stdout": ""
+     }
+    }
+   ],
+   "notes": "GCC accepts the test. Clang rejects __remove_cv, __remove_reference, __remove_cvref and __remove_pointer in this form."
+  },
+  {
+   "id": "0.5.7-s02-e09",
+   "summary": "A range-based for loop over a braced list whose elements have different types is rejected also when the loop variable has a declared type, as in 'for (long x : {1, 2L})'.",
+   "kind": "stricter",
+   "effect": "compile-rejects",
+   "area": "c++/parse",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0139"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/parse_stmts.cpp",
+     "function": "Parser::range_for",
+     "what": "The elements are compared with the type of the first element for every C++ loop; before, only for 'auto' loop variables, and against the element type of the loop."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-02/range-list-mixed.cpp",
+     "command": "$FTLC  range-list-mixed.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 3,
+      "stdout": ""
+     },
+     "new": {
+      "rc": 1,
+      "first_error": "range-list-mixed.cpp:4:23: error: unable to deduce 'std::initializer_list<auto>' from '{...}': 'int' and 'long'",
+      "stdout": ""
+     },
+     "gcc": {
+      "rc": 1,
+      "first_error": "range-list-mixed.cpp:4:25: error: unable to deduce ‘std::initializer_list<auto>&&’ from ‘{1, 2}’",
+      "stdout": ""
+     },
+     "clang": {
+      "rc": 1,
+      "first_error": "range-list-mixed.cpp:4:19: error: deduced conflicting types ('int' vs 'long') for initializer list element type",
+      "stdout": ""
+     }
+    },
+    {
+     "path": "tests/slice-02/range-list-decl.cpp",
+     "command": "$FTLC  range-list-decl.cpp -o p && ./p",
+     "shows_difference": false,
+     "old": {
+      "rc": 0,
+      "stdout": "0.5\n1\n1\n4294967295\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "0.5\n1\n1\n4294967295\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "0.5\n1\n1\n4294967295\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "0.5\n1\n1\n4294967295\n"
+     }
+    }
+   ],
+   "notes": "GCC and Clang reject it too. Lists of one type with another declared type still work (second test)."
+  },
+  {
+   "id": "0.5.7-s02-e10",
+   "summary": "In C++, an extern \"C\" declaration of a C library function written by the program itself, also inside a namespace, or used only through its address, now refers to the built-in C library function instead of being reported as never defined.",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "linker-and-objects",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0140"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/parser.cpp",
+     "function": "Parser::run",
+     "what": "The step that connects undefined functions with the runtime's C functions now covers extern \"C\" functions of C++ programs, names inside namespaces and functions whose address is taken; before, it covered only C functions that are called."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-02/crt-ns.cpp",
+     "command": "$FTLC  crt-ns.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "first_error": "crt-ns.cpp:2:105: error: 'n::atoi(const char*)' is declared but never defined",
+      "stdout": ""
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "3 q A 42\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "3 q A 42\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "3 q A 42\n"
+     }
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "0.5.7-s02-e11",
+   "summary": "When a single C++ file is compiled to an object or to assembly, the inline bodies of virtual member functions of ordinary classes are compiled even if nothing uses the class, so errors in them are reported.",
+   "kind": "stricter",
+   "effect": "compile-rejects",
+   "area": "c++/classes",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0141"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/parser.cpp",
+     "function": "Parser::run",
+     "what": "With main_optional set, virtual functions that wait to be compiled are put in the queue at the end; classes from headers and class templates are left out."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-02/poly-object.cpp",
+     "command": "$FTLC -c poly-object.cpp -o p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": ""
+     },
+     "new": {
+      "rc": 1,
+      "first_error": "poly-object.cpp:1:53: error: use of undeclared identifier 'not_declared'",
+      "stdout": ""
+     },
+     "gcc": {
+      "rc": 1,
+      "first_error": "poly-object.cpp:1:53: error: ‘not_declared’ was not declared in this scope",
+      "stdout": ""
+     },
+     "clang": {
+      "rc": 1,
+      "first_error": "poly-object.cpp:1:53: error: use of undeclared identifier 'not_declared'",
+      "stdout": ""
+     }
+    }
+   ],
+   "notes": "GCC and Clang report the error too. The functions are presumably also present in the object file now; this was not checked."
+  },
+  {
+   "id": "0.5.7-s02-e12",
+   "summary": "__attribute__((may_alias)) on a union no longer turns off type-based alias optimization for the whole program; on other types it still does.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "optimizer",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0142",
+    "H0143"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/parser.cpp",
+     "function": "strip_attributes",
+     "what": "is_may_alias now returns false when the attribute belongs to a union; the result sets a flag which the driver uses to switch strict aliasing off."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-02/may-alias-union.cpp",
+     "command": "$FTLC  may-alias-union.cpp -o p && ./p",
+     "shows_difference": false,
+     "old": {
+      "rc": 0,
+      "stdout": "3f800000 3f800000 3f800000\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "3f800000 3f800000 3f800000\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "3f800000 3f800000 3f800000\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "3f800000 3f800000 3f800000\n"
+     }
+    }
+   ],
+   "notes": "The test only shows that such a program still gives the same result."
+  },
+  {
+   "id": "0.5.7-s02-e13",
+   "summary": "A member declared with [[no_unique_address]] followed by alignas or an aligned attribute in a declaration of several members is accepted; before, the error was \"'__ftl_decl_align' does not name a type\".",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "c++/classes",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0144"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/parser.cpp",
+     "function": "strip_attributes",
+     "what": "The alignment is no longer treated as following a declarator when the token before it is the internal mark for no_unique_address."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-02/nua-align.cpp",
+     "command": "$FTLC  nua-align.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "first_error": "nua-align.cpp:4:42: error: '__ftl_decl_align' does not name a type",
+      "stdout": ""
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "16 8 32 16 32 16\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "8 8 32 16 16 16\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "16 8 32 16 16 16\n"
+     }
+    }
+   ],
+   "notes": "The sizes differ between compilers: for struct A GCC gives 8 and Clang and 0.5.7 give 16; for struct C (an empty [[no_unique_address]] alignas(16) member after a char, then an int) GCC and Clang give 16 and 0.5.7 gives 32."
+  },
+  {
+   "id": "0.5.7-s02-e14",
+   "summary": "The expression in [[assume(...)]] is checked: an undeclared name in it is now an error. The statement is handled as __builtin_assume.",
+   "kind": "stricter",
+   "effect": "compile-rejects",
+   "area": "c++/parse",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0145"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/parser.cpp",
+     "function": "strip_attributes",
+     "what": "A C++ statement [[assume(e)]]; (also with a namespace such as gnu::) is rewritten to __builtin_assume(e);. Before, this code left it to the general handling of attributes."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-02/assume.cpp",
+     "command": "$FTLC  assume.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": ""
+     },
+     "new": {
+      "rc": 1,
+      "first_error": "assume.cpp:1:29: error: use of undeclared identifier 'not_declared'",
+      "stdout": ""
+     },
+     "gcc": {
+      "rc": 1,
+      "first_error": "assume.cpp:1:29: error: ‘not_declared’ was not declared in this scope",
+      "stdout": ""
+     },
+     "clang": {
+      "rc": 1,
+      "first_error": "assume.cpp:1:29: error: use of undeclared identifier 'not_declared'",
+      "stdout": ""
+     }
+    },
+    {
+     "path": "tests/slice-02/assume-ok.cpp",
+     "command": "$FTLC  assume-ok.cpp -o p && ./p",
+     "shows_difference": false,
+     "old": {
+      "rc": 0,
+      "stdout": "4 0\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "4 0\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "4 0\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "4 0\n"
+     }
+    }
+   ],
+   "notes": "GCC and Clang reject the first test too. The second test shows that the expression is still not evaluated at run time."
+  },
+  {
+   "id": "0.5.7-s02-e15",
+   "summary": "With several source files, the question whether a header has been read at the current point only looks at the tokens of the current source file.",
+   "kind": "unknown",
+   "effect": "unknown",
+   "area": "several-files",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0146"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/parser.cpp",
+     "function": "Parser::read_reached",
+     "what": "The loop that records the last token position of each line now stops at the end mark of the current source file; before, it ran on into the following files, so a position could be too late."
+    }
+   ],
+   "tests": [],
+   "notes": "No test was written; the effect on a program was not worked out."
+  },
+  {
+   "id": "0.5.7-s02-e16",
+   "summary": "With several source files, virtual functions of classes nested in class templates are compiled when the class is constructed, and virtual functions that become necessary while others are compiled are picked up in further rounds.",
+   "kind": "fix",
+   "effect": "unknown",
+   "area": "several-files",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0147"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/parser.cpp",
+     "function": "Parser::end_translation_unit",
+     "what": "The new make_virtuals repeats until the queue is empty and treats a class inside a class template like a template instance; before, there was one pass and only direct instances counted as templates."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-02/tu-poly",
+     "command": "$FTLC a.cpp b.cpp -o p && ./p",
+     "shows_difference": false,
+     "old": {
+      "rc": 0,
+      "stdout": "41\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "41\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "41\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "41\n"
+     }
+    },
+    {
+     "path": "tests/slice-02/tu-poly-unused",
+     "command": "$FTLC a.cpp b.cpp -o p && ./p",
+     "shows_difference": false,
+     "old": {
+      "rc": 1,
+      "first_error": "a.cpp:2:80: error: request for member 'missing' in an expression of non-class type 'int'",
+      "stdout": ""
+     },
+     "new": {
+      "rc": 1,
+      "first_error": "a.cpp:2:80: error: request for member 'missing' in an expression of non-class type 'int'",
+      "stdout": ""
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "1 2\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "1 2\n"
+     }
+    }
+   ],
+   "notes": "The tests show no difference. In tu-poly-unused both releases reject a virtual function of a never constructed nested class that is invalid for its template argument, which GCC and Clang accept."
+  },
+  {
+   "id": "0.5.7-s02-e17",
+   "summary": "With several source files, static variables from headers are kept apart more strictly between files: they are removed at the end of a group of files in one language, and copies for the next file are made after the previous file's changes are undone.",
+   "kind": "fix",
+   "effect": "unknown",
+   "area": "several-files",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0147",
+    "H0149",
+    "H0151",
+    "H0176"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/parser.cpp",
+     "function": "Parser::end_translation_unit",
+     "what": "At the end of a language group the header statics are now also erased from the name table; otherwise unit_header_statics runs after undo_unit_edits instead of before."
+    },
+    {
+     "file": "src/front/parser.cpp",
+     "function": "Parser::unit_header_statics",
+     "what": "Every entry for the old variable is redirected to the copy, not only one."
+    },
+    {
+     "file": "src/front/parser_state.cpp",
+     "function": "Parser::declare_checked",
+     "what": "A C++ static variable in a header shared by the group is now also recorded as a header static."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-02/tu-header-static-c",
+     "command": "$FTLC a.cpp c.c -o p && ./p",
+     "shows_difference": false,
+     "old": {
+      "rc": 0,
+      "stdout": "2 9\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "2 9\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "2 9\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "2 9\n"
+     }
+    },
+    {
+     "path": "tests/slice-02/tu-header-static",
+     "command": "$FTLC a.c b.cpp -o p && ./p",
+     "shows_difference": false,
+     "old": {
+      "rc": 0,
+      "stdout": "4 1 one\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "4 1 one\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "4 1 one\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "4 1 one\n"
+     }
+    }
+   ],
+   "notes": "The tests show no difference."
+  },
+  {
+   "id": "0.5.7-s02-e18",
+   "summary": "With several source files, a file can define a global variable with the same name as a static variable in a header which only another file includes; before, both were one variable and the program gave wrong values.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "several-files",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0175",
+    "H0165"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/parser_state.cpp",
+     "function": "Parser::declare_checked",
+     "what": "A new declaration no longer conflicts with, or joins, a header static that the current file has not read (header_static_unseen)."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-02/tu-static-hidden",
+     "command": "$FTLC a.cpp b.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "51 51\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "2 50\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "2 50\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "2 50\n"
+     }
+    }
+   ],
+   "notes": "The function header_static_unseen and other uses of it are in other slices."
+  },
+  {
+   "id": "0.5.7-s02-e19",
+   "summary": "With several C files, a file that declares its own struct with the tag of a library struct (such as struct tm) no longer makes the library's struct incomplete in a later file that includes the header.",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "several-files",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0149"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/parser.cpp",
+     "function": "Parser::end_translation_unit",
+     "what": "When a file's own tag is removed at its end, the library's type for that tag is put back; before, the tag was erased."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-02/tu-std-tag",
+     "command": "$FTLC a.c b.c -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "first_error": "b.c:2:25: error: variable has incomplete type 'struct tm'",
+      "stdout": ""
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "3 70\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "3 70\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "3 70\n"
+     }
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "0.5.7-s02-e20",
+   "summary": "With several source files, an unnamed namespace from a header is closed at the end of each file, and lines of headers shared by several files count as header lines for unnamed namespaces.",
+   "kind": "fix",
+   "effect": "unknown",
+   "area": "several-files",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0150",
+    "H0163"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/parser.cpp",
+     "function": "Parser::end_translation_unit",
+     "what": "Every unnamed namespace is renamed at the end of a file; before, those from headers stayed open until the end of the language group."
+    },
+    {
+     "file": "src/front/parser_impl.h",
+     "function": "Parser::header_unnamed",
+     "what": "The test is now that the line is not one of the file's own lines (main_line != 1), before that it is not in the file or a shared header."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-02/tu-anon",
+     "command": "$FTLC a.cpp b.cpp c.cpp -o p && ./p",
+     "shows_difference": false,
+     "old": {
+      "rc": 0,
+      "stdout": "2 16 5 216\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "2 16 5 216\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "2 16 5 216\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "2 16 5 216\n"
+     }
+    },
+    {
+     "path": "tests/slice-02/tu-anon-hidden",
+     "command": "$FTLC a.cpp b.cpp -o p && ./p",
+     "shows_difference": false,
+     "old": {
+      "rc": 0,
+      "stdout": "2 110\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "2 110\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "2 110\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "2 110\n"
+     }
+    }
+   ],
+   "notes": "The tests show no difference. The change seems to go together with code in other slices."
+  },
+  {
+   "id": "0.5.7-s02-e21",
+   "summary": "With several source files, a deduction guide from a header is only used in files that include that header.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "several-files",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0164",
+    "H0162"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/parser_impl.h",
+     "function": "Parser::template_hidden",
+     "what": "Deduction guides are now subject to the check which hides templates that the current file has not read; before, they were left out together with constructors."
+    },
+    {
+     "file": "src/front/parser_impl.h",
+     "function": "Parser::add_guide",
+     "what": "When the same guide is met again in a later file, its new position is recorded with the first one."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-02/tu-guide",
+     "command": "$FTLC a.cpp b.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "8 4 8\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "8 4 1\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "8 4 1\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "8 4 1\n"
+     }
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "0.5.7-s02-e22",
+   "summary": "With several source files, name lookup skips a function declared only in another file and finds a visible function of the same name in an enclosing scope.",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "several-files",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0172",
+    "H0173"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/parser_state.cpp",
+     "function": "Parser::lookup_ns",
+     "what": "If the best match is a function that the current file has not read, the lookup is repeated without such functions; before, only a type of the same namespace was looked for."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-02/tu-fn-ns",
+     "command": "$FTLC a.cpp b.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "first_error": "b.cpp:3:42: error: request for member 'v' in an expression of non-class type 'int'",
+      "stdout": ""
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "1 2\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "1 2\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "1 2\n"
+     }
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "0.5.7-s02-e23",
+   "summary": "With several source files, enums and type aliases that share their name with a function of another file are treated like classes in the same place, and are removed again at the end of their file.",
+   "kind": "fix",
+   "effect": "unknown",
+   "area": "several-files",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0174"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/parser_state.cpp",
+     "function": "Parser::type_below_function",
+     "what": "The limit to struct and class types is gone, and the type is now recorded as local to the file."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-02/tu-type-below",
+     "command": "$FTLC a.cpp b.cpp c.cpp d.cpp -o p && ./p",
+     "shows_difference": false,
+     "old": {
+      "rc": 0,
+      "stdout": "2 3 5 12 203\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "2 3 5 12 203\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "2 3 5 12 203\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "2 3 5 12 203\n"
+     }
+    }
+   ],
+   "notes": "The test shows no difference."
+  },
+  {
+   "id": "0.5.7-s02-e24",
+   "summary": "Declaring a variable, class or other entity with the name of a concept of the same scope is now an error.",
+   "kind": "stricter",
+   "effect": "compile-rejects",
+   "area": "c++/parse",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0174"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/parser_state.cpp",
+     "function": "Parser::declare_checked",
+     "what": "A namespace-scope declaration whose name is a concept of the same namespace and file is reported as 'redefinition of concept ... as a different kind of entity'."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-02/concept-redef.cpp",
+     "command": "$FTLC  concept-redef.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": ""
+     },
+     "new": {
+      "rc": 1,
+      "first_error": "concept-redef.cpp:2:5: error: redefinition of concept 'Small' as a different kind of entity",
+      "stdout": ""
+     },
+     "gcc": {
+      "rc": 1,
+      "first_error": "concept-redef.cpp:2:5: error: ‘int Small’ redeclared as different kind of entity",
+      "stdout": ""
+     },
+     "clang": {
+      "rc": 1,
+      "first_error": "concept-redef.cpp:2:5: error: redefinition of 'Small' as different kind of symbol",
+      "stdout": ""
+     }
+    },
+    {
+     "path": "tests/slice-02/concept-redef2.cpp",
+     "command": "$FTLC  concept-redef2.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": ""
+     },
+     "new": {
+      "rc": 1,
+      "first_error": "concept-redef2.cpp:2:1: error: redefinition of concept 'Small' as a different kind of entity",
+      "stdout": ""
+     },
+     "gcc": {
+      "rc": 1,
+      "first_error": "concept-redef2.cpp:2:8: error: ‘struct Small’ redeclared as different kind of entity",
+      "stdout": ""
+     },
+     "clang": {
+      "rc": 1,
+      "first_error": "concept-redef2.cpp:2:8: error: redefinition of 'Small' as different kind of symbol",
+      "stdout": ""
+     }
+    }
+   ],
+   "notes": "GCC and Clang reject both tests too."
+  },
+  {
+   "id": "0.5.7-s02-e25",
+   "summary": "A using-directive that names an inline namespace, such as 'using namespace A::v1;', makes only the names of that inline namespace visible, no longer all names of the enclosing namespace A.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c++/overload-and-lookup",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0167"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/parser_impl.h",
+     "function": "Parser::using_reaches",
+     "what": "A name's namespace is followed outwards through inline namespaces until the named one is found; before, the named namespace was itself replaced by the namespace that encloses it."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-02/inline-ns.cpp",
+     "command": "$FTLC  inline-ns.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "3 2\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "3 1\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "3 1\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "3 1\n"
+     }
+    },
+    {
+     "path": "tests/slice-02/inline-ns-reject.cpp",
+     "command": "$FTLC  inline-ns-reject.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 5,
+      "stdout": ""
+     },
+     "new": {
+      "rc": 1,
+      "first_error": "inline-ns-reject.cpp:3:25: error: use of undeclared identifier 'y'",
+      "stdout": ""
+     },
+     "gcc": {
+      "rc": 1,
+      "first_error": "inline-ns-reject.cpp:3:25: error: ‘y’ was not declared in this scope; did you mean ‘A::y’?",
+      "stdout": ""
+     },
+     "clang": {
+      "rc": 1,
+      "first_error": "inline-ns-reject.cpp:3:25: error: use of undeclared identifier 'y'; did you mean 'A::y'?",
+      "stdout": ""
+     }
+    }
+   ],
+   "notes": "A name that was wrongly visible before can now be undeclared (second test, also rejected by GCC and Clang)."
+  },
+  {
+   "id": "0.5.7-s02-e26",
+   "summary": "An alias for std declared inside a namespace, 'namespace N { namespace s = std; }', can be used from outside as N::s::name.",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "c++/parse",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0171"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/parser_state.cpp",
+     "function": "Parser::std_alias",
+     "what": "Inside a namespace the alias is now also declared as a namespace; before, only the uses that follow in the same scope were replaced."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-02/std-alias.cpp",
+     "command": "$FTLC  std-alias.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "first_error": "std-alias.cpp:5:14: error: use of undeclared identifier 's'",
+      "stdout": ""
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "in out 2\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "in out 2\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "in out 2\n"
+     }
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "0.5.7-s02-e27",
+   "summary": "C++ feature-test macros report newer values, among them __cpp_constexpr 202211, __cpp_concepts 202002, __cpp_generic_lambdas 201707, __cpp_deduction_guides 202207, __cpp_lib_format 202304, __cpp_lib_optional 202110, __cpp_lib_expected 202211 and __cpp_lib_ranges 202302.",
+   "kind": "behaviour",
+   "effect": "wrong-code",
+   "area": "preprocessor",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0177",
+    "H0198"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/predef.cpp",
+     "function": "cxx_feature_macros",
+     "what": "Values of language and library macros are changed in the table."
+    },
+    {
+     "file": "src/front/preprocess.cpp",
+     "function": "Preprocessor (predefined macros)",
+     "what": "Values of __cpp_constexpr, __cpp_inheriting_constructors, __cpp_generic_lambdas, __cpp_init_captures, __cpp_deduction_guides and __cpp_lib_ranges are changed."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-02/feature-macros.cpp",
+     "command": "$FTLC  feature-macros.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "__cpp_constexpr 201304\n__cpp_concepts 201907\n__cpp_generic_lambdas 201304\n__cpp_init_captures 201304\n__cpp_deduction_guides 201703\n__cpp_inheriting_constructors 200802\n__cpp_multidimensional_subscript 202110\n__cpp_lib_optional 201606\n__cpp_lib_string_view 201606\n__cpp_lib_format 201907\n__cpp_lib_expected 202202\n__cpp_lib_concepts 202002\n__cpp_lib_variant 202102\n__cpp_lib_ranges 201911\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "__cpp_constexpr 202211\n__cpp_concepts 202002\n__cpp_generic_lambdas 201707\n__cpp_init_captures 201803\n__cpp_deduction_guides 202207\n__cpp_inheriting_constructors 201511\n__cpp_multidimensional_subscript 202211\n__cpp_lib_optional 202110\n__cpp_lib_string_view 201803\n__cpp_lib_format 202304\n__cpp_lib_expected 202211\n__cpp_lib_concepts 202207\n__cpp_lib_variant 202106\n__cpp_lib_ranges 202302\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "__cpp_constexpr 202211\n__cpp_concepts 202002\n__cpp_generic_lambdas 201707\n__cpp_init_captures 201803\n__cpp_deduction_guides 202207\n__cpp_inheriting_constructors 201511\n__cpp_multidimensional_subscript 202211\n__cpp_lib_optional 202110\n__cpp_lib_string_view 201803\n__cpp_lib_format 202304\n__cpp_lib_expected 202211\n__cpp_lib_concepts 202207\n__cpp_lib_variant 202106\n__cpp_lib_ranges 202302\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "__cpp_constexpr 202211\n__cpp_concepts 202002\n__cpp_generic_lambdas 201707\n__cpp_init_captures 201803\n__cpp_deduction_guides 201703\n__cpp_inheriting_constructors 201511\n__cpp_multidimensional_subscript 202211\n__cpp_lib_optional 202110\n__cpp_lib_string_view 201803\n__cpp_lib_format 202304\n__cpp_lib_expected 202211\n__cpp_lib_concepts 202207\n__cpp_lib_variant 202106\n__cpp_lib_ranges 202302\n"
+     }
+    }
+   ],
+   "notes": "Code that tests these macros can take another branch. GCC prints exactly the same values as the new release for the 14 macros of the test; Clang differs, for example 201703 for __cpp_deduction_guides."
+  },
+  {
+   "id": "0.5.7-s02-e28",
+   "summary": "About 40 further C++ feature-test macros are defined, for example __cpp_constexpr_in_decltype, __cpp_lib_flat_map, __cpp_lib_mdspan, __cpp_lib_generator, __cpp_lib_shared_mutex and __cpp_lib_unwrap_ref; __cpp_lib_string_udls is defined when a header that provides it is included.",
+   "kind": "new",
+   "effect": "missing-name",
+   "area": "preprocessor",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0177",
+    "H0197",
+    "H0199"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/predef.cpp",
+     "function": "cxx_feature_macros",
+     "what": "New rows in the table."
+    },
+    {
+     "file": "src/front/preprocess.cpp",
+     "function": "Preprocessor (predefined macros)",
+     "what": "__cpp_lib_string_udls is set to 201304 if one of a list of headers such as <string>, <iostream> or <version> is included."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-02/feature-macros-new.cpp",
+     "command": "$FTLC  feature-macros-new.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "first_error": "feature-macros-new.cpp:5:2: error: #error a feature-test macro is missing",
+      "stdout": ""
+     },
+     "new": {
+      "rc": 0,
+      "stdout": ""
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": ""
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": ""
+     }
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "0.5.7-s02-e29",
+   "summary": "Many more system call numbers are available as SYS_ names, and every known SYS_ name also exists with the prefix __NR_.",
+   "kind": "new",
+   "effect": "missing-name",
+   "area": "headers-and-os-names",
+   "targets": [
+    "x64-linux",
+    "a64-linux"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0178",
+    "H0179",
+    "H0180",
+    "H0181",
+    "H0190"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/preprocess.cpp",
+     "function": "arch_header_ints",
+     "what": "New rows for x64 and, separately, for arm64 Linux."
+    },
+    {
+     "file": "src/front/preprocess.cpp",
+     "function": "find_header_int",
+     "what": "An unknown name that starts with __NR_ is looked up again with SYS_."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-02/syscall-names.c",
+     "command": "$FTLC  syscall-names.c -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "first_error": "syscall-names.c:4:29: error: use of undeclared identifier 'SYS_prctl'",
+      "stdout": ""
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "157 317 324 435\n157 257 290 297\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "157 317 324 435\n157 257 290 297\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "157 317 324 435\n157 257 290 297\n"
+     }
+    }
+   ],
+   "notes": "Only the x64 numbers were tested."
+  },
+  {
+   "id": "0.5.7-s02-e30",
+   "summary": "<netinet/ip.h> provides the IPTOS_ constants and macros (IPTOS_LOWDELAY, IPTOS_DSCP_EF, IPTOS_ECN(x), ...), and <netinet/in.h> provides the source-specific multicast names IP_ADD_SOURCE_MEMBERSHIP, IP_BLOCK_SOURCE, MCAST_JOIN_GROUP and related ones.",
+   "kind": "new",
+   "effect": "missing-name",
+   "area": "headers-and-os-names",
+   "targets": [
+    "x64-linux",
+    "a64-linux",
+    "a64-macos"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0187",
+    "H0191",
+    "H0196"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/preprocess.cpp",
+     "function": "find_header_int",
+     "what": "New rows, partly for Linux only."
+    },
+    {
+     "file": "src/front/preprocess.cpp",
+     "function": "header_gated_macros",
+     "what": "IPTOS_ECN, IPTOS_DSCP, IPTOS_CLASS, IPTOS_PREC and IPTOS_TOS are defined on Linux."
+    },
+    {
+     "file": "src/front/preprocess.cpp",
+     "function": "Preprocessor::limit",
+     "what": "The names exist only after one of the listed headers has been included."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-02/net-names.c",
+     "command": "$FTLC  net-names.c -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "first_error": "net-names.c:5:29: error: use of undeclared identifier 'IPTOS_LOWDELAY'",
+      "stdout": ""
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "16 184 1 184\n39 38 46\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "16 184 1 184\n39 38 46\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "16 184 1 184\n39 38 46\n"
+     }
+    }
+   ],
+   "notes": "macOS gets a part of the constants (read, not tested)."
+  },
+  {
+   "id": "0.5.7-s02-e31",
+   "summary": "TCP_CORK is no longer defined when compiling for macOS.",
+   "kind": "fix",
+   "effect": "unknown",
+   "area": "headers-and-os-names",
+   "targets": [
+    "a64-macos"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0187"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/preprocess.cpp",
+     "function": "find_header_int",
+     "what": "The row for TCP_CORK is now left out for macOS."
+    }
+   ],
+   "tests": [],
+   "notes": "A program that tests #ifdef TCP_CORK takes the other branch there."
+  },
+  {
+   "id": "0.5.7-s02-e32",
+   "summary": "<elf.h> and <link.h> provide the ELF note type names NT_PRSTATUS, NT_GNU_BUILD_ID, NT_FILE, NT_X86_XSTATE and others.",
+   "kind": "new",
+   "effect": "missing-name",
+   "area": "headers-and-os-names",
+   "targets": [
+    "x64-linux",
+    "a64-linux"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0184",
+    "H0185"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/preprocess.cpp",
+     "function": "gated_header_ints, header_int_gate",
+     "what": "New rows, available after elf.h or link.h."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-02/elf-notes.c",
+     "command": "$FTLC  elf-notes.c -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "first_error": "elf-notes.c:3:42: error: use of undeclared identifier 'NT_PRSTATUS'",
+      "stdout": ""
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "1 3 1179208773 514\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "1 3 1179208773 514\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "1 3 1179208773 514\n"
+     }
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "0.5.7-s02-e33",
+   "summary": "<linux/if_alg.h> provides the constants ALG_SET_KEY, ALG_SET_IV, ALG_SET_OP, ALG_OP_ENCRYPT and others.",
+   "kind": "new",
+   "effect": "missing-name",
+   "area": "headers-and-os-names",
+   "targets": [
+    "x64-linux",
+    "a64-linux"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0184",
+    "H0185"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/preprocess.cpp",
+     "function": "gated_header_ints, header_int_gate",
+     "what": "New rows, available after linux/if_alg.h."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-02/if-alg.c",
+     "command": "$FTLC  if-alg.c -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "first_error": "if-alg.c:3:39: error: use of undeclared identifier 'ALG_SET_KEY'",
+      "stdout": ""
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "1 2 1\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "1 2 1\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "1 2 1\n"
+     }
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "0.5.7-s02-e34",
+   "summary": "<linux/joystick.h> provides the joystick names (JS_EVENT_BUTTON, JSIOCGAXES, JSIOCGNAME(len), ...) and the key and axis codes of <linux/input.h>.",
+   "kind": "new",
+   "effect": "missing-name",
+   "area": "headers-and-os-names",
+   "targets": [
+    "x64-linux",
+    "a64-linux"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0185",
+    "H0186",
+    "H0192",
+    "H0193"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/preprocess.cpp",
+     "function": "header_gated_macros",
+     "what": "The JS_ and JSIOC macros are defined when linux/joystick.h is included, together with those of linux/input.h."
+    },
+    {
+     "file": "src/front/preprocess.cpp",
+     "function": "header_int_gate",
+     "what": "linux/joystick.h is added to the headers that provide the input constants."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-02/joystick.c",
+     "command": "$FTLC  joystick.c -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "first_error": "joystick.c:3:42: error: use of undeclared identifier 'JS_EVENT_BUTTON'",
+      "stdout": ""
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "1 80016a11 80406a13 84006a34\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "1 80016a11 80406a13 84006a34\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "1 80016a11 80406a13 84006a34\n"
+     }
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "0.5.7-s02-e35",
+   "summary": "On Linux, less common socket names (AF_FILE, AF_CAN, PF_..., SIOC... and others) are seen by the preprocessor only after a header that provides them has been included, so a program can use these names itself.",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "headers-and-os-names",
+   "targets": [
+    "x64-linux",
+    "a64-linux"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0185"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/preprocess.cpp",
+     "function": "header_int_gate",
+     "what": "The rows from AF_FILE to SIOCGSTAMPNS_OLD now need one of a list of network headers; before, they were always known."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-02/own-af-names.c",
+     "command": "$FTLC  own-af-names.c -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "first_error": "own-af-names.c:3:2: error: #error AF_FILE without a socket header",
+      "stdout": ""
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "100 7\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "100 7\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "100 7\n"
+     }
+    },
+    {
+     "path": "tests/slice-02/af-needs-header.c",
+     "command": "$FTLC  af-needs-header.c -o p && ./p",
+     "shows_difference": false,
+     "old": {
+      "rc": 0,
+      "stdout": "1\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "1\n"
+     },
+     "gcc": {
+      "rc": 1,
+      "first_error": "af-needs-header.c:2:33: error: ‘AF_FILE’ undeclared (first use in this function); did you mean ‘FILE’?",
+      "stdout": ""
+     },
+     "clang": {
+      "rc": 1,
+      "first_error": "af-needs-header.c:2:33: error: use of undeclared identifier 'AF_FILE'",
+      "stdout": ""
+     }
+    }
+   ],
+   "notes": "AF_INET itself lies outside this range: an earlier form of the first test showed #ifdef AF_INET true without any socket header in both releases. Used as an expression without a header, AF_FILE is still accepted by both releases (second test); GCC and Clang reject it."
+  },
+  {
+   "id": "0.5.7-s02-e36",
+   "summary": "More futex names are available: FUTEX_WAIT_REQUEUE_PI, FUTEX_CMP_REQUEUE_PI, FUTEX_LOCK_PI2, the _PRIVATE forms, FUTEX_CMD_MASK, FUTEX_WAITERS, FUTEX_OWNER_DIED and FUTEX_TID_MASK.",
+   "kind": "new",
+   "effect": "missing-name",
+   "area": "headers-and-os-names",
+   "targets": [
+    "x64-linux",
+    "a64-linux"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0188"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/preprocess.cpp",
+     "function": "find_header_int",
+     "what": "New rows."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-02/futex-names.c",
+     "command": "$FTLC  futex-names.c -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "first_error": "futex-names.c:3:42: error: use of undeclared identifier 'FUTEX_WAIT_REQUEUE_PI'",
+      "stdout": ""
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "11 -385 134 2147483648\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "11 -1921 134 2147483648\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "11 -1921 134 2147483648\n"
+     }
+    }
+   ],
+   "notes": "FUTEX_CMD_MASK is -385 in the new release; with the Linux headers installed on the test machine GCC and Clang give -1921."
+  },
+  {
+   "id": "0.5.7-s02-e37",
+   "summary": "On Linux, <malloc.h> provides the mallopt parameter names M_TRIM_THRESHOLD, M_MMAP_THRESHOLD, M_ARENA_MAX and others.",
+   "kind": "new",
+   "effect": "missing-name",
+   "area": "headers-and-os-names",
+   "targets": [
+    "x64-linux",
+    "a64-linux"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0191"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/preprocess.cpp",
+     "function": "header_gated_macros",
+     "what": "New macros after malloc.h."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-02/mallopt-names.c",
+     "command": "$FTLC  mallopt-names.c -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "first_error": "mallopt-names.c:3:39: error: use of undeclared identifier 'M_TRIM_THRESHOLD'",
+      "stdout": ""
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "-1 -3 -8\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "-1 -3 -8\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "-1 -3 -8\n"
+     }
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "0.5.7-s02-e38",
+   "summary": "<sys/param.h> provides NOFILE and MAXHOSTNAMELEN, and <sys/stat.h> provides ACCESSPERMS, ALLPERMS and DEFFILEMODE.",
+   "kind": "new",
+   "effect": "missing-name",
+   "area": "headers-and-os-names",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0191"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/preprocess.cpp",
+     "function": "header_gated_macros",
+     "what": "New macros after these headers; MAXHOSTNAMELEN is 256 for macOS and 64 elsewhere."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-02/param-stat-names.c",
+     "command": "$FTLC  param-stat-names.c -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "first_error": "param-stat-names.c:6:2: error: #error a name is missing",
+      "stdout": ""
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "256 64 777 7777 666\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "256 64 777 7777 666\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "256 64 777 7777 666\n"
+     }
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "0.5.7-s02-e39",
+   "summary": "The sysconf name _SC_THREAD_STACK_MIN is available.",
+   "kind": "new",
+   "effect": "missing-name",
+   "area": "headers-and-os-names",
+   "targets": [
+    "x64-linux",
+    "a64-linux"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0189"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/preprocess.cpp",
+     "function": "find_header_int",
+     "what": "New row with the value 75."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-02/sc-stack-min.c",
+     "command": "$FTLC  sc-stack-min.c -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "first_error": "sc-stack-min.c:3:33: error: use of undeclared identifier '_SC_THREAD_STACK_MIN'",
+      "stdout": ""
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "75\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "75\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "75\n"
+     }
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "0.5.7-s02-e40",
+   "summary": "For macOS, more system names are available: the headers mach/thread_act.h and mach/thread_policy.h, THREAD_AFFINITY_POLICY, VM_FLAGS_ANYWHERE, HOST_VM_INFO64, vm_page_size, NOTE_EXITSTATUS, st_birthtime and _POSIX_THREAD_ATTR_STACKSIZE; mach/mach_time.h also provides the KERN_ names.",
+   "kind": "new",
+   "effect": "missing-name",
+   "area": "headers-and-os-names",
+   "targets": [
+    "a64-macos"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0182",
+    "H0191",
+    "H0194",
+    "H0195"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/preprocess.cpp",
+     "function": "apple_header",
+     "what": "The two headers are added to the list of known macOS headers."
+    },
+    {
+     "file": "src/front/preprocess.cpp",
+     "function": "header_gated_macros",
+     "what": "New macros after the mach headers, sys/stat.h, sys/event.h and unistd.h."
+    }
+   ],
+   "tests": [],
+   "notes": ""
+  },
+  {
+   "id": "0.5.7-s02-e41",
+   "summary": "The type trait __builtin_is_implicit_lifetime(T) is available, and __has_builtin reports it.",
+   "kind": "new",
+   "effect": "missing-name",
+   "area": "c++/parse",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0183",
+    "H0201"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/preprocess.cpp",
+     "function": "gnu_type_trait_name",
+     "what": "The name is now known as a type trait."
+    },
+    {
+     "file": "src/front/preprocess.cpp",
+     "function": "Preprocessor (__has_builtin)",
+     "what": "The name is removed from the list of builtins reported as missing."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-02/implicit-lifetime.cpp",
+     "command": "$FTLC  implicit-lifetime.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "first_error": "implicit-lifetime.cpp:4:2: error: #error no __builtin_is_implicit_lifetime",
+      "stdout": ""
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "1 1 0 1\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "1 1 0 1\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "1 1 0 1\n"
+     }
+    }
+   ],
+   "notes": "The evaluation of the trait is not in this slice."
+  },
+  {
+   "id": "0.5.7-s02-e42",
+   "summary": "The preprocessor accepts ## that joins a literal operator name with more characters, as in operator\"\"_k ## m.",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "preprocessor",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0200"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/preprocess.cpp",
+     "function": "Preprocessor (token pasting)",
+     "what": "When the left token starts with operator\"\", the check for valid identifier characters skips that prefix; before, the quotes made the result invalid."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-02/paste-udl.cpp",
+     "command": "$FTLC  paste-udl.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "first_error": "paste-udl.cpp:3:28: error: pasting \"operator\"\"_k\" and \"m\" does not give a valid preprocessing token",
+      "stdout": ""
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "3000\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "3000\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "3000\n"
+     }
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "0.5.7-s02-e43",
+   "summary": "With several source files, the preprocessor's record of which macros a header depends on follows macros that are changed inside nested headers, and defining a macro again with the same content counts as no change.",
+   "kind": "unknown",
+   "effect": "unknown",
+   "area": "several-files",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0202",
+    "H0203",
+    "H0204"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/preprocess.cpp",
+     "function": "Preprocessor (#define)",
+     "what": "A macro defined again identically keeps its serial number, so that work already done for a header can presumably be shared more often."
+    },
+    {
+     "file": "src/front/preprocess.cpp",
+     "function": "Preprocessor::note_define, note_dep",
+     "what": "The state of a macro before a header changes it is recorded, and a header that depends on a macro in the new 'unsure' set is not kept for sharing."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-02/tu-macro-share",
+     "command": "$FTLC a.cpp b.cpp c.cpp -o p && ./p",
+     "shows_difference": false,
+     "old": {
+      "rc": 0,
+      "stdout": "13 12 43\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "13 12 43\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "13 12 43\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "13 12 43\n"
+     }
+    }
+   ],
+   "notes": "The test shows no difference. The first part looks like a matter of speed, the second of correctness. More of this code seems to be in another slice."
+  },
+  {
+   "id": "0.5.7-s02-e44",
+   "summary": "Before the element type of a std::vector is used for access to its data, a class template instance that has not been completed yet is completed.",
+   "kind": "fix",
+   "effect": "unknown",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0169"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/parser_impl.h",
+     "function": "Parser::vector_element, vec_data",
+     "what": "The new helper calls complete_lazy on the element type first; before, the type was used as it was."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-02/vector-lazy.cpp",
+     "command": "$FTLC  vector-lazy.cpp -o p && ./p",
+     "shows_difference": false,
+     "old": {
+      "rc": 0,
+      "stdout": "20\n8\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "20\n8\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "20\n8\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "20\n8\n"
+     }
+    }
+   ],
+   "notes": "The test shows no difference. Other uses of the helper are in other slices."
+  },
+  {
+   "id": "0.5.7-s02-e45",
+   "summary": "Declarations in the parser's header for functions and data defined in other files, a helper function split off, and one variable moved to the state that is saved and restored during tentative parsing.",
+   "kind": "internal",
+   "effect": "none-visible",
+   "area": "other",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0152",
+    "H0153",
+    "H0154",
+    "H0155",
+    "H0156",
+    "H0157",
+    "H0158",
+    "H0159",
+    "H0160",
+    "H0161",
+    "H0162",
+    "H0165",
+    "H0166",
+    "H0168",
+    "H0170"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/parser_impl.h",
+     "function": "Parser",
+     "what": "New or changed declarations: last_function_named, direct_init_parens, waits_for_outer, pointer_args_fit, VirtualArms, qualifier_class, same_result_kind, c_tag_at_, tu_first_difference, DefaultLambda, index_moves, program_overload_set; init_class_ is moved to SoftState."
+    },
+    {
+     "file": "src/front/parser.cpp",
+     "function": "Parser::last_function_named",
+     "what": "The index of functions by name is split off from link_earlier_unit_instance."
+    }
+   ],
+   "tests": [],
+   "notes": "The functions declared here are defined and used in other slices, where they can have visible effects."
+  }
+ ],
+ "not_explained": [
+  {
+   "hunks": [
+    "H0148"
+   ],
+   "why": "At the end of a source file, a function template entry whose list of plain functions is already held by an earlier entry of the same name is now removed from the name table. Which program is affected was not found, and no test was written."
+  }
+ ]
+}

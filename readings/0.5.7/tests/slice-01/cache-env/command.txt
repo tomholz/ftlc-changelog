@@ -1,0 +1,1 @@
+unset FTLC_NOCACHE; export FTLC_CACHE_DIR=$PWD/c FTLC_SOMETHING=1; $FTLC --cache=on a.c -o p && find c -type f | grep -q . && echo cached

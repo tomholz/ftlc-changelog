@@ -1,0 +1,1 @@
+$FTLC -O2 -S a.cpp -o a.s && if grep -qE "call.*f(min|max)|jmp.*f(min|max)" a.s; then echo calls; else echo no calls; fi

@@ -1,0 +1,1 @@
+$FTLC --plugins && $FTLC a.cpp -o p && ./p

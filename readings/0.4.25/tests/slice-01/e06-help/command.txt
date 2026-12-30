@@ -1,0 +1,1 @@
+$FTLC --help=language | grep -A1 strict-std; $FTLC upgrade --help | grep -A1 -e --force

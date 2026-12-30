@@ -1,0 +1,1 @@
+$FTLC -O2 -mavx512f -mavx512dq -mavx512vl -mavx512bw -c a.c -o a.o && echo ok

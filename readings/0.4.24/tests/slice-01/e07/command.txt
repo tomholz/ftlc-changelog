@@ -1,0 +1,1 @@
+$FTLC -fPIC a.c -o p && ./p && $FTLC -fpie a.c -o p && ./p

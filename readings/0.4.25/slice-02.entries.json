@@ -1,0 +1,1170 @@
+{
+ "release": "0.4.25",
+ "previous": "0.4.24",
+ "slice": "slice-02",
+ "reader": "Claude Opus 5.6",
+ "entries": [
+  {
+   "id": "0.4.25-s02-e01",
+   "summary": "In constant evaluation, storage from new released with delete[], or from new[] released with delete, makes the expression not constant.",
+   "kind": "stricter",
+   "effect": "compile-rejects",
+   "area": "c++/constant-evaluation",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0053"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/sema_consteval.cpp",
+     "function": "ConstEval::alloc_call",
+     "what": "Records whether a block came from new or new[] and compares that at the release."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-02/e01-ctdelete.cpp",
+     "command": "$FTLC  e01-ctdelete.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": ""
+     },
+     "new": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e01-ctdelete.cpp:2:16: error: non-constant condition for static assertion"
+     },
+     "gcc": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e01-ctdelete.cpp:2:19: error: non-constant condition for static assertion"
+     },
+     "clang": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e01-ctdelete.cpp:2:15: error: static assertion expression is not an integral constant expression"
+     }
+    }
+   ],
+   "notes": "Seems to be one change with hunks in slice-01."
+  },
+  {
+   "id": "0.4.25-s02-e02",
+   "summary": "In constant evaluation, reading a temporary after the end of its full-expression makes the expression not constant.",
+   "kind": "stricter",
+   "effect": "compile-rejects",
+   "area": "c++/constant-evaluation",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0054",
+    "H0055"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/sema_consteval.cpp",
+     "function": "ConstEval::exec",
+     "what": "After an expression statement or a declaration, ends the temporaries it created."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-02/e02-cttemp.cpp",
+     "command": "$FTLC  e02-cttemp.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": ""
+     },
+     "new": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e02-cttemp.cpp:4:15: error: constexpr variable 'k' must be initialized by a constant expression"
+     },
+     "gcc": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e02-cttemp.cpp:3:57: error: accessing ‘<anonymous>’ outside its lifetime"
+     },
+     "clang": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e02-cttemp.cpp:4:15: error: constexpr variable 'k' must be initialized by a constant expression"
+     }
+    }
+   ],
+   "notes": "Seems to be one change with hunks in slice-01."
+  },
+  {
+   "id": "0.4.25-s02-e03",
+   "summary": "Subtracting pointers to different types is checked: an error when the sizes differ (in C++, when one is void*), and in C a warning when they are the same.",
+   "kind": "stricter",
+   "effect": "compile-rejects",
+   "area": "c/front-end",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0056"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/sema_exprs.cpp",
+     "function": "Parser::binary",
+     "what": "New check of the pointed-to types before the difference is formed; before, such a subtraction was accepted silently."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-02/e03-ptrdiff.c",
+     "command": "$FTLC  e03-ptrdiff.c -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": ""
+     },
+     "new": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e03-ptrdiff.c:1:79: error: invalid operands 'char*' and 'int*' to binary '-': pointers to different types"
+     },
+     "gcc": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e03-ptrdiff.c:1:79: error: invalid operands to binary - (have ‘char *’ and ‘int *’)"
+     },
+     "clang": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e03-ptrdiff.c:1:79: error: 'char *' and 'int *' are not pointers to compatible types"
+     }
+    },
+    {
+     "path": "tests/slice-02/e03-ptrdiff-void.cpp",
+     "command": "$FTLC  e03-ptrdiff-void.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": ""
+     },
+     "new": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e03-ptrdiff-void.cpp:1:64: error: invalid operands 'int*' and 'void*' to binary '-': pointers to different types"
+     },
+     "gcc": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e03-ptrdiff-void.cpp:1:64: error: invalid operands of types ‘int*’ and ‘void*’ to binary ‘operator-’"
+     },
+     "clang": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e03-ptrdiff-void.cpp:1:64: error: 'int *' and 'void *' are not pointers to compatible types"
+     }
+    },
+    {
+     "path": "tests/slice-02/e03-ptrdiff-samesize.c",
+     "command": "$FTLC -Wall -Werror e03-ptrdiff-samesize.c -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": ""
+     },
+     "new": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e03-ptrdiff-samesize.c:1:87: error: subtraction of pointers to different types 'unsigned int*' and 'int*' [-Werror=incompatible-pointer-types]"
+     },
+     "gcc": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e03-ptrdiff-samesize.c:1:87: error: invalid operands to binary - (have ‘unsigned int *’ and ‘int *’)"
+     },
+     "clang": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e03-ptrdiff-samesize.c:1:87: error: 'unsigned int *' and 'int *' are not pointers to compatible types"
+     }
+    }
+   ],
+   "notes": "For pointers of the same size in C, GCC and Clang give an error where the new release warns; the test uses -Werror to show the warning."
+  },
+  {
+   "id": "0.4.25-s02-e04",
+   "summary": "std::string::copy accepts nullptr as its first argument.",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0057"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/sema_library.cpp",
+     "function": "Parser::string_method",
+     "what": "nullptr becomes char* for copy; before, it became const char*, which matched no overload."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-02/e04-copynull.cpp",
+     "command": "$FTLC  e04-copynull.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e04-copynull.cpp:2:51: error: no matching member function for call to 'copy(const char*, int)'"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": ""
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": ""
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": ""
+     }
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "0.4.25-s02-e05",
+   "summary": "offsetof of a bit-field is an error.",
+   "kind": "stricter",
+   "effect": "compile-rejects",
+   "area": "c/front-end",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0058"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/sema_library.cpp",
+     "function": "Parser::builtin_call",
+     "what": "New check of the member's bit width; before, an offset was returned."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-02/e05-offsetof.c",
+     "command": "$FTLC  e05-offsetof.c -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": ""
+     },
+     "new": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e05-offsetof.c:3:30: error: offsetof: the member is a bit-field"
+     },
+     "gcc": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e05-offsetof.c:3:46: error: attempt to take address of bit-field structure member ‘b’"
+     },
+     "clang": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e05-offsetof.c:3:49: error: cannot compute offset of bit-field 'b'"
+     }
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "0.4.25-s02-e06",
+   "summary": "A template that takes a static function as its argument is instantiated separately for functions of the same name in different source files.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c++/templates",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0059"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/sema_templates.cpp",
+     "function": "Parser::targ_key_rare",
+     "what": "The key of an instance holds an identifier of the function when it has internal linkage; before, both files shared one instance, which called the first file's function."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-02/e06-statictarg",
+     "command": "$FTLC a.cpp b.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "a\na\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "a\nb\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "a\nb\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "a\nb\n"
+     }
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "0.4.25-s02-e07",
+   "summary": "Format warnings name the const of a pointed-to type ('const char *' where it was 'char *').",
+   "kind": "fix",
+   "effect": "diagnostic",
+   "area": "diagnostics",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0060"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/warnings.cpp",
+     "function": "Parser::gcc_type_name",
+     "what": "Also takes the const kept in const_pointee into account."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-02/e07-consttype.c",
+     "command": "$FTLC -Wall -Werror e07-consttype.c -o p && ./p",
+     "shows_difference": true,
+     "message_only": true,
+     "old": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e07-consttype.c:2:84: error: format '%d' expects argument of type 'int', but argument 2 has type 'char *' [-Werror=format]"
+     },
+     "new": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e07-consttype.c:2:84: error: format '%d' expects argument of type 'int', but argument 2 has type 'const char *' [-Werror=format]"
+     },
+     "gcc": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e07-consttype.c:2:75: error: format ‘%d’ expects argument of type ‘int’, but argument 2 has type ‘const char *’ [-Werror=format=]"
+     },
+     "clang": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e07-consttype.c:2:84: error: format specifies type 'int' but the argument has type 'const char *' [-Werror,-Wformat]"
+     }
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "0.4.25-s02-e08",
+   "summary": "-Wformat warns when a pointer to an integer is passed for an integer conversion such as %ld also where the argument is, for example, a C struct member.",
+   "kind": "stricter",
+   "effect": "diagnostic",
+   "area": "diagnostics",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0061"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/warnings.cpp",
+     "function": "Parser::check_format",
+     "what": "The exception for arguments of uncertain integer type covers pointers only if the conversion expects a pointer; before, it covered them always."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-02/e08-fmtptr.c",
+     "command": "$FTLC -Wall -Werror e08-fmtptr.c -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "140725736277912\n"
+     },
+     "new": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e08-fmtptr.c:3:65: error: format '%ld' expects argument of type 'long', but argument 2 has type 'long int *' [-Werror=format]"
+     },
+     "gcc": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e08-fmtptr.c:3:59: error: format ‘%ld’ expects argument of type ‘long int’, but argument 2 has type ‘long int *’ [-Werror=format=]"
+     },
+     "clang": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e08-fmtptr.c:3:65: error: format specifies type 'long' but the argument has type 'long *' [-Werror,-Wformat]"
+     },
+     "rerun_note": "With the old release the printed value differs from run to run; exit code and the rest of the output are as recorded."
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "0.4.25-s02-e09",
+   "summary": "The optimizer no longer turns up to five comparisons with one value into a jump table when they lead to more than three different places.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "optimizer",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0062"
+   ],
+   "evidence": [
+    {
+     "file": "src/ir/switch.cpp",
+     "function": "SwitchFormer::form",
+     "what": "Returns early in this case, except for the runtime's own functions."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-02/e09-switch",
+     "command": "$FTLC -O2 -S a.c -o a.s && { grep -c \"jmp.*[*]\" a.s; true; }",
+     "shows_difference": true,
+     "note": "Counts the indirect jumps in the generated assembly: 1 before, 0 now.",
+     "old": {
+      "rc": 0,
+      "stdout": "1\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "0\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "0\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "1\n"
+     }
+    }
+   ],
+   "notes": "The test shows the difference in the assembly only. GCC makes no table for this code, Clang makes one."
+  },
+  {
+   "id": "0.4.25-s02-e10",
+   "summary": "Recursion of the form 'return x * f(n - 1)', also with &, | and ^, becomes a loop, so deep recursion of this form no longer uses up the stack.",
+   "kind": "speed",
+   "effect": "memory",
+   "area": "optimizer",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0063",
+    "H0064",
+    "H0065",
+    "H0066"
+   ],
+   "evidence": [
+    {
+     "file": "src/ir/tailrec.cpp",
+     "function": "eliminate_tail_recursion",
+     "what": "Accumulates with the operation found and its neutral value; before, only addition was handled."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-02/e10-tailmul.c",
+     "command": "$FTLC -O2 e10-tailmul.c -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 139,
+      "stdout": ""
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "3359009153 166035973\n"
+     },
+     "gcc": {
+      "rc": 139,
+      "stdout": ""
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "3359009153 166035973\n"
+     }
+    }
+   ],
+   "notes": "With 50 million levels at -O2 the old release's program and GCC's end with a stack overflow; the new release's and Clang's finish."
+  },
+  {
+   "id": "0.4.25-s02-e11",
+   "summary": "getentropy tries again when a signal interrupts the system call.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c-library",
+   "targets": [
+    "x64-linux",
+    "a64-linux"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0067"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/os/linux.c",
+     "function": "getentropy",
+     "what": "Repeats getrandom while it returns EINTR; before, it returned -1."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-02/e11-getentropy",
+     "command": "gcc -x c intr.txt -o intr && $FTLC a.cpp -o p && ./intr ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "-1 1\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "0 0\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "0 0\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "0 0\n"
+     }
+    }
+   ],
+   "notes": "The test makes the first call return EINTR with a small tracer, built with the system's gcc. GCC and Clang use the same C library here."
+  },
+  {
+   "id": "0.4.25-s02-e12",
+   "summary": "On ARM64 Linux, the count of physical pages and the guard page of thread stacks follow the system's page size in place of a fixed 4096.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c-library",
+   "targets": [
+    "a64-linux"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0068",
+    "H0069"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/os/linux.c",
+     "function": "__ftl_phys_pages, __ftl_thread_create",
+     "what": "Use getpagesize() on ARM64 Linux; other targets keep 4096."
+    }
+   ],
+   "tests": [],
+   "notes": "Matters on systems with 16 or 64 KiB pages. The ARM64 compiler cannot be run here."
+  },
+  {
+   "id": "0.4.25-s02-e13",
+   "summary": "initgroups sets all groups that /etc/group lists for the user, not only the one passed to it.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c-library",
+   "targets": [
+    "x64-linux",
+    "a64-linux"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0070",
+    "H0077"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/runtime/posix.c",
+     "function": "__ftl_group_list",
+     "what": "New function that collects the user's groups from /etc/group."
+    },
+    {
+     "file": "src/rt/os/linux.c",
+     "function": "initgroups",
+     "what": "Passes that list to setgroups; before, the user name was ignored."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-02/e13-initgroups",
+     "command": "gcc -x c count.txt -o count && $FTLC a.cpp -o p && ./count ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "member found: 1\nsetgroups with one group\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "member found: 1\nsetgroups with more than one group\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "member found: 1\nsetgroups with more than one group\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "member found: 1\nsetgroups with more than one group\n"
+     }
+    }
+   ],
+   "notes": "The test reads the number of groups given to the setgroups system call with a small tracer, as the call itself needs privileges; it needs a machine whose /etc/group lists a member. GCC and Clang use the same C library here."
+  },
+  {
+   "id": "0.4.25-s02-e14",
+   "summary": "std::chrono::parse into a sys_time fails for a time with second 60.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0071"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/chrono.hpp",
+     "function": "__ftl_parse_store (system_clock)",
+     "what": "Returns false for second 60; before, the value was accepted."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-02/e14-leapparse.cpp",
+     "command": "$FTLC  e14-leapparse.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "ok\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "fail\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "fail\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "fail\n"
+     }
+    }
+   ],
+   "notes": "GCC and Clang use the same C++ library here."
+  },
+  {
+   "id": "0.4.25-s02-e15",
+   "summary": "std::list::reverse is noexcept, and reverse and sort on an empty list no longer create the list's internal node.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0072"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/sequences.hpp",
+     "function": "list::reverse, list::sort",
+     "what": "Return at once for a list without nodes; before, they called init()."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-02/e15-listreverse.cpp",
+     "command": "$FTLC  e15-listreverse.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "0\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "1\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "1\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "1\n"
+     }
+    },
+    {
+     "path": "tests/slice-02/e15-listalloc.cpp",
+     "command": "$FTLC  e15-listalloc.cpp -o p && ./p",
+     "shows_difference": false,
+     "old": {
+      "rc": 0,
+      "stdout": "0\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "0\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "0\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "0\n"
+     }
+    }
+   ],
+   "notes": "The first test shows the noexcept part. The second counts calls of a replaced operator new and is 0 in both releases, so the missing allocation was only read."
+  },
+  {
+   "id": "0.4.25-s02-e16",
+   "summary": "qsort and qsort_r pass only pointers into the array to the comparison function when they sort small runs.",
+   "kind": "behaviour",
+   "effect": "wrong-code",
+   "area": "c-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0073",
+    "H0074"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/runtime/cstring.c",
+     "function": "__ftl_msort2, __ftl_msort3",
+     "what": "The insertion step finds the place first and moves the elements afterwards; before, it compared with a copy in a temporary buffer while elements were being moved."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-02/e16-qsortptr.c",
+     "command": "$FTLC  e16-qsortptr.c -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "1 6 10\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "1 6 0\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "1 6 0\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "1 6 0\n"
+     }
+    }
+   ],
+   "notes": "The runs have up to 8 elements; the merging of longer arrays is not part of these hunks. GCC and Clang use the same C library here."
+  },
+  {
+   "id": "0.4.25-s02-e17",
+   "summary": "sscanf no longer reads past the end of a format that stops after '%' or a length letter.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0075"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/runtime/input.c",
+     "function": "__ftl_sscan_one",
+     "what": "Checks the conversion letter before it looks at the next character; before, the order was the other way round."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-02/e17-sscanfend.c",
+     "command": "$FTLC  e17-sscanfend.c -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 139,
+      "stdout": ""
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "0\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "0\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "0\n"
+     }
+    }
+   ],
+   "notes": "The test puts the format at the end of a page that is followed by an inaccessible one; the old release's program ends with a segmentation fault."
+  },
+  {
+   "id": "0.4.25-s02-e18",
+   "summary": "calloc of a block that comes from a fresh chunk of memory is no longer cleared a second time in some cases.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "c-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0076"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/runtime/malloc.c",
+     "function": "__ftl_malloc_slow",
+     "what": "Compares the block with the end of the used region only for blocks from the current chunk; before, also for blocks from a new chunk, whose address may be lower."
+    }
+   ],
+   "tests": [],
+   "notes": "The program's results are the same; no test was tried."
+  },
+  {
+   "id": "0.4.25-s02-e19",
+   "summary": "printf functions return -1 when a precision is too large to be formatted; they returned the count without that number.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0078",
+    "H0079",
+    "H0080",
+    "H0083",
+    "H0089",
+    "H0090",
+    "H0091",
+    "H0092"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/runtime/stdio_out.c",
+     "function": "__ftl_put_fmt_int, __ftl_put_fmt_real, __ftl_put_hex",
+     "what": "Record the failure in __ftl_fmt_fail as well as in errno."
+    },
+    {
+     "file": "src/rt/runtime/printf.c",
+     "function": "__ftl_vformat_out, __ftl_sink_open, __ftl_fprint_open",
+     "what": "Reset it at the start of each call."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-02/e19-bigprec.c",
+     "command": "$FTLC  e19-bigprec.c -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "0 1 0 1 2\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "-1 1 -1 1 2\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "2147483640 0 2147483642 0 2\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "2147483640 0 2147483642 0 2\n"
+     }
+    }
+   ],
+   "notes": "errno is EOVERFLOW in both releases. GCC and Clang (the same C library here) format these numbers and return the full length."
+  },
+  {
+   "id": "0.4.25-s02-e20",
+   "summary": "Writing a line to a terminal opened with fopen reports a failure of the write.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0081",
+    "H0082"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/runtime/printf.c",
+     "function": "__ftl_fbuf_write_line, __ftl_fd_write",
+     "what": "Pass on the failure of the flush after a line; before, the call reported success."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-02/e20-ttywrite.c",
+     "command": "$FTLC  e20-ttywrite.c -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "1 1 1\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "1 0 1\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "1 0 1\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "1 0 1\n"
+     }
+    }
+   ],
+   "notes": "The test closes the other end of a pseudo-terminal before the second write. ferror was set in both releases. GCC and Clang use the same C library here."
+  },
+  {
+   "id": "0.4.25-s02-e21",
+   "summary": "Regular expressions with groups nested more than 4096 deep are refused with an error.",
+   "kind": "behaviour",
+   "effect": "wrong-code",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0084",
+    "H0085",
+    "H0086",
+    "H0088"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/runtime/regex.c",
+     "function": "__ftl_rx_atom",
+     "what": "Counts the nesting and sets error 10 at 4096; before, there was no limit and the parser used the stack for each level."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-02/e21-regexdeep.cpp",
+     "command": "$FTLC  e21-regexdeep.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 139,
+      "stdout": ""
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "regex_error Insufficient memory to compile regular expression\n"
+     },
+     "gcc": {
+      "rc": 139,
+      "stdout": ""
+     },
+     "clang": {
+      "rc": 139,
+      "stdout": ""
+     }
+    },
+    {
+     "path": "tests/slice-02/e21-regex5000.cpp",
+     "command": "$FTLC  e21-regex5000.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "accepted\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "regex_error Insufficient memory to compile regular expression\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "accepted\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "accepted\n"
+     }
+    }
+   ],
+   "notes": "With a million levels the old release's program ends with a segmentation fault, as with GCC and Clang (the same C++ library here), and the new one throws regex_error. An expression with 5000 levels, accepted before and by GCC and Clang, is now refused. The runtime file is C and is also used by posix_more.c."
+  },
+  {
+   "id": "0.4.25-s02-e22",
+   "summary": "In a regular expression, a back reference to a group that is still open is refused also when more than 32 groups are open.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0084",
+    "H0086",
+    "H0087"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/runtime/regex.c",
+     "function": "__ftl_rx_atom",
+     "what": "Keeps all open groups; before, only the first 32 were looked at."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-02/e21-regexbackref.cpp",
+     "command": "$FTLC  e21-regexbackref.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "accepted\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "error 1\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "error 1\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "error 1\n"
+     }
+    }
+   ],
+   "notes": "GCC and Clang use the same C++ library here."
+  },
+  {
+   "id": "0.4.25-s02-e23",
+   "summary": "A TZ value that names a file which is not a time zone file no longer makes the program read all of it into memory.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c-library",
+   "targets": [
+    "x64-linux",
+    "a64-linux",
+    "a64-macos"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0093"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/runtime/time.c",
+     "function": "__ftl_tz_read",
+     "what": "Stops when the file does not start with TZif, at 256 KiB, or when memory runs out; before, it read to the end of the file and did not check the allocation."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-02/e22-tzzero",
+     "command": "$FTLC a.c -o p && ulimit -v 1000000 && TZ=/dev/zero ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 139,
+      "stdout": ""
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "70 0\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "70 0\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "70 0\n"
+     }
+    }
+   ],
+   "notes": "The test uses TZ=/dev/zero with a memory limit of 1 GB; the old release's program ends with a segmentation fault."
+  },
+  {
+   "id": "0.4.25-s02-e24",
+   "summary": "The version number is 0.4.25.",
+   "kind": "internal",
+   "effect": "none-visible",
+   "area": "build-and-release",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0094"
+   ],
+   "evidence": [
+    {
+     "file": "src/version.h",
+     "function": "ftlc_public_version",
+     "what": "0.4.24 becomes 0.4.25."
+    }
+   ],
+   "tests": [],
+   "notes": ""
+  }
+ ],
+ "not_explained": []
+}

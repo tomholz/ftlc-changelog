@@ -1,0 +1,1 @@
+$FTLC e08.c -o p -lm && ./p

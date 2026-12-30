@@ -1,0 +1,389 @@
+{
+ "release": "0.5.4",
+ "previous": "0.5.3",
+ "slice": "slice-01",
+ "reader": "Claude Opus 5.6",
+ "entries": [
+  {
+   "id": "0.5.4-s01-e01",
+   "summary": "A call returned with the musttail attribute is now made as a jump at -O0 as well, and is not inlined.",
+   "kind": "new",
+   "effect": "wrong-code",
+   "area": "codegen-x64",
+   "targets": [
+    "x64-linux",
+    "x64-windows",
+    "wasm"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0010",
+    "H0011",
+    "H0007",
+    "H0008",
+    "H0019",
+    "H0020",
+    "H0021",
+    "H0022",
+    "H0023",
+    "H0024",
+    "H0025",
+    "H0026",
+    "H0028",
+    "H0029",
+    "H0031",
+    "H0032"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/parser.cpp",
+     "function": "strip_attributes",
+     "what": "musttail and __musttail__ (no namespace, gnu or clang) mark the return statement that follows; before, the attribute was not recorded."
+    },
+    {
+     "file": "src/arch/x64/codegen.cpp",
+     "function": "FuncGen::tail_call, FuncGen::o0_tail",
+     "what": "A marked direct call may be a tail call without optimization; before, tail calls were made only with optimization."
+    },
+    {
+     "file": "src/arch/wasm/codegen.cpp",
+     "function": "FuncGen::tail_miss",
+     "what": "The same for WebAssembly."
+    },
+    {
+     "file": "src/ir/inline.cpp",
+     "function": "inlining_edge",
+     "what": "A marked call is not inlined."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-01/musttail_deep_o0.c",
+     "command": "$FTLC -O0 musttail_deep_o0.c -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 139,
+      "stdout": ""
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "20000000\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "20000000\n"
+     },
+     "clang": {
+      "rc": 139,
+      "stdout": "",
+      "stderr_head": "musttail_deep_o0.c:9:7: warning: unknown attribute 'gnu::musttail' ignored [-Wunknown-attributes]\n    9 |     [[gnu::musttail]] return even(n - 1, acc + 1);\n      |       ^~~~~~~~~~~~~\n1 warning generated.\n"
+     }
+    }
+   ],
+   "notes": "The test makes 20 million nested calls at -O0; the old program ends with a segmentation fault. The installed Clang ignores the [[gnu::musttail]] spelling and its program ends the same way. The effect on inlining and the WebAssembly part are known from reading only. The arm64 code generator makes no tail calls at -O0 and warns instead."
+  },
+  {
+   "id": "0.5.4-s01-e02",
+   "summary": "A new warning, -Wmusttail, on by default, tells when a musttail return does not become a tail call, and why.",
+   "kind": "new",
+   "effect": "diagnostic",
+   "area": "diagnostics",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0004",
+    "H0005",
+    "H0006",
+    "H0007",
+    "H0008",
+    "H0009",
+    "H0011",
+    "H0012",
+    "H0013",
+    "H0016",
+    "H0018",
+    "H0021",
+    "H0022",
+    "H0027",
+    "H0030",
+    "H0031",
+    "H0032",
+    "H0033",
+    "H0036",
+    "H0037",
+    "H0038",
+    "H0039"
+   ],
+   "evidence": [
+    {
+     "file": "src/driver/main.cpp",
+     "function": "report_missed_tail_calls",
+     "what": "After code generation, each marked call that did not become a jump is reported with a reason: optimization off, call through a pointer at -O0, stack arguments, a local whose address may escape or that is in memory, setjmp, work after the call, or other."
+    },
+    {
+     "file": "src/front/parse_stmts.cpp",
+     "function": "Parser::mark_musttail_return",
+     "what": "A marked return whose value is not the result of a call is reported while parsing."
+    },
+    {
+     "file": "src/ir/cfg.cpp",
+     "function": "musttail_of",
+     "what": "New list of marked calls per function; functions with such a list are left out of the function code cache and of code sharing."
+    },
+    {
+     "file": "src/support/diag.cpp",
+     "function": "warning_text",
+     "what": "These late warnings are also shown for code that comes from object files."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-01/musttail_warn_value.c",
+     "command": "$FTLC -O3 -Werror musttail_warn_value.c -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "2\n"
+     },
+     "new": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "musttail_warn_value.c:2:42: error: FTLC does not make this 'musttail' return a tail call: its value is not the result of a call [-Werror=musttail]"
+     },
+     "gcc": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "musttail_warn_value.c:2:51: error: cannot tail-call: return value must be a call"
+     },
+     "clang": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "musttail_warn_value.c:2:42: error: 'musttail' attribute requires that the return value is the result of a function call"
+     }
+    },
+    {
+     "path": "tests/slice-01/musttail_warn_stack.c",
+     "command": "$FTLC -O3 -Werror musttail_warn_stack.c -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "77\n"
+     },
+     "new": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "musttail_warn_stack.c:3:134: error: FTLC does not make this 'musttail' call a tail call: some of its arguments are passed on the stack [-Werror=musttail]"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "77\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "77\n"
+     }
+    },
+    {
+     "path": "tests/slice-01/musttail_warn_dtor.cpp",
+     "command": "$FTLC -O3 -Werror musttail_warn_dtor.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "1 0\n"
+     },
+     "new": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "musttail_warn_dtor.cpp:5:79: error: FTLC does not make this 'musttail' call a tail call: work is left after it returns (a destructor, or a conversion or copy of its result) [-Werror=musttail]"
+     },
+     "gcc": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "musttail_warn_dtor.cpp:5:79: error: cannot tail-call: memory reference or volatile after call"
+     },
+     "clang": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "musttail_warn_dtor.cpp:5:51: error: cannot perform a tail call from this return statement"
+     }
+    },
+    {
+     "path": "tests/slice-01/musttail_warn_pointer_o0.c",
+     "command": "$FTLC -O0 -Werror musttail_warn_pointer_o0.c -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "5\n"
+     },
+     "new": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "musttail_warn_pointer_o0.c:4:70: error: FTLC does not make this 'musttail' call a tail call: a call through a function pointer is a jump only with optimization on (-O1 or higher) [-Werror=musttail]"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "5\n"
+     },
+     "clang": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "musttail_warn_pointer_o0.c:4:61: error: cannot perform a tail call to function 'fn' because its signature is incompatible with the calling function"
+     }
+    }
+   ],
+   "notes": "The tests use -Werror so that the warning shows in the exit code. GCC and Clang give an error by default for the value and destructor tests. Both accept the stack-argument test. For the call through a pointer at -O0, GCC accepts it; Clang reports differing signatures."
+  },
+  {
+   "id": "0.5.4-s01-e03",
+   "summary": "An -O option given when linking object files now sets the optimization level, also when it is lower than the level the objects were compiled with.",
+   "kind": "behaviour",
+   "effect": "unknown",
+   "area": "driver-and-options",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0014",
+    "H0015",
+    "H0017"
+   ],
+   "evidence": [
+    {
+     "file": "src/driver/main.cpp",
+     "function": "compile",
+     "what": "The level stored in the objects is used only when the command has no -O option; before, the highest level of the command and the objects was used."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-01/link_level",
+     "command": "$FTLC -O3 -c a.c -o a.o && $FTLC -O0 a.o -o p && $FTLC -O3 a.o -o q && ./p && ./q && { cmp -s p q && echo same || echo different; }",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "15\n15\nsame\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "15\n15\ndifferent\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "15\n15\nsame\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "15\n15\nsame\n"
+     }
+    }
+   ],
+   "notes": "The test links one -O3 object with -O0 and with -O3 and compares the two programs: the same bytes with the old release, different with the new. With GCC and Clang the two programs are the same, because their object files hold finished machine code."
+  },
+  {
+   "id": "0.5.4-s01-e04",
+   "summary": "A single output of more than 64 KiB to stdout is now written completely after a short write, and a failed write sets the error state of stdout.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0034",
+    "H0035"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/runtime/stdio_out.c",
+     "function": "__ftl_put_str, __ftl_flush_raw",
+     "what": "A string larger than the buffer goes through the same loop as the buffer, which repeats short writes and records errors; before, it was one write call whose short count or error was not handled."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-01/big_write_error.c",
+     "command": "$FTLC  big_write_error.c -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 4,
+      "stdout": "",
+      "first_error": "ferror 0"
+     },
+     "new": {
+      "rc": 3,
+      "stdout": "",
+      "first_error": "ferror 1"
+     },
+     "gcc": {
+      "rc": 3,
+      "stdout": "",
+      "first_error": "ferror 1"
+     },
+     "clang": {
+      "rc": 3,
+      "stdout": "",
+      "first_error": "ferror 1"
+     }
+    },
+    {
+     "path": "tests/slice-01/big_write_partial.c",
+     "command": "$FTLC  big_write_partial.c -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "65536\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "300000\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "300000\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "300000\n"
+     }
+    }
+   ],
+   "notes": "The first test writes to /dev/full, the second to a pipe while a signal interrupts the write."
+  },
+  {
+   "id": "0.5.4-s01-e05",
+   "summary": "Internal: the release workflow can use another runner and prints a summary with the time of the self-compilation, and the version number changes.",
+   "kind": "internal",
+   "effect": "none-visible",
+   "area": "build-and-release",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0001",
+    "H0002",
+    "H0003",
+    "H0040"
+   ],
+   "evidence": [
+    {
+     "file": ".github/workflows/release.yml",
+     "function": "",
+     "what": "The runner label comes from a repository variable, with ubuntu-24.04 as the default; the time of stage 2 goes into the job summary."
+    },
+    {
+     "file": "src/version.h",
+     "function": "",
+     "what": "The version string names the new release."
+    }
+   ],
+   "tests": [],
+   "notes": ""
+  }
+ ],
+ "not_explained": []
+}

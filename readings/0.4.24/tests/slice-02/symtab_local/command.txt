@@ -1,0 +1,1 @@
+$FTLC -g -O0 a.cpp -o p && readelf -sW p | grep -E "inner|visible" | awk "{print \$4, \$5, \$8}" | sort

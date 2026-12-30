@@ -1,0 +1,3168 @@
+{
+ "release": "0.5.7",
+ "previous": "0.5.6",
+ "slice": "slice-01",
+ "reader": "Claude Opus 5.6",
+ "entries": [
+  {
+   "id": "0.5.7-s01-e01",
+   "summary": "Optimized AArch64 code places rarely executed blocks (cold blocks, blocks ending in unreachable code) after the other blocks of a function.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "codegen-a64",
+   "targets": [
+    "a64-linux",
+    "a64-macos"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0001"
+   ],
+   "evidence": [
+    {
+     "file": "src/arch/a64/codegen.cpp",
+     "function": "FuncGen",
+     "what": "The block layout is now followed by a stable partition that moves blocks judged rare to the end; before, the layout was used as it was."
+    }
+   ],
+   "tests": [],
+   "notes": ""
+  },
+  {
+   "id": "0.5.7-s01-e02",
+   "summary": "On AArch64, two loads inside a loop are no longer joined into a load pair when only one of the two addresses is stored to again shortly afterwards.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "codegen-a64",
+   "targets": [
+    "a64-linux",
+    "a64-macos"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0002",
+    "H0003"
+   ],
+   "evidence": [
+    {
+     "file": "src/arch/a64/codegen.cpp",
+     "function": "FuncGen",
+     "what": "A new test mixed_update looks for stores to exactly one of the two addresses after the loads and skips that pairing in loops."
+    }
+   ],
+   "tests": [],
+   "notes": ""
+  },
+  {
+   "id": "0.5.7-s01-e03",
+   "summary": "On AArch64, address and multiplication code placed in front of a loop reuses equal instructions and multiplies by a negative power of two with a shift and a subtraction.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "codegen-a64",
+   "targets": [
+    "a64-linux",
+    "a64-macos"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0004",
+    "H0005"
+   ],
+   "evidence": [
+    {
+     "file": "src/arch/a64/codegen.cpp",
+     "function": "FuncGen",
+     "what": "Instructions made in the block before the loop are remembered and reused, and a factor -2^k becomes 0 - (v << k) instead of a Mul."
+    }
+   ],
+   "tests": [],
+   "notes": ""
+  },
+  {
+   "id": "0.5.7-s01-e04",
+   "summary": "On AArch64, large constant offsets that fit the scaled immediate of all the loads and stores using them stay in those instructions, and a multiplication is no longer folded into an addition in a deeper loop.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "codegen-a64",
+   "targets": [
+    "a64-linux",
+    "a64-macos"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0006",
+    "H0007"
+   ],
+   "evidence": [
+    {
+     "file": "src/arch/a64/codegen.cpp",
+     "function": "imm_use, far_offset",
+     "what": "An Add of 4096 or more counts as an immediate use when every user is a memory access whose scaled offset field can hold it."
+    },
+    {
+     "file": "src/arch/a64/codegen.cpp",
+     "function": "FuncGen",
+     "what": "Folding a Mul into its Add or Sub reader now requires that the reader is not in a deeper loop."
+    }
+   ],
+   "tests": [],
+   "notes": ""
+  },
+  {
+   "id": "0.5.7-s01-e05",
+   "summary": "On AArch64, reinterpreting a 32-bit float as an integer uses a 32-bit register move, which clears the upper half of the integer register.",
+   "kind": "unknown",
+   "effect": "unknown",
+   "area": "codegen-a64",
+   "targets": [
+    "a64-linux",
+    "a64-macos"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0008"
+   ],
+   "evidence": [
+    {
+     "file": "src/arch/a64/codegen.cpp",
+     "function": "FuncGen",
+     "what": "The move from a floating-point to a general register uses the 32-bit form for an F32 source; before, it always used the 64-bit form."
+    }
+   ],
+   "tests": [],
+   "notes": "Whether the upper half was visible to a program before was not established."
+  },
+  {
+   "id": "0.5.7-s01-e06",
+   "summary": "Optimized AArch64 executables place functions so that fewer short loops cross a 4096-byte page boundary.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "codegen-a64",
+   "targets": [
+    "a64-linux",
+    "a64-macos"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0009",
+    "H0010",
+    "H0046"
+   ],
+   "evidence": [
+    {
+     "file": "src/arch/a64/codegen.cpp",
+     "function": "split_loops, Executable::write",
+     "what": "Counts backward branches of up to 128 bytes that cross a page edge and tries later start addresses, up to 256 bytes on, to lower the count."
+    },
+    {
+     "file": "src/backend/backend.h",
+     "function": "text_start",
+     "what": "New function that gives the file offset of the code, needed for the count."
+    }
+   ],
+   "tests": [],
+   "notes": ""
+  },
+  {
+   "id": "0.5.7-s01-e07",
+   "summary": "On AArch64, inline assembly that copies the stack pointer (`mov %0, sp`) into one output operand is accepted.",
+   "kind": "looser",
+   "effect": "compile-accepts",
+   "area": "codegen-a64",
+   "targets": [
+    "a64-linux",
+    "a64-macos"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0011"
+   ],
+   "evidence": [
+    {
+     "file": "src/arch/a64/parse_system.h",
+     "function": "Parser::a64_system_asm",
+     "what": "A template starting with 'mov ' and the source 'sp' is encoded as 0x910003E0; before, only mrs and msr forms were recognised."
+    }
+   ],
+   "tests": [],
+   "notes": ""
+  },
+  {
+   "id": "0.5.7-s01-e08",
+   "summary": "Inline assembly on x86-64 accepts the instructions stac, clac, sysret, sysretl and sysretq.",
+   "kind": "new",
+   "effect": "compile-accepts",
+   "area": "codegen-x64",
+   "targets": [
+    "x64-linux",
+    "x64-windows"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0014"
+   ],
+   "evidence": [
+    {
+     "file": "src/arch/x64/att_asm.cpp",
+     "function": "fixed_ops",
+     "what": "Five entries with their encodings are added to the table of fixed instructions."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-01/priv-insns",
+     "command": "$FTLC -c a.c -o a.o && echo ok",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "first_error": "a.c:1:17: error: cannot assemble this inline assembly: the instruction 'stac' is not supported by FTLC yet in \"stac\"",
+      "stdout": ""
+     },
+     "new": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "ok\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "ok\n"
+     },
+     "clang": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "ok\n"
+     }
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "0.5.7-s01-e09",
+   "summary": "Inline assembly on x86-64 accepts `mov` between a 64-bit register and a control register (%cr0 to %cr15) or debug register (%db0, %dr0 and up).",
+   "kind": "new",
+   "effect": "compile-accepts",
+   "area": "codegen-x64",
+   "targets": [
+    "x64-linux",
+    "x64-windows"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0015",
+    "H0017"
+   ],
+   "evidence": [
+    {
+     "file": "src/arch/x64/att_asm.cpp",
+     "function": "Assembler",
+     "what": "Names cr, db and dr with a number are parsed as registers of two new classes, and mov with one of them is encoded as 0F 20 to 0F 23; other uses give an error."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-01/control-regs",
+     "command": "$FTLC -O2 -c a.c -o a.o && echo ok",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "first_error": "a.c:1:44: error: cannot assemble this inline assembly: unknown register '%cr0' in \"mov %%cr0, %0\"",
+      "stdout": ""
+     },
+     "new": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "ok\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "ok\n"
+     },
+     "clang": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "ok\n"
+     }
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "0.5.7-s01-e10",
+   "summary": "Inline assembly on x86-64 accepts the instruction invpcid.",
+   "kind": "new",
+   "effect": "compile-accepts",
+   "area": "codegen-x64",
+   "targets": [
+    "x64-linux",
+    "x64-windows"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0016"
+   ],
+   "evidence": [
+    {
+     "file": "src/arch/x64/att_asm.cpp",
+     "function": "Assembler",
+     "what": "invpcid is added to the table of memory-to-register operations and requires a 64-bit register."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-01/invpcid",
+     "command": "$FTLC -O2 -c a.c -o a.o && echo ok",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "first_error": "a.c:2:48: error: cannot assemble this inline assembly: the instruction 'invpcid' is not supported by FTLC yet in \"invpcid %0, %1\"",
+      "stdout": ""
+     },
+     "new": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "ok\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "ok\n"
+     },
+     "clang": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "ok\n"
+     }
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "0.5.7-s01-e11",
+   "summary": "With BMI enabled, `x ^ (x - 1)` compiles to the blsmsk instruction.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "codegen-x64",
+   "targets": [
+    "x64-linux",
+    "x64-windows"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0021",
+    "H0027"
+   ],
+   "evidence": [
+    {
+     "file": "src/arch/x64/codegen.cpp",
+     "function": "FuncGen",
+     "what": "A Xor of a value and the same value minus one is marked BlsOperand and emitted as VEX F3 /2; before, only the And forms were."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-01/blsmsk",
+     "command": "$FTLC -O2 -march=haswell -S a.c -o - | grep -c blsmsk",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "first_error": "",
+      "stdout": "0\n"
+     },
+     "new": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "1\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "1\n"
+     },
+     "clang": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "1\n"
+     }
+    }
+   ],
+   "notes": "The test looks for the instruction; speed was not measured."
+  },
+  {
+   "id": "0.5.7-s01-e12",
+   "summary": "With BMI enabled, a subtraction whose right operand is an And also starts the pass that looks for and-not forms.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "codegen-x64",
+   "targets": [
+    "x64-linux",
+    "x64-windows"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0018"
+   ],
+   "evidence": [
+    {
+     "file": "src/arch/x64/codegen.cpp",
+     "function": "FuncGen",
+     "what": "Op::Sub with an And as its second operand now sets g_xor, the condition for calling xors_of_ands_as_andn."
+    }
+   ],
+   "tests": [],
+   "notes": "The pass itself is outside this slice, so the change seems to continue elsewhere."
+  },
+  {
+   "id": "0.5.7-s01-e13",
+   "summary": "After an unsigned addition with a wrap-around check that selects a value, the generated code uses the carry flag of the addition instead of a separate compare.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "codegen-x64",
+   "targets": [
+    "x64-linux",
+    "x64-windows"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0019",
+    "H0020",
+    "H0026",
+    "H0031"
+   ],
+   "evidence": [
+    {
+     "file": "src/arch/x64/codegen.cpp",
+     "function": "FuncGen, carry_of",
+     "what": "An Add followed by its fused unsigned compare and a Select is marked, and the Select reads the carry flag when its operands can be moved without changing flags."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-01/carry-select",
+     "command": "$FTLC -O2 -S a.c -o - | grep -c cmpq",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "1\n"
+     },
+     "new": {
+      "rc": 1,
+      "first_error": "",
+      "stdout": "0\n"
+     },
+     "gcc": {
+      "rc": 1,
+      "first_error": "",
+      "stdout": "0\n"
+     },
+     "clang": {
+      "rc": 1,
+      "first_error": "",
+      "stdout": "0\n"
+     }
+    }
+   ],
+   "notes": "The test counts cmpq in the generated code; speed was not measured."
+  },
+  {
+   "id": "0.5.7-s01-e14",
+   "summary": "A rotate whose count is a negated value uses the opposite rotate instruction and no separate negation.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "codegen-x64",
+   "targets": [
+    "x64-linux",
+    "x64-windows"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0023",
+    "H0029"
+   ],
+   "evidence": [
+    {
+     "file": "src/arch/x64/codegen.cpp",
+     "function": "fold_scaled_adds",
+     "what": "A Neg used only as the count of rotates is marked ShiftCount, and the rotate is emitted as ror of the original count."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-01/ror-neg",
+     "command": "$FTLC -O2 -S a.c -o - | grep -c neg",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "1\n"
+     },
+     "new": {
+      "rc": 1,
+      "first_error": "",
+      "stdout": "0\n"
+     },
+     "gcc": {
+      "rc": 1,
+      "first_error": "",
+      "stdout": "0\n"
+     },
+     "clang": {
+      "rc": 1,
+      "first_error": "",
+      "stdout": "0\n"
+     }
+    }
+   ],
+   "notes": "The test counts neg in the generated code; speed was not measured."
+  },
+  {
+   "id": "0.5.7-s01-e15",
+   "summary": "rdtsc in inline assembly is no longer treated as a call when registers are assigned, so values need not be saved around it.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "codegen-x64",
+   "targets": [
+    "x64-linux",
+    "x64-windows"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0022",
+    "H0025"
+   ],
+   "evidence": [
+    {
+     "file": "src/arch/x64/codegen.cpp",
+     "function": "calls",
+     "what": "A Syscall instruction of kind Rdtsc is excluded from the instructions that count as calls."
+    },
+    {
+     "file": "src/arch/x64/codegen.cpp",
+     "function": "saves_at",
+     "what": "Returns nothing when the instruction is not itself a recorded call position; before, the next recorded position was used."
+    }
+   ],
+   "tests": [],
+   "notes": "That the check in saves_at belongs to the rdtsc change is an inference."
+  },
+  {
+   "id": "0.5.7-s01-e16",
+   "summary": "A sequentially consistent thread fence on x86-64 is emitted as a locked `or` on the stack instead of mfence.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "codegen-x64",
+   "targets": [
+    "x64-linux",
+    "x64-windows"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0028"
+   ],
+   "evidence": [
+    {
+     "file": "src/arch/x64/codegen.cpp",
+     "function": "plain_atomic_access",
+     "what": "A fence with its argument set is written as the bytes of `lock orq $0,(%rsp)`."
+    },
+    {
+     "file": "src/front/sema_library.cpp",
+     "function": "",
+     "what": "The thread fence builtins set that argument on x86-64 (outside this slice)."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-01/fence",
+     "command": "$FTLC -O2 -S a.c -o - | grep -c mfence",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "1\n"
+     },
+     "new": {
+      "rc": 1,
+      "first_error": "",
+      "stdout": "0\n"
+     },
+     "gcc": {
+      "rc": 1,
+      "first_error": "",
+      "stdout": "0\n"
+     },
+     "clang": {
+      "rc": 1,
+      "first_error": "",
+      "stdout": "0\n"
+     }
+    }
+   ],
+   "notes": "The test counts mfence in the generated code; speed was not measured. The code in sema_library.cpp is in another slice."
+  },
+  {
+   "id": "0.5.7-s01-e17",
+   "summary": "AVX-512 vector stores marked as needing no mask are emitted without loading a mask register and in the unmasked opcode form.",
+   "kind": "unknown",
+   "effect": "unknown",
+   "area": "codegen-x64",
+   "targets": [
+    "x64-linux",
+    "x64-windows"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0030"
+   ],
+   "evidence": [
+    {
+     "file": "src/arch/x64/codegen.cpp",
+     "function": "FuncGen",
+     "what": "For a store with the vop_kzero bit the mask is not loaded, the mask field is 0 and the opcode is not raised by 0x10."
+    }
+   ],
+   "tests": [],
+   "notes": "Which intrinsics produce this form is not visible in this slice."
+  },
+  {
+   "id": "0.5.7-s01-e18",
+   "summary": "Large memory copies whose source starts less than 64 bytes after the destination use the vector loop instead of `rep movsb`.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "codegen-x64",
+   "targets": [
+    "x64-linux",
+    "x64-windows"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0032",
+    "H0033",
+    "H0034",
+    "H0035"
+   ],
+   "evidence": [
+    {
+     "file": "src/arch/x64/codegen.cpp",
+     "function": "emit_block_kernel",
+     "what": "Before the rep path, the distance source minus destination is compared with 64 and the code jumps back to the vector copy when it is smaller."
+    }
+   ],
+   "tests": [],
+   "notes": ""
+  },
+  {
+   "id": "0.5.7-s01-e19",
+   "summary": "Cached code of functions is reused more often when only the numbering of lambdas differs, and its key now also covers the targets of function pointer tables and the stack protector's failure function.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "codegen-x64",
+   "targets": [
+    "x64-linux",
+    "x64-windows"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0036",
+    "H0037",
+    "H0038",
+    "H0039",
+    "H0040",
+    "H0041",
+    "H0042"
+   ],
+   "evidence": [
+    {
+     "file": "src/arch/x64/codegen.cpp",
+     "function": "key_name",
+     "what": "Digits after `__lambda` are left out of the names that go into the cache keys."
+    },
+    {
+     "file": "src/arch/x64/codegen.cpp",
+     "function": "code_key_t",
+     "what": "The key adds the ordinals of the first fnptr_table target of each callee and of stack_chk_fail, and its version text goes from 5 to 7."
+    }
+   ],
+   "tests": [],
+   "notes": "The added key parts may also prevent a wrong reuse; no program showing that was sought."
+  },
+  {
+   "id": "0.5.7-s01-e20",
+   "summary": "In Windows programs, calls to imported host functions made through relocations of the kind CallRel32Off get their import thunk too.",
+   "kind": "fix",
+   "effect": "unknown",
+   "area": "linker-and-objects",
+   "targets": [
+    "x64-windows"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0043"
+   ],
+   "evidence": [
+    {
+     "file": "src/arch/x64/win64.h",
+     "function": "append_host_thunks",
+     "what": "The loop accepted only CallRel32 relocations and now accepts CallRel32Off as well."
+    }
+   ],
+   "tests": [],
+   "notes": ""
+  },
+  {
+   "id": "0.5.7-s01-e21",
+   "summary": "For Windows targets, a function with import_module(\"*\") and no parameters is rejected with a message that it needs the address to call as its first parameter.",
+   "kind": "stricter",
+   "effect": "diagnostic",
+   "area": "linker-and-objects",
+   "targets": [
+    "x64-windows"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0044"
+   ],
+   "evidence": [
+    {
+     "file": "src/arch/x64/win64.h",
+     "function": "append_host_thunks",
+     "what": "A fatal error is given when the parameter list is empty; before, subspan(1) was taken of an empty list."
+    }
+   ],
+   "tests": [],
+   "notes": ""
+  },
+  {
+   "id": "0.5.7-s01-e22",
+   "summary": "For Windows targets, the linker option `--stack,<bytes>` (through -Wl or -Xlinker) sets the reserved stack size; the default is 8 MiB.",
+   "kind": "new",
+   "effect": "unknown",
+   "area": "driver-and-options",
+   "targets": [
+    "x64-windows"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0045",
+    "H0050",
+    "H0051",
+    "H0054"
+   ],
+   "evidence": [
+    {
+     "file": "src/driver/main.cpp",
+     "function": "parse_args",
+     "what": "Parses --stack,<n> and --stack=<n>, requires at least 65536, and stores the value in windows_stack_reserve; -Xlinker is now also handled for Windows."
+    },
+    {
+     "file": "src/backend/backend.h",
+     "function": "windows_stack_reserve",
+     "what": "New variable with the value 8 << 20, read when the PE header is written."
+    }
+   ],
+   "tests": [],
+   "notes": ""
+  },
+  {
+   "id": "0.5.7-s01-e23",
+   "summary": "The check of included headers (-Winclude) knows the names of <ftl/sha256.h>.",
+   "kind": "behaviour",
+   "effect": "diagnostic",
+   "area": "diagnostics",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0047"
+   ],
+   "evidence": [
+    {
+     "file": "src/driver/include_report.cpp",
+     "function": "std_headers",
+     "what": "An entry for ftl/sha256.h with sha256, sha256_hex and sha256_state is added."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-01/include-sha256",
+     "command": "$FTLC -Winclude -Werror a.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": ""
+     },
+     "new": {
+      "rc": 1,
+      "first_error": "a.cpp:1:1: error: unused include <ftl/sha256.h> [-Werror=include]",
+      "stdout": ""
+     },
+     "gcc": {
+      "rc": 1,
+      "first_error": "g++: error: unrecognized command-line option ‘-Winclude’; did you mean ‘--include’?",
+      "stdout": ""
+     },
+     "clang": {
+      "rc": 1,
+      "first_error": "error: unknown warning option '-Winclude'; did you mean '-Wunicode'? [-Werror,-Wunknown-warning-option]",
+      "stdout": ""
+     }
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "0.5.7-s01-e24",
+   "summary": "Files for #embed in the --embed-dir folders are looked up through the compiler's own file table instead of a direct check on the disk.",
+   "kind": "unknown",
+   "effect": "unknown",
+   "area": "preprocessor",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0048"
+   ],
+   "evidence": [
+    {
+     "file": "src/driver/main.cpp",
+     "function": "find_noting_embeds",
+     "what": "Calls files->exists on the include plan where it called stat before."
+    }
+   ],
+   "tests": [],
+   "notes": "A visible effect was not established."
+  },
+  {
+   "id": "0.5.7-s01-e25",
+   "summary": "The options -f[no-]caret-diagnostics and -f[no-]objc-arc are accepted.",
+   "kind": "looser",
+   "effect": "compile-accepts",
+   "area": "driver-and-options",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0049"
+   ],
+   "evidence": [
+    {
+     "file": "src/driver/main.cpp",
+     "function": "accepted_f_options",
+     "what": "Both are added to the list of options that are accepted without effect."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-01/opt-caret",
+     "command": "$FTLC -fno-caret-diagnostics a.c -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 2,
+      "first_error": "ftlc: error: '-fno-caret-diagnostics': not an option FTLC knows (FTLC accepts the -f options it implements and those that change nothing in its output)",
+      "stdout": ""
+     },
+     "new": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": ""
+     },
+     "gcc": {
+      "rc": 1,
+      "first_error": "gcc: error: unrecognized command-line option ‘-fno-caret-diagnostics’",
+      "stdout": ""
+     },
+     "clang": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": ""
+     }
+    },
+    {
+     "path": "tests/slice-01/opt-objcarc",
+     "command": "$FTLC -fobjc-arc a.c -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 2,
+      "first_error": "ftlc: error: '-fobjc-arc': not an option FTLC knows (FTLC accepts the -f options it implements and those that change nothing in its output)",
+      "stdout": ""
+     },
+     "new": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": ""
+     },
+     "gcc": {
+      "rc": 1,
+      "first_error": "gcc: error: unrecognized command-line option ‘-fobjc-arc’; did you mean ‘-fobjc-gc’?",
+      "stdout": ""
+     },
+     "clang": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": ""
+     }
+    }
+   ],
+   "notes": "Clang accepts both options, GCC neither."
+  },
+  {
+   "id": "0.5.7-s01-e26",
+   "summary": "The option -framework is rejected with a message that Objective-C and Apple's frameworks are not supported.",
+   "kind": "behaviour",
+   "effect": "diagnostic",
+   "area": "driver-and-options",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0052"
+   ],
+   "evidence": [
+    {
+     "file": "src/driver/main.cpp",
+     "function": "parse_args",
+     "what": "-framework has its own error; before, it was reported as an unknown -f option."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-01/opt-framework",
+     "command": "$FTLC -framework Cocoa a.c -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 2,
+      "first_error": "ftlc: error: '-framework': not an option FTLC knows (FTLC accepts the -f options it implements and those that change nothing in its output)",
+      "stdout": ""
+     },
+     "new": {
+      "rc": 2,
+      "first_error": "ftlc: error: '-framework': FTLC does not support Objective-C and Apple's frameworks yet",
+      "stdout": ""
+     },
+     "gcc": {
+      "rc": 1,
+      "first_error": "gcc: error: unrecognized command-line option ‘-framework’",
+      "stdout": ""
+     },
+     "clang": {
+      "rc": 1,
+      "first_error": "clang: error: linker command failed with exit code 1 (use -v to see invocation)",
+      "stdout": ""
+     }
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "0.5.7-s01-e27",
+   "summary": "The options -mno-sse and -mno-sse2 are rejected on x86-64 with a message that code without SSE2 is not supported.",
+   "kind": "stricter",
+   "effect": "compile-rejects",
+   "area": "driver-and-options",
+   "targets": [
+    "x64-linux",
+    "x64-windows"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0053"
+   ],
+   "evidence": [
+    {
+     "file": "src/driver/main.cpp",
+     "function": "parse_args",
+     "what": "Both options now give an error; before, they were passed on to the ISA option handling and accepted."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-01/opt-nosse",
+     "command": "$FTLC -mno-sse a.c -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": ""
+     },
+     "new": {
+      "rc": 2,
+      "first_error": "ftlc: error: '-mno-sse': FTLC does not support x86-64 code without SSE2",
+      "stdout": ""
+     },
+     "gcc": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": ""
+     },
+     "clang": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": ""
+     }
+    }
+   ],
+   "notes": "GCC and Clang accept the option for the test program."
+  },
+  {
+   "id": "0.5.7-s01-e28",
+   "summary": "On Windows, `.exe` is appended to the output name while the options are read, so the check that the output does not overwrite an input file sees the final name.",
+   "kind": "fix",
+   "effect": "unknown",
+   "area": "driver-and-options",
+   "targets": [
+    "x64-windows"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0055",
+    "H0060"
+   ],
+   "evidence": [
+    {
+     "file": "src/driver/main.cpp",
+     "function": "parse_args",
+     "what": "The code that appends .exe is moved from main_on_large_stack into parse_args, before the comparison of output and input files."
+    }
+   ],
+   "tests": [],
+   "notes": ""
+  },
+  {
+   "id": "0.5.7-s01-e29",
+   "summary": "With contracts enabled, a source that uses an identifier ending in `__import` also gets the contracts support header.",
+   "kind": "unknown",
+   "effect": "unknown",
+   "area": "driver-and-options",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0056"
+   ],
+   "evidence": [
+    {
+     "file": "src/driver/main.cpp",
+     "function": "prelude_selection",
+     "what": "The header is added when the source names contracts or when dunder_import is set; before, only in the first case."
+    }
+   ],
+   "tests": [],
+   "notes": ""
+  },
+  {
+   "id": "0.5.7-s01-e30",
+   "summary": "Functions whose address is taken, but which are not called, are listed among the undefined names of an object file.",
+   "kind": "fix",
+   "effect": "unknown",
+   "area": "linker-and-objects",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0057"
+   ],
+   "evidence": [
+    {
+     "file": "src/driver/main.cpp",
+     "function": "link_summary",
+     "what": "A function without a body is now listed when address_used is set, not only when it is referenced or virtual."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-01/archive-address",
+     "command": "$FTLC -c a.c -o a.o && $FTLC -c b.c -o b.o && ar rcs libb.a b.o && $FTLC a.o libb.a -o p && ./p",
+     "shows_difference": false,
+     "old": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": ""
+     },
+     "new": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": ""
+     },
+     "gcc": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": ""
+     },
+     "clang": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": ""
+     }
+    },
+    {
+     "path": "tests/slice-01/undefined-address",
+     "command": "$FTLC -c a.cpp -o a.o && $FTLC a.o -o p",
+     "shows_difference": false,
+     "old": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": ""
+     },
+     "new": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": ""
+     },
+     "gcc": {
+      "rc": 1,
+      "first_error": "collect2: error: ld returned 1 exit status",
+      "stdout": ""
+     },
+     "clang": {
+      "rc": 1,
+      "first_error": "clang++: error: linker command failed with exit code 1 (use -v to see invocation)",
+      "stdout": ""
+     }
+    }
+   ],
+   "notes": "No program was found in which the omission shows. The tests show no difference between the two releases."
+  },
+  {
+   "id": "0.5.7-s01-e31",
+   "summary": "An unknown environment variable starting with FTLC_ no longer turns off the build cache.",
+   "kind": "behaviour",
+   "effect": "speed",
+   "area": "driver-and-options",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0059"
+   ],
+   "evidence": [
+    {
+     "file": "src/driver/main.cpp",
+     "function": "uncached_variable",
+     "what": "The cache is bypassed for a list of variables that change the output; before, for every FTLC_ variable outside a list of harmless ones."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-01/cache-env",
+     "command": "unset FTLC_NOCACHE; export FTLC_CACHE_DIR=$PWD/c FTLC_SOMETHING=1; $FTLC --cache=on a.c -o p && find c -type f | grep -q . && echo cached",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "first_error": "",
+      "stdout": ""
+     },
+     "new": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "cached\n"
+     },
+     "gcc": {
+      "rc": 1,
+      "first_error": "gcc: error: unrecognized command-line option ‘--cache=on’",
+      "stdout": ""
+     },
+     "clang": {
+      "rc": 1,
+      "first_error": "clang: error: unknown argument: '--cache=on'",
+      "stdout": ""
+     }
+    }
+   ],
+   "notes": "GCC and Clang do not know --cache."
+  },
+  {
+   "id": "0.5.7-s01-e32",
+   "summary": "On Windows, the driver's modes that build and run programs use file names ending in .exe and test for existence instead of the execute permission.",
+   "kind": "fix",
+   "effect": "unknown",
+   "area": "driver-and-options",
+   "targets": [
+    "x64-windows"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0061",
+    "H0062"
+   ],
+   "evidence": [
+    {
+     "file": "src/driver/run.cpp",
+     "function": "main",
+     "what": "The two programs of the comparison run are named O0.exe and opt.exe, and access() is called with F_OK on Windows."
+    }
+   ],
+   "tests": [],
+   "notes": ""
+  },
+  {
+   "id": "0.5.7-s01-e33",
+   "summary": "A variable named `environ` that is static or in a namespace no longer shares storage with the C library's environ.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "linker-and-objects",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0063",
+    "H0103"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/parse_decls.cpp",
+     "function": "Parser::global_var_init",
+     "what": "Sets own_name on internal and namespace variables."
+    },
+    {
+     "file": "src/ir/lower.cpp",
+     "function": "",
+     "what": "Such a variable named environ gets another name in the output (outside this slice)."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-01/own-environ.cpp",
+     "command": "$FTLC  own-environ.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "-2008212392 C.UTF-8\n"
+     },
+     "new": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "7 C.UTF-8\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "7 C.UTF-8\n"
+     },
+     "clang": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "7 C.UTF-8\n"
+     },
+     "rerun_note": "With the old release the printed value differs from run to run; exit code and the rest of the output are as recorded."
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "0.5.7-s01-e34",
+   "summary": "A function declared `friend inline` in a class and defined in a header without `inline` can be included in several files.",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "several-files",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0064",
+    "H0094"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/parse_decls.cpp",
+     "function": "Parser::top_level",
+     "what": "A second definition counts as inline when the friend declaration was inline (inline_friend)."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-01/inline-friend",
+     "command": "$FTLC a.cpp b.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "first_error": "h.h:1:55: error: multiple definition of 'peek(A&)'",
+      "stdout": ""
+     },
+     "new": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": ""
+     },
+     "gcc": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": ""
+     },
+     "clang": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": ""
+     }
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "0.5.7-s01-e35",
+   "summary": "Include names that contain a backslash are left out of the search shortcut for plain file names.",
+   "kind": "unknown",
+   "effect": "unknown",
+   "area": "preprocessor",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0065"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/include_expand.cpp",
+     "function": "IncludeFiles::chain",
+     "what": "The function returns early for names with / or \\; before, only for names with /."
+    }
+   ],
+   "tests": [],
+   "notes": "Probably of interest for Windows paths; that is an inference."
+  },
+  {
+   "id": "0.5.7-s01-e36",
+   "summary": "Groups under `#ifdef __FTLC__` and `#ifndef __FTLC__` are decided while the include files are collected, unless the program undefines __FTLC__, so files included only for other compilers are not read there.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "preprocessor",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0066",
+    "H0067",
+    "H0068",
+    "H0069",
+    "H0070"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/include_expand.cpp",
+     "function": "IncludePlan::compiler_guard",
+     "what": "Returns taken or not taken for these two directives; before, such groups were treated as undecided. An #undef __FTLC__ switches this off."
+    }
+   ],
+   "tests": [],
+   "notes": "Not tested; the effect on speed is an inference from the code."
+  },
+  {
+   "id": "0.5.7-s01-e37",
+   "summary": "The intrinsics _mm256_fpclass_ps_mask, _mm256_fpclass_pd_mask, their masked forms, the masked 512-bit fpclass forms and _mm256_maskz_dbsad_epu8 are available.",
+   "kind": "new",
+   "effect": "missing-name",
+   "area": "headers-and-os-names",
+   "targets": [
+    "x64-linux",
+    "x64-windows"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0071"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/intrinsic_macros.cpp",
+     "function": "intrinsic_macros",
+     "what": "Seven macros are added."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-01/fpclass",
+     "command": "$FTLC -O2 -mavx512f -mavx512dq -mavx512vl -mavx512bw -c a.c -o a.o && echo ok",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "first_error": "a.c:3:12: error: use of undeclared identifier '_mm256_fpclass_ps_mask'",
+      "stdout": ""
+     },
+     "new": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "ok\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "ok\n"
+     },
+     "clang": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "ok\n"
+     }
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "0.5.7-s01-e38",
+   "summary": "A plugin attribute on a deleted function is recorded as such; the code that reads the mark reports an error for it.",
+   "kind": "unknown",
+   "effect": "unknown",
+   "area": "plugins",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0072"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/lexer.h",
+     "function": "LexResult::PluginAttr",
+     "what": "New member `deleted`, set in plugin/derive.cpp and read in plugin/view.cpp, both outside this slice."
+    }
+   ],
+   "tests": [],
+   "notes": "Seems to continue in another slice."
+  },
+  {
+   "id": "0.5.7-s01-e39",
+   "summary": "Output objects given to a plugin's literal and file hooks carry the plugin they belong to.",
+   "kind": "unknown",
+   "effect": "unknown",
+   "area": "plugins",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0058",
+    "H0073"
+   ],
+   "evidence": [
+    {
+     "file": "src/driver/main.cpp",
+     "function": "ProviderPass",
+     "what": "Sets the plugin in the Out and FileIn objects."
+    },
+    {
+     "file": "src/front/lexer_raw.cpp",
+     "function": "RawLexer",
+     "what": "Sets o.plugin before the literal hook runs."
+    }
+   ],
+   "tests": [],
+   "notes": "What uses the value is outside this slice."
+  },
+  {
+   "id": "0.5.7-s01-e40",
+   "summary": "The use-after-move warning is no longer given for a try_emplace call that has a braced argument before the moved one.",
+   "kind": "fix",
+   "effect": "diagnostic",
+   "area": "diagnostics",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0075"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/lifetime.cpp",
+     "function": "Parser::check_moves",
+     "what": "The backward search for try_emplace now steps over braces that belong to an argument; before, it stopped at the closing brace."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-01/try-emplace.cpp",
+     "command": "$FTLC -Werror try-emplace.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "first_error": "try-emplace.cpp:11:9: error: 'v' is used after it was moved from [-Werror=use-after-move]",
+      "stdout": ""
+     },
+     "new": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "a value long enough for the heap, please\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "a value long enough for the heap, please\n"
+     },
+     "clang": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "a value long enough for the heap, please\n"
+     }
+    }
+   ],
+   "notes": "The test uses -Werror to show the warning."
+  },
+  {
+   "id": "0.5.7-s01-e41",
+   "summary": "In a nested class, a member that has the name of an enclosing class is found as the member instead of the class.",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "c++/overload-and-lookup",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0076"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/parse_decls.cpp",
+     "function": "Parser::member_hides_base_type",
+     "what": "The loop over the enclosing classes now also compares the found type or template with the enclosing class itself."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-01/member-named-outer.cpp",
+     "command": "$FTLC  member-named-outer.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "first_error": "member-named-outer.cpp:2:70: error: expected '(' but found '+'",
+      "stdout": ""
+     },
+     "new": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": ""
+     },
+     "gcc": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": ""
+     },
+     "clang": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": ""
+     }
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "0.5.7-s01-e42",
+   "summary": "decltype of the name of an overloaded function is rejected; sizeof of one has its own message.",
+   "kind": "stricter",
+   "effect": "compile-rejects",
+   "area": "c++/overload-and-lookup",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0077",
+    "H0113"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/parse_decls.cpp",
+     "function": "decltype",
+     "what": "Gives an error for an overload set of the program; before, only in a SFINAE context."
+    },
+    {
+     "file": "src/front/parse_exprs.cpp",
+     "function": "Parser::finish_sizeof",
+     "what": "Reports an overloaded function by name; before, the message was about an incomplete type."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-01/decltype-overloaded.cpp",
+     "command": "$FTLC  decltype-overloaded.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": ""
+     },
+     "new": {
+      "rc": 1,
+      "first_error": "decltype-overloaded.cpp:2:20: error: 'decltype' cannot name the type of an overloaded function",
+      "stdout": ""
+     },
+     "gcc": {
+      "rc": 1,
+      "first_error": "decltype-overloaded.cpp:2:21: error: ‘decltype’ cannot resolve address of overloaded function",
+      "stdout": ""
+     },
+     "clang": {
+      "rc": 1,
+      "first_error": "decltype-overloaded.cpp:2:20: error: reference to overloaded function could not be resolved; did you mean to call it?",
+      "stdout": ""
+     }
+    },
+    {
+     "path": "tests/slice-01/sizeof-overloaded.cpp",
+     "command": "$FTLC  sizeof-overloaded.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "first_error": "sizeof-overloaded.cpp:2:21: error: invalid application of 'sizeof' to incomplete type 'int(int)'",
+      "stdout": ""
+     },
+     "new": {
+      "rc": 1,
+      "first_error": "sizeof-overloaded.cpp:2:21: error: invalid application of 'sizeof' to an overloaded function",
+      "stdout": ""
+     },
+     "gcc": {
+      "rc": 1,
+      "first_error": "sizeof-overloaded.cpp:2:28: error: address of overloaded function with no contextual type information",
+      "stdout": ""
+     },
+     "clang": {
+      "rc": 1,
+      "first_error": "sizeof-overloaded.cpp:2:27: error: reference to overloaded function could not be resolved; did you mean to call it?",
+      "stdout": ""
+     }
+    }
+   ],
+   "notes": "sizeof was rejected before too; only its message changes."
+  },
+  {
+   "id": "0.5.7-s01-e43",
+   "summary": "When several files are compiled together, `struct S` first named inside a namespace no longer refers to a class S of an outer namespace that only another file declares.",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "several-files",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0078"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/parse_decls.cpp",
+     "function": "Parser::struct_spec",
+     "what": "The search in the enclosing namespaces skips classes that the current file does not see."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-01/ns-elaborated",
+     "command": "$FTLC a.cpp b.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "first_error": "b.cpp:1:88: error: cannot convert 'n::S*' to 'S*'",
+      "stdout": ""
+     },
+     "new": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": ""
+     },
+     "gcc": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": ""
+     },
+     "clang": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": ""
+     }
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "0.5.7-s01-e44",
+   "summary": "When several C files are compiled together, struct tags first named inside another struct, and tags of nested struct definitions, are tracked by file and by the position of their definition.",
+   "kind": "unknown",
+   "effect": "unknown",
+   "area": "several-files",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0079",
+    "H0082",
+    "H0097"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/parse_decls.cpp",
+     "function": "Parser::struct_spec",
+     "what": "Tags at file level inside a struct body are recorded per file (file_tag), and each C definition is stored by position in c_tag_at_."
+    },
+    {
+     "file": "src/front/parse_decls.cpp",
+     "function": "Parser::tu_same_class",
+     "what": "A nested tag is taken from that position; before, it was looked up by name."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-01/c-tag-in-struct",
+     "command": "$FTLC a.c b.c -o p && ./p",
+     "shows_difference": false,
+     "old": {
+      "rc": 1,
+      "first_error": "b.c:1:130: error: no member named 'k' in 'struct B'",
+      "stdout": ""
+     },
+     "new": {
+      "rc": 1,
+      "first_error": "b.c:1:130: error: no member named 'k' in 'struct B'",
+      "stdout": ""
+     },
+     "gcc": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": ""
+     },
+     "clang": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": ""
+     }
+    },
+    {
+     "path": "tests/slice-01/c-nested-tag",
+     "command": "$FTLC a.c b.c c.c -o p && ./p",
+     "shows_difference": false,
+     "old": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": ""
+     },
+     "new": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": ""
+     },
+     "gcc": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": ""
+     },
+     "clang": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": ""
+     }
+    }
+   ],
+   "notes": "Both releases reject the program c-tag-in-struct, which GCC and Clang accept. H0079 also belongs to the entry on class bodies that differ between files. The tests show no difference between the two releases."
+  },
+  {
+   "id": "0.5.7-s01-e45",
+   "summary": "When C and C++ files are compiled together, a program's own class with the name of a library class is kept apart from the library's class.",
+   "kind": "fix",
+   "effect": "unknown",
+   "area": "several-files",
+   "targets": [
+    "all"
+   ],
+   "confidence": "guess",
+   "hunks": [
+    "H0080"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/parse_decls.cpp",
+     "function": "Parser::struct_spec",
+     "what": "The library's type is stored in runtime_tags_ when the program defines a class of its own with that name."
+    }
+   ],
+   "tests": [],
+   "notes": "Not tested."
+  },
+  {
+   "id": "0.5.7-s01-e46",
+   "summary": "A class first named inside the body of another class (`struct X { struct Y* p; };`) is declared as a member of the surrounding scope, not of the class body.",
+   "kind": "unknown",
+   "effect": "unknown",
+   "area": "c++/classes",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0081"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/parse_decls.cpp",
+     "function": "Parser::struct_spec",
+     "what": "class_body_depth_ is set to 0 while such a name is declared."
+    }
+   ],
+   "tests": [],
+   "notes": "Not tested; a visible effect was not established. The hunk also has a part of the change to C tags in several files."
+  },
+  {
+   "id": "0.5.7-s01-e47",
+   "summary": "Unexpected text after the condition of a static_assert in a template is reported.",
+   "kind": "stricter",
+   "effect": "compile-rejects",
+   "area": "c++/templates",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0083",
+    "H0084"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/parse_decls.cpp",
+     "function": "Parser::static_assertion",
+     "what": "The position where neither a comma nor a parenthesis follows is remembered and reported; before, the text up to the closing parenthesis was skipped."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-01/static-assert-tail.cpp",
+     "command": "$FTLC  static-assert-tail.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": ""
+     },
+     "new": {
+      "rc": 1,
+      "first_error": "static-assert-tail.cpp:1:60: error: expected ')' but found 'identifier'",
+      "stdout": ""
+     },
+     "gcc": {
+      "rc": 1,
+      "first_error": "static-assert-tail.cpp:1:59: error: expected ‘,’ before ‘five’ [-Wtemplate-body]",
+      "stdout": ""
+     },
+     "clang": {
+      "rc": 1,
+      "first_error": "static-assert-tail.cpp:1:59: error: expected ','",
+      "stdout": ""
+     }
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "0.5.7-s01-e48",
+   "summary": "The warning that a static assertion could not be checked is also given when its condition could not be parsed into an expression.",
+   "kind": "behaviour",
+   "effect": "diagnostic",
+   "area": "diagnostics",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0085"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/parse_decls.cpp",
+     "function": "Parser::static_assertion",
+     "what": "The warning no longer requires that a condition expression exists, and its text runs to text_end; conditions in template patterns are excluded."
+    }
+   ],
+   "tests": [],
+   "notes": "Not tested: no condition was found that reaches this path."
+  },
+  {
+   "id": "0.5.7-s01-e49",
+   "summary": "A member function or local declaration whose parenthesised name is also the name of a type (`int (foo)(int)`) is accepted.",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "c++/parse",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0086"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/parse_decls.cpp",
+     "function": "Parser::declarator",
+     "what": "The form with a parameter list after the name is now recognised in class bodies and blocks; before, only at file scope."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-01/paren-name.cpp",
+     "command": "$FTLC  paren-name.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "first_error": "paren-name.cpp:2:16: error: expected a declarator name",
+      "stdout": ""
+     },
+     "new": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": ""
+     },
+     "gcc": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": ""
+     },
+     "clang": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": ""
+     }
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "0.5.7-s01-e50",
+   "summary": "In file-scope assembly, data in front of the first label is kept in a block without a name until a label follows, and alignment directives apply to it.",
+   "kind": "unknown",
+   "effect": "unknown",
+   "area": "linker-and-objects",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0087",
+    "H0089"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/parse_decls.cpp",
+     "function": "Parser::file_scope_asm",
+     "what": "Data without a label gets the placeholder name .Lunnamed, and a block is dropped only if it has no labels; before, if it had no name."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-01/asm-data-unnamed.c",
+     "command": "$FTLC  asm-data-unnamed.c -o p && ./p",
+     "shows_difference": false,
+     "old": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": ""
+     },
+     "new": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": ""
+     },
+     "gcc": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": ""
+     },
+     "clang": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": ""
+     }
+    }
+   ],
+   "notes": "The tests show no difference between the two releases."
+  },
+  {
+   "id": "0.5.7-s01-e51",
+   "summary": "`.intel_syntax` in file-scope assembly is also reported as unsupported in a section that FTLC skips.",
+   "kind": "stricter",
+   "effect": "compile-rejects",
+   "area": "c/front-end",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0088"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/parse_decls.cpp",
+     "function": "Parser::file_scope_asm",
+     "what": "The check for .intel_syntax now comes before the lines of skipped sections are passed over."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-01/asm-intel.c",
+     "command": "$FTLC  asm-intel.c -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": ""
+     },
+     "new": {
+      "rc": 1,
+      "first_error": "asm-intel.c:1:1: error: FTLC does not support `.intel_syntax` in inline assembly",
+      "stdout": ""
+     },
+     "gcc": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": ""
+     },
+     "clang": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": ""
+     }
+    }
+   ],
+   "notes": "GCC and Clang accept the test program."
+  },
+  {
+   "id": "0.5.7-s01-e52",
+   "summary": "Explicit instantiations of single members of a class template (`template Box<int>::Box(int);`, destructors, member functions, also with a namespace) produce definitions in the object file.",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "c++/templates",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0090",
+    "H0091",
+    "H0092",
+    "H0093"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/parse_decls.cpp",
+     "function": "Parser::top_level",
+     "what": "Constructors, destructors and member functions named in an explicit instantiation are looked up in the instantiated class and defined."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-01/inst-members",
+     "command": "$FTLC -c a.cpp -o a.o && $FTLC -c b.cpp -o b.o && ar rcs liba.a a.o && $FTLC b.o liba.a -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "first_error": "t.h:1:45: error: 'Box<int>::Box<int>(int)' is declared but never defined",
+      "stdout": ""
+     },
+     "new": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": ""
+     },
+     "gcc": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": ""
+     },
+     "clang": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": ""
+     }
+    },
+    {
+     "path": "tests/slice-01/inst-members-ns",
+     "command": "$FTLC -c a.cpp -o a.o && $FTLC -c b.cpp -o b.o && ar rcs liba.a a.o && $FTLC b.o liba.a -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "first_error": "t.h:1:58: error: 'n::Box<int>::Box<int>(int)' is declared but never defined",
+      "stdout": ""
+     },
+     "new": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": ""
+     },
+     "gcc": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": ""
+     },
+     "clang": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": ""
+     }
+    }
+   ],
+   "notes": "The tests link the instantiating object from an archive."
+  },
+  {
+   "id": "0.5.7-s01-e53",
+   "summary": "When several files define the same class with different member function bodies, the class stays one type and the difference is reported by the warning on the one-definition rule.",
+   "kind": "behaviour",
+   "effect": "unknown",
+   "area": "several-files",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0095",
+    "H0096",
+    "H0098",
+    "H0079"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/parse_decls.cpp",
+     "function": "Parser::tu_first_difference",
+     "what": "A difference inside a function body is returned separately (in_body), and the comparison continues after the body."
+    },
+    {
+     "file": "src/front/parse_decls.cpp",
+     "function": "Parser::class_redefined",
+     "what": "Such a difference leads to the warning instead of a redefinition error."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-01/class-body-differs",
+     "command": "$FTLC a.cpp b.cpp -o p && ./p",
+     "shows_difference": false,
+     "old": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": ""
+     },
+     "new": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": ""
+     },
+     "gcc": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": ""
+     },
+     "clang": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": ""
+     }
+    }
+   ],
+   "notes": "In the test both releases give the warning and build the program. The tests show no difference between the two releases."
+  },
+  {
+   "id": "0.5.7-s01-e54",
+   "summary": "Two files that define the same class except for a trailing comma or an extra semicolon before a closing brace no longer cause the warning on the one-definition rule.",
+   "kind": "fix",
+   "effect": "diagnostic",
+   "area": "several-files",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0096"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/parse_decls.cpp",
+     "function": "Parser::tu_first_difference",
+     "what": "In C++, a comma or semicolon directly before a closing brace is skipped when the other definition does not have it."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-01/class-trailing-comma",
+     "command": "$FTLC -Werror a.cpp b.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "first_error": "b.cpp:1:25: error: class 'A' is defined differently in two files (the one-definition rule) [-Werror=odr]",
+      "stdout": ""
+     },
+     "new": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": ""
+     },
+     "gcc": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": ""
+     },
+     "clang": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": ""
+     }
+    }
+   ],
+   "notes": "The test uses -Werror to show the warning."
+  },
+  {
+   "id": "0.5.7-s01-e55",
+   "summary": "A global variable is kept apart from a static variable of the same name in a header that only another file of the program includes.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "several-files",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0099",
+    "H0102",
+    "H0104"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/parse_decls.cpp",
+     "function": "Parser::global_var_init",
+     "what": "A header's static variable that the current file does not see no longer takes part in the declaration, and its initial value is cleared when the variable is initialised again."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-01/static-in-header",
+     "command": "$FTLC a.cpp b.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 5,
+      "first_error": "",
+      "stdout": ""
+     },
+     "new": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": ""
+     },
+     "gcc": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": ""
+     },
+     "clang": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": ""
+     }
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "0.5.7-s01-e56",
+   "summary": "Global objects of classes with virtual functions and a constexpr constructor are initialised at compile time, so earlier dynamic initialisers see their values.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c++/constant-evaluation",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0100"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/parse_decls.cpp",
+     "function": "Parser::constant_initialization",
+     "what": "Polymorphic classes are no longer excluded; classes with virtual bases still are."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-01/poly-const-init.cpp",
+     "command": "$FTLC  poly-const-init.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "0 5\n"
+     },
+     "new": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "5 5\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "5 5\n"
+     },
+     "clang": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "5 5\n"
+     }
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "0.5.7-s01-e57",
+   "summary": "Variables with C linkage and the same name in different namespaces are checked against each other for conflicting types.",
+   "kind": "stricter",
+   "effect": "compile-rejects",
+   "area": "c++/overload-and-lookup",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0101"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/parse_decls.cpp",
+     "function": "Parser::check_global_redecl",
+     "what": "Declarations with C linkage are stored without their namespace, so the check finds the earlier one."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-01/extern-c-ns.cpp",
+     "command": "$FTLC  extern-c-ns.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": ""
+     },
+     "new": {
+      "rc": 1,
+      "first_error": "extern-c-ns.cpp:2:33: error: conflicting types for 'v' ('double', declared before as 'int')",
+      "stdout": ""
+     },
+     "gcc": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": ""
+     },
+     "clang": {
+      "rc": 1,
+      "first_error": "extern-c-ns.cpp:2:33: error: redeclaration of 'v' with a different type: 'double' vs 'int'",
+      "stdout": ""
+     }
+    }
+   ],
+   "notes": "Clang rejects the test program; GCC gives a warning."
+  },
+  {
+   "id": "0.5.7-s01-e58",
+   "summary": "`Base::operator=(std::move(x))` with a derived object and an implicit assignment operator moves the base part instead of copying it.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c++/classes",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0105",
+    "H0106"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/parse_decls.cpp",
+     "function": "Parser::qualified_member",
+     "what": "The conversion of the argument to the base class keeps the property of being an rvalue."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-01/base-move-assign.cpp",
+     "command": "$FTLC  base-move-assign.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "copy\nmove\n"
+     },
+     "new": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "move\nmove\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "move\nmove\n"
+     },
+     "clang": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "move\nmove\n"
+     }
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "0.5.7-s01-e59",
+   "summary": "Wide, UTF-16 and similar string literals initialise a character array when the braces around the inner aggregate are left out.",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "c/front-end",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0107"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/parse_decls.cpp",
+     "function": "Parser::elided_init",
+     "what": "The case for string literals now also covers wide strings."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-01/wide-elided.cpp",
+     "command": "$FTLC  wide-elided.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "first_error": "wide-elided.cpp:3:11: error: invalid conversion from 'const wchar_t*' to 'wchar_t'",
+      "stdout": ""
+     },
+     "new": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": ""
+     },
+     "gcc": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": ""
+     },
+     "clang": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": ""
+     }
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "0.5.7-s01-e60",
+   "summary": "In `c ? base : derived`, the base operand is no longer considered convertible to the derived class, so the expression has the base type instead of being rejected.",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "c++/overload-and-lookup",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0108"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/parse_exprs.cpp",
+     "function": "Parser::arm_converts_to_class",
+     "what": "Returns false when the operand's class is a base of the target class; before, a constructor taking the base made it convertible both ways."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-01/cond-base-derived.cpp",
+     "command": "$FTLC  cond-base-derived.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "first_error": "cond-base-derived.cpp:4:97: error: operands to '?:' convert to each other's types 'const B' and 'D'",
+      "stdout": ""
+     },
+     "new": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": ""
+     },
+     "gcc": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": ""
+     },
+     "clang": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": ""
+     }
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "0.5.7-s01-e61",
+   "summary": "In `a ?: b` and `a ? b : c`, a bit-field operand is promoted before the common type is formed.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c/front-end",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0109",
+    "H0110",
+    "H0112"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/parse_exprs.cpp",
+     "function": "Parser::conditional_parse",
+     "what": "The type of the condition after promotion is noted and applied to the omitted middle operand."
+    },
+    {
+     "file": "src/front/parse_exprs.cpp",
+     "function": "Parser::finish_cond",
+     "what": "In C++ too, the common type is formed from the promoted operand types."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-01/elvis-bitfield.c",
+     "command": "$FTLC  elvis-bitfield.c -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "first_error": "",
+      "stdout": ""
+     },
+     "new": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": ""
+     },
+     "gcc": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": ""
+     },
+     "clang": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": ""
+     }
+    },
+    {
+     "path": "tests/slice-01/elvis-bitfield-cxx.cpp",
+     "command": "$FTLC  elvis-bitfield-cxx.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "first_error": "",
+      "stdout": ""
+     },
+     "new": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": ""
+     },
+     "gcc": {
+      "rc": 1,
+      "first_error": "",
+      "stdout": ""
+     },
+     "clang": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": ""
+     }
+    }
+   ],
+   "notes": "For the C++ form of the test, GCC gives the result of the old release and Clang that of the new one."
+  },
+  {
+   "id": "0.5.7-s01-e62",
+   "summary": "In `a ?: b` with a class object made by the first operand, that object is used directly and no longer copied.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c++/classes",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0111"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/parse_exprs.cpp",
+     "function": "Parser::omitted_middle_arm",
+     "what": "A class value that is not an lvalue is stored once and then used as an rvalue."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-01/elvis-class.cpp",
+     "command": "$FTLC  elvis-class.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "copy\n3 5 3\n"
+     },
+     "new": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "3 5 3\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "3 5 3\n"
+     },
+     "clang": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "3 5 3\n"
+     }
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "0.5.7-s01-e63",
+   "summary": "Member calls qualified with the full library type name, such as `v.std::vector<int>::size()` and `s.std::string::size()`, are accepted.",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "c++/parse",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0114"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/parse_exprs.cpp",
+     "function": "Parser::postfix_full",
+     "what": "For vector and string objects the qualifier is parsed and skipped when it names the object's own type."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-01/qualified-vector-member.cpp",
+     "command": "$FTLC  qualified-vector-member.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "first_error": "qualified-vector-member.cpp:3:36: error: no member named 'std' in 'std::vector'",
+      "stdout": ""
+     },
+     "new": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": ""
+     },
+     "gcc": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": ""
+     },
+     "clang": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": ""
+     }
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "0.5.7-s01-e64",
+   "summary": "When the address of a function template with explicit arguments is taken, overloads whose function or member pointer parameter does not have the type of the argument are left out.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c++/templates",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0115",
+    "H0116"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/parse_exprs.cpp",
+     "function": "Parser::fn_template_value",
+     "what": "Calls the new function pointer_args_fit for the candidates before instantiating them."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-01/nttp-function-overload.cpp",
+     "command": "$FTLC  nttp-function-overload.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "first_error": "",
+      "stdout": ""
+     },
+     "new": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": ""
+     },
+     "gcc": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": ""
+     },
+     "clang": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": ""
+     }
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "0.5.7-s01-e65",
+   "summary": "A class template specialisation named in a cast or `T(...)` expression is completed before the expression is checked.",
+   "kind": "unknown",
+   "effect": "unknown",
+   "area": "c++/templates",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0117"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/parse_exprs.cpp",
+     "function": "Parser::finish_class_cast",
+     "what": "Calls complete_lazy(ty) first."
+    }
+   ],
+   "tests": [],
+   "notes": "Not tested; a visible effect was not established."
+  },
+  {
+   "id": "0.5.7-s01-e66",
+   "summary": "A bit-field as a memory operand (\"m\") of inline assembly is rejected.",
+   "kind": "stricter",
+   "effect": "compile-rejects",
+   "area": "c/front-end",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0118"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/parse_stmts.cpp",
+     "function": "Parser::asm_stmt",
+     "what": "Gives an error for a bit-field whose constraint allows only memory or immediate operands."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-01/asm-bitfield-mem.c",
+     "command": "$FTLC  asm-bitfield-mem.c -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": ""
+     },
+     "new": {
+      "rc": 1,
+      "first_error": "asm-bitfield-mem.c:2:64: error: cannot take the address of a bit-field",
+      "stdout": ""
+     },
+     "gcc": {
+      "rc": 1,
+      "first_error": "asm-bitfield-mem.c:2:25: error: cannot take address of bit-field ‘b’",
+      "stdout": ""
+     },
+     "clang": {
+      "rc": 1,
+      "first_error": "asm-bitfield-mem.c:2:64: error: reference to a bit-field in asm output with a memory constraint 'm'",
+      "stdout": ""
+     }
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "0.5.7-s01-e67",
+   "summary": "In inline assembly for syscall, side effects in the operands are carried out once, and memory (\"m\") input operands are accepted.",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "c/front-end",
+   "targets": [
+    "x64-linux",
+    "x64-windows"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0119",
+    "H0120"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/parse_stmts.cpp",
+     "function": "Parser::asm_stmt",
+     "what": "operand_effects evaluates operands with side effects first; an input without a register is accepted for syscall if it is a memory operand."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-01/asm-syscall-mem.c",
+     "command": "$FTLC  asm-syscall-mem.c -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "first_error": "asm-syscall-mem.c:5:5: error: inline assembly template \"syscall\" is not supported by FTLC yet",
+      "stdout": ""
+     },
+     "new": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "ok\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "ok\n"
+     },
+     "clang": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "ok\n"
+     }
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "0.5.7-s01-e68",
+   "summary": "In inline assembly for cpuid, xgetbv and rdtsc, side effects in the operands are carried out once.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c/front-end",
+   "targets": [
+    "x64-linux",
+    "x64-windows"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0119",
+    "H0120"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/parse_stmts.cpp",
+     "function": "Parser::asm_stmt",
+     "what": "operand_effects evaluates the operands with side effects before the instruction; before, inputs not read by it were not evaluated."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-01/asm-cpuid-effects.c",
+     "command": "$FTLC  asm-cpuid-effects.c -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "first_error": "",
+      "stdout": ""
+     },
+     "new": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": ""
+     },
+     "gcc": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": ""
+     },
+     "clang": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": ""
+     }
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "0.5.7-s01-e69",
+   "summary": "An empty inline assembly with a \"+r\" operand or an input tied to an output hides the value from the optimizer.",
+   "kind": "fix",
+   "effect": "unknown",
+   "area": "optimizer",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0121",
+    "H0122"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/parse_stmts.cpp",
+     "function": "Parser::asm_stmt",
+     "what": "Operands with + no longer count as register-only, and for a tied input the address of its temporary is passed to the barrier."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-01/asm-barrier",
+     "command": "$FTLC -O2 -S a.c -o - | grep -c \"[$]0xf\"",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "1\n"
+     },
+     "new": {
+      "rc": 1,
+      "first_error": "",
+      "stdout": "0\n"
+     },
+     "gcc": {
+      "rc": 1,
+      "first_error": "",
+      "stdout": "0\n"
+     },
+     "clang": {
+      "rc": 1,
+      "first_error": "",
+      "stdout": "0\n"
+     }
+    },
+    {
+     "path": "tests/slice-01/asm-barrier-tied",
+     "command": "$FTLC -O2 -S a.c -o - | grep -c \"[$]0xf\"",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "1\n"
+     },
+     "new": {
+      "rc": 1,
+      "first_error": "",
+      "stdout": "0\n"
+     },
+     "gcc": {
+      "rc": 1,
+      "first_error": "",
+      "stdout": "0\n"
+     },
+     "clang": {
+      "rc": 1,
+      "first_error": "",
+      "stdout": "0\n"
+     }
+    },
+    {
+     "path": "tests/slice-01/asm-empty-inout.c",
+     "command": "$FTLC  asm-empty-inout.c -o p && ./p",
+     "shows_difference": false,
+     "old": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": ""
+     },
+     "new": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": ""
+     },
+     "gcc": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": ""
+     },
+     "clang": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": ""
+     }
+    }
+   ],
+   "notes": "The first two tests look for the folded constant 15 in the generated code. Outputs with side effects now go through bind_once; asm-empty-inout.c shows no difference."
+  },
+  {
+   "id": "0.5.7-s01-e70",
+   "summary": "Inline assembly with more \"g\" or \"rm\" operands than there are free registers is accepted; the remaining operands are given as memory.",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "codegen-x64",
+   "targets": [
+    "x64-linux",
+    "x64-windows"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0123",
+    "H0124",
+    "H0125",
+    "H0126",
+    "H0127"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/parse_stmts.cpp",
+     "function": "Parser::asm_blob",
+     "what": "Operands that also allow memory are marked, and when registers run short they are passed as stack slots; rbp can serve as the base register."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-01/asm-many-operands.c",
+     "command": "$FTLC  asm-many-operands.c -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "first_error": "asm-many-operands.c:3:5: error: cannot assemble this inline assembly: too many register operands",
+      "stdout": ""
+     },
+     "new": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": ""
+     },
+     "gcc": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": ""
+     },
+     "clang": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": ""
+     }
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "0.5.7-s01-e71",
+   "summary": "When no register with a high byte is left for a %h operand of inline assembly, the message says so.",
+   "kind": "behaviour",
+   "effect": "diagnostic",
+   "area": "codegen-x64",
+   "targets": [
+    "x64-linux",
+    "x64-windows"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0125",
+    "H0127",
+    "H0128"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/parse_stmts.cpp",
+     "function": "Parser::asm_blob",
+     "what": "A %h operand outside a, b, c and d sets no_high, which becomes the error text; before, the full register name was printed into the template."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-01/asm-high-byte.c",
+     "command": "$FTLC  asm-high-byte.c -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "first_error": "asm-high-byte.c:3:5: error: invalid inline assembly: operand type mismatch for 'add' in \"addb %h1, %b0",
+      "stdout": ""
+     },
+     "new": {
+      "rc": 1,
+      "first_error": "asm-high-byte.c:3:5: error: invalid inline assembly: no register with a high byte is left in \"addb %h1, %b0",
+      "stdout": ""
+     },
+     "gcc": {
+      "rc": 1,
+      "first_error": "asm-high-byte.c:5:1: error: extended registers have no high halves",
+      "stdout": ""
+     },
+     "clang": {
+      "rc": 1,
+      "first_error": "asm-high-byte.c:3:13: error: invalid operand in inline asm: 'addb ${1:h}, ${0:b}",
+      "stdout": ""
+     }
+    }
+   ],
+   "notes": "The test program is rejected by all four compilers; only the message changes."
+  },
+  {
+   "id": "0.5.7-s01-e72",
+   "summary": "Internal changes without a visible effect found: a redundant condition is removed, and a step that is compiled only when the library image is made recognises requires clauses.",
+   "kind": "internal",
+   "effect": "none-visible",
+   "area": "other",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0024",
+    "H0074"
+   ],
+   "evidence": [
+    {
+     "file": "src/arch/x64/codegen.cpp",
+     "function": "store_def_slot",
+     "what": "The test l == no_loc is dropped; no_loc is negative and so covered by l < 0."
+    },
+    {
+     "file": "src/front/libimage.cpp",
+     "function": "record_uses",
+     "what": "The scan for a function body steps over a requires clause; the code is under FTLC_MKIMAGE."
+    }
+   ],
+   "tests": [],
+   "notes": ""
+  }
+ ],
+ "not_explained": [
+  {
+   "hunks": [
+    "H0012",
+    "H0013"
+   ],
+   "why": "After strlen calls are replaced by table loads on AArch64, the function's list of calls is rebuilt. What a stale list led to is not visible from the slice."
+  }
+ ]
+}

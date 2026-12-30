@@ -1,0 +1,107 @@
+{
+ "release": "0.4.26",
+ "previous": "0.4.25",
+ "slice": "slice-04",
+ "reader": "Claude Opus 5.6",
+ "entries": [
+  {
+   "id": "0.4.26-s04-e01",
+   "summary": "The functions scandir, alphasort and versionsort of <dirent.h> are now available.",
+   "kind": "new",
+   "effect": "missing-name",
+   "area": "c-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0219"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/runtime/posix.c",
+     "function": "scandir",
+     "what": "New definitions; the entries are allocated with malloc, filtered, and sorted with the given comparison."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-04/e01.c",
+     "command": "$FTLC  e01.c -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "first_error": "e01.c:14:11: error: use of undeclared identifier 'scandir'",
+      "stdout": ""
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "3 f1 f10 f9 f1 f9 f10 -1\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "3 f1 f10 f9 f1 f9 f10 -1\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "3 f1 f10 f9 f1 f9 f10 -1\n"
+     }
+    }
+   ],
+   "notes": "GCC and Clang share glibc here and count as one reference. Tested on x64-linux only; the hunk has no limit to one target."
+  },
+  {
+   "id": "0.4.26-s04-e02",
+   "summary": "A compiler thread that waits for work now spins once and then sleeps until work arrives, instead of possibly spinning again and again; this lowers processor use while waiting.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "other",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0221"
+   ],
+   "evidence": [
+    {
+     "file": "src/support/support.cpp",
+     "function": "TaskQueue::help",
+     "what": "A flag limits each wait to one spinning phase and is reset when a task was taken; before, the thread returned to spinning after each phase as long as fewer than two threads were spinning."
+    }
+   ],
+   "tests": [],
+   "notes": "Concerns the compiler itself, not the programs it builds; not measured."
+  },
+  {
+   "id": "0.4.26-s04-e03",
+   "summary": "Internal: the version number becomes 0.4.26, and a constant that marks an inline assembly text as having two forms is added.",
+   "kind": "internal",
+   "effect": "none-visible",
+   "area": "other",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0220",
+    "H0222"
+   ],
+   "evidence": [
+    {
+     "file": "src/version.h",
+     "function": "ftlc_public_version",
+     "what": "The value changes from 0.4.25 to 0.4.26."
+    },
+    {
+     "file": "src/support/common.h",
+     "function": "asm_blob_dual",
+     "what": "New constant; its uses are outside this slice."
+    }
+   ],
+   "tests": [],
+   "notes": "The change that uses asm_blob_dual seems to be in the other slices."
+  }
+ ],
+ "not_explained": []
+}

@@ -1,0 +1,1 @@
+$FTLC -Wno-return-type a.cpp -o p 2>&1 | head -1

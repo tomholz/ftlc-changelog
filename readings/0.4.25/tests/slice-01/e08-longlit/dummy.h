@@ -1,0 +1,1 @@
+/* a.c is written by the command */

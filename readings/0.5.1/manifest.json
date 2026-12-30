@@ -1,0 +1,52 @@
+{
+ "old": "0.5.0",
+ "new": "0.5.1",
+ "paths": [
+  "src",
+  "plugins",
+  ".github"
+ ],
+ "max_changed_lines_per_slice": 600,
+ "slices": [
+  {
+   "slice": "slice-01",
+   "hunks": 3,
+   "files": [
+    "src/front/sema_exprs.cpp",
+    "src/front/sema_overload.cpp",
+    "src/version.h"
+   ],
+   "added": 4,
+   "removed": 3
+  }
+ ],
+ "hunks": [
+  {
+   "id": "H0001",
+   "slice": "slice-01",
+   "file": "src/front/sema_exprs.cpp",
+   "old_line": 2196,
+   "new_line": 2196,
+   "added": 2,
+   "removed": 1
+  },
+  {
+   "id": "H0002",
+   "slice": "slice-01",
+   "file": "src/front/sema_overload.cpp",
+   "old_line": 2409,
+   "new_line": 2409,
+   "added": 1,
+   "removed": 1
+  },
+  {
+   "id": "H0003",
+   "slice": "slice-01",
+   "file": "src/version.h",
+   "old_line": 1,
+   "new_line": 1,
+   "added": 1,
+   "removed": 1
+  }
+ ]
+}

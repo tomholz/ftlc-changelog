@@ -1,0 +1,1 @@
+$FTLC -O3 -c a.c -o a.o && objdump -d --no-show-raw-insn a.o | grep -c ymm

@@ -1,0 +1,401 @@
+{
+ "old": "0.5.3",
+ "new": "0.5.4",
+ "paths": [
+  "src",
+  "plugins",
+  ".github"
+ ],
+ "max_changed_lines_per_slice": 600,
+ "slices": [
+  {
+   "slice": "slice-01",
+   "hunks": 40,
+   "files": [
+    ".github/workflows/release.yml",
+    "src/arch/a64/codegen.cpp",
+    "src/arch/wasm/codegen.cpp",
+    "src/arch/x64/codegen.cpp",
+    "src/driver/main.cpp",
+    "src/front/ast.h",
+    "src/front/lexer.h",
+    "src/front/parse_stmts.cpp",
+    "src/front/parser.cpp",
+    "src/front/parser_impl.h",
+    "src/ir/cfg.cpp",
+    "src/ir/inline.cpp",
+    "src/ir/ir.h",
+    "src/ir/lower.cpp",
+    "src/ir/pipeline.cpp",
+    "src/rt/runtime/stdio_out.c",
+    "src/support/diag.cpp",
+    "src/support/diag.h",
+    "src/version.h"
+   ],
+   "added": 183,
+   "removed": 22
+  }
+ ],
+ "hunks": [
+  {
+   "id": "H0001",
+   "slice": "slice-01",
+   "file": ".github/workflows/release.yml",
+   "old_line": 43,
+   "new_line": 43,
+   "added": 2,
+   "removed": 1
+  },
+  {
+   "id": "H0002",
+   "slice": "slice-01",
+   "file": ".github/workflows/release.yml",
+   "old_line": 99,
+   "new_line": 100,
+   "added": 2,
+   "removed": 0
+  },
+  {
+   "id": "H0003",
+   "slice": "slice-01",
+   "file": ".github/workflows/release.yml",
+   "old_line": 129,
+   "new_line": 132,
+   "added": 3,
+   "removed": 0
+  },
+  {
+   "id": "H0004",
+   "slice": "slice-01",
+   "file": "src/arch/a64/codegen.cpp",
+   "old_line": 111,
+   "new_line": 111,
+   "added": 1,
+   "removed": 0
+  },
+  {
+   "id": "H0005",
+   "slice": "slice-01",
+   "file": "src/arch/a64/codegen.cpp",
+   "old_line": 372,
+   "new_line": 373,
+   "added": 11,
+   "removed": 0
+  },
+  {
+   "id": "H0006",
+   "slice": "slice-01",
+   "file": "src/arch/wasm/codegen.cpp",
+   "old_line": 45,
+   "new_line": 45,
+   "added": 1,
+   "removed": 0
+  },
+  {
+   "id": "H0007",
+   "slice": "slice-01",
+   "file": "src/arch/wasm/codegen.cpp",
+   "old_line": 887,
+   "new_line": 888,
+   "added": 15,
+   "removed": 7
+  },
+  {
+   "id": "H0008",
+   "slice": "slice-01",
+   "file": "src/arch/wasm/codegen.cpp",
+   "old_line": 915,
+   "new_line": 924,
+   "added": 9,
+   "removed": 1
+  },
+  {
+   "id": "H0009",
+   "slice": "slice-01",
+   "file": "src/arch/x64/codegen.cpp",
+   "old_line": 373,
+   "new_line": 373,
+   "added": 1,
+   "removed": 0
+  },
+  {
+   "id": "H0010",
+   "slice": "slice-01",
+   "file": "src/arch/x64/codegen.cpp",
+   "old_line": 5240,
+   "new_line": 5241,
+   "added": 1,
+   "removed": 1
+  },
+  {
+   "id": "H0011",
+   "slice": "slice-01",
+   "file": "src/arch/x64/codegen.cpp",
+   "old_line": 5270,
+   "new_line": 5271,
+   "added": 15,
+   "removed": 0
+  },
+  {
+   "id": "H0012",
+   "slice": "slice-01",
+   "file": "src/arch/x64/codegen.cpp",
+   "old_line": 9076,
+   "new_line": 9092,
+   "added": 3,
+   "removed": 2
+  },
+  {
+   "id": "H0013",
+   "slice": "slice-01",
+   "file": "src/arch/x64/codegen.cpp",
+   "old_line": 9236,
+   "new_line": 9253,
+   "added": 1,
+   "removed": 1
+  },
+  {
+   "id": "H0014",
+   "slice": "slice-01",
+   "file": "src/driver/main.cpp",
+   "old_line": 248,
+   "new_line": 248,
+   "added": 1,
+   "removed": 0
+  },
+  {
+   "id": "H0015",
+   "slice": "slice-01",
+   "file": "src/driver/main.cpp",
+   "old_line": 1355,
+   "new_line": 1356,
+   "added": 1,
+   "removed": 0
+  },
+  {
+   "id": "H0016",
+   "slice": "slice-01",
+   "file": "src/driver/main.cpp",
+   "old_line": 2870,
+   "new_line": 2872,
+   "added": 29,
+   "removed": 0
+  },
+  {
+   "id": "H0017",
+   "slice": "slice-01",
+   "file": "src/driver/main.cpp",
+   "old_line": 2936,
+   "new_line": 2967,
+   "added": 1,
+   "removed": 1
+  },
+  {
+   "id": "H0018",
+   "slice": "slice-01",
+   "file": "src/driver/main.cpp",
+   "old_line": 3372,
+   "new_line": 3403,
+   "added": 3,
+   "removed": 0
+  },
+  {
+   "id": "H0019",
+   "slice": "slice-01",
+   "file": "src/front/ast.h",
+   "old_line": 590,
+   "new_line": 590,
+   "added": 1,
+   "removed": 0
+  },
+  {
+   "id": "H0020",
+   "slice": "slice-01",
+   "file": "src/front/lexer.h",
+   "old_line": 131,
+   "new_line": 131,
+   "added": 1,
+   "removed": 0
+  },
+  {
+   "id": "H0021",
+   "slice": "slice-01",
+   "file": "src/front/parse_stmts.cpp",
+   "old_line": 3304,
+   "new_line": 3304,
+   "added": 11,
+   "removed": 0
+  },
+  {
+   "id": "H0022",
+   "slice": "slice-01",
+   "file": "src/front/parse_stmts.cpp",
+   "old_line": 3321,
+   "new_line": 3332,
+   "added": 1,
+   "removed": 0
+  },
+  {
+   "id": "H0023",
+   "slice": "slice-01",
+   "file": "src/front/parser.cpp",
+   "old_line": 681,
+   "new_line": 681,
+   "added": 10,
+   "removed": 0
+  },
+  {
+   "id": "H0024",
+   "slice": "slice-01",
+   "file": "src/front/parser.cpp",
+   "old_line": 964,
+   "new_line": 974,
+   "added": 1,
+   "removed": 0
+  },
+  {
+   "id": "H0025",
+   "slice": "slice-01",
+   "file": "src/front/parser.cpp",
+   "old_line": 1264,
+   "new_line": 1275,
+   "added": 1,
+   "removed": 0
+  },
+  {
+   "id": "H0026",
+   "slice": "slice-01",
+   "file": "src/front/parser_impl.h",
+   "old_line": 6014,
+   "new_line": 6014,
+   "added": 1,
+   "removed": 0
+  },
+  {
+   "id": "H0027",
+   "slice": "slice-01",
+   "file": "src/ir/cfg.cpp",
+   "old_line": 397,
+   "new_line": 397,
+   "added": 16,
+   "removed": 0
+  },
+  {
+   "id": "H0028",
+   "slice": "slice-01",
+   "file": "src/ir/inline.cpp",
+   "old_line": 312,
+   "new_line": 312,
+   "added": 1,
+   "removed": 1
+  },
+  {
+   "id": "H0029",
+   "slice": "slice-01",
+   "file": "src/ir/ir.h",
+   "old_line": 194,
+   "new_line": 194,
+   "added": 2,
+   "removed": 1
+  },
+  {
+   "id": "H0030",
+   "slice": "slice-01",
+   "file": "src/ir/ir.h",
+   "old_line": 435,
+   "new_line": 436,
+   "added": 18,
+   "removed": 0
+  },
+  {
+   "id": "H0031",
+   "slice": "slice-01",
+   "file": "src/ir/lower.cpp",
+   "old_line": 38,
+   "new_line": 38,
+   "added": 5,
+   "removed": 0
+  },
+  {
+   "id": "H0032",
+   "slice": "slice-01",
+   "file": "src/ir/lower.cpp",
+   "old_line": 3149,
+   "new_line": 3154,
+   "added": 1,
+   "removed": 0
+  },
+  {
+   "id": "H0033",
+   "slice": "slice-01",
+   "file": "src/ir/pipeline.cpp",
+   "old_line": 815,
+   "new_line": 815,
+   "added": 2,
+   "removed": 1
+  },
+  {
+   "id": "H0034",
+   "slice": "slice-01",
+   "file": "src/rt/runtime/stdio_out.c",
+   "old_line": 75,
+   "new_line": 75,
+   "added": 2,
+   "removed": 1
+  },
+  {
+   "id": "H0035",
+   "slice": "slice-01",
+   "file": "src/rt/runtime/stdio_out.c",
+   "old_line": 342,
+   "new_line": 343,
+   "added": 3,
+   "removed": 2
+  },
+  {
+   "id": "H0036",
+   "slice": "slice-01",
+   "file": "src/support/diag.cpp",
+   "old_line": 386,
+   "new_line": 386,
+   "added": 2,
+   "removed": 0
+  },
+  {
+   "id": "H0037",
+   "slice": "slice-01",
+   "file": "src/support/diag.cpp",
+   "old_line": 674,
+   "new_line": 676,
+   "added": 1,
+   "removed": 1
+  },
+  {
+   "id": "H0038",
+   "slice": "slice-01",
+   "file": "src/support/diag.h",
+   "old_line": 22,
+   "new_line": 22,
+   "added": 1,
+   "removed": 0
+  },
+  {
+   "id": "H0039",
+   "slice": "slice-01",
+   "file": "src/support/diag.h",
+   "old_line": 112,
+   "new_line": 113,
+   "added": 1,
+   "removed": 0
+  },
+  {
+   "id": "H0040",
+   "slice": "slice-01",
+   "file": "src/version.h",
+   "old_line": 1,
+   "new_line": 1,
+   "added": 1,
+   "removed": 1
+  }
+ ]
+}

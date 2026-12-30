@@ -1,0 +1,26 @@
+/* Runs a program one instruction at a time and removes AVX2 (leaf 7, EBX bit 5) from what CPUID returns. */
+#include <stdio.h>
+#include <sys/ptrace.h>
+#include <sys/user.h>
+#include <sys/wait.h>
+#include <unistd.h>
+int main(int argc, char** argv) {
+  pid_t c = fork();
+  if (!c) { ptrace(PTRACE_TRACEME, 0, 0, 0); execv(argv[1], argv + 1); _exit(9); }
+  int st;
+  waitpid(c, &st, 0);
+  while (WIFSTOPPED(st)) {
+    struct user_regs_struct r, a;
+    int sig = WSTOPSIG(st) == 5 ? 0 : WSTOPSIG(st);
+    ptrace(PTRACE_GETREGS, c, 0, &r);
+    long w = ptrace(PTRACE_PEEKTEXT, c, r.rip, 0);
+    ptrace(PTRACE_SINGLESTEP, c, 0, sig);
+    waitpid(c, &st, 0);
+    if ((w & 0xffff) == 0xa20f && WIFSTOPPED(st) && (unsigned)r.rax == 7) {
+      ptrace(PTRACE_GETREGS, c, 0, &a);
+      a.rbx &= ~32ul;
+      ptrace(PTRACE_SETREGS, c, 0, &a);
+    }
+  }
+  printf("exit code %d, signal %d\n", WIFEXITED(st) ? WEXITSTATUS(st) : -1, WIFSIGNALED(st) ? WTERMSIG(st) : 0);
+}

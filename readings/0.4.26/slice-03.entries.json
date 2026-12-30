@@ -1,0 +1,1118 @@
+{
+ "release": "0.4.26",
+ "previous": "0.4.25",
+ "slice": "slice-03",
+ "reader": "Claude Opus 5.6",
+ "entries": [
+  {
+   "id": "0.4.26-s03-e01",
+   "summary": "scanf and its relatives no longer convert an incomplete floating-point number: \"1e\", \"2e+\" and \"0x\" cut off by the field width are now a matching failure.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0212",
+    "H0213"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/runtime/input.c",
+     "function": "__ftl_lex_float",
+     "what": "The lexed text is now discarded when a hexadecimal prefix has no digits or when an exponent does not end in a digit; before, only some of the hexadecimal cases were discarded and with a field width the x was put back."
+    },
+    {
+     "file": "src/rt/runtime/input.c",
+     "function": "__ftl_read_f64",
+     "what": "After an exponent letter and optional sign the conversion now fails if no digit follows; before, the mantissa was returned."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-03/e01.c",
+     "command": "$FTLC  e01.c -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "1 1 0 1 2 1 150\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "0 0 0 0 0 1 150\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "0 0 0 0 0 1 150\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "0 0 0 0 0 1 150\n"
+     }
+    },
+    {
+     "path": "tests/slice-03/e01b",
+     "command": "$FTLC a.cpp -o p && echo 1e+ | ./p",
+     "shows_difference": false,
+     "old": {
+      "rc": 0,
+      "stdout": "00\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "00\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "00\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "00\n"
+     },
+     "note": "The C++ stream form (istringstream and cin) already failed on these inputs in both releases."
+    }
+   ],
+   "notes": "GCC and Clang share glibc here and count as one reference; the new release gives the same result."
+  },
+  {
+   "id": "0.4.26-s03-e02",
+   "summary": "scanf with %i, %x and similar now reports a matching failure for a base prefix without digits (\"0x\", \"0b\"); before, it stored 0 and counted a conversion.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0215",
+    "H0216",
+    "H0217"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/runtime/input.c",
+     "function": "__ftl_vscan_at",
+     "what": "A new flag records that a 0x or 0b prefix was read, and the conversion fails when the leading 0 is the only digit."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-03/e02.c",
+     "command": "$FTLC  e02.c -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "1 1 1 0 0 1 31\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "0 0 0 -1 7 1 31\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "0 0 0 -1 7 1 31\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "0 0 0 -1 7 1 31\n"
+     }
+    }
+   ],
+   "notes": "GCC and Clang share glibc here and count as one reference. The test covers 0x only, not 0b."
+  },
+  {
+   "id": "0.4.26-s03-e03",
+   "summary": "newlocale now accepts names that start with \"C.\" such as \"C.UTF-8\", and sets errno to ENOENT when it rejects a name.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0211"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/runtime/cstring.c",
+     "function": "newlocale",
+     "what": "Names equal to \"C\" or beginning with \"C.\" return the C locale and other unknown names set errno to 2; before, only \"\", \"C\" and \"POSIX\" were accepted and errno was left alone."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-03/e03.c",
+     "command": "$FTLC  e03.c -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "0 0 0\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "1 0 1\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "1 0 1\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "1 0 1\n"
+     }
+    }
+   ],
+   "notes": "GCC and Clang share glibc here and count as one reference. Any name beginning with \"C.\" is accepted, whatever follows."
+  },
+  {
+   "id": "0.4.26-s03-e04",
+   "summary": "fread of a block at least as large as the stream buffer now reads straight into the caller's memory, with far fewer read system calls.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "c-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0214"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/runtime/input.c",
+     "function": "__ftl_stdin_fread",
+     "what": "When the buffer is empty and the remaining request is at least the buffer size, the read call now targets the destination directly; before, every byte passed through the stream buffer."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-03/e04.c",
+     "command": "$FTLC  e04.c -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "1 many reads\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "1 few reads\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "1 few reads\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "1 few reads\n"
+     },
+     "note": "The program counts its own read calls (syscr in /proc/self/io) around an fread of 8 MiB: \"few\" is under 20."
+    }
+   ],
+   "notes": "Applies to streams opened with a file record; the hunk leaves the plain standard-input path as it was."
+  },
+  {
+   "id": "0.4.26-s03-e05",
+   "summary": "<link.h> now provides a complete struct dl_phdr_info and the function dl_iterate_phdr.",
+   "kind": "new",
+   "effect": "missing-name",
+   "area": "headers-and-os-names",
+   "targets": [
+    "x64-linux",
+    "a64-linux"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0198"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/c_headers.hpp",
+     "function": "dl_iterate_phdr",
+     "what": "New definitions; the function takes the program headers from the auxiliary vector and calls the callback once, for the program itself."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-03/e05.cpp",
+     "command": "$FTLC  e05.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "first_error": "e05.cpp:5:26: error: no member named 'dlpi_phnum' in 'dl_phdr_info'",
+      "stdout": ""
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "1 1\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "1 1\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "1 1\n"
+     }
+    }
+   ],
+   "notes": "By the code, the callback is called for the main program only, with an empty name; shared libraries loaded by the program are not listed."
+  },
+  {
+   "id": "0.4.26-s03-e06",
+   "summary": "struct perf_event_attr of <linux/perf_event.h> is now a complete type, and the names __u8 to __u64, __s32 and __s64 are defined with it.",
+   "kind": "new",
+   "effect": "missing-name",
+   "area": "headers-and-os-names",
+   "targets": [
+    "x64-linux",
+    "a64-linux"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0196"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/os/linux.c",
+     "function": "struct perf_event_attr",
+     "what": "New definitions of the structure and of the kernel integer type names."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-03/e06.c",
+     "command": "$FTLC  e06.c -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "first_error": "e06.c:5:26: error: variable has incomplete type 'struct perf_event_attr'",
+      "stdout": ""
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "1\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "1\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "1\n"
+     }
+    }
+   ],
+   "notes": "The header name and the PERF_ constants are outside this slice. The integer type names were not tested on their own."
+  },
+  {
+   "id": "0.4.26-s03-e07",
+   "summary": "The function personality of <sys/personality.h> is now available.",
+   "kind": "new",
+   "effect": "missing-name",
+   "area": "headers-and-os-names",
+   "targets": [
+    "x64-linux",
+    "a64-linux"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0195",
+    "H0197"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/os/linux.c",
+     "function": "personality",
+     "what": "New wrapper for the system call, with its number added to linux_sys.h."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-03/e07.c",
+     "command": "$FTLC  e07.c -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "first_error": "e07.c:4:18: error: use of undeclared identifier 'personality'",
+      "stdout": ""
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "1\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "1\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "1\n"
+     }
+    }
+   ],
+   "notes": "The header name itself is outside this slice."
+  },
+  {
+   "id": "0.4.26-s03-e08",
+   "summary": "Many masked AVX-512VL, BW and DQ intrinsics for 128-bit and 256-bit vectors are now available, such as _mm256_mask_add_pd, _mm_maskz_div_ps, _mm256_maskz_loadu_ps and _mm256_maskz_cvttps_epi32, together with the masked aligned loads and stores of _mm512 doubles.",
+   "kind": "new",
+   "effect": "missing-name",
+   "area": "headers-and-os-names",
+   "targets": [
+    "x64-linux",
+    "x64-windows"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0208"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/intrinsics.hpp",
+     "function": "__FTLV_KZ",
+     "what": "New macros generate the _mask_ and _maskz_ forms of existing arithmetic, logic, shift, conversion, permute, load and store intrinsics by a masked move of the unmasked result."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-03/e08.c",
+     "command": "$FTLC -O2 -mavx512f -mavx512vl -mavx512dq -mavx512bw e08.c -o p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "first_error": "e08.c:2:67: error: use of undeclared identifier '_mm256_mask_add_pd'",
+      "stdout": ""
+     },
+     "new": {
+      "rc": 0,
+      "stdout": ""
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": ""
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": ""
+     },
+     "note": "Compile only: this machine has no AVX-512."
+    }
+   ],
+   "notes": "Nine of the new names were tested, by compilation only."
+  },
+  {
+   "id": "0.4.26-s03-e09",
+   "summary": "The AVX-512VL approximations _mm_rcp14_ps, _mm256_rcp14_ps, _mm_rsqrt14_ps, _mm256_rsqrt14_ps, their pd forms and their _mask_ and _maskz_ forms are now available.",
+   "kind": "new",
+   "effect": "missing-name",
+   "area": "headers-and-os-names",
+   "targets": [
+    "x64-linux",
+    "x64-windows"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0206"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/intrinsics.hpp",
+     "function": "__FTLG_VLF14",
+     "what": "New macros define the 128-bit and 256-bit forms."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-03/e09.c",
+     "command": "$FTLC -O2 -mavx512f -mavx512vl -mavx512dq -mavx512bw e09.c -o p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "first_error": "e09.c:2:29: error: use of undeclared identifier '_mm256_rcp14_ps'",
+      "stdout": ""
+     },
+     "new": {
+      "rc": 0,
+      "stdout": ""
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": ""
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": ""
+     },
+     "note": "Compile only: this machine has no AVX-512."
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "0.4.26-s03-e10",
+   "summary": "The AVX-512 intrinsics _mm512_set4_ps, _mm512_set4_pd, _mm512_setr4_ps, _mm512_setr4_pd, _mm512_setr4_epi32, _mm512_setr4_epi64, _mm512_setzero and _mm512_undefined are now available.",
+   "kind": "new",
+   "effect": "missing-name",
+   "area": "headers-and-os-names",
+   "targets": [
+    "x64-linux",
+    "x64-windows"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0202",
+    "H0205",
+    "H0207"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/intrinsics.hpp",
+     "function": "_mm512_setr4_ps",
+     "what": "New inline functions built on the existing set functions."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-03/e10.c",
+     "command": "$FTLC -O2 -mavx512f -mavx512vl -mavx512dq -mavx512bw e10.c -o p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "first_error": "e10.c:2:28: error: use of undeclared identifier '_mm512_setr4_ps'",
+      "stdout": ""
+     },
+     "new": {
+      "rc": 0,
+      "stdout": ""
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": ""
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": ""
+     },
+     "note": "Compile only: this machine has no AVX-512."
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "0.4.26-s03-e11",
+   "summary": "More MMX and SSE intrinsics on __m64 are now available: conversions such as _mm_cvtps_pi32, _mm_cvtpi32_ps, _mm_cvtps_pi16 and _mm_cvtpi16_ps, shifts by a vector count such as _mm_sll_pi16, and _m_to_int.",
+   "kind": "new",
+   "effect": "missing-name",
+   "area": "headers-and-os-names",
+   "targets": [
+    "x64-linux",
+    "x64-windows"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0204"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/intrinsics.hpp",
+     "function": "_mm_cvtps_pi32",
+     "what": "New inline functions for the conversions, the shifts by count and the older alias names."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-03/e11.c",
+     "command": "$FTLC  e11.c -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "first_error": "e11.c:5:13: error: use of undeclared identifier '_mm_cvtps_pi32'",
+      "stdout": ""
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "2 -3 1 -2 | 2 -3 32767 -3 | 300030 -16\n1 -2 3 -4 | 7 8 40000 -3\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "2 -3 1 -2 | 2 -3 32767 -3 | 300030 -16\n1 -2 3 -4 | 7 8 40000 -3\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "2 -3 1 -2 | 2 -3 32767 -3 | 300030 -16\n1 -2 3 -4 | 7 8 40000 -3\n"
+     }
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "0.4.26-s03-e12",
+   "summary": "_mm_testz_si128, _mm_testc_si128, _mm_testnzc_si128 and their _mm256 forms now compile to one ptest instruction when the target has SSE4.1 or AVX.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "codegen-x64",
+   "targets": [
+    "x64-linux",
+    "x64-windows"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0173",
+    "H0175",
+    "H0183",
+    "H0199",
+    "H0200",
+    "H0201"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/intrinsics.hpp",
+     "function": "_mm_testz_si128",
+     "what": "The functions now use a new built-in when the instruction set allows it; before, they were composed of logic, compare and move instructions."
+    },
+    {
+     "file": "src/ir/lower.cpp",
+     "function": "Lowerer",
+     "what": "The built-in __builtin_ftl_vtest becomes a vector-to-integer operation of a new kind, whose result simplify.cpp knows to be 0 or 1."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-03/e12",
+     "command": "$FTLC -O2 -mavx2 -S a.c -o a.s && grep -c ptest a.s",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "stdout": "0\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "3\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "3\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "3\n"
+     },
+     "note": "Generated assembly only: number of ptest instructions for three functions (0 before, 3 now)."
+    }
+   ],
+   "notes": "The instruction selection itself is in another slice."
+  },
+  {
+   "id": "0.4.26-s03-e13",
+   "summary": "The SSE4.2 string intrinsics (_mm_cmpistri, _mm_cmpestrc and the others) are now a compiler operation instead of inline assembly; the code around them is shorter, and with AVX the vpcmpistri and vpcmpestri forms are used.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "codegen-x64",
+   "targets": [
+    "x64-linux",
+    "x64-windows"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0174",
+    "H0193",
+    "H0194",
+    "H0199",
+    "H0203"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/intrinsics.hpp",
+     "function": "__ftl_pcmpistr_",
+     "what": "The macros now call the new built-in __builtin_ftl_vstr; before, each held an asm statement."
+    },
+    {
+     "file": "src/ir/lower.cpp",
+     "function": "Lowerer",
+     "what": "The built-in becomes a vector operation that gives an index, a mask or one condition flag."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-03/e13",
+     "command": "$FTLC -O2 -mavx2 -S a.c -o a.s && grep -E \"pcmp.str\" a.s; grep -cE \"^[[:space:]]+[a-z]\" a.s",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "\tpcmpistri\t$0x0,%xmm1,%xmm0\n\tpcmpestril\t$0x0,%xmm1,%xmm0\n31\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "\tvpcmpistri\t$0x0,%xmm1,%xmm0\n\tvpcmpestril\t$0x0,%xmm1,%xmm0\n13\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "\tvpcmpistri\t$0, (%rdi), %xmm0\n\tvpcmpestrm\t$0, (%rdi), %xmm0\n9\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "\tvpcmpistri\t$0, (%rdi), %xmm0\n\tvpcmpestri\t$0, (%rdi), %xmm0\n10\n"
+     },
+     "note": "Generated assembly only: the instruction used and the number of instruction lines of two functions (31 before, 13 now)."
+    }
+   ],
+   "notes": "The register handling and the instruction output are in another slice."
+  },
+  {
+   "id": "0.4.26-s03-e14",
+   "summary": "Vector shifts whose count becomes constant only after a loop is fully unrolled now use the immediate form of the shift instruction.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "optimizer",
+   "targets": [
+    "x64-linux",
+    "x64-windows"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0178",
+    "H0181"
+   ],
+   "evidence": [
+    {
+     "file": "src/ir/pipeline.cpp",
+     "function": "optimize_function",
+     "what": "A new pass, vector_shift_immediates, runs after full unrolling on x86."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-03/e14",
+     "command": "$FTLC -O3 -mavx2 -S a.c -o a.s && grep -cE \"vpslld[[:space:]]+[$]\" a.s; grep -cE \"vpslld\" a.s",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "0\n4\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "4\n4\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "4\n4\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "3\n3\n"
+     },
+     "note": "Generated assembly only: shifts with an immediate count, then all shifts (0 of 4 before, 4 of 4 now)."
+    }
+   ],
+   "notes": "The body of the pass is in another slice. An earlier form of the test, with constant counts outside a loop, gave the same code in both releases."
+  },
+  {
+   "id": "0.4.26-s03-e15",
+   "summary": "The loop vectorizer now relies on restrict parameters, so loops over them no longer get run-time overlap checks; it also recognises the underlying object of an address with a scaled index added.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "optimizer",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0185",
+    "H0186",
+    "H0187",
+    "H0188",
+    "H0189",
+    "H0190",
+    "H0191"
+   ],
+   "evidence": [
+    {
+     "file": "src/ir/vectorize.cpp",
+     "function": "object_root",
+     "what": "The search now goes through additions of a scaled index and accepts a parameter declared restrict; before, only local variables, globals and string literals counted."
+    },
+    {
+     "file": "src/ir/vectorize.cpp",
+     "function": "distinct_objects",
+     "what": "A restrict parameter is now taken as distinct from every other known object."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-03/e15",
+     "command": "$FTLC -O2 -mavx2 -S a.c -o a.s && grep -cE \"subq[[:space:]]+%rdi\" a.s",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "2\n"
+     },
+     "new": {
+      "rc": 1,
+      "stdout": "0\n"
+     },
+     "gcc": {
+      "rc": 1,
+      "stdout": "0\n"
+     },
+     "clang": {
+      "rc": 1,
+      "stdout": "0\n"
+     },
+     "note": "Generated assembly only: number of pointer differences computed for the overlap checks (2 before, 0 now; grep then ends with exit code 1)."
+    }
+   ],
+   "notes": "The scaled-index part was not tested on its own."
+  },
+  {
+   "id": "0.4.26-s03-e16",
+   "summary": "Shifting a sign-extended int left by 32 or more in a 64-bit type no longer emits the sign extension.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "optimizer",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0184"
+   ],
+   "evidence": [
+    {
+     "file": "src/ir/simplify.cpp",
+     "function": "simplify",
+     "what": "For a 64-bit left shift by 32 to 63 of a singly used sign extension, the extension is replaced by a zero extension."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-03/e16",
+     "command": "$FTLC -O2 -S a.c -o a.s && grep -cE \"movslq|movsxd|cltq|cdqe\" a.s; grep -cE \"^[[:space:]]+[a-z]\" a.s",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "2\n10\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "0\n10\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "0\n8\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "0\n7\n"
+     },
+     "note": "Generated assembly only: sign-extension instructions, then all instruction lines of two functions (2 before, 0 now; the total stays 10)."
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "0.4.26-s03-e17",
+   "summary": "The converting move constructor and move assignment of std::unique_ptr take the other pointer's deleter through get_deleter() instead of the data member; no difference was observed.",
+   "kind": "internal",
+   "effect": "none-visible",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0209"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/memory.hpp",
+     "function": "unique_ptr",
+     "what": "o.__d is replaced by o.get_deleter() in the two members that accept another unique_ptr type."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-03/e17.cpp",
+     "command": "$FTLC  e17.cpp -o p && ./p",
+     "shows_difference": false,
+     "old": {
+      "rc": 0,
+      "stdout": "copy\nmove\nmove\ndel 4\ncopy=\ndel 3\ndel 3\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "copy\nmove\nmove\ndel 4\ncopy=\ndel 3\ndel 3\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "copy\nmove\nmove\ndel 4\ncopy=\ndel 3\ndel 3\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "copy\nmove\nmove\ndel 4\ncopy=\ndel 3\ndel 3\n"
+     }
+    }
+   ],
+   "notes": "The test covers conversions from value and reference deleters; both releases and both references print the same. The reason for the change is not clear from the difference."
+  },
+  {
+   "id": "0.4.26-s03-e18",
+   "summary": "In loops that test a byte or 16-bit value they have just loaded, the second load of the same value, and arithmetic repeated on it, are now removed.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "optimizer",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0176",
+    "H0177",
+    "H0179",
+    "H0180"
+   ],
+   "evidence": [
+    {
+     "file": "src/ir/memory.cpp",
+     "function": "reload_joined",
+     "what": "New: a narrow load at a loop header is replaced by the value already loaded on every incoming edge, and repeated arithmetic on it likewise."
+    },
+    {
+     "file": "src/ir/pipeline.cpp",
+     "function": "optimize_function",
+     "what": "phi_join_reloads now receives whether the function has loops and then handles loop headers too."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-03/e18",
+     "command": "$FTLC -O2 -S a.c -o a.s && grep -cE \"movz|movsb|cmpb\" a.s",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "3\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "2\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "5\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "5\n"
+     },
+     "note": "Generated assembly only: byte loads and byte compares in one function (3 before, 2 now)."
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "0.4.26-s03-e19",
+   "summary": "Jump threading now also handles a decision block at the end of a loop: an incoming path on which the loop is known to continue can go straight back to the loop start.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "optimizer",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0166",
+    "H0167",
+    "H0168",
+    "H0169"
+   ],
+   "evidence": [
+    {
+     "file": "src/ir/jumpthread.cpp",
+     "function": "thread_decided_branches",
+     "what": "A block with an edge back to an earlier block was skipped; now single decided edges into it are threaded when a phi operand comes from the target block."
+    },
+    {
+     "file": "src/ir/jumpthread.cpp",
+     "function": "held_on_entry",
+     "what": "New: decides a comparison of a loop value that holds on every way into the loop header."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-03/e19",
+     "command": "$FTLC -O2 -S a.c -o a.s && grep -cE \"^[[:space:]]+[a-z]\" a.s",
+     "shows_difference": false,
+     "old": {
+      "rc": 0,
+      "stdout": "65\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "65\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "31\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "30\n"
+     }
+    }
+   ],
+   "notes": "Three forms of the test gave the same code in both releases, so the effect is not shown."
+  },
+  {
+   "id": "0.4.26-s03-e20",
+   "summary": "A load through a pointer that was chosen between several addresses before a loop can now be moved out of the loop when each of those addresses was already accessed.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "optimizer",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0170",
+    "H0171",
+    "H0172"
+   ],
+   "evidence": [
+    {
+     "file": "src/ir/licm.cpp",
+     "function": "dereferenceable_at",
+     "what": "At a join the check now follows each operand of the address phi into its predecessor, up to two levels; before, it looked only for an access through the same address."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-03/e20",
+     "command": "$FTLC -O2 -mavx2 -S a.c -o a.s && grep -cE \"addl[[:space:]]+[(]%rdx[)]\" a.s",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "5\n"
+     },
+     "new": {
+      "rc": 1,
+      "stdout": "0\n"
+     },
+     "gcc": {
+      "rc": 1,
+      "stdout": "0\n"
+     },
+     "clang": {
+      "rc": 1,
+      "stdout": "0\n"
+     },
+     "note": "Generated assembly only: additions that load from the chosen pointer inside the loop (5 before, 0 now; grep then ends with exit code 1)."
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "0.4.26-s03-e21",
+   "summary": "When an int loop index is widened to 64 bits, int values computed from it are now taken from the widened value in more cases, so the same sum is not computed twice.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "optimizer",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0192"
+   ],
+   "evidence": [
+    {
+     "file": "src/ir/widen.cpp",
+     "function": "Widener::run",
+     "what": "A truncation of the widened value is now made for every widened value that still has another user; before, only for phis and values computed from an already truncated one."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-03/e21",
+     "command": "$FTLC -O2 -S a.c -o a.s && grep -cE \"leal[[:space:]]+0x[34][(]\" a.s",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "3\n"
+     },
+     "new": {
+      "rc": 1,
+      "stdout": "0\n"
+     },
+     "gcc": {
+      "rc": 1,
+      "stdout": "0\n"
+     },
+     "clang": {
+      "rc": 1,
+      "stdout": "0\n"
+     },
+     "note": "Generated assembly only: separate 32-bit computations of i + 3 and i + 4 (3 before, 0 now; grep then ends with exit code 1)."
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "0.4.26-s03-e22",
+   "summary": "Profile instrumentation now adds the call that writes the profile at exit also on targets where the runtime ends the program through a function rather than a system call instruction.",
+   "kind": "fix",
+   "effect": "unknown",
+   "area": "optimizer",
+   "targets": [
+    "a64-macos",
+    "x64-windows"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0182"
+   ],
+   "evidence": [
+    {
+     "file": "src/ir/profile.cpp",
+     "function": "instrument_profile",
+     "what": "The place for the write call is now also found at a call of __FTL_NR_exit_group; before, only at a system call operation, and without one no write call was inserted."
+    }
+   ],
+   "tests": [],
+   "notes": "Not tested: only x64-linux can be run. In the source, the macOS and Windows runtimes define __FTL_NR_exit_group as a function."
+  },
+  {
+   "id": "0.4.26-s03-e23",
+   "summary": "Internal: the reverse iterator types of std::vector move to a helper template of their own, and the bitwise part of fmod is no longer inlined.",
+   "kind": "internal",
+   "effect": "none-visible",
+   "area": "other",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0210",
+    "H0218"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/type_traits.hpp",
+     "function": "__ftl_vec_reverse_types",
+     "what": "reverse_iterator and const_reverse_iterator move out of __ftl_vec_types, with a new compiler hook."
+    },
+    {
+     "file": "src/rt/runtime/math.c",
+     "function": "__ftl_fmod_bits",
+     "what": "The function is now marked noinline."
+    }
+   ],
+   "tests": [],
+   "notes": "The use of the new hook is in another slice."
+  }
+ ],
+ "not_explained": []
+}

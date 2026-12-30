@@ -1,0 +1,1 @@
+$FTLC -O2 "--pgo-train={exe}" a.c -o p 2>&1

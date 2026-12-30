@@ -1,0 +1,1 @@
+$FTLC b.cpp a.cpp -o p && ./p

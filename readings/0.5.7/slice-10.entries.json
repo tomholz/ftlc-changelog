@@ -1,0 +1,330 @@
+{
+ "release": "0.5.7",
+ "previous": "0.5.6",
+ "slice": "slice-10",
+ "reader": "Claude Opus 5.6",
+ "entries": [
+  {
+   "id": "0.5.7-s10-e01",
+   "summary": "POSIX `regexec` finds matches faster when no positions are asked for, and for expressions without groups.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "c-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0845",
+    "H0846"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/runtime/regex.c",
+     "function": "__ftl_rx_exec, __ftl_dfa_fwd",
+     "what": "With mode bit 512 a match is reported right after the forward automaton; without groups the longest match is found by a second automaton. Before POSIX mode always went on to the slower __ftl_rx_pike."
+    }
+   ],
+   "tests": [],
+   "notes": "Read only. regexec, which sets the bit, is in slice-09."
+  },
+  {
+   "id": "0.5.7-s10-e02",
+   "summary": "The stream tables hold 1024 descriptors instead of 256, now also for wide character functions and after `fork`.",
+   "kind": "looser",
+   "effect": "unknown",
+   "area": "c-library",
+   "targets": [
+    "x64-linux",
+    "a64-linux",
+    "a64-macos"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0847",
+    "H0853",
+    "H0854",
+    "H0855",
+    "H0857"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/runtime/wide_io.c",
+     "function": "fwide, __ftl_fputwn, fputwc, fgetwc",
+     "what": "The limit 256 was replaced by __FTL_STREAMS."
+    },
+    {
+     "file": "src/rt/runtime/threads.c",
+     "function": "__ftl_fork_after",
+     "what": "The locks of all __FTL_STREAMS streams are reset in the child."
+    }
+   ],
+   "tests": [],
+   "notes": "The constant is defined and the main effect tested in slice-09; no separate test here."
+  },
+  {
+   "id": "0.5.7-s10-e03",
+   "summary": "`difftime` gives the right value for times that are very far apart; before the subtraction overflowed.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0848"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/runtime/time.c",
+     "function": "difftime",
+     "what": "The difference is formed in unsigned arithmetic and given its sign afterwards; before it was a signed subtraction."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-10/e02.c",
+     "command": "$FTLC  e02.c -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "-2 2\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "18446744073709551616 -18446744073709551616\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "18446744073709551616 -18446744073709551616\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "18446744073709551616 -18446744073709551616\n"
+     }
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "0.5.7-s10-e04",
+   "summary": "On macOS, `struct stat` has the member `st_birthtimespec`.",
+   "kind": "new",
+   "effect": "missing-name",
+   "area": "headers-and-os-names",
+   "targets": [
+    "a64-macos"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0848"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/runtime/time.c",
+     "function": "struct stat",
+     "what": "The member follows st_ctim when __APPLE__ is defined."
+    }
+   ],
+   "tests": [],
+   "notes": "Cannot be run here."
+  },
+  {
+   "id": "0.5.7-s10-e05",
+   "summary": "Small `std::vector` buffers of over-aligned element types are aligned as the type asks when the program defines its own `malloc`.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0849",
+    "H0850"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/runtime/vector.c",
+     "function": "__ftl_um_vec_set_capacity, __ftl_vecx_slot",
+     "what": "Types aligned to more than 16 always use aligned_alloc; before buffers up to 1024 bytes came from malloc."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-10/e04.cpp",
+     "command": "$FTLC  e04.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "16 16\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "0 0\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "0 0\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "0 0\n"
+     }
+    }
+   ],
+   "notes": "The program's malloc returns addresses that are aligned to 16 only. __ftl_vecx_slot is also used with FTLC's own malloc; that case was not tested."
+  },
+  {
+   "id": "0.5.7-s10-e06",
+   "summary": "`wcslen`, `wcsnlen`, `wcschr`, `wmemchr`, `wcscpy`, `wcsncpy`, `wcscmp`, `wcsstr` and `wmemcmp` handle several characters at a time.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "c-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0851",
+    "H0852"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/runtime/wchar.c",
+     "function": "wcslen, wcschr, wcscpy, wcscmp and others",
+     "what": "On x86-64 they use the new routines __ftl_wscan, __ftl_wcopy and __ftl_wcsdiff16; the other targets keep the simple loops."
+    },
+    {
+     "file": "src/rt/runtime/wchar.c",
+     "function": "wcsstr, wmemcmp",
+     "what": "On all targets they use the byte search __ftl_find_raw and __ftl_mismatch; before they compared one character at a time."
+    }
+   ],
+   "tests": [],
+   "notes": "The assembly routines are outside this slice."
+  },
+  {
+   "id": "0.5.7-s10-e07",
+   "summary": "Reading a wide character from input that ends inside a multibyte character now sets the error indicator and `errno` to EILSEQ; before it was treated as the end of the file.",
+   "kind": "behaviour",
+   "effect": "wrong-code",
+   "area": "c-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0856"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/runtime/wide_io.c",
+     "function": "__ftl_inwc",
+     "what": "An incomplete sequence at the end now takes the same path as an invalid one, after the rest of the input is consumed; before it returned 0 and counted as end of file."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-10/e06.c",
+     "command": "$FTLC  e06.c -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "97 1 0 0\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "97 1 1 1\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "97 1 0 0\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "97 1 0 0\n"
+     }
+    }
+   ],
+   "notes": "GCC and Clang share glibc here, which returns WEOF without errno and without the error indicator in this test, as 0.5.6 did; the new release differs from it."
+  },
+  {
+   "id": "0.5.7-s10-e08",
+   "summary": "The out-of-line versions of `__builtin_ia32_sfence` and `__builtin_ia32_lfence` use dedicated instruction codes instead of a full memory barrier.",
+   "kind": "behaviour",
+   "effect": "unknown",
+   "area": "codegen-x64",
+   "targets": [
+    "x64-linux",
+    "x64-windows"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0858"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/runtime/x87_bits.c",
+     "function": "__builtin_ia32_sfence, __builtin_ia32_lfence, __builtin_ia32_mfence",
+     "what": "They call __builtin_ftl_asm with 8, 7 and 6; before all three called __sync_synchronize."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-10/e07",
+     "command": "$FTLC -O1 -S f.c -o f.s && grep -c -E \"^[[:space:]]*(lfence|sfence)\" f.s",
+     "shows_difference": false,
+     "old": {
+      "rc": 0,
+      "stdout": "2\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "2\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "2\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "2\n"
+     }
+    }
+   ],
+   "notes": "The test shows no difference between the releases. _mm_lfence and _mm_sfence already gave the lfence and sfence instructions in 0.5.6. That codes 7 and 8 stand for these instructions is inferred from the names."
+  },
+  {
+   "id": "0.5.7-s10-e09",
+   "summary": "`__builtin_fpclassify` calls the runtime's `fpclassify`, and the version number is 0.5.7.",
+   "kind": "internal",
+   "effect": "none-visible",
+   "area": "other",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0859",
+    "H0860"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/runtime/x87_bits.c",
+     "function": "__builtin_fpclassify",
+     "what": "The class comes from fpclassify(x); before it was found by comparisons here."
+    },
+    {
+     "file": "src/version.h",
+     "function": "ftlc_public_version",
+     "what": "The string changed from 0.5.6 to 0.5.7."
+    }
+   ],
+   "tests": [],
+   "notes": ""
+  }
+ ],
+ "not_explained": []
+}

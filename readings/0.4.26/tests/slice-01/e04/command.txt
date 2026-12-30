@@ -1,0 +1,1 @@
+$FTLC -O2 -msse4.2 -S f.c -o f.s && sed -n '/^f:/,/ret/p' f.s | sed '/^[.]L[FV]/d;/cfi/d'

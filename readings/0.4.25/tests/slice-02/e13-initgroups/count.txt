@@ -1,0 +1,27 @@
+/* Runs a program and prints how many groups it gives to setgroups. */
+#include <sys/ptrace.h>
+#include <sys/user.h>
+#include <sys/wait.h>
+#include <unistd.h>
+#include <stdio.h>
+int main(int argc, char** argv) {
+  pid_t c = fork();
+  if (!c) { ptrace(PTRACE_TRACEME, 0, 0, 0); execv(argv[1], argv + 1); _exit(9); }
+  int st, in = 0, done = 0;
+  waitpid(c, &st, 0);
+  ptrace(PTRACE_SETOPTIONS, c, 0, PTRACE_O_TRACESYSGOOD);
+  int sig = 0;
+  while (WIFSTOPPED(st)) {
+    ptrace(PTRACE_SYSCALL, c, 0, sig);
+    waitpid(c, &st, 0);
+    if (!WIFSTOPPED(st)) break;
+    sig = WSTOPSIG(st);
+    if (sig != (5 | 128)) { if (sig == 5) sig = 0; continue; }
+    sig = 0;
+    in = !in;
+    struct user_regs_struct r;
+    ptrace(PTRACE_GETREGS, c, 0, &r);
+    if (in && r.orig_rax == 116) printf("setgroups with %s\n", r.rdi > 1 ? "more than one group" : "one group"), done = 1;
+  }
+  return 0;
+}

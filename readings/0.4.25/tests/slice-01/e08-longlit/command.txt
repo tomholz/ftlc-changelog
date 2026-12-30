@@ -1,0 +1,1 @@
+{ echo '#include <stdio.h>'; printf 'long double x = 0.'; printf '%02000000d' 0; echo '1e2000001L;'; echo 'int main(void) { printf("%.3Lf\n", x); }'; } > a.c && $FTLC a.c -o p && ./p

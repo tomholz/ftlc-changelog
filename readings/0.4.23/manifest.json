@@ -1,0 +1,1257 @@
+{
+ "old": "0.4.22",
+ "new": "0.4.23",
+ "paths": [
+  "src",
+  "plugins",
+  ".github"
+ ],
+ "max_changed_lines_per_slice": 600,
+ "slices": [
+  {
+   "slice": "slice-01",
+   "hunks": 132,
+   "files": [
+    ".github/workflows/release.yml",
+    "src/arch/a64/codegen.cpp",
+    "src/arch/x64/att_asm.cpp",
+    "src/driver/asm_listing.cpp",
+    "src/driver/cache.cpp",
+    "src/driver/include_report.cpp",
+    "src/driver/main.cpp",
+    "src/driver/semver.h",
+    "src/driver/upgrade.cpp",
+    "src/front/libimage.cpp",
+    "src/front/lifetime.cpp",
+    "src/front/lint.cpp",
+    "src/front/parse_decls.cpp",
+    "src/front/parse_exprs.cpp",
+    "src/front/parser_impl.h",
+    "src/front/parser_state.cpp",
+    "src/front/predef.cpp",
+    "src/front/recover.cpp",
+    "src/front/sema_arith_ext.cpp",
+    "src/front/sema_classes.cpp",
+    "src/front/sema_consteval.cpp",
+    "src/front/sema_coroutines.cpp",
+    "src/front/sema_deduce.cpp",
+    "src/front/sema_exprs.cpp",
+    "src/front/sema_funcptr.cpp",
+    "src/front/sema_lambdas.cpp",
+    "src/front/sema_library.cpp",
+    "src/front/sema_overload.cpp",
+    "src/front/sema_templates.cpp",
+    "src/ir/builtins.cpp",
+    "src/ir/ir.h",
+    "src/ir/licm.cpp",
+    "src/ir/lower.cpp",
+    "src/ir/profile.cpp",
+    "src/rt/prelude/random.hpp",
+    "src/rt/runtime/cstring.c",
+    "src/rt/runtime/input.c",
+    "src/rt/runtime/malloc.c",
+    "src/rt/runtime/posix.c",
+    "src/rt/runtime/string.c",
+    "src/support/diag.cpp",
+    "src/support/diag_options.cpp",
+    "src/support/support.cpp",
+    "src/targets.h",
+    "src/tools/embed.h",
+    "src/tools/mkimage.cpp",
+    "src/version.h"
+   ],
+   "added": 339,
+   "removed": 195
+  }
+ ],
+ "hunks": [
+  {
+   "id": "H0001",
+   "slice": "slice-01",
+   "file": ".github/workflows/release.yml",
+   "old_line": 1,
+   "new_line": 1,
+   "added": 3,
+   "removed": 2
+  },
+  {
+   "id": "H0002",
+   "slice": "slice-01",
+   "file": ".github/workflows/release.yml",
+   "old_line": 65,
+   "new_line": 66,
+   "added": 9,
+   "removed": 2
+  },
+  {
+   "id": "H0003",
+   "slice": "slice-01",
+   "file": "src/arch/a64/codegen.cpp",
+   "old_line": 2521,
+   "new_line": 2521,
+   "added": 9,
+   "removed": 0
+  },
+  {
+   "id": "H0004",
+   "slice": "slice-01",
+   "file": "src/arch/x64/att_asm.cpp",
+   "old_line": 1083,
+   "new_line": 1083,
+   "added": 4,
+   "removed": 0
+  },
+  {
+   "id": "H0005",
+   "slice": "slice-01",
+   "file": "src/driver/asm_listing.cpp",
+   "old_line": 1,
+   "new_line": 1,
+   "added": 0,
+   "removed": 1
+  },
+  {
+   "id": "H0006",
+   "slice": "slice-01",
+   "file": "src/driver/asm_listing.cpp",
+   "old_line": 79,
+   "new_line": 78,
+   "added": 1,
+   "removed": 1
+  },
+  {
+   "id": "H0007",
+   "slice": "slice-01",
+   "file": "src/driver/asm_listing.cpp",
+   "old_line": 189,
+   "new_line": 188,
+   "added": 2,
+   "removed": 2
+  },
+  {
+   "id": "H0008",
+   "slice": "slice-01",
+   "file": "src/driver/asm_listing.cpp",
+   "old_line": 317,
+   "new_line": 316,
+   "added": 2,
+   "removed": 2
+  },
+  {
+   "id": "H0009",
+   "slice": "slice-01",
+   "file": "src/driver/cache.cpp",
+   "old_line": 62,
+   "new_line": 62,
+   "added": 4,
+   "removed": 1
+  },
+  {
+   "id": "H0010",
+   "slice": "slice-01",
+   "file": "src/driver/include_report.cpp",
+   "old_line": 27,
+   "new_line": 27,
+   "added": 1,
+   "removed": 1
+  },
+  {
+   "id": "H0011",
+   "slice": "slice-01",
+   "file": "src/driver/include_report.cpp",
+   "old_line": 103,
+   "new_line": 103,
+   "added": 1,
+   "removed": 0
+  },
+  {
+   "id": "H0012",
+   "slice": "slice-01",
+   "file": "src/driver/include_report.cpp",
+   "old_line": 254,
+   "new_line": 255,
+   "added": 1,
+   "removed": 2
+  },
+  {
+   "id": "H0013",
+   "slice": "slice-01",
+   "file": "src/driver/include_report.cpp",
+   "old_line": 343,
+   "new_line": 343,
+   "added": 1,
+   "removed": 3
+  },
+  {
+   "id": "H0014",
+   "slice": "slice-01",
+   "file": "src/driver/include_report.cpp",
+   "old_line": 359,
+   "new_line": 357,
+   "added": 1,
+   "removed": 2
+  },
+  {
+   "id": "H0015",
+   "slice": "slice-01",
+   "file": "src/driver/main.cpp",
+   "old_line": 3,
+   "new_line": 3,
+   "added": 0,
+   "removed": 1
+  },
+  {
+   "id": "H0016",
+   "slice": "slice-01",
+   "file": "src/driver/main.cpp",
+   "old_line": 604,
+   "new_line": 603,
+   "added": 1,
+   "removed": 0
+  },
+  {
+   "id": "H0017",
+   "slice": "slice-01",
+   "file": "src/driver/main.cpp",
+   "old_line": 621,
+   "new_line": 621,
+   "added": 1,
+   "removed": 0
+  },
+  {
+   "id": "H0018",
+   "slice": "slice-01",
+   "file": "src/driver/main.cpp",
+   "old_line": 666,
+   "new_line": 667,
+   "added": 1,
+   "removed": 0
+  },
+  {
+   "id": "H0019",
+   "slice": "slice-01",
+   "file": "src/driver/main.cpp",
+   "old_line": 1106,
+   "new_line": 1108,
+   "added": 2,
+   "removed": 0
+  },
+  {
+   "id": "H0020",
+   "slice": "slice-01",
+   "file": "src/driver/main.cpp",
+   "old_line": 1863,
+   "new_line": 1867,
+   "added": 1,
+   "removed": 1
+  },
+  {
+   "id": "H0021",
+   "slice": "slice-01",
+   "file": "src/driver/main.cpp",
+   "old_line": 2722,
+   "new_line": 2726,
+   "added": 2,
+   "removed": 2
+  },
+  {
+   "id": "H0022",
+   "slice": "slice-01",
+   "file": "src/driver/main.cpp",
+   "old_line": 3039,
+   "new_line": 3043,
+   "added": 1,
+   "removed": 1
+  },
+  {
+   "id": "H0023",
+   "slice": "slice-01",
+   "file": "src/driver/main.cpp",
+   "old_line": 3146,
+   "new_line": 3150,
+   "added": 1,
+   "removed": 1
+  },
+  {
+   "id": "H0024",
+   "slice": "slice-01",
+   "file": "src/driver/main.cpp",
+   "old_line": 3310,
+   "new_line": 3314,
+   "added": 1,
+   "removed": 1
+  },
+  {
+   "id": "H0025",
+   "slice": "slice-01",
+   "file": "src/driver/main.cpp",
+   "old_line": 3516,
+   "new_line": 3520,
+   "added": 1,
+   "removed": 0
+  },
+  {
+   "id": "H0026",
+   "slice": "slice-01",
+   "file": "src/driver/main.cpp",
+   "old_line": 3717,
+   "new_line": 3722,
+   "added": 2,
+   "removed": 1
+  },
+  {
+   "id": "H0027",
+   "slice": "slice-01",
+   "file": "src/driver/main.cpp",
+   "old_line": 3944,
+   "new_line": 3950,
+   "added": 16,
+   "removed": 0
+  },
+  {
+   "id": "H0028",
+   "slice": "slice-01",
+   "file": "src/driver/main.cpp",
+   "old_line": 3972,
+   "new_line": 3994,
+   "added": 2,
+   "removed": 0
+  },
+  {
+   "id": "H0029",
+   "slice": "slice-01",
+   "file": "src/driver/semver.h",
+   "old_line": 43,
+   "new_line": 43,
+   "added": 1,
+   "removed": 1
+  },
+  {
+   "id": "H0030",
+   "slice": "slice-01",
+   "file": "src/driver/upgrade.cpp",
+   "old_line": 15,
+   "new_line": 15,
+   "added": 9,
+   "removed": 0
+  },
+  {
+   "id": "H0031",
+   "slice": "slice-01",
+   "file": "src/driver/upgrade.cpp",
+   "old_line": 214,
+   "new_line": 223,
+   "added": 6,
+   "removed": 3
+  },
+  {
+   "id": "H0032",
+   "slice": "slice-01",
+   "file": "src/driver/upgrade.cpp",
+   "old_line": 249,
+   "new_line": 261,
+   "added": 1,
+   "removed": 0
+  },
+  {
+   "id": "H0033",
+   "slice": "slice-01",
+   "file": "src/front/libimage.cpp",
+   "old_line": 325,
+   "new_line": 325,
+   "added": 1,
+   "removed": 5
+  },
+  {
+   "id": "H0034",
+   "slice": "slice-01",
+   "file": "src/front/libimage.cpp",
+   "old_line": 396,
+   "new_line": 392,
+   "added": 3,
+   "removed": 3
+  },
+  {
+   "id": "H0035",
+   "slice": "slice-01",
+   "file": "src/front/libimage.cpp",
+   "old_line": 919,
+   "new_line": 915,
+   "added": 1,
+   "removed": 1
+  },
+  {
+   "id": "H0036",
+   "slice": "slice-01",
+   "file": "src/front/libimage.cpp",
+   "old_line": 985,
+   "new_line": 981,
+   "added": 2,
+   "removed": 4
+  },
+  {
+   "id": "H0037",
+   "slice": "slice-01",
+   "file": "src/front/libimage.cpp",
+   "old_line": 1023,
+   "new_line": 1017,
+   "added": 1,
+   "removed": 1
+  },
+  {
+   "id": "H0038",
+   "slice": "slice-01",
+   "file": "src/front/libimage.cpp",
+   "old_line": 1106,
+   "new_line": 1100,
+   "added": 1,
+   "removed": 2
+  },
+  {
+   "id": "H0039",
+   "slice": "slice-01",
+   "file": "src/front/libimage.cpp",
+   "old_line": 1157,
+   "new_line": 1150,
+   "added": 1,
+   "removed": 1
+  },
+  {
+   "id": "H0040",
+   "slice": "slice-01",
+   "file": "src/front/libimage.cpp",
+   "old_line": 1171,
+   "new_line": 1164,
+   "added": 2,
+   "removed": 2
+  },
+  {
+   "id": "H0041",
+   "slice": "slice-01",
+   "file": "src/front/libimage.cpp",
+   "old_line": 1706,
+   "new_line": 1699,
+   "added": 2,
+   "removed": 2
+  },
+  {
+   "id": "H0042",
+   "slice": "slice-01",
+   "file": "src/front/libimage.cpp",
+   "old_line": 1774,
+   "new_line": 1767,
+   "added": 4,
+   "removed": 5
+  },
+  {
+   "id": "H0043",
+   "slice": "slice-01",
+   "file": "src/front/libimage.cpp",
+   "old_line": 1805,
+   "new_line": 1797,
+   "added": 2,
+   "removed": 2
+  },
+  {
+   "id": "H0044",
+   "slice": "slice-01",
+   "file": "src/front/libimage.cpp",
+   "old_line": 1828,
+   "new_line": 1820,
+   "added": 2,
+   "removed": 2
+  },
+  {
+   "id": "H0045",
+   "slice": "slice-01",
+   "file": "src/front/libimage.cpp",
+   "old_line": 2341,
+   "new_line": 2333,
+   "added": 1,
+   "removed": 1
+  },
+  {
+   "id": "H0046",
+   "slice": "slice-01",
+   "file": "src/front/lifetime.cpp",
+   "old_line": 403,
+   "new_line": 403,
+   "added": 1,
+   "removed": 1
+  },
+  {
+   "id": "H0047",
+   "slice": "slice-01",
+   "file": "src/front/lint.cpp",
+   "old_line": 475,
+   "new_line": 475,
+   "added": 3,
+   "removed": 3
+  },
+  {
+   "id": "H0048",
+   "slice": "slice-01",
+   "file": "src/front/lint.cpp",
+   "old_line": 1576,
+   "new_line": 1576,
+   "added": 1,
+   "removed": 2
+  },
+  {
+   "id": "H0049",
+   "slice": "slice-01",
+   "file": "src/front/parse_decls.cpp",
+   "old_line": 2770,
+   "new_line": 2770,
+   "added": 1,
+   "removed": 0
+  },
+  {
+   "id": "H0050",
+   "slice": "slice-01",
+   "file": "src/front/parse_decls.cpp",
+   "old_line": 4000,
+   "new_line": 4001,
+   "added": 1,
+   "removed": 1
+  },
+  {
+   "id": "H0051",
+   "slice": "slice-01",
+   "file": "src/front/parse_decls.cpp",
+   "old_line": 6932,
+   "new_line": 6933,
+   "added": 1,
+   "removed": 1
+  },
+  {
+   "id": "H0052",
+   "slice": "slice-01",
+   "file": "src/front/parse_exprs.cpp",
+   "old_line": 17,
+   "new_line": 17,
+   "added": 1,
+   "removed": 1
+  },
+  {
+   "id": "H0053",
+   "slice": "slice-01",
+   "file": "src/front/parse_exprs.cpp",
+   "old_line": 2117,
+   "new_line": 2117,
+   "added": 1,
+   "removed": 1
+  },
+  {
+   "id": "H0054",
+   "slice": "slice-01",
+   "file": "src/front/parse_exprs.cpp",
+   "old_line": 2143,
+   "new_line": 2143,
+   "added": 1,
+   "removed": 1
+  },
+  {
+   "id": "H0055",
+   "slice": "slice-01",
+   "file": "src/front/parse_exprs.cpp",
+   "old_line": 2324,
+   "new_line": 2324,
+   "added": 3,
+   "removed": 0
+  },
+  {
+   "id": "H0056",
+   "slice": "slice-01",
+   "file": "src/front/parse_exprs.cpp",
+   "old_line": 3874,
+   "new_line": 3877,
+   "added": 7,
+   "removed": 4
+  },
+  {
+   "id": "H0057",
+   "slice": "slice-01",
+   "file": "src/front/parse_exprs.cpp",
+   "old_line": 5202,
+   "new_line": 5208,
+   "added": 1,
+   "removed": 1
+  },
+  {
+   "id": "H0058",
+   "slice": "slice-01",
+   "file": "src/front/parse_exprs.cpp",
+   "old_line": 5372,
+   "new_line": 5378,
+   "added": 1,
+   "removed": 1
+  },
+  {
+   "id": "H0059",
+   "slice": "slice-01",
+   "file": "src/front/parser_impl.h",
+   "old_line": 3838,
+   "new_line": 3838,
+   "added": 1,
+   "removed": 1
+  },
+  {
+   "id": "H0060",
+   "slice": "slice-01",
+   "file": "src/front/parser_state.cpp",
+   "old_line": 773,
+   "new_line": 773,
+   "added": 3,
+   "removed": 3
+  },
+  {
+   "id": "H0061",
+   "slice": "slice-01",
+   "file": "src/front/predef.cpp",
+   "old_line": 6,
+   "new_line": 6,
+   "added": 0,
+   "removed": 3
+  },
+  {
+   "id": "H0062",
+   "slice": "slice-01",
+   "file": "src/front/predef.cpp",
+   "old_line": 32,
+   "new_line": 29,
+   "added": 1,
+   "removed": 1
+  },
+  {
+   "id": "H0063",
+   "slice": "slice-01",
+   "file": "src/front/recover.cpp",
+   "old_line": 42,
+   "new_line": 42,
+   "added": 2,
+   "removed": 2
+  },
+  {
+   "id": "H0064",
+   "slice": "slice-01",
+   "file": "src/front/sema_arith_ext.cpp",
+   "old_line": 1338,
+   "new_line": 1338,
+   "added": 1,
+   "removed": 1
+  },
+  {
+   "id": "H0065",
+   "slice": "slice-01",
+   "file": "src/front/sema_classes.cpp",
+   "old_line": 371,
+   "new_line": 371,
+   "added": 6,
+   "removed": 1
+  },
+  {
+   "id": "H0066",
+   "slice": "slice-01",
+   "file": "src/front/sema_classes.cpp",
+   "old_line": 400,
+   "new_line": 405,
+   "added": 1,
+   "removed": 1
+  },
+  {
+   "id": "H0067",
+   "slice": "slice-01",
+   "file": "src/front/sema_classes.cpp",
+   "old_line": 1940,
+   "new_line": 1945,
+   "added": 2,
+   "removed": 2
+  },
+  {
+   "id": "H0068",
+   "slice": "slice-01",
+   "file": "src/front/sema_classes.cpp",
+   "old_line": 9098,
+   "new_line": 9103,
+   "added": 1,
+   "removed": 1
+  },
+  {
+   "id": "H0069",
+   "slice": "slice-01",
+   "file": "src/front/sema_consteval.cpp",
+   "old_line": 284,
+   "new_line": 284,
+   "added": 1,
+   "removed": 1
+  },
+  {
+   "id": "H0070",
+   "slice": "slice-01",
+   "file": "src/front/sema_consteval.cpp",
+   "old_line": 441,
+   "new_line": 441,
+   "added": 1,
+   "removed": 2
+  },
+  {
+   "id": "H0071",
+   "slice": "slice-01",
+   "file": "src/front/sema_coroutines.cpp",
+   "old_line": 318,
+   "new_line": 318,
+   "added": 1,
+   "removed": 1
+  },
+  {
+   "id": "H0072",
+   "slice": "slice-01",
+   "file": "src/front/sema_coroutines.cpp",
+   "old_line": 344,
+   "new_line": 344,
+   "added": 1,
+   "removed": 2
+  },
+  {
+   "id": "H0073",
+   "slice": "slice-01",
+   "file": "src/front/sema_deduce.cpp",
+   "old_line": 34,
+   "new_line": 34,
+   "added": 1,
+   "removed": 0
+  },
+  {
+   "id": "H0074",
+   "slice": "slice-01",
+   "file": "src/front/sema_deduce.cpp",
+   "old_line": 84,
+   "new_line": 85,
+   "added": 1,
+   "removed": 1
+  },
+  {
+   "id": "H0075",
+   "slice": "slice-01",
+   "file": "src/front/sema_deduce.cpp",
+   "old_line": 195,
+   "new_line": 196,
+   "added": 3,
+   "removed": 1
+  },
+  {
+   "id": "H0076",
+   "slice": "slice-01",
+   "file": "src/front/sema_deduce.cpp",
+   "old_line": 407,
+   "new_line": 410,
+   "added": 2,
+   "removed": 1
+  },
+  {
+   "id": "H0077",
+   "slice": "slice-01",
+   "file": "src/front/sema_deduce.cpp",
+   "old_line": 420,
+   "new_line": 424,
+   "added": 1,
+   "removed": 1
+  },
+  {
+   "id": "H0078",
+   "slice": "slice-01",
+   "file": "src/front/sema_deduce.cpp",
+   "old_line": 854,
+   "new_line": 858,
+   "added": 1,
+   "removed": 1
+  },
+  {
+   "id": "H0079",
+   "slice": "slice-01",
+   "file": "src/front/sema_deduce.cpp",
+   "old_line": 890,
+   "new_line": 894,
+   "added": 1,
+   "removed": 1
+  },
+  {
+   "id": "H0080",
+   "slice": "slice-01",
+   "file": "src/front/sema_exprs.cpp",
+   "old_line": 994,
+   "new_line": 994,
+   "added": 1,
+   "removed": 1
+  },
+  {
+   "id": "H0081",
+   "slice": "slice-01",
+   "file": "src/front/sema_exprs.cpp",
+   "old_line": 2526,
+   "new_line": 2526,
+   "added": 1,
+   "removed": 1
+  },
+  {
+   "id": "H0082",
+   "slice": "slice-01",
+   "file": "src/front/sema_exprs.cpp",
+   "old_line": 2559,
+   "new_line": 2559,
+   "added": 1,
+   "removed": 1
+  },
+  {
+   "id": "H0083",
+   "slice": "slice-01",
+   "file": "src/front/sema_exprs.cpp",
+   "old_line": 2579,
+   "new_line": 2579,
+   "added": 1,
+   "removed": 1
+  },
+  {
+   "id": "H0084",
+   "slice": "slice-01",
+   "file": "src/front/sema_exprs.cpp",
+   "old_line": 2656,
+   "new_line": 2656,
+   "added": 1,
+   "removed": 1
+  },
+  {
+   "id": "H0085",
+   "slice": "slice-01",
+   "file": "src/front/sema_exprs.cpp",
+   "old_line": 2833,
+   "new_line": 2833,
+   "added": 1,
+   "removed": 1
+  },
+  {
+   "id": "H0086",
+   "slice": "slice-01",
+   "file": "src/front/sema_funcptr.cpp",
+   "old_line": 102,
+   "new_line": 102,
+   "added": 1,
+   "removed": 1
+  },
+  {
+   "id": "H0087",
+   "slice": "slice-01",
+   "file": "src/front/sema_funcptr.cpp",
+   "old_line": 1182,
+   "new_line": 1182,
+   "added": 1,
+   "removed": 1
+  },
+  {
+   "id": "H0088",
+   "slice": "slice-01",
+   "file": "src/front/sema_funcptr.cpp",
+   "old_line": 1196,
+   "new_line": 1196,
+   "added": 1,
+   "removed": 1
+  },
+  {
+   "id": "H0089",
+   "slice": "slice-01",
+   "file": "src/front/sema_lambdas.cpp",
+   "old_line": 64,
+   "new_line": 64,
+   "added": 1,
+   "removed": 1
+  },
+  {
+   "id": "H0090",
+   "slice": "slice-01",
+   "file": "src/front/sema_library.cpp",
+   "old_line": 767,
+   "new_line": 767,
+   "added": 2,
+   "removed": 0
+  },
+  {
+   "id": "H0091",
+   "slice": "slice-01",
+   "file": "src/front/sema_library.cpp",
+   "old_line": 1887,
+   "new_line": 1889,
+   "added": 2,
+   "removed": 0
+  },
+  {
+   "id": "H0092",
+   "slice": "slice-01",
+   "file": "src/front/sema_library.cpp",
+   "old_line": 2855,
+   "new_line": 2859,
+   "added": 2,
+   "removed": 2
+  },
+  {
+   "id": "H0093",
+   "slice": "slice-01",
+   "file": "src/front/sema_library.cpp",
+   "old_line": 2919,
+   "new_line": 2923,
+   "added": 1,
+   "removed": 1
+  },
+  {
+   "id": "H0094",
+   "slice": "slice-01",
+   "file": "src/front/sema_library.cpp",
+   "old_line": 3576,
+   "new_line": 3580,
+   "added": 1,
+   "removed": 1
+  },
+  {
+   "id": "H0095",
+   "slice": "slice-01",
+   "file": "src/front/sema_library.cpp",
+   "old_line": 3796,
+   "new_line": 3800,
+   "added": 2,
+   "removed": 2
+  },
+  {
+   "id": "H0096",
+   "slice": "slice-01",
+   "file": "src/front/sema_overload.cpp",
+   "old_line": 324,
+   "new_line": 324,
+   "added": 1,
+   "removed": 2
+  },
+  {
+   "id": "H0097",
+   "slice": "slice-01",
+   "file": "src/front/sema_overload.cpp",
+   "old_line": 2964,
+   "new_line": 2963,
+   "added": 1,
+   "removed": 1
+  },
+  {
+   "id": "H0098",
+   "slice": "slice-01",
+   "file": "src/front/sema_overload.cpp",
+   "old_line": 3046,
+   "new_line": 3045,
+   "added": 1,
+   "removed": 1
+  },
+  {
+   "id": "H0099",
+   "slice": "slice-01",
+   "file": "src/front/sema_overload.cpp",
+   "old_line": 3471,
+   "new_line": 3470,
+   "added": 1,
+   "removed": 1
+  },
+  {
+   "id": "H0100",
+   "slice": "slice-01",
+   "file": "src/front/sema_templates.cpp",
+   "old_line": 1924,
+   "new_line": 1924,
+   "added": 2,
+   "removed": 2
+  },
+  {
+   "id": "H0101",
+   "slice": "slice-01",
+   "file": "src/front/sema_templates.cpp",
+   "old_line": 3327,
+   "new_line": 3327,
+   "added": 1,
+   "removed": 1
+  },
+  {
+   "id": "H0102",
+   "slice": "slice-01",
+   "file": "src/front/sema_templates.cpp",
+   "old_line": 4022,
+   "new_line": 4022,
+   "added": 1,
+   "removed": 1
+  },
+  {
+   "id": "H0103",
+   "slice": "slice-01",
+   "file": "src/front/sema_templates.cpp",
+   "old_line": 4278,
+   "new_line": 4278,
+   "added": 1,
+   "removed": 1
+  },
+  {
+   "id": "H0104",
+   "slice": "slice-01",
+   "file": "src/front/sema_templates.cpp",
+   "old_line": 4889,
+   "new_line": 4889,
+   "added": 1,
+   "removed": 0
+  },
+  {
+   "id": "H0105",
+   "slice": "slice-01",
+   "file": "src/front/sema_templates.cpp",
+   "old_line": 10531,
+   "new_line": 10532,
+   "added": 5,
+   "removed": 3
+  },
+  {
+   "id": "H0106",
+   "slice": "slice-01",
+   "file": "src/front/sema_templates.cpp",
+   "old_line": 10642,
+   "new_line": 10645,
+   "added": 1,
+   "removed": 0
+  },
+  {
+   "id": "H0107",
+   "slice": "slice-01",
+   "file": "src/front/sema_templates.cpp",
+   "old_line": 10667,
+   "new_line": 10671,
+   "added": 1,
+   "removed": 1
+  },
+  {
+   "id": "H0108",
+   "slice": "slice-01",
+   "file": "src/ir/builtins.cpp",
+   "old_line": 1,
+   "new_line": 1,
+   "added": 0,
+   "removed": 2
+  },
+  {
+   "id": "H0109",
+   "slice": "slice-01",
+   "file": "src/ir/ir.h",
+   "old_line": 1,
+   "new_line": 1,
+   "added": 0,
+   "removed": 1
+  },
+  {
+   "id": "H0110",
+   "slice": "slice-01",
+   "file": "src/ir/licm.cpp",
+   "old_line": 1,
+   "new_line": 1,
+   "added": 0,
+   "removed": 2
+  },
+  {
+   "id": "H0111",
+   "slice": "slice-01",
+   "file": "src/ir/lower.cpp",
+   "old_line": 2418,
+   "new_line": 2418,
+   "added": 5,
+   "removed": 0
+  },
+  {
+   "id": "H0112",
+   "slice": "slice-01",
+   "file": "src/ir/profile.cpp",
+   "old_line": 3,
+   "new_line": 3,
+   "added": 0,
+   "removed": 3
+  },
+  {
+   "id": "H0113",
+   "slice": "slice-01",
+   "file": "src/rt/prelude/random.hpp",
+   "old_line": 1237,
+   "new_line": 1237,
+   "added": 71,
+   "removed": 17
+  },
+  {
+   "id": "H0114",
+   "slice": "slice-01",
+   "file": "src/rt/runtime/cstring.c",
+   "old_line": 716,
+   "new_line": 716,
+   "added": 15,
+   "removed": 1
+  },
+  {
+   "id": "H0115",
+   "slice": "slice-01",
+   "file": "src/rt/runtime/cstring.c",
+   "old_line": 743,
+   "new_line": 757,
+   "added": 2,
+   "removed": 2
+  },
+  {
+   "id": "H0116",
+   "slice": "slice-01",
+   "file": "src/rt/runtime/input.c",
+   "old_line": 121,
+   "new_line": 121,
+   "added": 1,
+   "removed": 2
+  },
+  {
+   "id": "H0117",
+   "slice": "slice-01",
+   "file": "src/rt/runtime/malloc.c",
+   "old_line": 417,
+   "new_line": 417,
+   "added": 1,
+   "removed": 0
+  },
+  {
+   "id": "H0118",
+   "slice": "slice-01",
+   "file": "src/rt/runtime/malloc.c",
+   "old_line": 562,
+   "new_line": 563,
+   "added": 2,
+   "removed": 3
+  },
+  {
+   "id": "H0119",
+   "slice": "slice-01",
+   "file": "src/rt/runtime/malloc.c",
+   "old_line": 649,
+   "new_line": 649,
+   "added": 1,
+   "removed": 1
+  },
+  {
+   "id": "H0120",
+   "slice": "slice-01",
+   "file": "src/rt/runtime/malloc.c",
+   "old_line": 722,
+   "new_line": 722,
+   "added": 1,
+   "removed": 1
+  },
+  {
+   "id": "H0121",
+   "slice": "slice-01",
+   "file": "src/rt/runtime/posix.c",
+   "old_line": 237,
+   "new_line": 237,
+   "added": 3,
+   "removed": 2
+  },
+  {
+   "id": "H0122",
+   "slice": "slice-01",
+   "file": "src/rt/runtime/string.c",
+   "old_line": 263,
+   "new_line": 263,
+   "added": 2,
+   "removed": 4
+  },
+  {
+   "id": "H0123",
+   "slice": "slice-01",
+   "file": "src/support/diag.cpp",
+   "old_line": 724,
+   "new_line": 724,
+   "added": 4,
+   "removed": 0
+  },
+  {
+   "id": "H0124",
+   "slice": "slice-01",
+   "file": "src/support/diag_options.cpp",
+   "old_line": 113,
+   "new_line": 113,
+   "added": 3,
+   "removed": 1
+  },
+  {
+   "id": "H0125",
+   "slice": "slice-01",
+   "file": "src/support/support.cpp",
+   "old_line": 572,
+   "new_line": 572,
+   "added": 2,
+   "removed": 1
+  },
+  {
+   "id": "H0126",
+   "slice": "slice-01",
+   "file": "src/targets.h",
+   "old_line": 100,
+   "new_line": 100,
+   "added": 6,
+   "removed": 0
+  },
+  {
+   "id": "H0127",
+   "slice": "slice-01",
+   "file": "src/tools/embed.h",
+   "old_line": 93,
+   "new_line": 93,
+   "added": 1,
+   "removed": 1
+  },
+  {
+   "id": "H0128",
+   "slice": "slice-01",
+   "file": "src/tools/embed.h",
+   "old_line": 202,
+   "new_line": 202,
+   "added": 10,
+   "removed": 8
+  },
+  {
+   "id": "H0129",
+   "slice": "slice-01",
+   "file": "src/tools/embed.h",
+   "old_line": 235,
+   "new_line": 237,
+   "added": 2,
+   "removed": 2
+  },
+  {
+   "id": "H0130",
+   "slice": "slice-01",
+   "file": "src/tools/mkimage.cpp",
+   "old_line": 31,
+   "new_line": 31,
+   "added": 2,
+   "removed": 2
+  },
+  {
+   "id": "H0131",
+   "slice": "slice-01",
+   "file": "src/tools/mkimage.cpp",
+   "old_line": 59,
+   "new_line": 59,
+   "added": 1,
+   "removed": 1
+  },
+  {
+   "id": "H0132",
+   "slice": "slice-01",
+   "file": "src/version.h",
+   "old_line": 1,
+   "new_line": 1,
+   "added": 1,
+   "removed": 1
+  }
+ ]
+}

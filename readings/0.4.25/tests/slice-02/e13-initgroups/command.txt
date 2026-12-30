@@ -1,0 +1,1 @@
+gcc -x c count.txt -o count && $FTLC a.cpp -o p && ./count ./p

@@ -1,0 +1,1 @@
+gcc -x c hidecpu.txt -o hidecpu && $FTLC hello.cpp -o p && ./hidecpu ./p

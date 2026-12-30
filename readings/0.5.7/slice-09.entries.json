@@ -1,0 +1,1735 @@
+{
+ "release": "0.5.7",
+ "previous": "0.5.6",
+ "slice": "slice-09",
+ "reader": "Claude Opus 5.6",
+ "entries": [
+  {
+   "id": "0.5.7-s09-e01",
+   "summary": "`std::expected` and `std::unexpected` are rejected with a static assertion when the error type is not an unqualified object type, or when the value type is a reference, `in_place_t`, `unexpect_t` or an `unexpected`.",
+   "kind": "stricter",
+   "effect": "compile-rejects",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0757",
+    "H0758",
+    "H0762"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/vocabulary.hpp",
+     "function": "unexpected, expected, expected<void, E>",
+     "what": "New static assertions check the error type with __ftl_exp_err and the value type of the primary template; before there was no such check."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-09/e01.cpp",
+     "command": "$FTLC  e01.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": ""
+     },
+     "new": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e01.cpp:3:33: error: static assertion failed: the error type of expected must be an object type without const or volatile"
+     },
+     "gcc": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "/usr/include/c++/16/expected:377:34: error: static assertion failed"
+     },
+     "clang": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "/usr/bin/../lib/gcc/x86_64-redhat-linux/16/../../../../include/c++/16/expected:377:22: error: static assertion failed"
+     }
+    },
+    {
+     "path": "tests/slice-09/e01b.cpp",
+     "command": "$FTLC  e01b.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": ""
+     },
+     "new": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e01b.cpp:4:39: error: static assertion failed: invalid value type of expected"
+     },
+     "gcc": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "/usr/include/c++/16/expected:374:24: error: static assertion failed"
+     },
+     "clang": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "/usr/bin/../lib/gcc/x86_64-redhat-linux/16/../../../../include/c++/16/expected:374:22: error: static assertion failed due to requirement '!is_same_v<std::in_place_t, std::in_place_t>'"
+     }
+    }
+   ],
+   "notes": "GCC and Clang both use libstdc++ here, so they are one reference. "
+  },
+  {
+   "id": "0.5.7-s09-e02",
+   "summary": "The converting constructors of `std::expected<T, E>` from `const T&` and `T&&` are now explicit when T itself is not implicitly convertible, so `is_convertible_v<const T&, expected<T, E>>` is false for such a T.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0759"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/vocabulary.hpp",
+     "function": "expected::expected",
+     "what": "The two constructors gained explicit(!is_convertible_v<...>); before they were always implicit."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-09/e02.cpp",
+     "command": "$FTLC  e02.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "1 1\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "0 1\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "0 1\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "0 1\n"
+     }
+    }
+   ],
+   "notes": "GCC and Clang both use libstdc++ here, so they are one reference. "
+  },
+  {
+   "id": "0.5.7-s09-e03",
+   "summary": "`expected::value_or` and `expected::error_or` are rejected when the fallback argument converts to the result type only explicitly.",
+   "kind": "stricter",
+   "effect": "compile-rejects",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0760",
+    "H0763"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/vocabulary.hpp",
+     "function": "expected::value_or, expected::error_or",
+     "what": "A static_assert(is_convertible_v<U, ...>) was added; before the static_cast in the body also accepted explicit conversions."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-09/e03.cpp",
+     "command": "$FTLC  e03.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": ""
+     },
+     "new": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e03.cpp:11:12: error: static assertion failed"
+     },
+     "gcc": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "/usr/include/c++/16/expected:895:26: error: static assertion failed"
+     },
+     "clang": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "/usr/bin/../lib/gcc/x86_64-redhat-linux/16/../../../../include/c++/16/expected:895:19: error: static assertion failed due to requirement 'is_convertible_v<D, N>'"
+     }
+    }
+   ],
+   "notes": "GCC and Clang both use libstdc++ here, so they are one reference. The test covers value_or; error_or was only read."
+  },
+  {
+   "id": "0.5.7-s09-e04",
+   "summary": "`expected::and_then` is rejected when the function returns an `expected` with another error type, and `expected::or_else` when it returns one with another value type.",
+   "kind": "stricter",
+   "effect": "compile-rejects",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0761",
+    "H0762",
+    "H0764",
+    "H0765"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/vocabulary.hpp",
+     "function": "__ftl_exp_and_then, __ftl_exp_or_else, __ftl_expv_and_then, __ftl_expv_or_else",
+     "what": "New static assertions compare the error or value types; before a differing type was accepted if it could be converted."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-09/e04.cpp",
+     "command": "$FTLC  e04.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "3\n"
+     },
+     "new": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e04.cpp:5:77: error: static assertion failed: and_then must keep the error type"
+     },
+     "gcc": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "/usr/include/c++/16/expected:951:25: error: static assertion failed: the function passed to std::expected<T, E>::and_then must return a std::expected with the same error_type"
+     },
+     "clang": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "/usr/bin/../lib/gcc/x86_64-redhat-linux/16/../../../../include/c++/16/expected:951:18: error: static assertion failed due to requirement 'is_same_v<long, int>': the function passed to std::expected<T,"
+     }
+    }
+   ],
+   "notes": "GCC and Clang both use libstdc++ here, so they are one reference. The test covers and_then; or_else and the expected<void, E> forms were only read."
+  },
+  {
+   "id": "0.5.7-s09-e05",
+   "summary": "`expected::transform` and `expected::transform_error` are rejected when the function returns a reference; before the reference was dropped and a copy was stored.",
+   "kind": "stricter",
+   "effect": "compile-rejects",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0761",
+    "H0762"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/vocabulary.hpp",
+     "function": "__ftl_exp_transform, __ftl_exp_transform_error",
+     "what": "The result type is now remove_cv_t instead of remove_cvref_t, and a static assertion refuses references."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-09/e05.cpp",
+     "command": "$FTLC  e05.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "7\n"
+     },
+     "new": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e05.cpp:6:54: error: static assertion failed: transform must not return a reference"
+     },
+     "gcc": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "/usr/include/c++/16/expected:372:24: error: static assertion failed"
+     },
+     "clang": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "/usr/bin/../lib/gcc/x86_64-redhat-linux/16/../../../../include/c++/16/expected:372:22: error: static assertion failed due to requirement '!is_reference_v<int &>'"
+     }
+    }
+   ],
+   "notes": "GCC and Clang both use libstdc++ here, so they are one reference. The test covers transform; transform_error was only read."
+  },
+  {
+   "id": "0.5.7-s09-e06",
+   "summary": "The result of `std::not_fn` is no longer callable through its const overload when the wrapped object is not callable with the qualifiers of the call.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0766"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/vocabulary.hpp",
+     "function": "__FTL_NOTFN_CALL",
+     "what": "Each call operator now has a deleted companion for the case that the wrapped object is not invocable with the same qualifiers; before overload resolution moved on to another qualifier."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-09/e06.cpp",
+     "command": "$FTLC  e06.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "1 1\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "0 1\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "0 1\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "0 1\n"
+     }
+    }
+   ],
+   "notes": "GCC and Clang both use libstdc++ here, so they are one reference. "
+  },
+  {
+   "id": "0.5.7-s09-e07",
+   "summary": "`std::reference_wrapper<T>` can now be constructed from an rvalue that converts to `T&` through an rvalue-qualified conversion operator.",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0767"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/vocabulary.hpp",
+     "function": "reference_wrapper::reference_wrapper",
+     "what": "The argument is forwarded into a T& and its address is taken with std::addressof; before it was cast as an lvalue and the address was taken with &."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-09/e07b.cpp",
+     "command": "$FTLC  e07b.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e07b.cpp:8:31: error: cannot bind non-const lvalue reference of type 'int&' to an rvalue of type 'S'"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "9\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "9\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "9\n"
+     }
+    },
+    {
+     "path": "tests/slice-09/e07.cpp",
+     "command": "$FTLC  e07.cpp -o p && ./p",
+     "shows_difference": false,
+     "old": {
+      "rc": 0,
+      "stdout": "1\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "1\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "1\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "1\n"
+     }
+    }
+   ],
+   "notes": "GCC and Clang both use libstdc++ here, so they are one reference. e07.cpp tried a class with its own operator& and shows no difference."
+  },
+  {
+   "id": "0.5.7-s09-e08",
+   "summary": "The call operators of the object returned by `std::bind` are constrained on the bound function being callable with the resulting arguments.",
+   "kind": "behaviour",
+   "effect": "unknown",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0768"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/vocabulary.hpp",
+     "function": "__ftl_bind_t::operator()",
+     "what": "Both call operators gained a requires clause with is_invocable_v; before they were unconstrained templates."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-09/e08.cpp",
+     "command": "$FTLC  e08.cpp -o p && ./p",
+     "shows_difference": false,
+     "old": {
+      "rc": 0,
+      "stdout": "8 1 0 0 0\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "8 1 0 0 0\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "8 1 1 1 0\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "8 1 1 1 0\n"
+     }
+    }
+   ],
+   "notes": "The test shows no difference between the releases. Three forms were tried (function pointer, function object, bind<R> in a requires expression); 0.5.6 already gave the same answers. In the last form libstdc++ reports bind<R> as callable where both FTLC releases do not."
+  },
+  {
+   "id": "0.5.7-s09-e09",
+   "summary": "`std::format_to_n` with a negative count now writes nothing; before it wrote the whole text.",
+   "kind": "behaviour",
+   "effect": "wrong-code",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0769",
+    "H0831"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/wide_format.hpp",
+     "function": "__ftl_fmt_put_n",
+     "what": "For wide output a negative n now gives 0 characters, or the whole text when __FTL_STRICT_STD is defined; before it always gave the whole text."
+    },
+    {
+     "file": "src/rt/runtime/printf.c",
+     "function": "__ftl_sink_open_n",
+     "what": "The room for a negative n is now 0; before it was unlimited."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-09/e09.cpp",
+     "command": "$FTLC  e09.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "5 5\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "0 5\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "5 5\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "5 5\n"
+     }
+    },
+    {
+     "path": "tests/slice-09/e09b.cpp",
+     "command": "$FTLC  e09b.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "12345fghijk 5 5\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "abcdefghijk 0 5\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "12345fghijk 5 5\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "12345fghijk 5 5\n"
+     }
+    }
+   ],
+   "notes": "libstdc++ (the one library behind both references) writes the whole text for a negative count, as 0.5.6 did; the new release differs from it by default. According to the code, -fstrict-std (which defines __FTL_STRICT_STD) keeps the whole text; not run. The change seems to continue in the narrow header."
+  },
+  {
+   "id": "0.5.7-s09-e10",
+   "summary": "Wide formatting of pairs and tuples now rejects invalid format specifications such as `{:s}` or `{::d}` with `format_error`, and `formatter<pair<...>, wchar_t>` is disabled when an element type has no formatter.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0770"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/wide_format.hpp",
+     "function": "__ftl_fmt_tupf<T, wchar_t>",
+     "what": "The formatter now derives from __ftl_fmt_gate and parses with __ftl_fmt_tparse, which throws on leftover or unsuitable parts; before it was always enabled and ignored them."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-09/e10.cpp",
+     "command": "$FTLC  e10.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "1\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "0\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "0\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "0\n"
+     }
+    },
+    {
+     "path": "tests/slice-09/e10b.cpp",
+     "command": "$FTLC  e10b.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "size 6\nsize 4\nsize 6\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "format_error\nformat_error\nformat_error\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "format_error\nformat_error\nformat_error\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "format_error\nformat_error\nformat_error\n"
+     }
+    }
+   ],
+   "notes": "GCC and Clang both use libstdc++ here, so they are one reference. The helpers are defined outside this slice, so the change seems to continue there."
+  },
+  {
+   "id": "0.5.7-s09-e11",
+   "summary": "Reading a wide stream with `std::chrono::parse` now uses the decimal point of the stream's locale for fractional seconds.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0771",
+    "H0772"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/wide_format.hpp",
+     "function": "__ftl_wbytes",
+     "what": "The adapter given to the shared parser gained char_type, getloc() and eof(); the parser uses them to look up numpunct<wchar_t>::decimal_point and to test for the end of the input."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-09/e11.cpp",
+     "command": "$FTLC  e11.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "1 12000\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "1 12250\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "1 12250\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "1 12250\n"
+     }
+    }
+   ],
+   "notes": "GCC and Clang both use libstdc++ here, so they are one reference. The parser itself is outside this slice."
+  },
+  {
+   "id": "0.5.7-s09-e12",
+   "summary": "A `std::chrono::duration` whose representation is a class type can now be written to a wide stream.",
+   "kind": "looser",
+   "effect": "compile-accepts",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0772"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/wide_format.hpp",
+     "function": "operator<<(basic_ostream<wchar_t, Tr>&, const duration<R, P>&)",
+     "what": "With a field width set, representations that are not ordinary numbers now go through a string stream (__ftl_dur_str); before __ftl_dur_text was instantiated for every representation."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-09/e12.cpp",
+     "command": "$FTLC  e12.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e12.cpp:12:24: error: invalid operands 'R' and 'int' to binary 'operator<'"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "   12s|\n"
+     },
+     "gcc": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "/usr/include/c++/16/bits/chrono_io.h:140:14: error: no match for ‘operator+’ (operand type is ‘std::chrono::duration<R>::rep’ {aka ‘R’})"
+     },
+     "clang": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "/usr/bin/../lib/gcc/x86_64-redhat-linux/16/../../../../include/c++/16/bits/chrono_io.h:140:14: error: invalid argument type 'rep' (aka 'R') to unary expression"
+     }
+    }
+   ],
+   "notes": "libstdc++ rejects the test program because it applies unary + to the representation, which the test's class does not have. The narrow counterpart is outside this slice."
+  },
+  {
+   "id": "0.5.7-s09-e13",
+   "summary": "Writing a single `char` to a wide stream no longer builds a temporary string.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0773"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/wide_streams.hpp",
+     "function": "operator<<(basic_ostream<C, Tr>&, char)",
+     "what": "The character is widened into one local C and inserted; before it went through __put_widened, which fills a basic_string."
+    }
+   ],
+   "tests": [],
+   "notes": "Read only; no difference in output is expected from the code."
+  },
+  {
+   "id": "0.5.7-s09-e14",
+   "summary": "A call through a null function pointer now stops with a segmentation fault; in the test, 0.5.6 went on and the call returned 0.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c/front-end",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0774"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/runtime/core.c",
+     "function": "__ftl_null_call",
+     "what": "New function that writes to address 0 and then traps; the front end calls it when the pointer being called is null."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-09/e14.c",
+     "command": "$FTLC  e14.c -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "stdout": "returned 0\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "SIGSEGV\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "SIGSEGV\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "SIGSEGV\n"
+     }
+    }
+   ],
+   "notes": "Calling a null pointer is undefined behaviour. The calls to this function are generated in the front end, outside this slice."
+  },
+  {
+   "id": "0.5.7-s09-e15",
+   "summary": "`strcmp` compares 32 bytes at a time in long strings when the program is compiled for a processor with AVX2.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "c-library",
+   "targets": [
+    "x64-linux",
+    "x64-windows"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0775"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/runtime/cstring.c",
+     "function": "__ftl_strcmp_rest",
+     "what": "A branch taken when bit 256 of __builtin_ftl_isa() is set uses __ftl_strdiff32; before only 16-byte steps were used."
+    }
+   ],
+   "tests": [],
+   "notes": "Read only. That bit 256 stands for AVX2, and that it is fixed when compiling, is inferred from its use and the 32-byte step."
+  },
+  {
+   "id": "0.5.7-s09-e16",
+   "summary": "The type name `sig_t` is now available from `<signal.h>`.",
+   "kind": "new",
+   "effect": "missing-name",
+   "area": "headers-and-os-names",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0776"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/runtime/cstring.c",
+     "function": "",
+     "what": "A typedef sig_t for void (*)(int) was added next to sighandler_t."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-09/e16.c",
+     "command": "$FTLC  e16.c -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e16.c:4:3: error: use of undeclared identifier 'sig_t'"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "ok\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "ok\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "ok\n"
+     }
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "0.5.7-s09-e17",
+   "summary": "`fnmatch` skips positions that cannot match when a `*` is followed by an ordinary character.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "c-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0777"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/runtime/cstring.c",
+     "function": "__ftl_fnmatch",
+     "what": "The character after the star is compared before the recursive call; before every position made the recursive call."
+    }
+   ],
+   "tests": [],
+   "notes": ""
+  },
+  {
+   "id": "0.5.7-s09-e18",
+   "summary": "`strncasecmp` compares eight bytes at a time.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "c-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0778"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/runtime/cstring.c",
+     "function": "strncasecmp",
+     "what": "A loop over 8-byte words, lowered with __ftl_lower8, comes before the byte loop."
+    }
+   ],
+   "tests": [],
+   "notes": ""
+  },
+  {
+   "id": "0.5.7-s09-e19",
+   "summary": "The undefined-behaviour report for a misaligned address prints the surrounding bytes using the system's real page size instead of a fixed 4096.",
+   "kind": "fix",
+   "effect": "diagnostic",
+   "area": "diagnostics",
+   "targets": [
+    "a64-linux",
+    "a64-macos"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0779"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/runtime/cstring.c",
+     "function": "__ftl_ubsan",
+     "what": "The page start, the mincore length and the print limit now come from __ftl_page_size(); before they were fixed at 4096."
+    }
+   ],
+   "tests": [],
+   "notes": "With 4096-byte pages, as on x64-linux, the code gives the same result, so no test was possible here."
+  },
+  {
+   "id": "0.5.7-s09-e20",
+   "summary": "Up to 1021 files can be open for reading through `FILE*` at the same time, instead of 253; the limit of the stream tables rises from 256 to 1024 descriptors.",
+   "kind": "looser",
+   "effect": "wrong-code",
+   "area": "c-library",
+   "targets": [
+    "x64-linux",
+    "a64-linux",
+    "a64-macos"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0780",
+    "H0781",
+    "H0782",
+    "H0783",
+    "H0805",
+    "H0806",
+    "H0807",
+    "H0808",
+    "H0809",
+    "H0810",
+    "H0811",
+    "H0812",
+    "H0820",
+    "H0821",
+    "H0822",
+    "H0823",
+    "H0825",
+    "H0826",
+    "H0827",
+    "H0832",
+    "H0833",
+    "H0834",
+    "H0835",
+    "H0836",
+    "H0837",
+    "H0838",
+    "H0839"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/runtime/printf.c",
+     "function": "__FTL_STREAMS",
+     "what": "New constant, 1024 except on Windows and WebAssembly where it stays 256; it sizes __ftl_files and replaces the literal 256 throughout."
+    },
+    {
+     "file": "src/rt/runtime/posix.c",
+     "function": "fopen, fdopen, tmpfile, popen, pclose",
+     "what": "These fail with errno 24 for a descriptor from __FTL_STREAMS on; before from 256 on."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-09/e20.c",
+     "command": "$FTLC  e20.c -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "253\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "600\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "600\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "600\n"
+     }
+    }
+   ],
+   "notes": "In 0.5.6 a stream opened only for writing was still returned above 255, without a buffer. The change continues in threads.c and wide_io.c (slice-10)."
+  },
+  {
+   "id": "0.5.7-s09-e21",
+   "summary": "After `ungetc` on standard input at the end of the input and reading that character back, `feof(stdin)` is 0 until another read meets the end.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0783"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/runtime/input.c",
+     "function": "ungetc",
+     "what": "A successful push-back now clears __ftl_ieof; before the end state stayed set and showed again once the character was read."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-09/e21.c",
+     "command": "$FTLC  e21.c -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "1 0 x 1\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "1 0 x 0\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "1 0 x 0\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "1 0 x 0\n"
+     }
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "0.5.7-s09-e22",
+   "summary": "In programs with threads, freed blocks above 1 MiB are kept in a small cache shared by all threads and used again, instead of being unmapped when the thread's own two places are taken.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "c-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0784",
+    "H0785",
+    "H0786"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/runtime/malloc.c",
+     "function": "__ftl_big_take, __ftl_big_give, __ftl_malloc_slow, __ftl_free_slow",
+     "what": "A table of four shared blocks is searched before mapping memory and filled before unmapping it; before there was only the per-thread cache of two."
+    },
+    {
+     "file": "src/rt/runtime/malloc.c",
+     "function": "__ftl_free_dead",
+     "what": "The double-free check also looks at the shared blocks."
+    }
+   ],
+   "tests": [],
+   "notes": "Read only. Up to four large blocks can stay mapped in addition, so resident memory can be higher."
+  },
+  {
+   "id": "0.5.7-s09-e23",
+   "summary": "`mallopt` and `malloc_trim` are now available.",
+   "kind": "new",
+   "effect": "missing-name",
+   "area": "c-library",
+   "targets": [
+    "x64-linux",
+    "a64-linux"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0787"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/runtime/malloc.c",
+     "function": "mallopt, malloc_trim",
+     "what": "New functions that do nothing and return 1 and 0."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-09/e23.c",
+     "command": "$FTLC  e23.c -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e23.c:4:18: error: use of undeclared identifier 'mallopt'"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "1\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "1\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "1\n"
+     }
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "0.5.7-s09-e24",
+   "summary": "`fmod` and `remquo` use a multiplication by a precomputed reciprocal for distant exponents instead of repeated 128-bit division.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "c-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0788",
+    "H0791"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/runtime/math.c",
+     "function": "__ftl_reduce",
+     "what": "New shared reduction used by __ftl_fmod_bits and remquo; before fmod divided a 128-bit value in a loop, and remquo called it with 8 times the divisor and corrected the rest."
+    }
+   ],
+   "tests": [],
+   "notes": ""
+  },
+  {
+   "id": "0.5.7-s09-e25",
+   "summary": "`copysignl`, `nextafterl`, `ldexpl`, `scalbnl`, `frexpl` and `modfl` called through a function pointer now work in 80-bit precision; before they rounded to `double`.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c-library",
+   "targets": [
+    "x64-linux",
+    "x64-windows"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0789",
+    "H0790",
+    "H0802"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/runtime/math.c",
+     "function": "copysignl, nextafterl, ldexpl, frexpl, modfl",
+     "what": "On x86-64 these forward to the __ftl_x87_ functions; before they converted the argument to double and called the double function."
+    },
+    {
+     "file": "src/rt/runtime/math_exp_log.c",
+     "function": "scalbnl",
+     "what": "Forwards to ldexpl in the same way."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-09/e25",
+     "command": "$FTLC t.c -o p -lm && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "0x8.0000000000008p-3\n0x8p+0\n0x8p-4\n-0x8p-3\n0x0p+0\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "0x8.000000000000001p-3\n0x8.000000000000008p+0\n0x8.000000000000008p-4\n-0x8.000000000000008p-3\n0x8p-63\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "0x8.000000000000001p-3\n0x8.000000000000008p+0\n0x8.000000000000008p-4\n-0x8.000000000000008p-3\n0x8p-63\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "0x8.000000000000001p-3\n0x8.000000000000008p+0\n0x8.000000000000008p-4\n-0x8.000000000000008p-3\n0x8p-63\n"
+     }
+    }
+   ],
+   "notes": "scalbnl was not tested. GCC and Clang share glibc here. A trial of the same source as C++ showed a difference only for modfl."
+  },
+  {
+   "id": "0.5.7-s09-e26",
+   "summary": "`ldexp`, `frexp`, `scalbn`, `ilogb`, `logb`, `nextafterf`, `isnormal`, `fpclassify` and their float forms work on the bits of the number with fewer steps.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "c-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0788",
+    "H0792",
+    "H0793",
+    "H0801",
+    "H0802"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/runtime/math.c",
+     "function": "__ftl_ldexp, frexp, ilogb, logb, nextafterf, isnormal, fpclassify, __ftl_fpclassifyf",
+     "what": "Ordinary numbers take a short integer path; before several floating-point comparisons or a call to another function came first."
+    },
+    {
+     "file": "src/rt/runtime/math_exp_log.c",
+     "function": "__ftl_ldexpf, frexpf, ilogbf, logbf",
+     "what": "The float forms have their own integer code; before they converted to double and called the double function."
+    }
+   ],
+   "tests": [],
+   "notes": "No difference in results was found by reading."
+  },
+  {
+   "id": "0.5.7-s09-e27",
+   "summary": "Complex division does fewer scaling steps for ordinary operands.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "c-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0795",
+    "H0796"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/runtime/math_complex.c",
+     "function": "__FTL_CDIV",
+     "what": "The two ilogb calls are made only when the numerator is below a quarter of the denominator, and the final ldexp calls are left out when the exponent is 0."
+    }
+   ],
+   "tests": [],
+   "notes": ""
+  },
+  {
+   "id": "0.5.7-s09-e28",
+   "summary": "On processors without fused multiply-add, `exp` and `log` avoid most of the software emulation of that operation.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "c-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "guess",
+   "hunks": [
+    "H0797",
+    "H0798",
+    "H0799",
+    "H0800"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/runtime/math_exp_log.c",
+     "function": "__ftl_exp_sw, __ftl_log_sw",
+     "what": "The variants use __FTL_WFMA, which is __builtin_fma except on WebAssembly; log keeps the exact software form for the reduction step only. Before all steps used __FTL_SW_FMA."
+    }
+   ],
+   "tests": [],
+   "notes": "Read only: this code runs only where the hardware operation is missing. How __builtin_fma is compiled there is decided outside this slice, so the gain is inferred, and last-digit differences are possible."
+  },
+  {
+   "id": "0.5.7-s09-e29",
+   "summary": "`cosh` uses a short polynomial for arguments below 0.25 in magnitude; the last bit of some results differs from 0.5.6.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "c-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0803"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/runtime/math_trig2.c",
+     "function": "cosh",
+     "what": "A six-term polynomial in x*x is returned for |x| < 0.25; before the general exponential pair was computed."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-09/e29.cpp",
+     "command": "$FTLC  e29.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "11 0.500\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "111 0.526\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "8 0.500\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "8 0.500\n"
+     }
+    }
+   ],
+   "notes": "The test counts results that differ from the rounded long double cosh among 24999 arguments: 11 in 0.5.6, 111 in 0.5.7, 8 with glibc; the largest error is 0.526 instead of 0.500 units in the last place. The speed was not measured."
+  },
+  {
+   "id": "0.5.7-s09-e30",
+   "summary": "Opening a file makes one system call fewer; whether the file can be positioned is asked at the first `ftell` or `fseek`.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "c-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0804",
+    "H0811",
+    "H0812"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/runtime/posix.c",
+     "function": "__ftl_stream_open, __ftl_noseek",
+     "what": "The lseek call moved from opening into __ftl_noseek, which runs it once when the answer is needed."
+    }
+   ],
+   "tests": [],
+   "notes": ""
+  },
+  {
+   "id": "0.5.7-s09-e31",
+   "summary": "`freopen(NULL, \"w\", f)` and `\"w+\"` now empty the file and start at its beginning; before the call returned the stream unchanged.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0808"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/runtime/posix.c",
+     "function": "freopen",
+     "what": "With a null path and a mode starting with w, the stream is closed without its descriptor, the file is truncated and the stream opened again; a mode that the descriptor does not allow gives a null pointer and errno 9. Before any null path returned fp."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-09/e31.c",
+     "command": "$FTLC  e31.c -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "helloxy\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "xy\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "xy\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "xy\n"
+     }
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "0.5.7-s09-e32",
+   "summary": "`fread` with a size or count of 0 returns 0 at once.",
+   "kind": "internal",
+   "effect": "none-visible",
+   "area": "c-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0813",
+    "H0814"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/runtime/posix.c",
+     "function": "fread",
+     "what": "The test for zero moved to the start of the function; before the stream was looked up first and 0 was returned at the end."
+    }
+   ],
+   "tests": [],
+   "notes": ""
+  },
+  {
+   "id": "0.5.7-s09-e33",
+   "summary": "On macOS, `struct sockaddr`, `sockaddr_in`, `sockaddr_in6`, `sockaddr_un` and `sockaddr_storage` have the system's length field and one-byte family field, and `struct dirent` has `d_namlen`.",
+   "kind": "fix",
+   "effect": "unknown",
+   "area": "headers-and-os-names",
+   "targets": [
+    "a64-macos"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0815",
+    "H0816",
+    "H0817",
+    "H0818",
+    "H0823",
+    "H0824",
+    "H0829"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/runtime/posix.c",
+     "function": "__FTL_APPLE",
+     "what": "New macro that adds the length members on macOS only, where sa_family_t also becomes unsigned char; getaddrinfo fills in the lengths. Before the Linux layout was used everywhere."
+    },
+    {
+     "file": "src/rt/runtime/posix_more.c",
+     "function": "vsyslog",
+     "what": "The socket address is initialised by member name so that it fits both layouts."
+    }
+   ],
+   "tests": [],
+   "notes": "Cannot be run here. The code that translates these structures for the system is outside this slice, so the effect on programs is not known."
+  },
+  {
+   "id": "0.5.7-s09-e34",
+   "summary": "The macros `IN6_IS_ADDR_MC_NODELOCAL`, `_LINKLOCAL`, `_SITELOCAL`, `_ORGLOCAL` and `_GLOBAL` are now available.",
+   "kind": "new",
+   "effect": "missing-name",
+   "area": "headers-and-os-names",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0816"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/runtime/posix.c",
+     "function": "IN6_IS_ADDR_MC_*",
+     "what": "Five new functions compare the scope bits of a multicast address."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-09/e33.c",
+     "command": "$FTLC  e33.c -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e33.c:5:32: error: use of undeclared identifier 'IN6_IS_ADDR_MC_NODELOCAL'"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "0 1 0 0 0\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "0 1 0 0 0\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "0 1 0 0 0\n"
+     }
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "0.5.7-s09-e35",
+   "summary": "`struct in6_addr` has the member `__in6_u` with `__u6_addr8`, `__u6_addr16` and `__u6_addr32`, as in glibc.",
+   "kind": "new",
+   "effect": "missing-name",
+   "area": "headers-and-os-names",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0815"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/runtime/posix.c",
+     "function": "struct in6_addr",
+     "what": "A named union was added beside the anonymous s6_addr members."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-09/e34.c",
+     "command": "$FTLC  e34.c -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e34.c:5:20: error: no member named '__in6_u' in 'struct in6_addr'"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "2\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "2\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "2\n"
+     }
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "0.5.7-s09-e36",
+   "summary": "`sysconf(_SC_THREAD_STACK_MIN)` is now supported.",
+   "kind": "new",
+   "effect": "missing-name",
+   "area": "headers-and-os-names",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0819"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/runtime/posix.c",
+     "function": "sysconf",
+     "what": "Case 75 returns PTHREAD_STACK_MIN; before it gave -1 with errno 22."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-09/e35.c",
+     "command": "$FTLC  e35.c -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e35.c:4:27: error: use of undeclared identifier '_SC_THREAD_STACK_MIN'"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "1\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "1\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "1\n"
+     }
+    }
+   ],
+   "notes": "The name itself is defined in the preprocessor, outside this slice."
+  },
+  {
+   "id": "0.5.7-s09-e37",
+   "summary": "`getlogin_r` is now available.",
+   "kind": "new",
+   "effect": "missing-name",
+   "area": "c-library",
+   "targets": [
+    "x64-linux",
+    "a64-linux"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0830"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/runtime/posix_more.c",
+     "function": "getlogin_r",
+     "what": "New function that reads the login user id from /proc/self/loginuid and looks the name up in /etc/passwd; it returns 6 when there is none and 34 when the buffer is too short."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-09/e36.c",
+     "command": "$FTLC  e36.c -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e36.c:5:11: error: use of undeclared identifier 'getlogin_r'"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "called\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "called\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "called\n"
+     }
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "0.5.7-s09-e38",
+   "summary": "POSIX `regexec` finds matches faster when no positions are asked for, and for expressions without groups.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "c-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0828",
+    "H0840"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/runtime/posix_more.c",
+     "function": "regexec",
+     "what": "Mode bit 512 is passed when the caller gives no match array or used REG_NOSUB."
+    },
+    {
+     "file": "src/rt/runtime/regex.c",
+     "function": "struct __ftl_rx",
+     "what": "A second automaton, longest, was added to the compiled expression."
+    }
+   ],
+   "tests": [],
+   "notes": "The code that uses both is in slice-10."
+  },
+  {
+   "id": "0.5.7-s09-e39",
+   "summary": "`std::regex` accepts character class names in any letter case, such as `[[:ALPHA:]]`, and the names `[:d:]` and `[:s:]`.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0842"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/runtime/regex.c",
+     "function": "__ftl_rx_class",
+     "what": "Outside POSIX mode the name is compared in lower case and d and s are known; before only lower-case names and w were, and others gave error_ctype."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-09/e38.cpp",
+     "command": "$FTLC  e38.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "-1 -1\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "1 1\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "1 1\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "1 1\n"
+     }
+    }
+   ],
+   "notes": "GCC and Clang both use libstdc++ here, so they are one reference. "
+  },
+  {
+   "id": "0.5.7-s09-e40",
+   "summary": "`std::regex` with `nosubs` now throws `error_backref` for an expression with a back reference.",
+   "kind": "stricter",
+   "effect": "wrong-code",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0841",
+    "H0843",
+    "H0844"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/runtime/regex.c",
+     "function": "__ftl_rx_atom, __ftl_rx_compile",
+     "what": "Flag 8 is stored as nosubs and makes every back reference an error; before the flag was not looked at here."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-09/e39.cpp",
+     "command": "$FTLC  e39.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "accepted\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "error_backref\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "error_backref\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "error_backref\n"
+     }
+    }
+   ],
+   "notes": "GCC and Clang both use libstdc++ here, so they are one reference. "
+  },
+  {
+   "id": "0.5.7-s09-e41",
+   "summary": "The WebAssembly runtime treats the fused multiply-add flag as a constant.",
+   "kind": "internal",
+   "effect": "none-visible",
+   "area": "c-library",
+   "targets": [
+    "wasm"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0794"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/runtime/math.c",
+     "function": "__ftl_fma_hw",
+     "what": "On targets other than x86-64 and AArch64 the variable became an enumeration constant of value 1."
+    }
+   ],
+   "tests": [],
+   "notes": ""
+  }
+ ],
+ "not_explained": []
+}

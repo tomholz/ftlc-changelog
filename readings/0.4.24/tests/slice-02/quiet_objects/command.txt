@@ -1,0 +1,1 @@
+$FTLC -Wall -c a.cpp -o a.o 2>first.txt; $FTLC -Wall a.o b.cpp -o p 2>second.txt; grep -c "a.cpp.*warning" first.txt; grep -c "a.cpp.*warning" second.txt; grep -c "b.cpp.*warning" second.txt; true

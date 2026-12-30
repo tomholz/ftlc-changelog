@@ -1,0 +1,2615 @@
+{
+ "release": "0.4.26",
+ "previous": "0.4.25",
+ "slice": "slice-01",
+ "reader": "Claude Opus 5.6",
+ "entries": [
+  {
+   "id": "0.4.26-s01-e01",
+   "summary": "Inline assembly accepts the privileged x64 instructions cli, sti, swapgs, wrmsr, rdmsr, rdpmc, invd, wbinvd, clts, iretq, lgdt, lidt, sgdt, sidt, invlpg, ltr, lldt, str, sldt, lmsw and smsw.",
+   "kind": "new",
+   "effect": "compile-accepts",
+   "area": "codegen-x64",
+   "targets": [
+    "x64-linux",
+    "x64-windows"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0001",
+    "H0002"
+   ],
+   "evidence": [
+    {
+     "file": "src/arch/x64/att_asm.cpp",
+     "function": "fixed_ops, ext_ops",
+     "what": "The tables of the built-in assembler gain these names; the opcode field is now a string with a length, because the opcode 0F 00 contains a zero byte."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-01/e01.c",
+     "command": "$FTLC  e01.c -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e01.c:4:5: error: cannot assemble this inline assembly: the instruction 'cli' is not supported by FTLC yet in \"cli"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "ok\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "ok\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "ok\n"
+     }
+    }
+   ],
+   "notes": "The test assembles most of the new names and does not run them."
+  },
+  {
+   "id": "0.4.26-s01-e02",
+   "summary": "A branch on _mm_testz_si128 and the related SSE4.1/AVX vector tests can use the flags of the ptest instruction directly.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "codegen-x64",
+   "targets": [
+    "x64-linux",
+    "x64-windows"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0003",
+    "H0007",
+    "H0016",
+    "H0019"
+   ],
+   "evidence": [
+    {
+     "file": "src/arch/x64/codegen.cpp",
+     "function": "emit_ptest, is_ptest",
+     "what": "A vector test whose only use is a compare with zero feeding a branch is marked PTestFlags and emitted as (v)ptest plus a conditional jump; otherwise as ptest plus setcc."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-01/e02",
+     "command": "$FTLC -O2  -S f.c -o f.s && sed -n '/^f:/,/ret/p' f.s | sed '/^[.]L[FV]/d;/cfi/d'",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "f:\n\tvpand\t%xmm1,%xmm0,%xmm0\n\tvpunpckhqdq\t%xmm0,%xmm0,%xmm1\n\tvpor\t%xmm1,%xmm0,%xmm0\n\tvmovq\t%xmm0,%rsi\n\ttestq\t%rsi,%rsi\n\tje\t.L3\n\tmovl\t$0xc,%eax\n\tretq\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "f:\n\tvptest\t%xmm1,%xmm0\n\tsete\t%sil\n\tmovzbl\t%sil,%esi\n\ttestl\t%esi,%esi\n\tjne\t.L3\n\tmovl\t$0xc,%eax\n\tretq\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "f:\n\txorl\t%eax, %eax\n\tptest\t%xmm1, %xmm0\n\tleal\t(%rdi,%rdi,2), %edx\n\tsete\t%al\n\taddl\t$7, %edi\n\ttestl\t%eax, %eax\n\tmovl\t%edx, %eax\n\tcmove\t%edi, %eax\n\tret\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "f:                                      # @f\n# %bb.0:\n                                        # kill: def $edi killed $edi def $rdi\n\tleal\t7(%rdi), %ecx\n\tptest\t%xmm1, %xmm0\n\tleal\t(%rdi,%rdi,2), %eax\n\tcmovnel\t%ecx, %eax\n\tretq\n"
+     },
+     "note": "The difference is in the generated assembly only."
+    }
+   ],
+   "notes": "The assembly test shows ptest in place of an and/unpack/or/test sequence; in that test the result still passes through setcc, so the direct branch itself is read from the code only. The new operation seems to be created outside this slice."
+  },
+  {
+   "id": "0.4.26-s01-e03",
+   "summary": "When both halves of a 64x64-bit product are computed close together, the low half is taken from the same mul instruction instead of a second imul.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "codegen-x64",
+   "targets": [
+    "x64-linux",
+    "x64-windows"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0004",
+    "H0005",
+    "H0006"
+   ],
+   "evidence": [
+    {
+     "file": "src/arch/x64/codegen.cpp",
+     "function": "FuncGen",
+     "what": "A 64-bit Mul with the same operands within 12 instructions after a MulHU/MulHS is moved directly behind it, so that the two can be paired."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-01/e03",
+     "command": "$FTLC -O2  -S f.c -o f.s && sed -n '/^f:/,/ret/p' f.s | sed '/^[.]L[FV]/d;/cfi/d'",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "f:\n\tmovq\t%rdx,%r8\n\tmovq\t%rdi,%rax\n\tmulq\t%rsi\n\txorq\t%r8,%rdx\n\tshrq\t$0x3,%r8\n\tleaq\t(%rdx,%r8,1),%rax\n\timulq\t%rsi,%rdi\n\txorq\t%rdi,%rax\n\tretq\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "f:\n\tmovq\t%rdx,%r8\n\tmovq\t%rdi,%rax\n\tmulq\t%rsi\n\txorq\t%r8,%rdx\n\tshrq\t$0x3,%r8\n\taddq\t%r8,%rdx\n\txorq\t%rax,%rdx\n\tmovq\t%rdx,%rax\n\tretq\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "f:\n\tmovq\t%rdi, %rax\n\timulq\t%rsi, %rdi\n\tmovq\t%rdx, %rcx\n\tmulq\t%rsi\n\txorq\t%rcx, %rdx\n\tshrq\t$3, %rcx\n\tleaq\t(%rcx,%rdx), %rax\n\txorq\t%rdi, %rax\n\tret\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "f:                                      # @f\n# %bb.0:\n\tmovq\t%rdx, %rcx\n\tmovq\t%rsi, %rax\n\tmulq\t%rdi\n\txorq\t%rcx, %rdx\n\tshrq\t$3, %rcx\n\taddq\t%rdx, %rcx\n\txorq\t%rcx, %rax\n\tretq\n"
+     },
+     "note": "The difference is in the generated assembly only."
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "0.4.26-s01-e04",
+   "summary": "The SSE4.2 string-compare intrinsics (_mm_cmpistri, _mm_cmpestrm and the related ones) are generated as single instructions with register operands instead of through an inline-assembly block and memory.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "codegen-x64",
+   "targets": [
+    "x64-linux",
+    "x64-windows"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0008",
+    "H0009",
+    "H0017"
+   ],
+   "evidence": [
+    {
+     "file": "src/arch/x64/codegen.cpp",
+     "function": "str_compare",
+     "what": "New vector operation vop_strcmp: loads the lengths into rax/rdx, emits pcmp?str?, and returns xmm0, rcx or a flag; the register allocator reserves these registers."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-01/e04",
+     "command": "$FTLC -O2 -msse4.2 -S f.c -o f.s && sed -n '/^f:/,/ret/p' f.s | sed '/^[.]L[FV]/d;/cfi/d'",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "f:\n\tsubq\t$0x30,%rsp\n\tvmovdqu\t%xmm0,0x8(%rsp)\n\tvmovdqu\t%xmm1,0x18(%rsp)\n\tleaq\t(%rsp),%rax\n\tmovups\t0x8(%rax),%xmm0\n\tmovups\t0x18(%rax),%xmm1\n\tpcmpistri\t$0xc,%xmm1,%xmm0\n\tmovq\t%rcx,(%rax)\n\tmovq\t(%rsp),%rax\n\taddq\t$0x30,%rsp\n\tretq\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "f:\n\tvpcmpistri\t$0xc,%xmm1,%xmm0\n\tmovq\t%rcx,%rax\n\tretq\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "f:\n\tpcmpistri\t$12, %xmm1, %xmm0\n\tmovl\t%ecx, %eax\n\tret\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "f:                                      # @f\n# %bb.0:\n\tpcmpistri\t$12, %xmm1, %xmm0\n\tmovl\t%ecx, %eax\n\tretq\n"
+     },
+     "note": "The difference is in the generated assembly only."
+    }
+   ],
+   "notes": "Seems to continue in other slices (intrinsic definitions, lowering)."
+  },
+  {
+   "id": "0.4.26-s01-e05",
+   "summary": "Storing the low 128 bits of a 256-bit vector no longer needs an extra register copy.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "codegen-x64",
+   "targets": [
+    "x64-linux",
+    "x64-windows"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0007",
+    "H0011",
+    "H0018"
+   ],
+   "evidence": [
+    {
+     "file": "src/arch/x64/codegen.cpp",
+     "function": "get_xmm, vec_op",
+     "what": "A low-half operation that is only stored is skipped and the source register is stored directly; the copy is also left out when source and destination are the same register."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-01/e05",
+     "command": "$FTLC -O2 -mavx2 -S f.c -o f.s && sed -n '/^f:/,/ret/p' f.s | sed '/^[.]L[FV]/d;/cfi/d'",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "f:\n\tsubq\t$0x28,%rsp\n\tmovq\t%rsi,(%rsp)\n\tmovq\t%rdx,0x8(%rsp)\n\tmovq\t%rcx,0x10(%rsp)\n\tmovq\t%r8,0x18(%rsp)\n\tvmovdqu\t(%rsp),%ymm0\n\tvpmulld\t(%r9),%ymm0,%ymm0\n\tvmovdqa\t%xmm0,%xmm1\n\tvmovdqu\t%xmm1,(%rdi)\n\tvextracti128\t$0x1,%ymm0,%xmm0\n\tvmovdqu\t%xmm0,0x10(%rdi)\n\tvzeroupper\n\taddq\t$0x28,%rsp\n\tretq\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "f:\n\tsubq\t$0x28,%rsp\n\tmovq\t%rsi,(%rsp)\n\tmovq\t%rdx,0x8(%rsp)\n\tmovq\t%rcx,0x10(%rsp)\n\tmovq\t%r8,0x18(%rsp)\n\tvmovdqu\t(%rsp),%ymm0\n\tvpmulld\t(%r9),%ymm0,%ymm0\n\tvmovdqu\t%xmm0,(%rdi)\n\tvextracti128\t$0x1,%ymm0,%xmm0\n\tvmovdqu\t%xmm0,0x10(%rdi)\n\tvzeroupper\n\taddq\t$0x28,%rsp\n\tretq\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "f:\n\tvpmulld\t%ymm1, %ymm0, %ymm0\n\tvmovdqu\t%xmm0, (%rdi)\n\tvextracti128\t$0x1, %ymm0, 16(%rdi)\n\tret\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "f:                                      # @f\n# %bb.0:\n\tvpmulld\t%ymm0, %ymm1, %ymm0\n\tvmovdqu\t%ymm0, (%rdi)\n\tvzeroupper\n\tretq\n"
+     },
+     "note": "The difference is in the generated assembly only."
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "0.4.26-s01-e06",
+   "summary": "Under register pressure, 64-bit constants that do not fit 32 bits can be recreated at their uses outside loops instead of being kept in a stack slot.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "codegen-x64",
+   "targets": [
+    "x64-linux",
+    "x64-windows"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0010"
+   ],
+   "evidence": [
+    {
+     "file": "src/arch/x64/codegen.cpp",
+     "function": "cheap_remat, takes_imm",
+     "what": "cheap_remat accepts every integer constant, before only those that fit 32 bits; for wide constants a use qualifies only at loop depth 0."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-01/e06",
+     "command": "$FTLC -O2  -S f.c -o f.s && sed -n '/^f:/,/ret/p' f.s | sed '/^[.]L[FV]/d;/cfi/d'",
+     "shows_difference": false,
+     "old": {
+      "rc": 0,
+      "stdout": "f:\n\tpushq\t%rbx\n\tpushq\t%r12\n\tpushq\t%r13\n\tpushq\t%r14\n\tpushq\t%r15\n\tpushq\t%rbp\n\tsubq\t$0x18,%rsp\n\tmovq\t(%rdi),%r8\n\tmovabsq\t$0x9e3779b97f4a7c15,%r9\n\txorq\t%r9,%r8\n\tmovq\t0x8(%rdi),%r9\n\tmovq\t0x10(%rdi),%r10\n\tmovq\t0x18(%rdi),%rcx\n\tmovq\t0x20(%rdi),%rdx\n\tmovq\t0x28(%rdi),%rax\n\tmovq\t0x30(%rdi),%r11\n\tmovq\t0x38(%rdi),%rbx\n\tmovq\t0x40(%rdi),%r12\n\tmovq\t0x48(%rdi),%r13\n\tmovq\t0x50(%rdi),%r14\n\tmovq\t0x58(%rdi),%r15\n\ttes",
+      "stdout_cut": true
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "f:\n\tpushq\t%rbx\n\tpushq\t%r12\n\tpushq\t%r13\n\tpushq\t%r14\n\tpushq\t%r15\n\tpushq\t%rbp\n\tsubq\t$0x18,%rsp\n\tmovq\t(%rdi),%r8\n\tmovabsq\t$0x9e3779b97f4a7c15,%r9\n\txorq\t%r9,%r8\n\tmovq\t0x8(%rdi),%r9\n\tmovq\t0x10(%rdi),%r10\n\tmovq\t0x18(%rdi),%rcx\n\tmovq\t0x20(%rdi),%rdx\n\tmovq\t0x28(%rdi),%rax\n\tmovq\t0x30(%rdi),%r11\n\tmovq\t0x38(%rdi),%rbx\n\tmovq\t0x40(%rdi),%r12\n\tmovq\t0x48(%rdi),%r13\n\tmovq\t0x50(%rdi),%r14\n\tmovq\t0x58(%rdi),%r15\n\ttes",
+      "stdout_cut": true
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "f:\n\tmovabsq\t$-7046029254386353131, %rdx\n\tsubq\t$48, %rsp\n\tmovq\t32(%rdi), %r11\n\tmovq\t40(%rdi), %r10\n\tmovq\t%r14, 32(%rsp)\n\tmovq\t%rdi, %r14\n\tmovq\t48(%rdi), %r9\n\tmovq\t%r15, 40(%rsp)\n\tmovq\t%rsi, %r15\n\tmovq\t56(%rdi), %r8\n\txorq\t(%rdi), %rdx\n\tmovq\t72(%r14), %rsi\n\tmovq\t%rbx, (%rsp)\n\tmovq\t80(%r14), %rcx\n\tmovq\t24(%rdi), %rbx\n\tmovq\t%rbp, 8(%rsp)\n\tmovq\t88(%r14), %rax\n\tmovq\t8(%rdi), %rbp\n\tmovq\t%r13, 24(%rsp)\n\tmo",
+      "stdout_cut": true
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "f:                                      # @f\n# %bb.0:\n\tpushq\t%rbp\n\tpushq\t%r15\n\tpushq\t%r14\n\tpushq\t%r13\n\tpushq\t%r12\n\tpushq\t%rbx\n\tmovabsq\t$-7046029254386353131, %rax     # imm = 0x9E3779B97F4A7C15\n\tmovq\t(%rdi), %rcx\n\txorq\t%rax, %rcx\n\tmovq\t%rcx, -64(%rsp)                 # 8-byte Spill\n\tmovq\t8(%rdi), %r8\n\tmovq\t16(%rdi), %r9\n\tmovq\t24(%rdi), %rbp\n\tmovq\t32(%rdi), %r10\n\tmovq\t40(%rdi), %rdx\n\tmovq\t48(%rdi),",
+      "stdout_cut": true
+     }
+    }
+   ],
+   "notes": "Three programs with many live values gave the same assembly with both releases."
+  },
+  {
+   "id": "0.4.26-s01-e07",
+   "summary": "Inline assembly with vector operands moves these operands with VEX-coded instructions (vmovups, vmovd, vmovq) in functions compiled for AVX.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "codegen-x64",
+   "targets": [
+    "x64-linux",
+    "x64-windows"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0012",
+    "H0020",
+    "H0070",
+    "H0072",
+    "H0073"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/parse_stmts.cpp",
+     "function": "asm_blob",
+     "what": "The compiler's own operand moves are marked and the block is assembled twice, without and with VEX coding."
+    },
+    {
+     "file": "src/arch/x64/codegen.cpp",
+     "function": "AsmOp::Blob",
+     "what": "The code generator emits the version that matches the function's target."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-01/e07",
+     "command": "$FTLC -O2 -mavx2 -S f.c -o f.s && sed -n '/^f:/,/ret/p' f.s | sed '/^[.]L[FV]/d;/cfi/d'",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "f:\n\tsubq\t$0x30,%rsp\n\tvmovdqu\t%xmm0,0x10(%rsp)\n\tmovq\t$0x1,0x20(%rsp)\n\tleaq\t(%rsp),%rax\n\tmovq\t%rax,%rdi\n\tmovups\t0x10(%rdi),%xmm1\n\tmovq\t0x20(%rdi),%rax\n\tvpaddd\t%xmm1,%xmm1,%xmm0\n\taddq\t$0x1,%rax\n\tmovups\t%xmm0,(%rdi)\n\tmovups\t%xmm1,0x10(%rdi)\n\tmovq\t%rax,0x20(%rdi)\n\tvmovdqu\t(%rsp),%xmm0\n\taddq\t$0x30,%rsp\n\tretq\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "f:\n\tsubq\t$0x30,%rsp\n\tvmovdqu\t%xmm0,0x10(%rsp)\n\tmovq\t$0x1,0x20(%rsp)\n\tleaq\t(%rsp),%rax\n\tmovq\t%rax,%rdi\n\tvmovups\t0x10(%rdi),%xmm1\n\tmovq\t0x20(%rdi),%rax\n\tvpaddd\t%xmm1,%xmm1,%xmm0\n\taddq\t$0x1,%rax\n\tvmovups\t%xmm0,(%rdi)\n\tvmovups\t%xmm1,0x10(%rdi)\n\tmovq\t%rax,0x20(%rdi)\n\tvmovdqu\t(%rsp),%xmm0\n\taddq\t$0x30,%rsp\n\tretq\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "f:\n#APP\n# 5 \"f.c\" 1\n\tvpaddd %xmm0, %xmm0, %xmm1\n\tadd $1, %rdi\n# 0 \"\" 2\n#NO_APP\n\tvmovdqa\t%xmm1, %xmm0\n\tret\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "f:                                      # @f\n# %bb.0:\n\t#APP\n\tvpaddd\t%xmm0, %xmm0, %xmm1\n\taddq\t$1, %rdi\n\t#NO_APP\n\tvmovaps\t%xmm1, %xmm0\n\tretq\n"
+     },
+     "note": "The difference is in the generated assembly only."
+    }
+   ],
+   "notes": "Avoids mixing legacy SSE and AVX instructions around the block."
+  },
+  {
+   "id": "0.4.26-s01-e08",
+   "summary": "Inline assembly with operands that do not match the instruction, in an inline function or template that is never used, is no longer an error.",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "codegen-x64",
+   "targets": [
+    "x64-linux",
+    "x64-windows"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0030",
+    "H0069",
+    "H0071"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/parse_stmts.cpp",
+     "function": "asm_blob",
+     "what": "For inline, in-class, constexpr and template functions an 'invalid' result of the assembler is recorded and the statement is marked impossible; other functions still stop at once."
+    },
+    {
+     "file": "src/driver/main.cpp",
+     "function": "compile",
+     "what": "If the marked statement remains in the program, the recorded message is printed there."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-01/e08.c",
+     "command": "$FTLC  e08.c -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e08.c:2:41: error: invalid inline assembly: operand type mismatch for 'fnstsw' in \"fnstsw %%ebx\""
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "ok\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "ok\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "ok\n"
+     }
+    }
+   ],
+   "notes": "Instructions that FTLC reports as not supported (as opposed to invalid) still give an error at once, also in unused inline functions, where GCC and Clang accept the program."
+  },
+  {
+   "id": "0.4.26-s01-e09",
+   "summary": "Adding or subtracting the result of an unsigned >= or <= comparison uses the carry flag (cmp and sbb/adc) instead of setcc.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "codegen-x64",
+   "targets": [
+    "x64-linux",
+    "x64-windows"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0013",
+    "H0014",
+    "H0015"
+   ],
+   "evidence": [
+    {
+     "file": "src/arch/x64/codegen.cpp",
+     "function": "is_carry_compare, emit of the carry compare",
+     "what": "Uge and Ule are accepted as carry compares, with the sense of the carry inverted; a compare that is itself an add-overflow test reuses that carry."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-01/e09",
+     "command": "$FTLC -O2  -S f.c -o f.s && sed -n '/^f:/,/ret/p' f.s | sed '/^[.]L[FV]/d;/cfi/d'",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "f:\n\txorl\t%eax,%eax\n\tcmpq\t$0x3,%rdi\n\tsetae\t%al\n\taddq\t$0x4,%rax\n\tretq\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "f:\n\tcmpq\t$0x3,%rdi\n\tmovl\t$0x4,%eax\n\tsbbq\t$0xffffffffffffffff,%rax\n\tretq\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "f:\n\tcmpq\t%rsi, %rdi\n\tmovq\t%rdx, %rax\n\tsbbq\t$-1, %rax\n\tret\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "f:                                      # @f\n# %bb.0:\n\tmovq\t%rdx, %rax\n\tcmpq\t%rsi, %rdi\n\tsbbq\t$-1, %rax\n\tretq\n"
+     },
+     "note": "The difference is in the generated assembly only."
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "0.4.26-s01-e10",
+   "summary": "A #pragma GCC target between push_options and pop_options no longer defines the feature macros (such as __AVX512F__) for the whole file.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "preprocessor",
+   "targets": [
+    "x64-linux",
+    "x64-windows"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0021"
+   ],
+   "evidence": [
+    {
+     "file": "src/arch/x64/isa.h",
+     "function": "pragma_target_isa",
+     "what": "The scan of the source for target pragmas now counts push_options/pop_options and skips added features inside a pushed region; items beginning with 'no-' still count."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-01/e10.c",
+     "command": "$FTLC -march=x86-64 e10.c -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "1 1\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "1 0\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "1 0\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "1 0\n"
+     }
+    }
+   ],
+   "notes": "Run with -march=x86-64, because the default target already includes AVX2."
+  },
+  {
+   "id": "0.4.26-s01-e11",
+   "summary": "The option --embed-dir=<dir> (also --embed-directory) adds a search folder for #embed.",
+   "kind": "new",
+   "effect": "compile-accepts",
+   "area": "driver-and-options",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0022",
+    "H0023",
+    "H0025",
+    "H0027",
+    "H0028",
+    "H0029"
+   ],
+   "evidence": [
+    {
+     "file": "src/driver/main.cpp",
+     "function": "parse_args, find_noting_embeds",
+     "what": "The folders are collected and tried in order when the normal search finds nothing; they are also stored with separately compiled units."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-01/e11",
+     "command": "mkdir res && mv blob.bin res/ && $FTLC --embed-dir=res main.c -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 2,
+      "stdout": "",
+      "first_error": "ftlc: error: unrecognized command-line option '--embed-dir=res'"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "2 65\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "2 65\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "2 65\n"
+     }
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "0.4.26-s01-e12",
+   "summary": "The options -m[no-]avx256-split-unaligned-load and -m[no-]avx256-split-unaligned-store are accepted and ignored.",
+   "kind": "looser",
+   "effect": "compile-accepts",
+   "area": "driver-and-options",
+   "targets": [
+    "x64-linux",
+    "x64-windows"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0024"
+   ],
+   "evidence": [
+    {
+     "file": "src/driver/main.cpp",
+     "function": "parse_args",
+     "what": "The four names are added to the options that are skipped on x64; before, they were unrecognized."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-01/e12.c",
+     "command": "$FTLC -mavx256-split-unaligned-load e12.c -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 2,
+      "stdout": "",
+      "first_error": "ftlc: error: unrecognized command-line option '-mavx256-split-unaligned-load'"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "ok\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "ok\n"
+     },
+     "clang": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "clang: error: unknown argument: '-mavx256-split-unaligned-load'"
+     }
+    }
+   ],
+   "notes": "GCC accepts the option, Clang does not know it."
+  },
+  {
+   "id": "0.4.26-s01-e13",
+   "summary": "-nostdlib++ is reported as not supported, with the reason, instead of as an unrecognized option.",
+   "kind": "behaviour",
+   "effect": "diagnostic",
+   "area": "driver-and-options",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0026"
+   ],
+   "evidence": [
+    {
+     "file": "src/driver/main.cpp",
+     "function": "parse_args",
+     "what": "-nostdlib++ joins -nostdlib, -nodefaultlibs and -nostartfiles."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-01/e13.c",
+     "command": "$FTLC -nostdlib++ e13.c -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 2,
+      "stdout": "",
+      "first_error": "ftlc: error: unrecognized command-line option '-nostdlib++'"
+     },
+     "new": {
+      "rc": 2,
+      "stdout": "",
+      "first_error": "ftlc: error: '-nostdlib++': FTLC does not support it: every program gets FTLC's own C and C++ runtime"
+     },
+     "gcc": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "gcc: error: unrecognized command-line option ‘-nostdlib++’"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "ok\n"
+     },
+     "message_only": true
+    }
+   ],
+   "notes": "Clang accepts the option for this program; the installed GCC does not recognize it."
+  },
+  {
+   "id": "0.4.26-s01-e14",
+   "summary": "A designated initializer of the form .member{...} is direct initialization and may use an explicit constructor.",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "c++/classes",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0031",
+    "H0053",
+    "H0067"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/parse_init.cpp",
+     "function": "designated_element",
+     "what": "The brace list after a designator without '=' is marked as direct."
+    },
+    {
+     "file": "src/front/parse_decls.cpp",
+     "function": "aggregate_init",
+     "what": "A marked list is initialized as a direct list, others as a copy list."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-01/e14.cpp",
+     "command": "$FTLC  e14.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e14.cpp:4:18: error: converting to 'W' from initializer list would use explicit constructor"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "1 5\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "1 5\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "1 5\n"
+     }
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "0.4.26-s01-e15",
+   "summary": "The reverse_iterator types of std::vector are looked up in a helper class of their own.",
+   "kind": "internal",
+   "effect": "none-visible",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0032",
+    "H0033",
+    "H0034",
+    "H0035"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/parse_decls.cpp",
+     "function": "lib_member_type",
+     "what": "reverse_iterator and const_reverse_iterator use the hook lib_vec_reverse_types; the other member types keep lib_vec_types."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-01/e15.cpp",
+     "command": "$FTLC  e15.cpp -o p && ./p",
+     "shows_difference": false,
+     "old": {
+      "rc": 0,
+      "stdout": "7\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "7\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "7\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "7\n"
+     }
+    }
+   ],
+   "notes": "The likely effect is that naming another member type no longer touches the reverse iterator; a program with an incomplete element type behaves the same in both releases."
+  },
+  {
+   "id": "0.4.26-s01-e16",
+   "summary": "In C, side effects in typeof(expression) are evaluated also when the expression's type is a pointer to a variable-length array.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c/front-end",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0036"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/parse_decls.cpp",
+     "function": "decl_spec_impl",
+     "what": "The search for the array bound to attach the side effects to now goes through pointers and arrays; before, only a type that is itself a variable-length array counted."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-01/e16.c",
+     "command": "$FTLC  e16.c -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "0 3\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "2 3\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "2 3\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "2 3\n"
+     }
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "0.4.26-s01-e17",
+   "summary": "While a template is read, decltype(...) nested up to four template argument lists deep before '::' is treated as dependent.",
+   "kind": "fix",
+   "effect": "unknown",
+   "area": "c++/templates",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0037"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/parse_decls.cpp",
+     "function": "decl_spec_impl",
+     "what": "The look-ahead for a '::' after the closing '>' now continues through enclosing argument lists; before, it looked at one level (or at a direct run of '>')."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-01/e17.cpp",
+     "command": "$FTLC  e17.cpp -o p && ./p",
+     "shows_difference": false,
+     "old": {
+      "rc": 0,
+      "stdout": "202\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "202\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "202\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "202\n"
+     }
+    }
+   ],
+   "notes": "Three programs with such types compiled with both releases."
+  },
+  {
+   "id": "0.4.26-s01-e18",
+   "summary": "In C, _Atomic on a structure of any size is an atomic type of its own, and assignments and argument passing of large atomic structures go through a lock.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c/front-end",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0038",
+    "H0088",
+    "H0102"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/parse_decls.cpp",
+     "function": "decl_spec_impl",
+     "what": "_Atomic is applied through c_atomic_type to every scalar or structure; before, only to structures of a power-of-two size up to 16 bytes."
+    },
+    {
+     "file": "src/front/sema_arith_ext.cpp",
+     "function": "convert_arg",
+     "what": "An atomic structure passed as an argument is first copied with atomic_struct_copy."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-01/e18.c",
+     "command": "$FTLC  e18.c -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "5 5 2 2\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "5 5 1 1\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "5 5 1 1\n"
+     },
+     "clang": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "clang: error: linker command failed with exit code 1 (use -v to see invocation)"
+     }
+    }
+   ],
+   "notes": "The test shows the type with _Generic; the locked copy is read from the code. GCC agrees with the new release; Clang compiles the program but does not link it here. atomic_struct_copy is defined outside this slice."
+  },
+  {
+   "id": "0.4.26-s01-e19",
+   "summary": "In C, a variable declared '_Atomic auto' has an atomic type.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c/front-end",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0038",
+    "H0074",
+    "H0082"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/parse_stmts.cpp",
+     "function": "declared_type",
+     "what": "The qualifier is remembered (atomic_auto) and applied to the deduced type; before, it was lost."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-01/e19.c",
+     "command": "$FTLC  e19.c -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "7 2 2 2\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "7 1 1 1\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "7 1 1 1\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "7 1 1 1\n"
+     }
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "0.4.26-s01-e20",
+   "summary": "Out-of-class definitions may repeat a class name in the qualified name (A::A::B::f), which names the same class.",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "c++/parse",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0039",
+    "H0047"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/parse_decls.cpp",
+     "function": "out_of_class_nested, top_level",
+     "what": "A name part equal to the current class's own name is skipped instead of looked up as a nested class."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-01/e20.cpp",
+     "command": "$FTLC  e20.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e20.cpp:3:2: error: expected ';' but found '::'"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "4 9\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "4 9\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "4 9\n"
+     }
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "0.4.26-s01-e21",
+   "summary": "An enumeration declared in a base class can be defined out of class through the name of a derived class.",
+   "kind": "looser",
+   "effect": "compile-accepts",
+   "area": "c++/parse",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0040"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/parse_decls.cpp",
+     "function": "enum_spec",
+     "what": "When the class has no nested type of that name, its bases are searched."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-01/e21.cpp",
+     "command": "$FTLC  e21.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e21.cpp:4:22: error: expected ';' but found ':'"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "ok\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "ok\n"
+     },
+     "clang": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e21.cpp:4:17: error: no enum named 'Kind' in 'Der'"
+     }
+    },
+    {
+     "path": "tests/slice-01/e21b.cpp",
+     "command": "$FTLC  e21b.cpp -o p && ./p",
+     "shows_difference": false,
+     "old": {
+      "rc": 0,
+      "stdout": "5\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "5\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "5\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "5\n"
+     },
+     "note": "Use of the enumeration through the derived class, without a definition."
+    }
+   ],
+   "notes": "GCC accepts the program, Clang rejects it. A use of an enumerator as Der::Kind::K2 after such a definition is still rejected by 0.4.26."
+  },
+  {
+   "id": "0.4.26-s01-e22",
+   "summary": "In C, enumeration constants inside the enumerator list have the type C23 gives them (int where the value fits, otherwise the type of the value) instead of the type of the finished enumeration.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c/front-end",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0042",
+    "H0043"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/parse_decls.cpp",
+     "function": "enum_spec",
+     "what": "For an enumeration wider than int without a fixed type, each constant's type is chosen from its initializer or from the previous constant."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-01/e22.c",
+     "command": "$FTLC  e22.c -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "4 48 i L L L L after L\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "4 48 i ? i i u after L\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "4 48 i ? i i u after L\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "4 48 i ? i i u after L\n"
+     }
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "0.4.26-s01-e23",
+   "summary": "In a class, enumerators used inside their own enumerator list have the type of their initializer, and the enumeration type only after the closing brace.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c++/classes",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0041",
+    "H0043",
+    "H0044"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/parse_decls.cpp",
+     "function": "enum_spec",
+     "what": "The member record of an enumerator holds the underlying or initializer type at first and is set to the enumeration when the list ends."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-01/e23.cpp",
+     "command": "$FTLC  e23.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "8 44 1\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "7 84 1\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "7 84 1\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "7 84 1\n"
+     }
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "0.4.26-s01-e24",
+   "summary": "At namespace scope, a function or variable whose name in parentheses is also the name of a type, as in int (foo)(int x), can be declared.",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "c++/parse",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0045"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/parse_decls.cpp",
+     "function": "declarator",
+     "what": "A parenthesized type name followed by '(' or ')' is now also read as the declared name; before, only when followed by '[' or ';'."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-01/e24.cpp",
+     "command": "$FTLC  e24.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e24.cpp:3:5: error: expected a declarator name"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "2 6\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "2 6\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "2 6\n"
+     }
+    }
+   ],
+   "notes": "With two pairs of parentheses, int ((bar)(int)), an earlier form of the test was still rejected by 0.4.26."
+  },
+  {
+   "id": "0.4.26-s01-e25",
+   "summary": "'using S::enumerator;' for an enumerator of a class is accepted at namespace and block scope.",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "c++/parse",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0046"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/parse_decls.cpp",
+     "function": "using_enumerator",
+     "what": "The search in the enumerators of the named class now also runs outside a class body."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-01/e25.cpp",
+     "command": "$FTLC  e25.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e25.cpp:4:69: error: use of undeclared identifier 'X'"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "3 4 5\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "3 4 5\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "3 4 5\n"
+     }
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "0.4.26-s01-e26",
+   "summary": "A function that replaces an earlier gnu_inline or weak definition may use the same goto labels as that definition.",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "c/front-end",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0048",
+    "H0049",
+    "H0087"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/parser_impl.h",
+     "function": "forget_labels",
+     "what": "The label records of the function are cleared when its earlier body is dropped."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-01/e26.c",
+     "command": "$FTLC  e26.c -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e26.c:13:1: error: duplicate label 'done'"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "106\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "106\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "106\n"
+     }
+    }
+   ],
+   "notes": "Tested for gnu_inline; the weak case (a definition in another file) is read from the code."
+  },
+  {
+   "id": "0.4.26-s01-e27",
+   "summary": "In C, sizeof on a parameter that points to a variable-length array uses the bound at function entry, also when the bound's variable changes later.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c/front-end",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0050"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/parse_decls.cpp",
+     "function": "function_body",
+     "what": "The bounds of such parameters are stored in temporaries at the start of the body, together with the existing size side effects."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-01/e27.c",
+     "command": "$FTLC  e27.c -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "102\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "304\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "304\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "304\n"
+     }
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "0.4.26-s01-e28",
+   "summary": "A static data member of an aggregate class can be initialized with nested braces for its base, or with a parenthesized list of values.",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "c++/classes",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0051"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/parse_decls.cpp",
+     "function": "static_member_definition",
+     "what": "Brace lists for classes with bases take the object-initialization path, and a parenthesized list falls back to aggregate initialization when no constructor fits."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-01/e28.cpp",
+     "command": "$FTLC  e28.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e28.cpp:6:16: error: too many initializers"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "1 2 3 4 5 6\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "1 2 3 4 5 6\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "1 2 3 4 5 6\n"
+     }
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "0.4.26-s01-e29",
+   "summary": "An array declared without a bound and then defined with zero elements, or with elements of size zero, has a complete type.",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "c/front-end",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0052",
+    "H0066"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/parse_decls.cpp",
+     "function": "global_var_init",
+     "what": "The type is replaced also when the size in bytes does not grow."
+    },
+    {
+     "file": "src/front/parse_init.cpp",
+     "function": "complete_static_array",
+     "what": "The same condition for arrays completed by their initializer."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-01/e29.c",
+     "command": "$FTLC  e29.c -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e29.c:8:44: error: invalid application of 'sizeof' to incomplete type 'int[]'"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "0 0 0\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "0 0 0\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "0 0 0\n"
+     }
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "0.4.26-s01-e30",
+   "summary": "With several source files, the search for global allocation functions such as operator new and operator delete also finds those that are defined only in another file.",
+   "kind": "fix",
+   "effect": "unknown",
+   "area": "several-files",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0054"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/parse_decls.cpp",
+     "function": "global_cands",
+     "what": "When no visible candidate exists, functions hidden because they belong to another file's view are added."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-01/e30",
+     "command": "$FTLC b.cpp a.cpp -o p && ./p",
+     "shows_difference": false,
+     "old": {
+      "rc": 0,
+      "stdout": "8 2 11\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "8 2 11\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "8 2 11\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "8 2 11\n"
+     }
+    }
+   ],
+   "notes": "Three programs (plain, aligned and array, nothrow replacements in another file) behaved the same with both releases."
+  },
+  {
+   "id": "0.4.26-s01-e31",
+   "summary": "A new expression with arguments whose type depends on a template parameter is no longer analysed while the template is read.",
+   "kind": "fix",
+   "effect": "unknown",
+   "area": "c++/templates",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0055"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/parse_decls.cpp",
+     "function": "new_init",
+     "what": "Returns without choosing an initialization when the type is dependent and there are parenthesized arguments."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-01/e31.cpp",
+     "command": "$FTLC  e31.cpp -o p && ./p",
+     "shows_difference": false,
+     "old": {
+      "rc": 0,
+      "stdout": "7 1 1 0\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "7 1 1 0\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "7 1 1 0\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "7 1 1 0\n"
+     }
+    }
+   ],
+   "notes": "Three programs compiled with both releases."
+  },
+  {
+   "id": "0.4.26-s01-e32",
+   "summary": "std::string += object uses a user-defined operator+= that takes the object through a conversion, when the object itself cannot be used as a string.",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "c++/overload-and-lookup",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0056"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/parse_exprs.cpp",
+     "function": "assignment",
+     "what": "The user operator that was found is kept and used when the string conversion leaves the operand unchanged; before, only an operator whose parameter is the same class or a base was used."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-01/e32.cpp",
+     "command": "$FTLC  e32.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e32.cpp:7:37: error: cannot use 'Tag' as a string"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "a42\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "a42\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "a42\n"
+     }
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "0.4.26-s01-e33",
+   "summary": "In C, a conditional expression between pointers to a variable-length array and to an array of known size has the known-size type.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c/front-end",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0057"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/parse_exprs.cpp",
+     "function": "finish_cond",
+     "what": "A variable-length array counts as the less specific type."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-01/e33.c",
+     "command": "$FTLC  e33.c -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "9 4\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "4 4\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "4 4\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "4 4\n"
+     }
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "0.4.26-s01-e34",
+   "summary": "<=> between two built-in numbers held as classes by the compiler, such as __int128, no longer considers user-defined operator<=> templates.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c++/overload-and-lookup",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0058",
+    "H0059"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/parse_exprs.cpp",
+     "function": "three_way",
+     "what": "The search for a user operator is skipped when both operands are numbers."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-01/e34.cpp",
+     "command": "$FTLC  e34.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "0 4\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "1 4\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "1 1\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "1 1\n"
+     }
+    }
+   ],
+   "notes": "The second printed number (the size of the ordering type) is 4 in both FTLC releases and 1 with GCC and Clang; that is independent of this change."
+  },
+  {
+   "id": "0.4.26-s01-e35",
+   "summary": "In C, side effects in the array bound of a cast to a pointer to a variable-length array are evaluated.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c/front-end",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0060"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/parse_exprs.cpp",
+     "function": "unary_full",
+     "what": "If a bound in the cast's type has side effects, the bounds are computed into temporaries before the cast."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-01/e35.c",
+     "command": "$FTLC  e35.c -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "3 0 7 1\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "3 1 7 2\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "3 1 7 2\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "3 1 7 2\n"
+     }
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "0.4.26-s01-e36",
+   "summary": "In C, an array or structure member taken from a conditional expression, (c ? x : y).a, belongs to a copy, so writing to it does not change x or y.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c/front-end",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0061"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/parse_exprs.cpp",
+     "function": "field_of",
+     "what": "The result of the conditional expression is stored in a temporary before a non-scalar member is selected."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-01/e36.c",
+     "command": "$FTLC  e36.c -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "9 47 628 77 12\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "9 47 628 1 12\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "9 47 628 1 12\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "9 47 628 1 12\n"
+     }
+    }
+   ],
+   "notes": "The test writes to the temporary, which the C standard leaves undefined; GCC and Clang both leave x unchanged."
+  },
+  {
+   "id": "0.4.26-s01-e37",
+   "summary": "::fmin and ::fmax are handled as compiler built-ins, like the unqualified names, instead of as calls to the library function.",
+   "kind": "unknown",
+   "effect": "unknown",
+   "area": "c++/overload-and-lookup",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0062"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/parse_exprs.cpp",
+     "function": "primary_full",
+     "what": "For these two names with a leading '::' the shortcut to the runtime function is skipped and builtin_call is tried first."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-01/e37.cpp",
+     "command": "$FTLC  e37.cpp -o p && ./p",
+     "shows_difference": false,
+     "old": {
+      "rc": 0,
+      "stdout": "1 2\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "1 2\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "1 2\n"
+     },
+     "clang": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e37.cpp:3:18: error: constexpr variable 'lo' must be initialized by a constant expression"
+     }
+    }
+   ],
+   "notes": "Values, generated assembly and constant evaluation were the same with both releases in three programs."
+  },
+  {
+   "id": "0.4.26-s01-e38",
+   "summary": "Unqualified calls with the names of <cmath> functions also look for a function in the namespace of a library class argument, not only of a user class.",
+   "kind": "fix",
+   "effect": "unknown",
+   "area": "c++/overload-and-lookup",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0063"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/parse_exprs.cpp",
+     "function": "primary_full, adl_own",
+     "what": "The condition that the argument's class is user-defined is removed."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-01/e38.cpp",
+     "command": "$FTLC  e38.cpp -o p && ./p",
+     "shows_difference": false,
+     "old": {
+      "rc": 0,
+      "stdout": "1700 -2 3 3.5\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "1700 -2 3 3.5\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "1700 -2 3 3.5\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "1700 -2 3 3.5\n"
+     }
+    }
+   ],
+   "notes": "Programs with std::chrono, std::complex and std::valarray arguments behaved the same with both releases."
+  },
+  {
+   "id": "0.4.26-s01-e39",
+   "summary": "In a template, a function call used as a template argument is treated as dependent when one of its arguments is a dependent value.",
+   "kind": "fix",
+   "effect": "unknown",
+   "area": "c++/templates",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0064"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/parse_exprs.cpp",
+     "function": "primary_full",
+     "what": "A call to a function template without explicit template arguments, followed by ',' or '>', returns a dependent value; before, this was done only with explicit dependent template arguments."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-01/e39.cpp",
+     "command": "$FTLC  e39.cpp -o p && ./p",
+     "shows_difference": false,
+     "old": {
+      "rc": 0,
+      "stdout": "5 5\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "5 5\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "5 5\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "5 5\n"
+     }
+    }
+   ],
+   "notes": "Three programs compiled with both releases."
+  },
+  {
+   "id": "0.4.26-s01-e40",
+   "summary": "RTLD_NEXT is available from <dlfcn.h>.",
+   "kind": "new",
+   "effect": "missing-name",
+   "area": "headers-and-os-names",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0065"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/parse_exprs.cpp",
+     "function": "primary_full",
+     "what": "The name gives the pointer value -1."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-01/e40.c",
+     "command": "$FTLC  e40.c -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e40.c:4:40: error: use of undeclared identifier 'RTLD_NEXT'"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "-1\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "-1\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "-1\n"
+     }
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "0.4.26-s01-e41",
+   "summary": "In C, a later initializer without inner braces for a nested structure keeps the members that were set earlier and are not set again.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c/front-end",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0068"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/parse_init.cpp",
+     "function": "apply_desig",
+     "what": "In C the existing list of the member is continued; before, a new list was started."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-01/e41.c",
+     "command": "$FTLC  e41.c -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "1 9 3 4 | 1 2 8 5 | 1 7 6 0 | 5 6 0\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "1 9 3 4 | 1 2 8 5 | 1 7 6 0 | 5 6 3\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "1 9 3 4 | 1 2 8 5 | 1 7 6 0 | 5 6 3\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "1 9 3 4 | 1 2 8 5 | 1 7 6 0 | 5 6 3\n"
+     }
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "0.4.26-s01-e42",
+   "summary": "In C, if, while, do and switch statements are blocks of their own, so a tag or enumerator declared in the condition does not reach the code after the statement.",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "c/front-end",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0075",
+    "H0076",
+    "H0077",
+    "H0078",
+    "H0079",
+    "H0089"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/parse_stmts.cpp",
+     "function": "statement_inner, c_block_edge",
+     "what": "A scope is opened and closed around these four statements in C."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-01/e42.c",
+     "command": "$FTLC  e42.c -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e42.c:8:27: error: redefinition of 'K'"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "8 1 1\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "8 1 1\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "8 1 1\n"
+     }
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "0.4.26-s01-e43",
+   "summary": "In a program of C and C++ files, two declarations of one linker symbol with different parameter types are joined directly instead of through a small forwarding function.",
+   "kind": "fix",
+   "effect": "unknown",
+   "area": "several-files",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0080",
+    "H0081"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/parser.cpp",
+     "function": "Parser::run, link_to",
+     "what": "For functions known to share a symbol, alias_thunk is skipped when one has C and the other C++ language linkage."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-01/e43",
+     "command": "$FTLC a.c b.cpp -o p && ./p",
+     "shows_difference": false,
+     "old": {
+      "rc": 0,
+      "stdout": "67 0\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "67 0\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "67 1\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "67 1\n"
+     }
+    }
+   ],
+   "notes": "Three programs gave the same result with both releases; in the last one the function's address differs between the C and the C++ file in both, while it is equal with GCC and Clang."
+  },
+  {
+   "id": "0.4.26-s01-e44",
+   "summary": "A cast of a function pointer value (not only of a function name) to an incompatible function pointer type is warned about when a call through it would not reach a function of the program.",
+   "kind": "stricter",
+   "effect": "diagnostic",
+   "area": "diagnostics",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0086",
+    "H0100"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/sema_arith_ext.cpp",
+     "function": "cast_full",
+     "what": "Casts of pointer values are recorded with their source type; the check at the end of the program is outside this slice."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-01/e44",
+     "command": "$FTLC -Wall -Wextra -Wcast-function-type f.c -o p 2>msg; ./p; grep -c \"does not reach\" msg",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "stdout": "end\n0\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "end\n1\n"
+     },
+     "gcc": {
+      "rc": 1,
+      "stdout": "end\n0\n"
+     },
+     "clang": {
+      "rc": 1,
+      "stdout": "end\n0\n"
+     }
+    }
+   ],
+   "notes": "The test counts the message 'does not reach', which only FTLC has; GCC and Clang print other messages, not counted here."
+  },
+  {
+   "id": "0.4.26-s01-e45",
+   "summary": "A member template inherited by an outer class can be named without qualification in a nested class.",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "c++/templates",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0090"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/parser_state.cpp",
+     "function": "base_member_template",
+     "what": "The search in the bases now continues through the enclosing classes."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-01/e45.cpp",
+     "command": "$FTLC  e45.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e45.cpp:4:17: error: 'Box' does not name a type"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "8\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "8\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "8\n"
+     }
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "0.4.26-s01-e46",
+   "summary": "The headers <linux/perf_event.h>, <asm/unistd.h> and <sys/personality.h> are available, with their constants and the system call numbers of perf_event_open and personality.",
+   "kind": "new",
+   "effect": "missing-name",
+   "area": "headers-and-os-names",
+   "targets": [
+    "x64-linux",
+    "a64-linux"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0091",
+    "H0092",
+    "H0093",
+    "H0097"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/preprocess.cpp",
+     "function": "known_system_header, find_header_int",
+     "what": "The header names and the PERF_*, ADDR_*, PER_* and SYS_*/__NR_* values are added."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-01/e46.c",
+     "command": "$FTLC  e46.c -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e46.c:7:28: error: variable has incomplete type 'struct perf_event_attr'"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "298 135 40000 80082407 1\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "298 135 40000 80082407 1\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "298 135 40000 80082407 1\n"
+     }
+    }
+   ],
+   "notes": "struct perf_event_attr comes from outside this slice."
+  },
+  {
+   "id": "0.4.26-s01-e47",
+   "summary": "More names of system headers are available: TIOCSCTTY, the LC_*_MASK constants, MADV_DONTFORK, MADV_DOFORK, PROT_GROWSDOWN, PROT_GROWSUP, PF_NETLINK, PF_PACKET, SOL_IP, SOL_TCP, SOL_UDP and SOL_IPV6.",
+   "kind": "new",
+   "effect": "missing-name",
+   "area": "headers-and-os-names",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0094",
+    "H0095",
+    "H0096"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/preprocess.cpp",
+     "function": "find_header_int",
+     "what": "The names are added to the table of header constants."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-01/e47.c",
+     "command": "$FTLC  e47.c -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e47.c:9:47: error: use of undeclared identifier 'TIOCSCTTY'"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "540e 4 8 16 32 10 1000000 16 17 0\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "540e 4 8 16 32 10 1000000 16 17 0\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "540e 4 8 16 32 10 1000000 16 17 0\n"
+     }
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "0.4.26-s01-e48",
+   "summary": "<sys/ioctl.h> provides the macros _IO, _IOR, _IOW, _IOWR, _IOC and the _IOC_* helpers.",
+   "kind": "new",
+   "effect": "missing-name",
+   "area": "headers-and-os-names",
+   "targets": [
+    "x64-linux",
+    "a64-linux"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0098"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/preprocess.cpp",
+     "function": "header_gated_macros",
+     "what": "The macros are defined when the header is included."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-01/e48.c",
+     "command": "$FTLC  e48.c -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e48.c:4:55: error: use of undeclared identifier '_IOWR'"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "c0086b07 6101 80046102 7 8\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "c0086b07 6101 80046102 7 8\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "c0086b07 6101 80046102 7 8\n"
+     }
+    }
+   ],
+   "notes": "The code is left out for macOS."
+  },
+  {
+   "id": "0.4.26-s01-e49",
+   "summary": "With several source files, a '*' in the initializer of a static constant in a header no longer makes the header count as one with changeable static data.",
+   "kind": "unknown",
+   "effect": "unknown",
+   "area": "several-files",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0099"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/preprocess.cpp",
+     "function": "file_state_of",
+     "what": "A '*' after '=' no longer cancels a preceding const; the result decides whether what was read from the header can be reused for the next file."
+    }
+   ],
+   "tests": [],
+   "notes": "Probably less repeated work for such headers; not tested."
+  },
+  {
+   "id": "0.4.26-s01-e50",
+   "summary": "In C, arithmetic on a bit-field of type _BitInt(N) keeps the type _BitInt(N) instead of int.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c/front-end",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0101"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/sema_arith_ext.cpp",
+     "function": "operand_type",
+     "what": "Bit-fields of a _BitInt type are returned unchanged before the promotion rule for bit-fields."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-01/e50.c",
+     "command": "$FTLC  e50.c -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "1 1\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "2 2\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "2 2\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "2 2\n"
+     }
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "0.4.26-s01-e51",
+   "summary": "An aggregate can be initialized with a parenthesized brace list for its first member, as in O o({1, 2, 3}).",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "c++/classes",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0104"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/sema_classes.cpp",
+     "function": "construct",
+     "what": "If the single brace list cannot initialize the class itself, it is used as the first element of a parenthesized aggregate initialization."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-01/e51.cpp",
+     "command": "$FTLC  e51.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e51.cpp:7:22: error: this designated initializer is not supported by FTLC yet"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "3 2 4 4\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "3 2 4 4\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "3 2 4 4\n"
+     }
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "0.4.26-s01-e52",
+   "summary": "A specialization of another class's member function template can be declared a friend, as in friend int X::peek<Y>(const Y&).",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "c++/parse",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0105"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/sema_classes.cpp",
+     "function": "class_body",
+     "what": "When the qualifier is a class, its member templates are searched for the name; before, only namespaces were."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-01/e52.cpp",
+     "command": "$FTLC  e52.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e52.cpp:3:40: error: expected ';' but found '<'"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "6\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "6\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "6\n"
+     }
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "0.4.26-s01-e53",
+   "summary": "A variable template used inside a class no longer finds names from the bases of that class when it is instantiated.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c++/templates",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0103"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/sema_classes.cpp",
+     "function": "var_template_ref",
+     "what": "body_class_ is cleared together with cur_class_ for the instantiation."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-01/e53.cpp",
+     "command": "$FTLC  e53.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "44 42 3\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "6 4 3\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "6 4 3\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "6 4 3\n"
+     }
+    }
+   ],
+   "notes": "In an earlier form of the test, where the name was a member of the class itself instead of its base, both releases still found the member; GCC and Clang do not."
+  },
+  {
+   "id": "0.4.26-s01-e54",
+   "summary": "When two function templates are ordered by specialization, only the parameters for which the call has arguments count, so a call that leaves out default arguments is no longer ambiguous.",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "c++/overload-and-lookup",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0083",
+    "H0085"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/parser_impl.h",
+     "function": "tie_break, more_specialized",
+     "what": "Both functions take the number of call arguments as new parameters; the definitions are outside this slice."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-01/e54.cpp",
+     "command": "$FTLC  e54.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e54.cpp:5:48: error: call to 'f' is ambiguous"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "1 1\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "1 1\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "1 1\n"
+     }
+    }
+   ],
+   "notes": "Continues in another slice."
+  },
+  {
+   "id": "0.4.26-s01-e55",
+   "summary": "Compiler type traits such as __is_constructible accept a pack expansion of a pattern (Box<A>...) as their last argument.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c++/templates",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0084"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/parser_impl.h",
+     "function": "expand_pattern_arg",
+     "what": "A new parameter in_parens lets the pattern end at ')'; the definition and the call are outside this slice."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-01/e55.cpp",
+     "command": "$FTLC  e55.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "0 0 0\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "1 1 0\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "1 1 0\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "1 1 0\n"
+     }
+    }
+   ],
+   "notes": "Before, the trait gave false for these types. Continues in another slice."
+  }
+ ],
+ "not_explained": []
+}

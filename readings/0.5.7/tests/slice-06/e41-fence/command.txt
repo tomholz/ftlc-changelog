@@ -1,0 +1,1 @@
+$FTLC -S a.cpp -o a.s && grep -oE "mfence|lock [a-z]+" a.s | sort -u

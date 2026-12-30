@@ -1,0 +1,1 @@
+$FTLC -O2 -S fence.cpp -o f.s && grep -E -i -A1 "mfence|lock" f.s | head -4

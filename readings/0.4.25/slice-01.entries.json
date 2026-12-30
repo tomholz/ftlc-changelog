@@ -1,0 +1,1203 @@
+{
+ "release": "0.4.25",
+ "previous": "0.4.24",
+ "slice": "slice-01",
+ "reader": "Claude Opus 5.6",
+ "entries": [
+  {
+   "id": "0.4.25-s01-e01",
+   "summary": "Assembly code can now use the x87 floating-point instructions (fld, fstp, fldpi, fsqrt, faddp, fcomi, fcmov and others) and the %st registers.",
+   "kind": "new",
+   "effect": "compile-accepts",
+   "area": "codegen-x64",
+   "targets": [
+    "x64-linux",
+    "x64-windows"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0001",
+    "H0002",
+    "H0003",
+    "H0005",
+    "H0006"
+   ],
+   "evidence": [
+    {
+     "file": "src/arch/x64/att_asm.cpp",
+     "function": "Assembler::x87",
+     "what": "Looks instructions up in the new x87_ops and fixed_ops tables and encodes them; before, most of these names were reported as not supported."
+    },
+    {
+     "file": "src/arch/x64/att_asm.cpp",
+     "function": "Assembler (register operands)",
+     "what": "Reads st and st(0) to st(7) as registers."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-01/e01-x87.c",
+     "command": "$FTLC  e01-x87.c -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e01-x87.c:4:3: error: cannot assemble this inline assembly: the instruction 'fldpi' is not supported by FTLC yet in \"fldpi"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "3.141593 4.0 1\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "3.141593 4.0 1\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "3.141593 4.0 1\n"
+     }
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "0.4.25-s01-e02",
+   "summary": "In assembly code, fnstsw is accepted without an operand, and an operand other than %ax is an error.",
+   "kind": "behaviour",
+   "effect": "unknown",
+   "area": "codegen-x64",
+   "targets": [
+    "x64-linux",
+    "x64-windows"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0004"
+   ],
+   "evidence": [
+    {
+     "file": "src/arch/x64/att_asm.cpp",
+     "function": "Assembler::general",
+     "what": "Accepts zero operands or a 16-bit register number 0; before, exactly one operand was needed and any register was taken, always encoding %ax."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-01/e02-fnstsw.c",
+     "command": "$FTLC  e02-fnstsw.c -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e02-fnstsw.c:4:3: error: cannot assemble this inline assembly: the instruction 'fnstsw' is not supported by FTLC yet in \"fninit"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "0\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "0\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "0\n"
+     }
+    },
+    {
+     "path": "tests/slice-01/e02-fnstsw-ecx.c",
+     "command": "$FTLC  e02-fnstsw-ecx.c -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": ""
+     },
+     "new": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e02-fnstsw-ecx.c:3:3: error: invalid inline assembly: operand type mismatch for 'fnstsw' in \"fnstsw %%ecx\""
+     },
+     "gcc": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e02-fnstsw-ecx.c:3: Error: operand type mismatch for `fnstsw'"
+     },
+     "clang": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e02-fnstsw-ecx.c:3:11: error: invalid operand for instruction"
+     }
+    }
+   ],
+   "notes": "The change goes both ways: the form without an operand now compiles, the form with another register is now rejected. GCC and Clang agree with both."
+  },
+  {
+   "id": "0.4.25-s01-e03",
+   "summary": "An x64 Linux program built by FTLC checks the CPU at its start and, on one without AVX2 and the other extensions the code was built for, prints a message and exits with code 1.",
+   "kind": "new",
+   "effect": "wrong-code",
+   "area": "codegen-x64",
+   "targets": [
+    "x64-linux"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0007",
+    "H0008",
+    "H0009",
+    "H0010",
+    "H0013"
+   ],
+   "evidence": [
+    {
+     "file": "src/arch/x64/codegen.cpp",
+     "function": "emit_start / emit_cpu_check",
+     "what": "Emits CPUID and XGETBV tests before anything else runs, with the message text behind the start code; before, there was no check."
+    },
+    {
+     "file": "src/arch/x64/codegen.cpp",
+     "function": "Executable::write",
+     "what": "The start code is written after the space for the code is reserved."
+    },
+    {
+     "file": "src/arch/x64/isa_bits.h",
+     "function": "isa_cpuid",
+     "what": "New table of the CPUID bit of each extension."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-01/e03-old-cpu",
+     "command": "gcc -x c hidecpu.txt -o hidecpu && $FTLC hello.cpp -o p && ./hidecpu ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "ran\nexit code 0, signal 0\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "exit code 1, signal 0\n",
+      "stderr_head": "./p: this program needs a CPU with AVX2 (Intel Haswell, 2013, or newer)\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "ran\nexit code 0, signal 0\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "ran\nexit code 0, signal 0\n"
+     }
+    }
+   ],
+   "notes": "The test runs the program one instruction at a time under a small tracer that removes AVX2 from what CPUID reports; the tracer is built with the system's gcc. Only extensions of the default (Haswell) set are checked, also with a higher -march (m.isa & isa_haswell). A program that defines its own __ftl_cpu_gate function does not get the check."
+  },
+  {
+   "id": "0.4.25-s01-e04",
+   "summary": "The table of CPU extensions used for -march=native is shared with the new CPU check; the detected set follows the same CPUID bits as before.",
+   "kind": "internal",
+   "effect": "none-visible",
+   "area": "codegen-x64",
+   "targets": [
+    "x64-linux",
+    "x64-windows"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0011",
+    "H0012",
+    "H0013"
+   ],
+   "evidence": [
+    {
+     "file": "src/arch/x64/isa.h",
+     "function": "isa_native",
+     "what": "Loops over isa_cpuid in place of a local list; isa_default has the same value under a new name."
+    }
+   ],
+   "tests": [],
+   "notes": ""
+  },
+  {
+   "id": "0.4.25-s01-e05",
+   "summary": "A response file (@file) that includes itself, or is nested more than 16 deep, is reported as 'too many nested @-files (a loop?)'.",
+   "kind": "behaviour",
+   "effect": "diagnostic",
+   "area": "driver-and-options",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0014"
+   ],
+   "evidence": [
+    {
+     "file": "src/driver/main.cpp",
+     "function": "response_args",
+     "what": "Ends with this error at depth 16; before, the argument was then taken as an ordinary file name."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-01/e05-atfile-loop",
+     "command": "$FTLC a.cpp @loop.rsp -o p && ./p",
+     "shows_difference": true,
+     "message_only": true,
+     "old": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "ftlc: error: cannot open '@loop.rsp': No such file or directory"
+     },
+     "new": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "ftlc: error: too many nested @-files (a loop?): 'loop.rsp'"
+     },
+     "gcc": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "g++: error: too many @-files encountered"
+     },
+     "clang": {
+      "rc": 1,
+      "stdout": "",
+      "stderr_head": "recursive expansion of: '<case>/loop.rsp'\n"
+     }
+    }
+   ],
+   "notes": "Before, the message was that '@loop.rsp' cannot be opened."
+  },
+  {
+   "id": "0.4.25-s01-e06",
+   "summary": "The help texts for -fstrict-std, 'ftlc upgrade --force' and, in the 32-bit wasm compiler, the engine requirements are reworded.",
+   "kind": "behaviour",
+   "effect": "output-format",
+   "area": "driver-and-options",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0015",
+    "H0016",
+    "H0019"
+   ],
+   "evidence": [
+    {
+     "file": "src/driver/main.cpp",
+     "function": "help_topics / target_topic",
+     "what": "-fstrict-std is described by its hash values and random number sequence; memory64 is named only when pointers have 8 bytes."
+    },
+    {
+     "file": "src/driver/upgrade.cpp",
+     "function": "help",
+     "what": "--force also covers a latest release that is older than the installed one."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-01/e06-help",
+     "command": "$FTLC --help=language | grep -A1 strict-std; $FTLC upgrade --help | grep -A1 -e --force",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "  -fstrict-std          follow libstdc++ and glibc in more of what the\n                        standard leaves open (hash order, ...)\nUsage:  ftlc upgrade [<version>] [--check] [--force]\n  install the newest release, or <version> (newer or older)\n--\n  --force   reinstall this version, or install an older one\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "  -fstrict-std          give libstdc++'s hash values and glibc's random\n                        number sequence (the standard leaves both open)\nUsage:  ftlc upgrade [<version>] [--check] [--force]\n  install the newest release, or <version> (newer or older)\n--\n  --force   reinstall this version (or, with no <version>, a latest\n            release older than this one)\n"
+     },
+     "gcc": {
+      "rc": 1,
+      "stdout": "",
+      "stderr_head": "cc1: warning: command-line option ‘-std=c++23’ is valid for C++/ObjC++ but not for C\ncc1: warning: unrecognized argument to ‘--help=’ option: ‘language’\n"
+     },
+     "clang": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "clang++: error: unknown argument: '--help=language'"
+     }
+    }
+   ],
+   "notes": "The wasm text was only read: that compiler cannot be run here."
+  },
+  {
+   "id": "0.4.25-s01-e07",
+   "summary": "'ftlc --diff-opt' stops with an error when it cannot create the temporary files for the program's output, and removes its temporary folder when a temporary file cannot be created.",
+   "kind": "fix",
+   "effect": "diagnostic",
+   "area": "driver-and-options",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0017",
+    "H0018"
+   ],
+   "evidence": [
+    {
+     "file": "src/driver/run.cpp",
+     "function": "main",
+     "what": "Checks the descriptors of the two output files and cleans up before the error; before, a failure there was not noticed and the comparison went on."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-01/e07-diffopt",
+     "command": "for n in 4 5 6; do (ulimit -n $n; exec timeout 6 $FTLC --diff-opt a.c > log$n 2>&1); echo \"$n: $?\"; head -1 log$n | sed \"s/opt-[^ /:]*/opt-X/\"; done; ls -d /tmp/ftlc-diff* 2>/dev/null | wc -l",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "4: 1\n5: 0\ndiff-opt: -O0 and -O3 agree (0 bytes of output, exit 0)\n6: 0\ndiff-opt: -O0 and -O3 agree (0 bytes of output, exit 0)\n0\n",
+      "first_error": "sh: redirection error: cannot duplicate fd: Too many open files"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "4: 1\n5: 1\nftlc: error: cannot create a temporary file in /tmp/ftlc-diff-opt-X: Too many open files\n6: 0\ndiff-opt: -O0 and -O3 agree (0 bytes of output, exit 0)\n0\n",
+      "first_error": "sh: redirection error: cannot duplicate fd: Too many open files"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "4: 1\n5: 1\ngcc: error: unrecognized command-line option ‘--diff-opt’\n6: 1\ngcc: error: unrecognized command-line option ‘--diff-opt’\n0\n",
+      "first_error": "sh: redirection error: cannot duplicate fd: Too many open files"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "4: 1\n5: 1\nclang: error: unknown argument: '--diff-opt'\n6: 1\nclang: error: unknown argument: '--diff-opt'\n0\n",
+      "first_error": "sh: redirection error: cannot duplicate fd: Too many open files"
+     }
+    }
+   ],
+   "notes": "The test limits the number of open files. With a limit of 5, the old release reports that both runs agree. The removal of the folder was only read. GCC and Clang have no such option."
+  },
+  {
+   "id": "0.4.25-s01-e08",
+   "summary": "Long double and __float128 constants with a decimal exponent beyond about one million are read with their full exponent.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c/front-end",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0020"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/ldouble.h",
+     "function": "sf_from_text",
+     "what": "Exponent digits are added up to 2^40; before, only up to about 10^6."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-01/e08-longlit",
+     "command": "{ echo '#include <stdio.h>'; printf 'long double x = 0.'; printf '%02000000d' 0; echo '1e2000001L;'; echo 'int main(void) { printf(\"%.3Lf\\n\", x); }'; } > a.c && $FTLC a.c -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "0.000\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "1.000\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "1.000\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "0.000\n"
+     }
+    }
+   ],
+   "notes": "This matters only for constants that also have around a million digits: the test has two million zeros after the point. Clang gives 0.000 with a warning, GCC and the new release 1.000."
+  },
+  {
+   "id": "0.4.25-s01-e09",
+   "summary": "Integer constants with a suffix in a wrong order or repeated, such as 1uu or 1lul, get a warning.",
+   "kind": "stricter",
+   "effect": "diagnostic",
+   "area": "diagnostics",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0021",
+    "H0022",
+    "H0023",
+    "H0025",
+    "H0026"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/lexer_raw.cpp",
+     "function": "int_suffix_ok",
+     "what": "New check for u, l, ll, z in the allowed combinations."
+    },
+    {
+     "file": "src/front/lexer.cpp",
+     "function": "plain_int_literal",
+     "what": "The fast path leaves such constants to the full check."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-01/e09-intsuffix-c.c",
+     "command": "$FTLC -Werror e09-intsuffix-c.c -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": ""
+     },
+     "new": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e09-intsuffix-c.c:1:31: error: invalid suffix \"uu\" on integer constant [-Werror=invalid-number-literal]"
+     },
+     "gcc": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e09-intsuffix-c.c:1:31: error: invalid suffix ‘uu’ on integer constant"
+     },
+     "clang": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e09-intsuffix-c.c:1:32: error: invalid suffix 'uu' on integer constant"
+     }
+    },
+    {
+     "path": "tests/slice-01/e09-intsuffix.cpp",
+     "command": "$FTLC -Werror e09-intsuffix.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": ""
+     },
+     "new": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e09-intsuffix.cpp:1:27: error: invalid suffix \"lul\" on integer constant [-Werror=invalid-number-literal]"
+     },
+     "gcc": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e09-intsuffix.cpp:1:27: error: unable to find numeric literal operator ‘operator\"\"lul’"
+     },
+     "clang": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e09-intsuffix.cpp:1:28: error: invalid suffix 'lul' on integer constant"
+     }
+    }
+   ],
+   "notes": "-Werror makes the warning show. GCC and Clang reject both constants."
+  },
+  {
+   "id": "0.4.25-s01-e10",
+   "summary": "Floating constants with an invalid suffix in C++ (1.0ff) and number-like text such as 0xe+1 are errors.",
+   "kind": "stricter",
+   "effect": "compile-rejects",
+   "area": "preprocessor",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0023",
+    "H0024",
+    "H0025",
+    "H0026"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/lexer_raw.cpp",
+     "function": "RawLexer (number tokens)",
+     "what": "A number token now also takes in '.', and a sign after e or p, as a preprocessing number does; a C++ floating suffix that is not a single valid letter is marked and reported."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-01/e09-floatsuffix.cpp",
+     "command": "$FTLC  e09-floatsuffix.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": ""
+     },
+     "new": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e09-floatsuffix.cpp:1:27: error: invalid suffix \"ff\" on floating constant"
+     },
+     "gcc": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e09-floatsuffix.cpp:1:27: error: unable to find numeric literal operator ‘operator\"\"ff’"
+     },
+     "clang": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e09-floatsuffix.cpp:1:30: error: invalid suffix 'ff' on floating constant"
+     }
+    },
+    {
+     "path": "tests/slice-01/e09-hexplus.c",
+     "command": "$FTLC  e09-hexplus.c -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": ""
+     },
+     "new": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e09-hexplus.c:1:25: error: invalid suffix on numeric literal '0xe+1'"
+     },
+     "gcc": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e09-hexplus.c:1:25: error: invalid suffix ‘+1’ on integer constant"
+     },
+     "clang": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e09-hexplus.c:1:28: error: invalid suffix '+1' on integer constant"
+     }
+    }
+   ],
+   "notes": "GCC and Clang reject both."
+  },
+  {
+   "id": "0.4.25-s01-e11",
+   "summary": "Declaring an enumeration again with a different underlying type, or without the underlying type it was first given, is an error.",
+   "kind": "stricter",
+   "effect": "compile-rejects",
+   "area": "c++/parse",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0027"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/parse_decls.cpp",
+     "function": "Parser::enum_spec",
+     "what": "Compares the earlier fixed underlying type with the new declaration; before, the second declaration was taken without a check."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-01/e10-enum.cpp",
+     "command": "$FTLC  e10-enum.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": ""
+     },
+     "new": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e10-enum.cpp:2:12: error: enumeration 'E' redeclared with a different underlying type ('long', not 'int')"
+     },
+     "gcc": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e10-enum.cpp:2:16: error: different underlying type in enum ‘enum class E’"
+     },
+     "clang": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e10-enum.cpp:2:12: error: enumeration redeclared with different underlying type 'long' (was 'int')"
+     }
+    },
+    {
+     "path": "tests/slice-01/e10-enum-none.cpp",
+     "command": "$FTLC  e10-enum-none.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": ""
+     },
+     "new": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e10-enum-none.cpp:2:6: error: enumeration 'E' redeclared without its underlying type 'short'"
+     },
+     "gcc": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e10-enum-none.cpp:2:6: error: underlying type mismatch in enum ‘enum E’"
+     },
+     "clang": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e10-enum-none.cpp:2:6: error: enumeration previously declared with fixed underlying type"
+     }
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "0.4.25-s01-e12",
+   "summary": "In constant evaluation, storage from new[] released with delete, or from new released with delete[], makes the expression not constant.",
+   "kind": "stricter",
+   "effect": "compile-rejects",
+   "area": "c++/constant-evaluation",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0028",
+    "H0029",
+    "H0030",
+    "H0031",
+    "H0032",
+    "H0033",
+    "H0044",
+    "H0047"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/parse_decls.cpp",
+     "function": "alloc_mark",
+     "what": "Marks the allocation and release calls of new and delete expressions with their form."
+    },
+    {
+     "file": "src/front/sema_consteval.cpp",
+     "function": "ConstEval::delete_matches",
+     "what": "Compares the form recorded for the block with that of the release."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-01/e11-ctdelete.cpp",
+     "command": "$FTLC  e11-ctdelete.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": ""
+     },
+     "new": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e11-ctdelete.cpp:2:16: error: non-constant condition for static assertion"
+     },
+     "gcc": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e11-ctdelete.cpp:2:19: error: non-constant condition for static assertion"
+     },
+     "clang": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e11-ctdelete.cpp:2:15: error: static assertion expression is not an integral constant expression"
+     }
+    }
+   ],
+   "notes": "Seems to continue in slice-02 (H0053)."
+  },
+  {
+   "id": "0.4.25-s01-e13",
+   "summary": "Functions with an assembly name (int f(void) __asm__(\"name\")) can be defined in, and called from, file-level assembly under that name.",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "linker-and-objects",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0034",
+    "H0035"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/parse_stmts.cpp",
+     "function": "Parser::define_asm_functions",
+     "what": "Also looks for the function's assembly name among the symbols the assembly defines."
+    },
+    {
+     "file": "src/front/parse_stmts.cpp",
+     "function": "Parser::resolve_asm_symbols",
+     "what": "Finds a C function by its assembly name."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-01/e12-asmlabel.c",
+     "command": "$FTLC  e12-asmlabel.c -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e12-asmlabel.c:2:5: error: 'answer()' is declared but never defined"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "42\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "42\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "42\n"
+     }
+    },
+    {
+     "path": "tests/slice-01/e12-asmcall.c",
+     "command": "$FTLC  e12-asmcall.c -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e12-asmcall.c:5:1: error: assembly: 'impl_sym' is not defined: include its header in one of the C files"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "42\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "42\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "42\n"
+     }
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "0.4.25-s01-e14",
+   "summary": "In C, a static_assert declaration is accepted as the first part of a for statement.",
+   "kind": "looser",
+   "effect": "compile-accepts",
+   "area": "c/front-end",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0036"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/parse_stmts.cpp",
+     "function": "Parser::statement_inner",
+     "what": "Handles static_assert and _Static_assert there; before, the name was looked up as an identifier."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-01/e13-forassert.c",
+     "command": "$FTLC  e13-forassert.c -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e13-forassert.c:1:34: error: use of undeclared identifier 'static_assert'"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": ""
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": ""
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": ""
+     }
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "0.4.25-s01-e15",
+   "summary": "#pragma GCC poison takes effect: a later use of a poisoned name is an error, and poisoning an existing macro gives a warning.",
+   "kind": "new",
+   "effect": "compile-rejects",
+   "area": "preprocessor",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0037",
+    "H0038",
+    "H0039",
+    "H0040",
+    "H0041",
+    "H0042"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/preprocess.cpp",
+     "function": "poison_names / poisoned_use",
+     "what": "Keeps the names of the pragma and reports uses in code, macro arguments, #define, #undef, #ifdef and #ifndef, per source file; before, the pragma had no effect."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-01/e14-poison.c",
+     "command": "$FTLC  e14-poison.c -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": ""
+     },
+     "new": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e14-poison.c:2:5: error: attempt to use poisoned \"strcpy_old\""
+     },
+     "gcc": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e14-poison.c:2:5: error: attempt to use poisoned ‘strcpy_old’"
+     },
+     "clang": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e14-poison.c:2:5: error: attempt to use a poisoned identifier"
+     }
+    }
+   ],
+   "notes": "The warning for an existing macro was only read."
+  },
+  {
+   "id": "0.4.25-s01-e16",
+   "summary": "_Pragma(\"GCC error ...\"), _Pragma(\"GCC warning ...\") and _Pragma(\"message(...)\") print their message, and the first ends the compile with an error.",
+   "kind": "new",
+   "effect": "diagnostic",
+   "area": "preprocessor",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0039"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/preprocess.cpp",
+     "function": "pragma_message_operator",
+     "what": "Reads the text of the operator and reports it as a note, a warning or an error; before, nothing was printed."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-01/e15-pragma-op-error.c",
+     "command": "$FTLC  e15-pragma-op-error.c -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": ""
+     },
+     "new": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e15-pragma-op-error.c:1:11: error: stop here"
+     },
+     "gcc": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e15-pragma-op-error.c:1:1: error: stop here"
+     },
+     "clang": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e15-pragma-op-error.c:1:1: error: stop here"
+     }
+    },
+    {
+     "path": "tests/slice-01/e15-pragma-op-warning.c",
+     "command": "$FTLC -Werror e15-pragma-op-warning.c -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": ""
+     },
+     "new": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e15-pragma-op-warning.c:1:13: error: look here"
+     },
+     "gcc": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e15-pragma-op-warning.c:1:1: error: look here [-Werror]"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": ""
+     }
+    },
+    {
+     "path": "tests/slice-01/e15-pragma-op-message",
+     "command": "$FTLC a.c -o p 2>&1 | grep -c \"hello note\"; ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "0\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "1\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "2\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "3\n"
+     }
+    }
+   ],
+   "notes": "With -Werror, GCC and the new release reject the warning form, Clang does not. The counts in the message test differ because each compiler shows the text in a different number of lines."
+  },
+  {
+   "id": "0.4.25-s01-e17",
+   "summary": "A function that overrides a virtual function of a second or later base class is checked as for the first base: a conflicting return type, a missing noexcept and an override of a final function are errors.",
+   "kind": "stricter",
+   "effect": "compile-rejects",
+   "area": "c++/classes",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0043"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/sema_classes.cpp",
+     "function": "Parser::finish_class",
+     "what": "Collects the other polymorphic bases and applies check_override to their virtual functions; before, only the class's own table was checked."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-01/e16-secfinal.cpp",
+     "command": "$FTLC  e16-secfinal.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": ""
+     },
+     "new": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e16-secfinal.cpp:3:28: error: virtual function 'C::g()' overrides final function 'B::g()'"
+     },
+     "gcc": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e16-secfinal.cpp:3:24: error: virtual function ‘virtual void C::g()’ overriding final function"
+     },
+     "clang": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e16-secfinal.cpp:3:24: error: declaration of 'g' overrides a 'final' function"
+     }
+    },
+    {
+     "path": "tests/slice-01/e16-secreturn.cpp",
+     "command": "$FTLC  e16-secreturn.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": ""
+     },
+     "new": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e16-secreturn.cpp:3:28: error: conflicting return type specified for 'void C::g()' (overriding 'int B::g()')"
+     },
+     "gcc": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e16-secreturn.cpp:3:24: error: conflicting return type specified for ‘virtual void C::g()’"
+     },
+     "clang": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e16-secreturn.cpp:3:24: error: virtual function 'g' has a different return type ('void') than the function it overrides (which has return type 'int')"
+     }
+    },
+    {
+     "path": "tests/slice-01/e16-secnoexcept.cpp",
+     "command": "$FTLC  e16-secnoexcept.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": ""
+     },
+     "new": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e16-secnoexcept.cpp:3:28: error: looser exception specification on overriding virtual function 'C::g()'"
+     },
+     "gcc": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e16-secnoexcept.cpp:3:24: error: looser exception specification on overriding virtual function ‘virtual void C::g()’"
+     },
+     "clang": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e16-secnoexcept.cpp:3:24: error: exception specification of overriding function is more lax than base version"
+     }
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "0.4.25-s01-e18",
+   "summary": "In constant evaluation, reading a temporary after the end of its full-expression makes the expression not constant.",
+   "kind": "stricter",
+   "effect": "compile-rejects",
+   "area": "c++/constant-evaluation",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0045",
+    "H0046",
+    "H0048",
+    "H0049",
+    "H0050"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/sema_consteval.cpp",
+     "function": "ConstEval::end_temps",
+     "what": "Marks the temporaries of a statement as ended, except those whose lifetime a reference extends."
+    },
+    {
+     "file": "src/front/sema_consteval.cpp",
+     "function": "ConstEval::at",
+     "what": "Reports 'access to a temporary whose full-expression has ended'."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-01/e17-cttemp.cpp",
+     "command": "$FTLC  e17-cttemp.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": ""
+     },
+     "new": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e17-cttemp.cpp:3:15: error: constexpr variable 'r' must be initialized by a constant expression"
+     },
+     "gcc": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e17-cttemp.cpp:2:53: error: accessing ‘<anonymous>’ outside its lifetime"
+     },
+     "clang": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e17-cttemp.cpp:3:15: error: constexpr variable 'r' must be initialized by a constant expression"
+     }
+    }
+   ],
+   "notes": "Seems to continue in slice-02 (H0054, H0055)."
+  },
+  {
+   "id": "0.4.25-s01-e19",
+   "summary": "Negating, inverting or masking the address of an object converted to an integer is left to run time, where the constant evaluator gave a value that did not match the address.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c++/constant-evaluation",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0051",
+    "H0052"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/sema_consteval.cpp",
+     "function": "ConstEval (Neg, BitNot)",
+     "what": "Gives up on an integer that holds an address."
+    },
+    {
+     "file": "src/front/sema_consteval.cpp",
+     "function": "ConstEval::int_addr_ok",
+     "what": "Folds & only with 0 or -1 and | only with 0; before, whenever the result stayed in the same block."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-01/e18-addrneg.cpp",
+     "command": "$FTLC  e18-addrneg.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "0\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "1\n"
+     },
+     "gcc": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e18-addrneg.cpp:4:28: error: conversion from pointer type ‘char*’ to arithmetic type ‘uintptr_t’ {aka ‘long unsigned int’} in a constant expression"
+     },
+     "clang": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e18-addrneg.cpp:4:21: error: constexpr variable 'neg' must be initialized by a constant expression"
+     }
+    },
+    {
+     "path": "tests/slice-01/e18-addrand.cpp",
+     "command": "$FTLC  e18-addrand.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "0\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "1\n"
+     },
+     "gcc": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e18-addrand.cpp:4:28: error: conversion from pointer type ‘char*’ to arithmetic type ‘uintptr_t’ {aka ‘long unsigned int’} in a constant expression"
+     },
+     "clang": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e18-addrand.cpp:4:21: error: constexpr variable 'down' must be initialized by a constant expression"
+     }
+    }
+   ],
+   "notes": "The tests use constexpr variables with such a cast, which both FTLC releases accept and GCC and Clang reject. The same calculation in ordinary (not constexpr) initializers gave the right value in both releases."
+  }
+ ],
+ "not_explained": []
+}

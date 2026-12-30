@@ -1,0 +1,1 @@
+$FTLC -O2 --facts=f.json a.cpp -o p && grep -o "\"at\": \"[^\"]*\"" f.json | sort | uniq -c | sort -rn | head -12

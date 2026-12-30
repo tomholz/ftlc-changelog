@@ -1,0 +1,1 @@
+$FTLC -c a.cpp && nm -C a.o | grep -c 'S::f<int>'

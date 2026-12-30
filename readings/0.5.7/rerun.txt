@@ -1,0 +1,3 @@
+0.5.7-s01-e33 | tests/slice-01/own-environ.cpp | old: recorded rc 0 '-2008212392 C.UTF-8\n', now rc 0 '667228344 C.UTF-8\n'
+0.5.7-s04-e27 | tests/slice-04/e18.cpp | old: recorded rc 0 '-550806584 -550806584 yes\n', now rc 0 '567227032 567227032 yes\n'
+429 tests rerun, 427 with the recorded result, 2 not

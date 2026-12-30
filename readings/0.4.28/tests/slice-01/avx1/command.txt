@@ -1,0 +1,1 @@
+$FTLC -mavx -O2 -c a.c -o a.o && objdump -d --no-show-raw-insn a.o | grep -E "[xy]mm"

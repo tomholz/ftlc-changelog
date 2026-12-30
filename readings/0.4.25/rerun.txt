@@ -1,0 +1,2 @@
+0.4.25-s02-e08 | tests/slice-02/e08-fmtptr.c | old: recorded rc 0 '140725736277912\n', now rc 0 '140733115839800\n'
+53 tests rerun, 52 with the recorded result, 1 not

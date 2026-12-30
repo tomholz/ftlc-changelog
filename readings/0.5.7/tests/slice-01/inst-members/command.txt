@@ -1,0 +1,1 @@
+$FTLC -c a.cpp -o a.o && $FTLC -c b.cpp -o b.o && ar rcs liba.a a.o && $FTLC b.o liba.a -o p && ./p

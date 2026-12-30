@@ -1,0 +1,1 @@
+$FTLC -Wsign-conversion -Werror a.cpp -o p && ./p

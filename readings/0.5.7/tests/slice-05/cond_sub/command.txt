@@ -1,0 +1,1 @@
+$FTLC -O2 -mavx2 -S a.c -o a.s && grep -E -o '\b(vpcmpgtd|vpsubd|vpaddd)\b' a.s | sort -u

@@ -1,0 +1,1 @@
+for n in 4 5 6; do (ulimit -n $n; exec timeout 6 $FTLC --diff-opt a.c > log$n 2>&1); echo "$n: $?"; head -1 log$n | sed "s/opt-[^ /:]*/opt-X/"; done; ls -d /tmp/ftlc-diff* 2>/dev/null | wc -l

@@ -1,0 +1,1 @@
+$FTLC a.cpp -o p && echo built && ./p

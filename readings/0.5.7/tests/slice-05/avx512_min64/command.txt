@@ -1,0 +1,1 @@
+$FTLC -O2 -march=x86-64-v4 -S a.c -o a.s && grep -E -o '\b(vpminsq|vpmullq|vpabsq|vpcmpgtq)\b' a.s | sort -u

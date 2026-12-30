@@ -1,0 +1,1 @@
+$FTLC -O3 -c a.c -o a.o && $FTLC -O0 a.o -o p && $FTLC -O3 a.o -o q && ./p && ./q && { cmp -s p q && echo same || echo different; }

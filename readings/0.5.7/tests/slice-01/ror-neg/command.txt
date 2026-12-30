@@ -1,0 +1,1 @@
+$FTLC -O2 -S a.c -o - | grep -c neg

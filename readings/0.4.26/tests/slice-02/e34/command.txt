@@ -1,0 +1,1 @@
+$FTLC -O2 -S a.c -o t.s; echo "cmov $(grep -c cmov t.s) jcc $(grep -cE "\bj(l|g|le|ge)\b" t.s)"

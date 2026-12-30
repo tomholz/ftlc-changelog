@@ -1,0 +1,1 @@
+$FTLC -fobjc-arc a.c -o p && ./p

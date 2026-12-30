@@ -1,0 +1,1589 @@
+{
+ "release": "0.5.7",
+ "previous": "0.5.6",
+ "slice": "slice-04",
+ "reader": "Claude Opus 5.6",
+ "entries": [
+  {
+   "id": "0.5.7-s04-e01",
+   "summary": "A member function template defined outside its class with the qualified name in parentheses, as in `int (N::S::f)(T t)`, is now accepted.",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "c++/parse",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0319",
+    "H0321",
+    "H0341"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/sema_templates.cpp",
+     "function": "Parser::template_decl",
+     "what": "The search for the declared name now steps over a return type followed by a parenthesized qualified name and takes the last identifier inside the parentheses; before, only an unqualified name in parentheses was found."
+    },
+    {
+     "file": "src/front/sema_templates.cpp",
+     "function": "Parser::decl_lparen",
+     "what": "The parameter list is now also found after `::name)`."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-04/e01.cpp",
+     "command": "$FTLC  e01.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e01.cpp:4:1: error: cannot parse template declaration"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "4 1 5\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "4 1 5\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "4 1 5\n"
+     }
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "0.5.7-s04-e02",
+   "summary": "With several source files, a `static` function template now has a separate function, with its own local static variables, in each file; before, equal instances from a shared header were one function.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "several-files",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0320",
+    "H0329"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/sema_templates.cpp",
+     "function": "Parser::template_decl",
+     "what": "Records in the template that `static` was written."
+    },
+    {
+     "file": "src/front/sema_templates.cpp",
+     "function": "Parser::instantiate_func",
+     "what": "For such a template (not a member, not from the library) the instance key now carries the number of the source file."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-04/e02",
+     "command": "$FTLC a.cpp b.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "3 4\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "1 3\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "1 3\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "1 3\n"
+     }
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "0.5.7-s04-e03",
+   "summary": "With several source files, the same function template with external linkage written out in two `.cpp` files now gives one function, with one set of local static variables; before, each file had its own.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "several-files",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0329",
+    "H0330"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/sema_templates.cpp",
+     "function": "Parser::instantiate_func",
+     "what": "Before making an instance the compiler now looks for one of the same name, type and token-for-token equal definition from an earlier file and uses it; templates that are static or whose arguments involve classes defined in the current file are left out."
+    },
+    {
+     "file": "src/front/sema_templates.cpp",
+     "function": "defined_in_unit",
+     "what": "New helper: whether a type involves a class defined in the given source file."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-04/e03",
+     "command": "$FTLC a.cpp b.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "1 3\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "3 4\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "3 4\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "3 4\n"
+     }
+    }
+   ],
+   "notes": "H0329 holds parts of this change and of the one for static templates."
+  },
+  {
+   "id": "0.5.7-s04-e04",
+   "summary": "Overloaded function templates that differ only in the member-pointer or function-pointer type of a value parameter are now told apart by the argument, where the call was rejected as ambiguous.",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "c++/overload-and-lookup",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0322",
+    "H0331",
+    "H0332"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/sema_templates.cpp",
+     "function": "Parser::pointer_args_fit",
+     "what": "New check during deduction: an explicit function or member-pointer argument must have the type of the value parameter, else the candidate is dropped."
+    },
+    {
+     "file": "src/front/sema_templates.cpp",
+     "function": "Parser::parse_template_arg_list",
+     "what": "With several overloads, a member-pointer argument that does not fit the first overload no longer counts as an error and keeps its own type."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-04/e04.cpp",
+     "command": "$FTLC  e04.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e04.cpp:10:43: error: call to 'f' is ambiguous"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "1 2 3 4\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "1 2 3 4\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "1 2 3 4\n"
+     }
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "0.5.7-s04-e05",
+   "summary": "A null pointer given as template argument to an overloaded function template now has the parameter's pointer type inside the template, so that partial specializations for pointer values are chosen.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c++/templates",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0322"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/sema_templates.cpp",
+     "function": "Parser::parse_template_arg_list",
+     "what": "The pointer type is now given to a null argument also when the template is overloaded, provided all overloads agree on the type; before, only for a template without overloads."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-04/e05.cpp",
+     "command": "$FTLC  e05.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "2 0\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "2 1\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "2 1\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "2 1\n"
+     }
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "0.5.7-s04-e06",
+   "summary": "While the type of a member template's value parameter is worked out, the class that owns the template is now the current class.",
+   "kind": "unknown",
+   "effect": "unknown",
+   "area": "c++/templates",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0323"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/sema_templates.cpp",
+     "function": "Parser::nttp_param_type",
+     "what": "Sets the current class to the owner of the template after entering its scope; before, the current class was left as it was."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-04/e06.cpp",
+     "command": "$FTLC  e06.cpp -o p && ./p",
+     "shows_difference": false,
+     "old": {
+      "rc": 0,
+      "stdout": "1 2 3 5 6\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "1 2 3 5 6\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "1 2 3 5 6\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "1 2 3 5 6\n"
+     }
+    }
+   ],
+   "notes": "Probably concerns names and access inside such a parameter type. Three forms of the test with private member types gave the same result with both releases."
+  },
+  {
+   "id": "0.5.7-s04-e07",
+   "summary": "A library class template named with a not yet needed instance of a program's class template, such as `std::vector<Bad<int>>` in an alias, no longer instantiates that class.",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "c++/templates",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0324",
+    "H0325",
+    "H0327"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/sema_templates.cpp",
+     "function": "Parser::lib_instance_waits",
+     "what": "A library class instance now waits until it is needed when one of its arguments (or what it points or refers to) is a class instance that is itself still waiting; std::initializer_list is left out."
+    },
+    {
+     "file": "src/front/sema_templates.cpp",
+     "function": "Parser::instantiate_class",
+     "what": "Arguments are completed only when the library instance does not wait."
+    },
+    {
+     "file": "src/front/sema_templates.cpp",
+     "function": "Parser::program_traits",
+     "what": "An instance of iterator_traits that is still waiting is now completed before its use."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-04/e08.cpp",
+     "command": "$FTLC  e08.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e08.cpp:7:47: error: static assertion failed: instantiated"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "0 3\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "0 3\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "0 3\n"
+     }
+    },
+    {
+     "path": "tests/slice-04/e23.cpp",
+     "command": "$FTLC  e23.cpp -o p && ./p",
+     "shows_difference": false,
+     "old": {
+      "rc": 0,
+      "stdout": "3 3 1\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "3 3 1\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "3 3 1\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "3 3 1\n"
+     }
+    }
+   ],
+   "notes": "e23.cpp exercises the iterator_traits line (H0327) and gives the same result with both releases. The change seems to continue elsewhere."
+  },
+  {
+   "id": "0.5.7-s04-e08",
+   "summary": "Library templates over a nested class of a class template (list, vector, pair, function and others) now work when the nested class is defined outside the class, further down.",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "c++/templates",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0324",
+    "H0325",
+    "H0328"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/sema_templates.cpp",
+     "function": "Parser::waits_for_outer",
+     "what": "New: whether a type is, or has as argument, a nested class whose enclosing class instance is not complete yet."
+    },
+    {
+     "file": "src/front/sema_templates.cpp",
+     "function": "Parser::lib_instance_waits",
+     "what": "Library class instances over such a type now wait."
+    },
+    {
+     "file": "src/front/sema_templates.cpp",
+     "function": "Parser::instantiate_class",
+     "what": "Such a type is no longer completed at once as an argument of a library template."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-04/e07.cpp",
+     "command": "$FTLC  e07.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e07.cpp:24:48: error: 'Vec' does not name a type"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "4 5 4\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "4 5 4\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "4 5 4\n"
+     }
+    }
+   ],
+   "notes": "The old release's first message is about a member alias of the class ('Vec' does not name a type)."
+  },
+  {
+   "id": "0.5.7-s04-e09",
+   "summary": "Library class templates whose only argument is an empty pack, such as `std::tuple<>`, are instantiated only when they are needed.",
+   "kind": "internal",
+   "effect": "none-visible",
+   "area": "c++/templates",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0324",
+    "H0325",
+    "H0326"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/sema_templates.cpp",
+     "function": "Parser::instantiate_class_new",
+     "what": "An instance with only an empty pack, named from the program, is now made on demand."
+    },
+    {
+     "file": "src/front/sema_templates.cpp",
+     "function": "empty_lib_instance",
+     "what": "Such a waiting instance is not completed merely because it is an argument of another library template."
+    }
+   ],
+   "tests": [],
+   "notes": "No test was written for it."
+  },
+  {
+   "id": "0.5.7-s04-e10",
+   "summary": "A static member function that was already picked from an overload set, for example a function template's value parameter, can now be passed to a function template that takes it by reference.",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "c++/overload-and-lookup",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0333",
+    "H0334"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/sema_templates.cpp",
+     "function": "Parser::deduce_call_arg",
+     "what": "The type of the function named by the expression is now used unless the expression stands for an overload set; before, all static member functions of that name were collected again and deduced from."
+    },
+    {
+     "file": "src/front/sema_templates.cpp",
+     "function": "Parser::overload_set_arg",
+     "what": "The branch that collected the static member functions of the class is gone."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-04/e09.cpp",
+     "command": "$FTLC  e09.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e09.cpp:7:49: error: no matching function for call to 'h(int(long))'"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "28 28\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "28 28\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "28 28\n"
+     }
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "0.5.7-s04-e11",
+   "summary": "In a requires-expression and in decltype under SFINAE, a program's function that shares its name only with a C library function is no longer taken for an overload set, so the expression is now valid.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c++/overload-and-lookup",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0335"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/sema_templates.cpp",
+     "function": "Parser::overload_set_value",
+     "what": "Other functions of the same name count only when they are not C functions of the runtime library."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-04/e10.cpp",
+     "command": "$FTLC  e10.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "2 0 2\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "2 1 1\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "2 1 1\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "2 1 1\n"
+     }
+    }
+   ],
+   "notes": "An earlier form of the test that also had sizeof(&index) inside the requires-expression gave false with both releases and true with GCC and Clang."
+  },
+  {
+   "id": "0.5.7-s04-e12",
+   "summary": "`decltype` of the name of an overloaded function is now an error; `sizeof` of its address has a new message that names the cause.",
+   "kind": "stricter",
+   "effect": "compile-rejects",
+   "area": "diagnostics",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0335"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/sema_templates.cpp",
+     "function": "Parser::program_overload_set",
+     "what": "New: whether an expression names an overload set with at least one function of the program."
+    },
+    {
+     "file": "src/front/parse_decls.cpp",
+     "function": "decltype specifier (call of program_overload_set)",
+     "what": "Outside this slice: reports \"'decltype' cannot name the type of an overloaded function\"."
+    },
+    {
+     "file": "src/front/parse_exprs.cpp",
+     "function": "Parser::finish_sizeof",
+     "what": "Outside this slice: reports \"invalid application of 'sizeof' to an overloaded function\"."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-04/e21.cpp",
+     "command": "$FTLC  e21.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "1\n"
+     },
+     "new": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e21.cpp:5:23: error: 'decltype' cannot name the type of an overloaded function"
+     },
+     "gcc": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e21.cpp:5:24: error: ‘decltype’ cannot resolve address of overloaded function"
+     },
+     "clang": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e21.cpp:5:23: error: reference to overloaded function could not be resolved; did you mean to call it?"
+     }
+    }
+   ],
+   "notes": "GCC and Clang reject the test too. The uses of the new function are in other slices."
+  },
+  {
+   "id": "0.5.7-s04-e13",
+   "summary": "A function template that uses an alias template of another class (`D::need<T>`, built on enable_if) is now dropped from overload resolution when the alias fails, instead of an error.",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "c++/templates",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0336",
+    "H0337",
+    "H0338",
+    "H0339",
+    "H0340"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/sema_templates.cpp",
+     "function": "Parser::qualifier_class",
+     "what": "New: finds the class named before `::`."
+    },
+    {
+     "file": "src/front/sema_templates.cpp",
+     "function": "Parser::signature_may_fail",
+     "what": "An alias named with a qualifier is now looked up in that class when deciding whether the signature can fail; before, in the class that owns the function template."
+    },
+    {
+     "file": "src/front/sema_templates.cpp",
+     "function": "Parser::alias_body_may_fail",
+     "what": "The same inside the body of an alias."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-04/e11.cpp",
+     "command": "$FTLC  e11.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e11.cpp:4:102: error: no type named 'type' in 'std::enable_if<false, int>'"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "1 2 3 4\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "1 2 3 4\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "1 2 3 4\n"
+     }
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "0.5.7-s04-e14",
+   "summary": "A type trait evaluated inside a default member initializer no longer has that initializer's class as its context.",
+   "kind": "unknown",
+   "effect": "unknown",
+   "area": "c++/classes",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0342"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/sema_templates.cpp",
+     "function": "Parser::trait_probe",
+     "what": "Now also clears the class of the default member initializer being read, next to the current class."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-04/e12.cpp",
+     "command": "$FTLC  e12.cpp -o p && ./p",
+     "shows_difference": false,
+     "old": {
+      "rc": 0,
+      "stdout": "0 0 1\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "0 0 1\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "0 0 1\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "0 0 1\n"
+     }
+    }
+   ],
+   "notes": "Three forms of the test (private constructor, assignment, conversion and destructor; a nested class; a friend class) gave the same result with both releases."
+  },
+  {
+   "id": "0.5.7-s04-e15",
+   "summary": "`std::is_const` and `std::is_volatile` no longer instantiate the class template they are asked about.",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "c++/templates",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0343"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/sema_templates.cpp",
+     "function": "Parser::type_trait",
+     "what": "The argument is now left uncompleted for is_const and is_volatile, as it already was for is_same."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-04/e13.cpp",
+     "command": "$FTLC  e13.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e13.cpp:4:47: error: static assertion failed: instantiated"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "1 0 0\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "1 0 0\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "1 0 0\n"
+     }
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "0.5.7-s04-e16",
+   "summary": "The library's trait variables such as `std::is_integral_v<int>` are now constants with an address: `&` works on them, and `decltype((...))` gives `const bool&`.",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0344"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/sema_templates.cpp",
+     "function": "Parser::type_trait",
+     "what": "The value of a `_v` trait is now registered as a variable-template constant with a key made of its name and arguments; before it was a plain literal."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-04/e14.cpp",
+     "command": "$FTLC  e14.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e14.cpp:5:22: error: cannot take the address of an rvalue"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "1 0 1\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "1 0 1\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "1 0 1\n"
+     }
+    }
+   ],
+   "notes": "The old release's error is for the address; the decltype lines of the test were not tried alone."
+  },
+  {
+   "id": "0.5.7-s04-e17",
+   "summary": "The builtin `__builtin_is_implicit_lifetime` is now available.",
+   "kind": "new",
+   "effect": "missing-name",
+   "area": "c++/templates",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0345"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/sema_templates.cpp",
+     "function": "Parser::gnu_type_trait",
+     "what": "Maps the name to the existing trait is_implicit_lifetime."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-04/e15.cpp",
+     "command": "$FTLC  e15.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e15.cpp:5:40: error: use of undeclared identifier '__builtin_is_implicit_lifetime'"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "1 1 0\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "1 1 0\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "1 1 0\n"
+     }
+    }
+   ],
+   "notes": "Recognition of the name seems to be in another slice."
+  },
+  {
+   "id": "0.5.7-s04-e18",
+   "summary": "A noexcept function as `auto` template argument now matches a partial specialization written for plain function pointers.",
+   "kind": "behaviour",
+   "effect": "wrong-code",
+   "area": "c++/templates",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0346",
+    "H0347"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/sema_templates.cpp",
+     "function": "Parser::pick_partial",
+     "what": "When no partial specialization matches, the match is tried again with the noexcept functions taken as plain functions."
+    },
+    {
+     "file": "src/front/sema_templates.cpp",
+     "function": "Parser::match_partial",
+     "what": "In that second try the function type is built without noexcept."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-04/e16.cpp",
+     "command": "$FTLC  e16.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "0 3\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "2 3\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "0 3\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "2 3\n"
+     }
+    }
+   ],
+   "notes": "GCC and Clang disagree: Clang agrees with the new release, GCC with the old one. A specialization that matches the noexcept type is still preferred."
+  },
+  {
+   "id": "0.5.7-s04-e19",
+   "summary": "Functions declared in templates with their name in parentheses, such as `int (first)(T);`, no longer give the error \"use of undeclared identifier\".",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "c++/parse",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0348"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/warnings.cpp",
+     "function": "Parser::check_template_names",
+     "what": "A parenthesized name followed by a parameter list and preceded by a type is now taken as a declaration and not as a use of the name."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-04/e17.cpp",
+     "command": "$FTLC  e17.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e17.cpp:5:10: error: use of undeclared identifier 'first'"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "4\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "4\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "4\n"
+     }
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "0.5.7-s04-e20",
+   "summary": "Comparisons with zero of `memcmp` over 17 to 64 bytes of known length are now expanded in place; when optimizing for size the limit stays at 16.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "optimizer",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0349",
+    "H0350"
+   ],
+   "evidence": [
+    {
+     "file": "src/ir/builtins.cpp",
+     "function": "lower_small_memcmp",
+     "what": "The upper length goes from 16 to 64 bytes, and the words are compared in a loop over the length, where at most two words were compared before."
+    }
+   ],
+   "tests": [],
+   "notes": ""
+  },
+  {
+   "id": "0.5.7-s04-e21",
+   "summary": "When a counting loop is replaced by its closed form, a sum kept in an integer is still marked as integer arithmetic that may hold any address, which alias analysis depends on.",
+   "kind": "fix",
+   "effect": "unknown",
+   "area": "optimizer",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0351",
+    "H0352",
+    "H0353"
+   ],
+   "evidence": [
+    {
+     "file": "src/ir/constants.cpp",
+     "function": "fold_counting_loops",
+     "what": "The int_addr mark of the addition in the loop is now copied to the additions that replace it; before, the mark was lost."
+    },
+    {
+     "file": "src/ir/alias.cpp",
+     "function": "class assignment for Op::Add",
+     "what": "Unchanged: an addition without the mark is taken to stay within the object of its pointer operand."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-04/e22.cpp",
+     "command": "$FTLC -O2 e22.cpp -o p && ./p",
+     "shows_difference": false,
+     "old": {
+      "rc": 0,
+      "stdout": "5\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "5\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "5\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "5\n"
+     }
+    }
+   ],
+   "notes": "By the code, memory accesses through such an integer could be ordered wrongly before. Three attempts (default flags, -O2, a changed program) showed no difference; the old release does replace the loop of the test."
+  },
+  {
+   "id": "0.5.7-s04-e22",
+   "summary": "On WebAssembly, pointer parameters and results of functions with import_name, import_module or export_name are now 32-bit at the boundary to the host.",
+   "kind": "behaviour",
+   "effect": "unknown",
+   "area": "codegen-wasm",
+   "targets": [
+    "wasm"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0354",
+    "H0355"
+   ],
+   "evidence": [
+    {
+     "file": "src/ir/host_names.cpp",
+     "function": "host_wrapper",
+     "what": "The exported wrapper takes and returns pointers as I32 and converts to and from the internal type."
+    },
+    {
+     "file": "src/ir/host_names.cpp",
+     "function": "lower_host_names",
+     "what": "Imported functions get I32 for pointer parameters and results; before they kept the internal pointer type."
+    }
+   ],
+   "tests": [],
+   "notes": "Not testable here: only the x64-linux compilers run."
+  },
+  {
+   "id": "0.5.7-s04-e23",
+   "summary": "On targets without x86 vector instructions, vector operations are no longer examined for 512-bit x86 forms when inlining is prepared.",
+   "kind": "internal",
+   "effect": "none-visible",
+   "area": "optimizer",
+   "targets": [
+    "a64-linux",
+    "a64-macos",
+    "wasm"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0356"
+   ],
+   "evidence": [
+    {
+     "file": "src/ir/inline.cpp",
+     "function": "zmm_inst",
+     "what": "Returns false at once on those targets; before, operation numbers were read as x86 ones there too."
+    }
+   ],
+   "tests": [],
+   "notes": "Could change inlining decisions on those targets; not shown."
+  },
+  {
+   "id": "0.5.7-s04-e24",
+   "summary": "Calls in a loop to functions declared inline are inlined more readily when they stand under a test that does not change within the loop.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "optimizer",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0357",
+    "H0358"
+   ],
+   "evidence": [
+    {
+     "file": "src/ir/inline.cpp",
+     "function": "inline_calls",
+     "what": "Such a call is no longer treated as rarely run when the compared values come from outside the loop or from a shallower loop; the loop depth is also recorded for the block left after an inlined call."
+    }
+   ],
+   "tests": [],
+   "notes": ""
+  },
+  {
+   "id": "0.5.7-s04-e25",
+   "summary": "A value stored in one loop iteration and loaded in the next is now kept in a register also for 8-bit and 16-bit elements and for 32-bit loop counters.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "optimizer",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0359",
+    "H0360",
+    "H0361",
+    "H0362",
+    "H0363",
+    "H0364"
+   ],
+   "evidence": [
+    {
+     "file": "src/ir/loadpromote.cpp",
+     "function": "forward_carried_store",
+     "what": "Accepts narrow stores, whose carried value is held as I32 and extended at the former load, and index variables of type I32."
+    },
+    {
+     "file": "src/ir/loadpromote.cpp",
+     "function": "carried_form",
+     "what": "Recognizes addresses formed from a zero-extended 32-bit index."
+    }
+   ],
+   "tests": [],
+   "notes": ""
+  },
+  {
+   "id": "0.5.7-s04-e26",
+   "summary": "Small structs with a defaulted destructor can now be passed and returned in registers; structs with a deleted copy constructor no longer are.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "optimizer",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0365"
+   ],
+   "evidence": [
+    {
+     "file": "src/ir/lower.cpp",
+     "function": "flatten_ret",
+     "what": "Before, any destructor ruled this out; now only one that is not defaulted, or a deleted copy constructor."
+    }
+   ],
+   "tests": [],
+   "notes": "Concerns FTLC's own calls between functions. The struct must also be trivially copyable."
+  },
+  {
+   "id": "0.5.7-s04-e27",
+   "summary": "A program's own `static` or namespace-scope variable named `environ` is now separate from the C library's `environ`; before, both shared storage.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0366"
+   ],
+   "evidence": [
+    {
+     "file": "src/ir/lower.cpp",
+     "function": "Lowerer (globals)",
+     "what": "A variable marked as having a name of its own gets another internal name when it is called environ."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-04/e18.cpp",
+     "command": "$FTLC  e18.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "-550806584 -550806584 yes\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "5 7 yes\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "5 7 yes\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "5 7 yes\n"
+     },
+     "rerun_note": "With the old release the printed value differs from run to run; exit code and the rest of the output are as recorded."
+    }
+   ],
+   "notes": "The mark own_name is set in src/front/parse_decls.cpp, outside this slice."
+  },
+  {
+   "id": "0.5.7-s04-e28",
+   "summary": "The messages about a function that is declared but never defined now show a class parameter passed by value as `Big`, where they showed `Big&`.",
+   "kind": "fix",
+   "effect": "diagnostic",
+   "area": "diagnostics",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0367",
+    "H0368",
+    "H0369"
+   ],
+   "evidence": [
+    {
+     "file": "src/ir/lower.cpp",
+     "function": "Lowerer::report_one_undefined",
+     "what": "Signatures are now requested in the form meant for display, which hides the internal reference."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-04/e19.cpp",
+     "command": "$FTLC  e19.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e19.cpp:3:6: error: 'missing(Big&, int)' is declared but never defined"
+     },
+     "new": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e19.cpp:3:6: error: 'missing(Big, int)' is declared but never defined"
+     },
+     "gcc": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "collect2: error: ld returned 1 exit status"
+     },
+     "clang": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "clang++: error: linker command failed with exit code 1 (use -v to see invocation)"
+     }
+    }
+   ],
+   "notes": "Only the message differs; all compilers reject the program."
+  },
+  {
+   "id": "0.5.7-s04-e29",
+   "summary": "A conversion from floating point to a 32-bit unsigned integer is now marked so that loops over it can be vectorized.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "optimizer",
+   "targets": [
+    "all"
+   ],
+   "confidence": "guess",
+   "hunks": [
+    "H0370"
+   ],
+   "evidence": [
+    {
+     "file": "src/ir/lower.cpp",
+     "function": "Lowerer (scalar conversion)",
+     "what": "Sets the nsw mark on the 64-bit conversion when only 32 bits of it are used."
+    }
+   ],
+   "tests": [],
+   "notes": "The slice shows only the mark. Code that reads it appears to be in the vectorizer, in another slice."
+  },
+  {
+   "id": "0.5.7-s04-e30",
+   "summary": "Calls through a pointer to code that is not the program's own, such as code in mapped memory, now pass `float` arguments correctly.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "codegen-x64",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0371"
+   ],
+   "evidence": [
+    {
+     "file": "src/ir/lower.cpp",
+     "function": "Lowerer (call arguments)",
+     "what": "For the runtime function __ftl_fnptr_raw, float arguments beyond its declared parameters are now converted to 32-bit; before they were passed as doubles."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-04/e20.cpp",
+     "command": "$FTLC  e20.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "0\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "3\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "3\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "3\n"
+     }
+    },
+    {
+     "path": "tests/slice-04/e20b.cpp",
+     "command": "$FTLC  e20b.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "0\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "3.5\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "3.5\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "3.5\n"
+     }
+    }
+   ],
+   "notes": "The code is in the shared part of the compiler; tested on x64-linux."
+  },
+  {
+   "id": "0.5.7-s04-e31",
+   "summary": "Local variables of 8 or 16 bits that are read both as signed and as unsigned can now be kept in registers.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "optimizer",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0372",
+    "H0373",
+    "H0374",
+    "H0375",
+    "H0376",
+    "H0377"
+   ],
+   "evidence": [
+    {
+     "file": "src/ir/mem2reg.cpp",
+     "function": "promote_allocas_impl",
+     "what": "A slot with loads of both signs was left in memory before; now the value is held sign-extended and extended again at loads of the other sign."
+    }
+   ],
+   "tests": [],
+   "notes": ""
+  },
+  {
+   "id": "0.5.7-s04-e32",
+   "summary": "On AArch64, reading one byte out of a 32-bit word by a shift that depends on the index becomes a single byte load.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "codegen-a64",
+   "targets": [
+    "a64-linux",
+    "a64-macos"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0379",
+    "H0381",
+    "H0382"
+   ],
+   "evidence": [
+    {
+     "file": "src/ir/prepare_codegen.cpp",
+     "function": "fold_packed_bytes",
+     "what": "New pass: turns (word[i / 4] >> (i % 4 * 8)) & 255 into a load of byte i when the intermediate values have no other use."
+    },
+    {
+     "file": "src/ir/pipeline.cpp",
+     "function": "optimize_function",
+     "what": "Runs the pass on A64 only."
+    }
+   ],
+   "tests": [],
+   "notes": ""
+  },
+  {
+   "id": "0.5.7-s04-e33",
+   "summary": "Dead code is removed once more after struct members loaded through a choice of addresses are split up, before branches are turned into selects.",
+   "kind": "internal",
+   "effect": "none-visible",
+   "area": "optimizer",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0380"
+   ],
+   "evidence": [
+    {
+     "file": "src/ir/pipeline.cpp",
+     "function": "optimize_function",
+     "what": "One more call of eliminate_dead_code."
+    }
+   ],
+   "tests": [],
+   "notes": ""
+  },
+  {
+   "id": "0.5.7-s04-e34",
+   "summary": "With BMI enabled, `x - (x & -x)`, `x ^ (x & -x)` and the same forms with `x - 1` use fewer operations.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "codegen-x64",
+   "targets": [
+    "x64-linux",
+    "x64-windows"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0383"
+   ],
+   "evidence": [
+    {
+     "file": "src/ir/prepare_codegen.cpp",
+     "function": "xors_of_ands_as_andn",
+     "what": "Handles subtraction next to exclusive or, and rewrites the forms with -x and x - 1 to x & (x - 1) and x & -x."
+    }
+   ],
+   "tests": [],
+   "notes": ""
+  },
+  {
+   "id": "0.5.7-s04-e35",
+   "summary": "The optimizer knows tighter upper limits for values chosen by a comparison (`x < 10 ? x : 9`) and for sign-extended values.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "optimizer",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0384"
+   ],
+   "evidence": [
+    {
+     "file": "src/ir/simplify.cpp",
+     "function": "known_umax",
+     "what": "For a select, each arm is now limited by the condition under which it is chosen; a sign extension of a non-negative value keeps its limit."
+    }
+   ],
+   "tests": [],
+   "notes": ""
+  },
+  {
+   "id": "0.5.7-s04-e36",
+   "summary": "Longer chains of shifts and ors that reverse or move the bytes of a 64-bit value are recognized.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "optimizer",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0385"
+   ],
+   "evidence": [
+    {
+     "file": "src/ir/simplify.cpp",
+     "function": "byte_perm",
+     "what": "The search depth is now the number of bytes plus 2: 10 for 64-bit values, still 6 for 32-bit ones."
+    }
+   ],
+   "tests": [],
+   "notes": ""
+  },
+  {
+   "id": "0.5.7-s04-e37",
+   "summary": "More arithmetic is simplified: `float` minimum and maximum written with `?:`, two unsigned comparisons that form a range, and two multiplications by constants in a row.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "optimizer",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0386",
+    "H0387",
+    "H0388"
+   ],
+   "evidence": [
+    {
+     "file": "src/ir/simplify.cpp",
+     "function": "simplify",
+     "what": "A select between the bit patterns of the two compared values becomes FMin or FMax; a pair of unsigned comparisons with constants becomes one subtraction and comparison; a product by a constant times a constant becomes one product."
+    }
+   ],
+   "tests": [],
+   "notes": ""
+  },
+  {
+   "id": "0.5.7-s04-e38",
+   "summary": "Straight-line code on neighbouring array elements is turned into vector instructions in more cases: minimum and maximum, signed and per-element shifts, negation, complement, byte swap, absolute value, fused multiply-add, 64-bit products by small constants and vectors of different constants.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "optimizer",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0378",
+    "H0389",
+    "H0390",
+    "H0391",
+    "H0392",
+    "H0393",
+    "H0394",
+    "H0395",
+    "H0396",
+    "H0397",
+    "H0398",
+    "H0399",
+    "H0400",
+    "H0401",
+    "H0402"
+   ],
+   "evidence": [
+    {
+     "file": "src/ir/slp.cpp",
+     "function": "Pass::build",
+     "what": "New cases for Select, Sar, shifts by differing amounts, Neg, Not, Bswap, FNeg, FExt, Bitcast, FFma and 64-bit Mul by a constant below 2^32."
+    },
+    {
+     "file": "src/ir/slp.cpp",
+     "function": "Pass::may_touch",
+     "what": "Alias information and restrict are now used on all targets; before, restrict only with NEON."
+    },
+    {
+     "file": "src/ir/passes.h",
+     "function": "select_minmax, abs_source",
+     "what": "Two helpers of the loop vectorizer are declared for use here."
+    }
+   ],
+   "tests": [],
+   "notes": "The change seems to continue in the next slice."
+  }
+ ],
+ "not_explained": []
+}

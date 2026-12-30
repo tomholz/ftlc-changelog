@@ -1,0 +1,1 @@
+$FTLC -O3 -mavx2 -S a.c -o a.s && grep -cE "vpslld[[:space:]]+[$]" a.s; grep -cE "vpslld" a.s

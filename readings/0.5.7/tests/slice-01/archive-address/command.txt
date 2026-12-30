@@ -1,0 +1,1 @@
+$FTLC -c a.c -o a.o && $FTLC -c b.c -o b.o && ar rcs libb.a b.o && $FTLC a.o libb.a -o p && ./p

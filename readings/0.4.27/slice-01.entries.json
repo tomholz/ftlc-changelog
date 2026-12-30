@@ -1,0 +1,787 @@
+{
+ "release": "0.4.27",
+ "previous": "0.4.26",
+ "slice": "slice-01",
+ "reader": "Claude Opus 5.6",
+ "entries": [
+  {
+   "id": "0.4.27-s01-e01",
+   "summary": "On arm64, the floating-point comparisons <, <=, > and >= now raise the invalid exception flag when an operand is a quiet NaN; == and != do not.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "codegen-a64",
+   "targets": [
+    "a64-linux",
+    "a64-macos"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0001",
+    "H0002",
+    "H0003"
+   ],
+   "evidence": [
+    {
+     "file": "src/arch/a64/codegen.cpp",
+     "function": "compare",
+     "what": "Relational comparisons are emitted as FCMPE; before, every comparison was the quiet FCMP."
+    },
+    {
+     "file": "src/arch/a64/codegen.cpp",
+     "function": "FMin/FMax case",
+     "what": "The compare-and-select sequence for minimum and maximum also uses FCMPE."
+    }
+   ],
+   "tests": [],
+   "notes": "Only x64-linux compilers can be run here, so there is no test."
+  },
+  {
+   "id": "0.4.27-s01-e02",
+   "summary": "On x64, when several floating-point registers are exchanged at once and a temporary register is needed, a register that already holds a finished result of the exchange is no longer chosen as the temporary.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "codegen-x64",
+   "targets": [
+    "x64-linux",
+    "x64-windows"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0004"
+   ],
+   "evidence": [
+    {
+     "file": "src/arch/x64/codegen.cpp",
+     "function": "reg_moves",
+     "what": "All xmm destinations of the group are added to the masks that cycle_xmm avoids; before, only registers of moves still pending (and those passed in by the caller) were avoided."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-01/e02.cpp",
+     "command": "$FTLC e02.cpp -o p && ./p",
+     "shows_difference": false,
+     "old": {
+      "rc": 0,
+      "stdout": "26004\n31208\n35336\n29580\n26597\n33286\n33943\n30173\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "26004\n31208\n35336\n29580\n26597\n33286\n33943\n30173\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "26004\n31208\n35336\n29580\n26597\n33286\n33943\n30173\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "26004\n31208\n35336\n29580\n26597\n33286\n33943\n30173\n"
+     }
+    },
+    {
+     "path": "tests/slice-01/e02b.cpp",
+     "command": "$FTLC e02b.cpp -o p && ./p",
+     "shows_difference": false,
+     "old": {
+      "rc": 0,
+      "stdout": "1517\n1947\n2968\n5573\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "1517\n1947\n2968\n5573\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "1517\n1947\n2968\n5573\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "1517\n1947\n2968\n5573\n"
+     }
+    }
+   ],
+   "notes": "Two programs with many live doubles and rotated values gave the same, correct output with both releases; the register pressure that leads to the old choice was not reached."
+  },
+  {
+   "id": "0.4.27-s01-e03",
+   "summary": "In C++ programs, volatile accesses inside FTLC's own C runtime are now kept as volatile; for example std::sin called under FE_UPWARD now returns the value GCC and Clang print.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0005",
+    "H0006",
+    "H0007",
+    "H0008",
+    "H0009",
+    "H0010",
+    "H0016",
+    "H0020",
+    "H0021"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/parser_impl.h",
+     "function": "Parser::note_volatile",
+     "what": "A volatile qualifier met inside a runtime function sets rt_vol on that function; before, it was not recorded."
+    },
+    {
+     "file": "src/front/parse_decls.cpp",
+     "function": "Parser::declarator",
+     "what": "A volatile global of the runtime sets rt_vol_global."
+    },
+    {
+     "file": "src/ir/lower.cpp",
+     "function": "Lowerer",
+     "what": "C runtime functions of a C++ program are lowered with volatile tracking when either flag is set; before, only volatile objects in the program or volatile locals switched it on."
+    },
+    {
+     "file": "src/rt/runtime/math.c",
+     "function": "__ftl_directed",
+     "what": "Unchanged code that detects a directed rounding mode through a static volatile constant, which explains the tested difference."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-01/e03.cpp",
+     "command": "$FTLC e03.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "0x1.01c2a61268987p+1 0x1.49d6e694619b9p-1 0x1.4207e29c0d5e5p-1 0x1.0ca937be1b9ddp-2\n0x1.01c2a61268986p+1 0x1.49d6e694619b8p-1 0x1.4207e29c0d5e4p-1 0x1.0ca937be1b9dcp-2\n0x1.01c2a61268986p+1 0x1.49d6e694619b8p-1 0x1.4207e29c0d5e4p-1 0x1.0ca937be1b9dcp-2\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "0x1.01c2a61268987p+1 0x1.49d6e694619b8p-1 0x1.4207e29c0d5e5p-1 0x1.0ca937be1b9ddp-2\n0x1.01c2a61268986p+1 0x1.49d6e694619b8p-1 0x1.4207e29c0d5e4p-1 0x1.0ca937be1b9dcp-2\n0x1.01c2a61268986p+1 0x1.49d6e694619b8p-1 0x1.4207e29c0d5e4p-1 0x1.0ca937be1b9dcp-2\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "0x1.01c2a61268987p+1 0x1.49d6e694619b8p-1 0x1.4207e29c0d5e5p-1 0x1.0ca937be1b9ddp-2\n0x1.01c2a61268986p+1 0x1.49d6e694619b8p-1 0x1.4207e29c0d5e4p-1 0x1.0ca937be1b9dcp-2\n0x1.01c2a61268986p+1 0x1.49d6e694619b8p-1 0x1.4207e29c0d5e4p-1 0x1.0ca937be1b9dcp-2\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "0x1.01c2a61268987p+1 0x1.49d6e694619b8p-1 0x1.4207e29c0d5e5p-1 0x1.0ca937be1b9ddp-2\n0x1.01c2a61268986p+1 0x1.49d6e694619b8p-1 0x1.4207e29c0d5e4p-1 0x1.0ca937be1b9dcp-2\n0x1.01c2a61268986p+1 0x1.49d6e694619b8p-1 0x1.4207e29c0d5e4p-1 0x1.0ca937be1b9dcp-2\n"
+     }
+    }
+   ],
+   "notes": "The test also calls exp, pow and log and uses FE_DOWNWARD and FE_TOWARDZERO; only sin under FE_UPWARD differed. That __ftl_directed is the path behind the sin difference is inferred from the source."
+  },
+  {
+   "id": "0.4.27-s01-e04",
+   "summary": "When the program defines its own malloc, storage obtained by new, std::map nodes and other runtime allocations now comes from that malloc instead of FTLC's internal free lists.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0011",
+    "H0014",
+    "H0016",
+    "H0022",
+    "H0028",
+    "H0029",
+    "H0030",
+    "H0034",
+    "H0041",
+    "H0042"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/parse_decls.cpp",
+     "function": "Parser::function_body",
+     "what": "A non-member definition of malloc in the program sets user_malloc_."
+    },
+    {
+     "file": "src/front/parser.cpp",
+     "function": "Parser::run",
+     "what": "With user_malloc_, the runtime's alloc, node, calloc, exception, aligned, vector and string-capacity functions are linked to __ftl_um_ variants."
+    },
+    {
+     "file": "src/rt/runtime/malloc.c",
+     "function": "__ftl_um_alloc and others",
+     "what": "The variants call malloc and free and do not touch the internal free lists."
+    },
+    {
+     "file": "src/rt/runtime/cstring.c",
+     "function": "__ftl_um_aligned",
+     "what": "Aligned allocation asks malloc first and uses an internal block when the result is not aligned enough."
+    },
+    {
+     "file": "src/ir/pipeline.cpp",
+     "function": "mark_allocators",
+     "what": "Any malloc with a body outside the runtime now counts as the program's own, so __ftl_alloc_raw is not treated as a known allocator."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-01/e04.cpp",
+     "command": "$FTLC e04.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "new 0 vector 1 string 1 map 0\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "new 1 vector 1 string 1 map 1\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "new 1 vector 1 string 1 map 1\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "new 1 vector 1 string 1 map 1\n"
+     }
+    }
+   ],
+   "notes": "In the test std::vector and std::string already used the program's malloc in the old release; operator new and std::map did not. The variants for calloc, exceptions and aligned allocation were read, not tested."
+  },
+  {
+   "id": "0.4.27-s01-e05",
+   "summary": "A library function replaced through __attribute__((alias(...))), such as malloc, is now also used by the calls that FTLC's own library makes.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0013",
+    "H0015",
+    "H0017",
+    "H0018"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/sema_overload.cpp",
+     "function": "Parser::declare_func_impl",
+     "what": "For a non-variadic runtime function with scalar types the alias no longer just redirects the name; it is declared as a function."
+    },
+    {
+     "file": "src/front/parser.cpp",
+     "function": "Parser::run",
+     "what": "The aliased runtime function gets a forwarding body to the target and is marked as defined by the program."
+    },
+    {
+     "file": "src/front/sema_funcptr.cpp",
+     "function": "Parser::alias_thunk",
+     "what": "The forwarding body can now be made also when the two types are the same."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-01/e05.c",
+     "command": "$FTLC e05.c -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "hello 0\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "hello 1\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "hello 1\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "hello 1\n"
+     }
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "0.4.27-s01-e06",
+   "summary": "An alias attribute on a function whose name begins with 'operator' (for example operator new) no longer replaces the name's lookup entry by the alias target.",
+   "kind": "behaviour",
+   "effect": "unknown",
+   "area": "c++/overload-and-lookup",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0018"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/sema_overload.cpp",
+     "function": "Parser::declare_func_impl",
+     "what": "Names starting with 'operator' skip the branch that makes the name refer directly to the target function; they are declared as functions of their own."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-01/e06.cpp",
+     "command": "$FTLC e06.cpp -o p && ./p",
+     "shows_difference": false,
+     "old": {
+      "rc": 0,
+      "stdout": "1\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "1\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "1\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "1\n"
+     }
+    },
+    {
+     "path": "tests/slice-01/e06b.cpp",
+     "command": "$FTLC e06b.cpp -o p && ./p",
+     "shows_difference": false,
+     "old": {
+      "rc": 0,
+      "stdout": "vector 0\nvector gone 0\nlist and unique_ptr 1\ngone 101\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "vector 0\nvector gone 0\nlist and unique_ptr 1\ngone 101\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "vector 1\nvector gone 101\nlist and unique_ptr 104\ngone 404\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "vector 1\nvector gone 101\nlist and unique_ptr 104\ngone 404\n"
+     }
+    },
+    {
+     "path": "tests/slice-01/e06c.cpp",
+     "command": "$FTLC e06c.cpp -o p && ./p",
+     "shows_difference": false,
+     "old": {
+      "rc": 0,
+      "stdout": "1 1 1\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "1 1 1\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "1 1 1\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "1 1 1\n"
+     }
+    }
+   ],
+   "notes": "Three programs with an aliased operator new behaved the same with both releases. In e06b.cpp GCC and Clang also route std::vector, std::list and std::make_unique through the alias; neither FTLC release does."
+  },
+  {
+   "id": "0.4.27-s01-e07",
+   "summary": "In C++, an extern \"C\" definition in the program of a library function with the same type is now also linked to the library's own calls of it, as was already done in C.",
+   "kind": "fix",
+   "effect": "unknown",
+   "area": "c-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0019"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/sema_overload.cpp",
+     "function": "Parser::declare_func_impl",
+     "what": "The library function is linked to the new definition also for C++ when it stands in extern \"C\" and is not an additional overload; before, only for C."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-01/e07.cpp",
+     "command": "$FTLC e07.cpp -o p && ./p",
+     "shows_difference": false,
+     "old": {
+      "rc": 3,
+      "stdout": "3\nmy abort\n"
+     },
+     "new": {
+      "rc": 3,
+      "stdout": "3\nmy abort\n"
+     },
+     "gcc": {
+      "rc": 3,
+      "stdout": "3\nmy abort\n"
+     },
+     "clang": {
+      "rc": 3,
+      "stdout": "3\nmy abort\n"
+     }
+    },
+    {
+     "path": "tests/slice-01/e07b.cpp",
+     "command": "$FTLC e07b.cpp -o p && ./p",
+     "shows_difference": false,
+     "old": {
+      "rc": 0,
+      "stdout": "strdup uses the program's malloc 1 (1), delete calls the program's free 1\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "strdup uses the program's malloc 1 (1), delete calls the program's free 1\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "strdup uses the program's malloc 1 (2), delete calls the program's free 1\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "strdup uses the program's malloc 1 (2), delete calls the program's free 1\n"
+     }
+    },
+    {
+     "path": "tests/slice-01/e07c.cpp",
+     "command": "$FTLC e07c.cpp -o p && ./p",
+     "shows_difference": false,
+     "old": {
+      "rc": 0,
+      "stdout": "hello\n1\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "hello\n1\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "hello\n0\n"
+     },
+     "clang": {
+      "rc": 1,
+      "first_error": "e07c.cpp:5:15: error: static assertion expression is not an integral constant expression"
+     }
+    }
+   ],
+   "notes": "Three programs (strlen, abort, malloc, free, atexit) behaved the same with both releases, so the case that differs was not found. In e07c.cpp GCC and Clang disagree: Clang rejects its static_assert on strlen."
+  },
+  {
+   "id": "0.4.27-s01-e08",
+   "summary": "A float or double passed as input to an inline assembly statement with an empty or barrier template no longer goes through a conversion to integer, so no inexact or invalid exception flag is raised.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c/front-end",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0012"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/parse_stmts.cpp",
+     "function": "Parser::asm_stmt",
+     "what": "Such operands are stored in a temporary and their bits are passed; before, the value itself was cast to long."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-01/e08",
+     "command": "$FTLC e08.c -o p -lm && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "inexact 1 invalid 1\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "inexact 0 invalid 0\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "inexact 0 invalid 0\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "inexact 0 invalid 0\n"
+     }
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "0.4.27-s01-e09",
+   "summary": "When four neighbouring floats are loaded directly after stores that may overlap them, the vectorized load is no longer placed ahead of the vectorized store.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "optimizer",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0023",
+    "H0024",
+    "H0025"
+   ],
+   "evidence": [
+    {
+     "file": "src/ir/slp.cpp",
+     "function": "Pass",
+     "what": "The combined load is anchored before the first of its loads (new position 3); before, it was placed after the preceding instruction and could come ahead of a vector store with the same anchor."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-01/e09.c",
+     "command": "$FTLC e09.c -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "200 400 600 800\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "6 12 18 24\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "6 12 18 24\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "6 12 18 24\n"
+     }
+    }
+   ],
+   "notes": "The test was run without an optimization option."
+  },
+  {
+   "id": "0.4.27-s01-e10",
+   "summary": "On arm64 Linux, a program that defines its own getpagesize no longer changes the page size that FTLC's library uses internally.",
+   "kind": "behaviour",
+   "effect": "unknown",
+   "area": "c-library",
+   "targets": [
+    "a64-linux"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0026",
+    "H0027",
+    "H0040"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/runtime/cstring.c",
+     "function": "__ftl_page_size",
+     "what": "The page size is found by a new internal function; getpagesize only calls it, and sysconf and the os layer use the internal one."
+    }
+   ],
+   "tests": [],
+   "notes": "On other targets the library uses a constant page size, so nothing visible changes there."
+  },
+  {
+   "id": "0.4.27-s01-e11",
+   "summary": "On arm64 Linux systems with pages larger than 4 KiB, freed memory is returned to the system in whole pages of the actual size.",
+   "kind": "fix",
+   "effect": "memory",
+   "area": "c-library",
+   "targets": [
+    "a64-linux"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0031",
+    "H0032",
+    "H0033"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/runtime/malloc.c",
+     "function": "__ftl_purge_list, __ftl_purge_lists",
+     "what": "The range given to madvise is rounded with the real page size; before, with 4096."
+    }
+   ],
+   "tests": [],
+   "notes": "madvise rejects a start address that is not page-aligned, so with larger pages the old call could fail; this consequence was not observed."
+  },
+  {
+   "id": "0.4.27-s01-e12",
+   "summary": "freopen on a stream other than stdin, stdout and stderr keeps the old descriptor open until the new file is opened, so reopening through /proc/self/fd/N or /dev/fd/N works.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0035",
+    "H0036",
+    "H0037",
+    "H0038"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/runtime/posix.c",
+     "function": "freopen",
+     "what": "The stream is closed without closing its descriptor, the new file is opened and moved onto it; before, fclose ran first and fopen then dup3 followed."
+    },
+    {
+     "file": "src/rt/runtime/posix.c",
+     "function": "__ftl_open_flags",
+     "what": "The mode string is now decoded in one function shared by fopen and freopen."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-01/e12.c",
+     "command": "$FTLC e12.c -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "stdout": "freopen failed\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "same fd 1, first\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "same fd 1, first\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "same fd 1, first\n"
+     }
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "0.4.27-s01-e13",
+   "summary": "After fseek or freopen on stdin, input that std::cin had already buffered is marked as out of date also when the read position happens to be the same.",
+   "kind": "fix",
+   "effect": "unknown",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0038",
+    "H0039"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/runtime/posix.c",
+     "function": "fseek, freopen",
+     "what": "__ftl_idrop, which std::cin compares to recognise a stale buffer, is now advanced; before, only the position and length were reset to 0."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-01/e13.cpp",
+     "command": "$FTLC e13.cpp -o p && ./p",
+     "shows_difference": false,
+     "old": {
+      "rc": 0,
+      "stdout": "one one one\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "one one one\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "one one one\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "one one one\n"
+     }
+    },
+    {
+     "path": "tests/slice-01/e13b.cpp",
+     "command": "$FTLC e13b.cpp -o p && ./p",
+     "shows_difference": false,
+     "old": {
+      "rc": 0,
+      "stdout": "oo\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "oo\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "ot\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "ot\n"
+     }
+    },
+    {
+     "path": "tests/slice-01/e13c.cpp",
+     "command": "$FTLC e13c.cpp -o p && ./p",
+     "shows_difference": false,
+     "old": {
+      "rc": 0,
+      "stdout": "ot\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "ot\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "ot\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "ot\n"
+     }
+    }
+   ],
+   "notes": "None of three programs showed a difference. In e13b.cpp, which calls rdbuf()->sgetc() around fseek, both releases return the old character where GCC and Clang return the new one."
+  },
+  {
+   "id": "0.4.27-s01-e14",
+   "summary": "The version number is 0.4.27.",
+   "kind": "internal",
+   "effect": "none-visible",
+   "area": "build-and-release",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0043"
+   ],
+   "evidence": [
+    {
+     "file": "src/version.h",
+     "function": "ftlc_public_version",
+     "what": "0.4.26 became 0.4.27."
+    }
+   ],
+   "tests": [],
+   "notes": ""
+  }
+ ],
+ "not_explained": []
+}

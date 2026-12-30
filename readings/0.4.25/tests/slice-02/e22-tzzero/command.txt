@@ -1,0 +1,1 @@
+$FTLC a.c -o p && ulimit -v 1000000 && TZ=/dev/zero ./p

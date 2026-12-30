@@ -1,0 +1,1 @@
+$FTLC -O2 -S a.c -o a.s && grep -cE "leal[[:space:]]+0x[34][(]" a.s

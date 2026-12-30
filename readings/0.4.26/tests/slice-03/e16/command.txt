@@ -1,0 +1,1 @@
+$FTLC -O2 -S a.c -o a.s && grep -cE "movslq|movsxd|cltq|cdqe" a.s; grep -cE "^[[:space:]]+[a-z]" a.s

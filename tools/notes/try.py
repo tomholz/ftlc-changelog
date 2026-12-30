@@ -36,7 +36,7 @@ def main():
             if f != "command.txt": shutil.copy(os.path.join(t, f) if isdir else t, os.path.join(case, f))
         try:
             r = subprocess.run([box, case, "sh", "-c", cmd.replace("$FTLC", cc)], capture_output=True, timeout=600)
-            out = r.stdout.decode("utf-8", "replace"); err = r.stderr.decode("utf-8", "replace")
+            out = r.stdout.decode("utf-8", "replace").replace(case, "<case>"); err = r.stderr.decode("utf-8", "replace").replace(case, "<case>")
             first = next((re.sub("\x1b\\[[0-9;]*m", "", l)[:200] for l in err.split("\n") if re.search(r"\berror\b|\bfault\b|\babort|\bsignal\b", l, re.I)), "")
             res["results"][label] = {"rc": r.returncode, "stdout": out[:400], "stdout_cut": len(out) > 400, "stdout_sha": hashlib.sha256(r.stdout).hexdigest()[:12],
                                      "first_error": first, "stderr_head": re.sub("\x1b\\[[0-9;]*m", "", err)[:300], "stderr_lines": err.count("\n")}

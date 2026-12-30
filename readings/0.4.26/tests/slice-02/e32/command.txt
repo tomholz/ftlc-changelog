@@ -1,0 +1,1 @@
+$FTLC -Wall -Wuninitialized -c a.cpp -o t.o 2>&1 | grep -c "uninit"

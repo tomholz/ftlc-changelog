@@ -1,0 +1,1 @@
+case "$FTLC" in *ftlc) $FTLC a.cpp b.c -o t;; *) ${0:+true}; $FTLC -c a.cpp -o a.o && $FTLC -x c -std=gnu23 -c b.c -o b.o && $FTLC a.o b.o -o t;; esac && ./t

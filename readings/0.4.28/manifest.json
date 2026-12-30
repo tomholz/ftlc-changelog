@@ -1,0 +1,457 @@
+{
+ "old": "0.4.27",
+ "new": "0.4.28",
+ "paths": [
+  "src",
+  "plugins",
+  ".github"
+ ],
+ "max_changed_lines_per_slice": 600,
+ "slices": [
+  {
+   "slice": "slice-01",
+   "hunks": 46,
+   "files": [
+    "src/arch/x64/att_asm.cpp",
+    "src/arch/x64/codegen.cpp",
+    "src/front/lexer.h",
+    "src/front/libimage.cpp",
+    "src/front/lint.cpp",
+    "src/front/parse_decls.cpp",
+    "src/front/parse_exprs.cpp",
+    "src/front/parser.cpp",
+    "src/front/parser_impl.h",
+    "src/front/sema_arith_ext.cpp",
+    "src/front/sema_classes.cpp",
+    "src/front/sema_consteval.cpp",
+    "src/front/sema_exprs.cpp",
+    "src/front/sema_funcptr.cpp",
+    "src/front/sema_overload.cpp",
+    "src/ir/jumpthread.cpp",
+    "src/ir/lower.cpp",
+    "src/ir/promote.cpp",
+    "src/ir/tailrec.cpp",
+    "src/plugin/derive.cpp",
+    "src/version.h"
+   ],
+   "added": 312,
+   "removed": 91
+  }
+ ],
+ "hunks": [
+  {
+   "id": "H0001",
+   "slice": "slice-01",
+   "file": "src/arch/x64/att_asm.cpp",
+   "old_line": 706,
+   "new_line": 706,
+   "added": 1,
+   "removed": 0
+  },
+  {
+   "id": "H0002",
+   "slice": "slice-01",
+   "file": "src/arch/x64/codegen.cpp",
+   "old_line": 6065,
+   "new_line": 6065,
+   "added": 3,
+   "removed": 1
+  },
+  {
+   "id": "H0003",
+   "slice": "slice-01",
+   "file": "src/arch/x64/codegen.cpp",
+   "old_line": 6131,
+   "new_line": 6133,
+   "added": 2,
+   "removed": 1
+  },
+  {
+   "id": "H0004",
+   "slice": "slice-01",
+   "file": "src/arch/x64/codegen.cpp",
+   "old_line": 6148,
+   "new_line": 6151,
+   "added": 16,
+   "removed": 2
+  },
+  {
+   "id": "H0005",
+   "slice": "slice-01",
+   "file": "src/front/lexer.h",
+   "old_line": 164,
+   "new_line": 164,
+   "added": 4,
+   "removed": 0
+  },
+  {
+   "id": "H0006",
+   "slice": "slice-01",
+   "file": "src/front/libimage.cpp",
+   "old_line": 2256,
+   "new_line": 2256,
+   "added": 6,
+   "removed": 3
+  },
+  {
+   "id": "H0007",
+   "slice": "slice-01",
+   "file": "src/front/libimage.cpp",
+   "old_line": 2292,
+   "new_line": 2295,
+   "added": 10,
+   "removed": 2
+  },
+  {
+   "id": "H0008",
+   "slice": "slice-01",
+   "file": "src/front/libimage.cpp",
+   "old_line": 2420,
+   "new_line": 2431,
+   "added": 1,
+   "removed": 0
+  },
+  {
+   "id": "H0009",
+   "slice": "slice-01",
+   "file": "src/front/libimage.cpp",
+   "old_line": 2437,
+   "new_line": 2449,
+   "added": 10,
+   "removed": 6
+  },
+  {
+   "id": "H0010",
+   "slice": "slice-01",
+   "file": "src/front/libimage.cpp",
+   "old_line": 2556,
+   "new_line": 2572,
+   "added": 3,
+   "removed": 1
+  },
+  {
+   "id": "H0011",
+   "slice": "slice-01",
+   "file": "src/front/lint.cpp",
+   "old_line": 371,
+   "new_line": 371,
+   "added": 3,
+   "removed": 0
+  },
+  {
+   "id": "H0012",
+   "slice": "slice-01",
+   "file": "src/front/parse_decls.cpp",
+   "old_line": 239,
+   "new_line": 239,
+   "added": 1,
+   "removed": 1
+  },
+  {
+   "id": "H0013",
+   "slice": "slice-01",
+   "file": "src/front/parse_exprs.cpp",
+   "old_line": 5327,
+   "new_line": 5327,
+   "added": 1,
+   "removed": 1
+  },
+  {
+   "id": "H0014",
+   "slice": "slice-01",
+   "file": "src/front/parse_exprs.cpp",
+   "old_line": 5549,
+   "new_line": 5549,
+   "added": 4,
+   "removed": 2
+  },
+  {
+   "id": "H0015",
+   "slice": "slice-01",
+   "file": "src/front/parser.cpp",
+   "old_line": 43,
+   "new_line": 43,
+   "added": 1,
+   "removed": 0
+  },
+  {
+   "id": "H0016",
+   "slice": "slice-01",
+   "file": "src/front/parser.cpp",
+   "old_line": 406,
+   "new_line": 407,
+   "added": 0,
+   "removed": 2
+  },
+  {
+   "id": "H0017",
+   "slice": "slice-01",
+   "file": "src/front/parser.cpp",
+   "old_line": 574,
+   "new_line": 573,
+   "added": 34,
+   "removed": 0
+  },
+  {
+   "id": "H0018",
+   "slice": "slice-01",
+   "file": "src/front/parser.cpp",
+   "old_line": 629,
+   "new_line": 662,
+   "added": 2,
+   "removed": 2
+  },
+  {
+   "id": "H0019",
+   "slice": "slice-01",
+   "file": "src/front/parser.cpp",
+   "old_line": 646,
+   "new_line": 679,
+   "added": 28,
+   "removed": 0
+  },
+  {
+   "id": "H0020",
+   "slice": "slice-01",
+   "file": "src/front/parser.cpp",
+   "old_line": 873,
+   "new_line": 934,
+   "added": 1,
+   "removed": 1
+  },
+  {
+   "id": "H0021",
+   "slice": "slice-01",
+   "file": "src/front/parser.cpp",
+   "old_line": 944,
+   "new_line": 1005,
+   "added": 3,
+   "removed": 3
+  },
+  {
+   "id": "H0022",
+   "slice": "slice-01",
+   "file": "src/front/parser.cpp",
+   "old_line": 1029,
+   "new_line": 1090,
+   "added": 3,
+   "removed": 2
+  },
+  {
+   "id": "H0023",
+   "slice": "slice-01",
+   "file": "src/front/parser.cpp",
+   "old_line": 1155,
+   "new_line": 1217,
+   "added": 7,
+   "removed": 3
+  },
+  {
+   "id": "H0024",
+   "slice": "slice-01",
+   "file": "src/front/parser.cpp",
+   "old_line": 1202,
+   "new_line": 1268,
+   "added": 10,
+   "removed": 14
+  },
+  {
+   "id": "H0025",
+   "slice": "slice-01",
+   "file": "src/front/parser.cpp",
+   "old_line": 1267,
+   "new_line": 1329,
+   "added": 5,
+   "removed": 7
+  },
+  {
+   "id": "H0026",
+   "slice": "slice-01",
+   "file": "src/front/parser.cpp",
+   "old_line": 1297,
+   "new_line": 1357,
+   "added": 17,
+   "removed": 3
+  },
+  {
+   "id": "H0027",
+   "slice": "slice-01",
+   "file": "src/front/parser.cpp",
+   "old_line": 1544,
+   "new_line": 1618,
+   "added": 18,
+   "removed": 0
+  },
+  {
+   "id": "H0028",
+   "slice": "slice-01",
+   "file": "src/front/parser_impl.h",
+   "old_line": 440,
+   "new_line": 440,
+   "added": 7,
+   "removed": 5
+  },
+  {
+   "id": "H0029",
+   "slice": "slice-01",
+   "file": "src/front/parser_impl.h",
+   "old_line": 826,
+   "new_line": 828,
+   "added": 4,
+   "removed": 2
+  },
+  {
+   "id": "H0030",
+   "slice": "slice-01",
+   "file": "src/front/parser_impl.h",
+   "old_line": 2956,
+   "new_line": 2960,
+   "added": 9,
+   "removed": 0
+  },
+  {
+   "id": "H0031",
+   "slice": "slice-01",
+   "file": "src/front/parser_impl.h",
+   "old_line": 2996,
+   "new_line": 3009,
+   "added": 1,
+   "removed": 0
+  },
+  {
+   "id": "H0032",
+   "slice": "slice-01",
+   "file": "src/front/sema_arith_ext.cpp",
+   "old_line": 1184,
+   "new_line": 1184,
+   "added": 4,
+   "removed": 3
+  },
+  {
+   "id": "H0033",
+   "slice": "slice-01",
+   "file": "src/front/sema_classes.cpp",
+   "old_line": 658,
+   "new_line": 658,
+   "added": 3,
+   "removed": 0
+  },
+  {
+   "id": "H0034",
+   "slice": "slice-01",
+   "file": "src/front/sema_consteval.cpp",
+   "old_line": 2016,
+   "new_line": 2016,
+   "added": 7,
+   "removed": 0
+  },
+  {
+   "id": "H0035",
+   "slice": "slice-01",
+   "file": "src/front/sema_consteval.cpp",
+   "old_line": 2030,
+   "new_line": 2037,
+   "added": 1,
+   "removed": 1
+  },
+  {
+   "id": "H0036",
+   "slice": "slice-01",
+   "file": "src/front/sema_exprs.cpp",
+   "old_line": 1855,
+   "new_line": 1855,
+   "added": 3,
+   "removed": 3
+  },
+  {
+   "id": "H0037",
+   "slice": "slice-01",
+   "file": "src/front/sema_funcptr.cpp",
+   "old_line": 544,
+   "new_line": 544,
+   "added": 1,
+   "removed": 0
+  },
+  {
+   "id": "H0038",
+   "slice": "slice-01",
+   "file": "src/front/sema_overload.cpp",
+   "old_line": 313,
+   "new_line": 313,
+   "added": 2,
+   "removed": 1
+  },
+  {
+   "id": "H0039",
+   "slice": "slice-01",
+   "file": "src/ir/jumpthread.cpp",
+   "old_line": 188,
+   "new_line": 188,
+   "added": 1,
+   "removed": 0
+  },
+  {
+   "id": "H0040",
+   "slice": "slice-01",
+   "file": "src/ir/jumpthread.cpp",
+   "old_line": 527,
+   "new_line": 528,
+   "added": 3,
+   "removed": 1
+  },
+  {
+   "id": "H0041",
+   "slice": "slice-01",
+   "file": "src/ir/lower.cpp",
+   "old_line": 726,
+   "new_line": 726,
+   "added": 1,
+   "removed": 1
+  },
+  {
+   "id": "H0042",
+   "slice": "slice-01",
+   "file": "src/ir/promote.cpp",
+   "old_line": 224,
+   "new_line": 224,
+   "added": 11,
+   "removed": 1
+  },
+  {
+   "id": "H0043",
+   "slice": "slice-01",
+   "file": "src/ir/tailrec.cpp",
+   "old_line": 15,
+   "new_line": 15,
+   "added": 58,
+   "removed": 10
+  },
+  {
+   "id": "H0044",
+   "slice": "slice-01",
+   "file": "src/ir/tailrec.cpp",
+   "old_line": 134,
+   "new_line": 182,
+   "added": 1,
+   "removed": 0
+  },
+  {
+   "id": "H0045",
+   "slice": "slice-01",
+   "file": "src/plugin/derive.cpp",
+   "old_line": 6,
+   "new_line": 6,
+   "added": 0,
+   "removed": 5
+  },
+  {
+   "id": "H0046",
+   "slice": "slice-01",
+   "file": "src/version.h",
+   "old_line": 1,
+   "new_line": 1,
+   "added": 1,
+   "removed": 1
+  }
+ ]
+}
