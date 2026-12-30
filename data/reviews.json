@@ -1,0 +1,674 @@
+{
+ "8": {
+  "by": "ai-agent: targeted check",
+  "on": "2026-12-30",
+  "finding": "timeline-right",
+  "note": "Closed with a reference to #90 as the tracking issue. The first of the three builds exits with 1 on all 15 releases, as reported; gcc and clang give 0 for all three."
+ },
+ "16": {
+  "by": "ai-agent: targeted check",
+  "on": "2026-12-30",
+  "finding": "timeline-right",
+  "note": "Closed as by design (every C++ mode is compiled as C++23, so u8 literals are char8_t). The example shows the reported error on all 15 releases; gcc and clang accept it with -std=c++17."
+ },
+ "25": {
+  "by": "ai-agent: random sample",
+  "on": "2026-12-30",
+  "finding": "timeline-right",
+  "note": "The example needs Boost headers that are not installed here, so the result is unclear. The maintainer's closing comment (could not reproduce) is recorded as such."
+ },
+ "29": {
+  "by": "ai-agent: random sample",
+  "on": "2026-12-30",
+  "finding": "timeline-right",
+  "note": "Both compiles fail with the reported messages up to 0.4.23 and succeed from 0.4.24, the release the maintainer's comment names."
+ },
+ "32": {
+  "by": "ai-agent: targeted check",
+  "on": "2026-12-30",
+  "finding": "timeline-right-with-remark",
+  "note": "Seven examples in one report, closed by its reporter. The two reverse_iterator examples compile from 0.5.6, as a later comment of the maintainer says. The Boost example cannot be judged here (Boost is not installed), so the part that the maintainer's first comment places in 0.4.24 is not measured. The four examples for 32-bit ELF types, <zlib.h>, <unwind.h> and backtrace fail to compile on all 15 releases, which agrees with the maintainer's comment that these parts are by design, out of scope or open requests."
+ },
+ "33": {
+  "by": "ai-agent: targeted check",
+  "on": "2026-12-30",
+  "finding": "timeline-right",
+  "note": "Closed with a reference to #91 as the tracking issue. The example exits with the reported code 1 on all 15 releases (reported for a64-macos, shows the same on x64-linux); gcc and clang give 0."
+ },
+ "34": {
+  "by": "ai-agent: targeted check",
+  "on": "2026-12-30",
+  "finding": "timeline-right",
+  "note": "Closed as by design (standard names need no #include). The example compiles without a diagnostic on all 15 releases; gcc and clang reject it."
+ },
+ "37": {
+  "by": "ai-agent: targeted check",
+  "on": "2026-12-30",
+  "finding": "timeline-right",
+  "note": "Closed with a reference to #90 as the tracking issue. The first command of the example fails with the reported message on all 15 releases; gcc and clang build all three."
+ },
+ "42": {
+  "by": "ai-agent: random sample and targeted check",
+  "on": "2026-12-30",
+  "finding": "timeline-right-with-remark",
+  "note": "The example needs macros that arrive in 0.4.24 and intrinsics that arrive in 0.4.26, so it is as expected from 0.4.26. The maintainer's first comment names 0.4.24 and lists parts that were still missing; a later comment places the rest in 0.4.26. The measurement agrees with the comments read together; the flag changed-at-another-release-than-claimed comes from the tool reading only the first sentence."
+ },
+ "47": {
+  "by": "ai-agent: random sample",
+  "on": "2026-12-30",
+  "finding": "timeline-right",
+  "note": "static assertion fails up to 0.5.4, compiles from 0.5.5. Closed as tracked in #91; no release claimed."
+ },
+ "53": {
+  "by": "ai-agent: random sample and targeted check",
+  "on": "2026-12-30",
+  "finding": "timeline-right",
+  "note": "Read in full for the error-rate sample; the example differs on all 15 releases as recorded."
+ },
+ "80": {
+  "by": "ai-agent: targeted check",
+  "on": "2026-12-30",
+  "finding": "timeline-right",
+  "note": "Closed with a reference to #91 as the tracking issue. The first example fails to compile with the reported message on all 15 releases (reported for a64-macos, the same on x64-linux). The second example of the issue was not run."
+ },
+ "82": {
+  "by": "ai-agent: random sample",
+  "on": "2026-12-30",
+  "finding": "timeline-misleading",
+  "note": "The report is about a warning that should not be printed. The warning is printed on all 15 releases (the stored stderr line shows it), but the comparison looks only at compile status, exit code and program output, so the timeline reads never-differs. Read this issue as: differs on all 15 releases. The block with the warning was also read as program output, and a run step was added."
+ },
+ "98": {
+  "by": "ai-agent: targeted check",
+  "on": "2026-12-30",
+  "finding": "timeline-right-with-remark",
+  "note": "0.4.22 and 0.4.23 compile the example with -std=gnu++17; from 0.4.24 on the comparison is reported as ambiguous. The issue was opened on 0.4.24 and closed as by design (C++23 rules in every mode, where gcc and clang reject it too). The reference here is gcc and clang in gnu++17 mode, as the reporter asked."
+ },
+ "109": {
+  "by": "ai-agent: targeted check",
+  "on": "2026-12-30",
+  "finding": "timeline-right-with-remark",
+  "note": "The example compiles from 0.4.26 on. The maintainer's first comment names 0.4.26 for a part of the report (the intrinsic of this example) and a later one names 0.5.0 for the fix; a comment by the reporter says that the original example compiles on 0.4.28. The measurement agrees with the first comment; the later release covers the further names asked for in the comments."
+ },
+ "114": {
+  "by": "ai-agent: targeted check",
+  "on": "2026-12-30",
+  "finding": "timeline-right",
+  "note": "Closed with a reference to #91 as the tracking issue after the maintainer confirmed it on 0.4.25. The example fails to compile with the reported message on all 15 releases."
+ },
+ "120": {
+  "by": "ai-agent: targeted check",
+  "on": "2026-12-30",
+  "finding": "timeline-right",
+  "note": "Closed with a reference to #90 as the tracking issue after the maintainer confirmed it on 0.4.25. The link step fails with the reported message on all 15 releases."
+ },
+ "122": {
+  "by": "ai-agent: targeted check",
+  "on": "2026-12-30",
+  "finding": "timeline-right-with-remark",
+  "note": "The printed text changes at 0.4.26, 0.5.0 and 0.5.5; the maintainer's comments name 0.4.26 for a part and 0.5.5 for the fix. From 0.5.5 the text has the member names the report asks for. What still differs from gcc's text on 0.5.7 is one leading word (consteval); clang prints another text altogether, so the two references disagree and only the report's expected block (gcc's text) is compared. Read this issue as: the reported behaviour changes at 0.5.5."
+ },
+ "131": {
+  "by": "ai-agent: random sample and targeted check",
+  "on": "2026-12-30",
+  "finding": "timeline-right",
+  "note": "Read in full for the error-rate sample; the example differs on all 15 releases as recorded."
+ },
+ "135": {
+  "by": "ai-agent: random sample",
+  "on": "2026-12-30",
+  "finding": "timeline-right",
+  "note": "macOS report; needs <sys/event.h>, which Linux does not have. Not judged."
+ },
+ "140": {
+  "by": "ai-agent: random sample",
+  "on": "2026-12-30",
+  "finding": "timeline-right",
+  "note": "Reported error up to 0.4.25, builds and exits 0 from 0.4.26, the release the maintainer's comment names."
+ },
+ "143": {
+  "by": "ai-agent: targeted check",
+  "on": "2026-12-30",
+  "finding": "timeline-right",
+  "note": "Closed with a reference to #90 as the tracking issue after the maintainer confirmed it on 0.4.25. The two-file example fails to compile with the reported message on all 15 releases."
+ },
+ "159": {
+  "by": "ai-agent: random sample",
+  "on": "2026-12-30",
+  "finding": "timeline-right",
+  "note": "macOS report that shows on x64-linux with the reported message; builds from 0.5.5, the release the maintainer's comment names."
+ },
+ "163": {
+  "by": "ai-agent: random sample",
+  "on": "2026-12-30",
+  "finding": "timeline-right",
+  "note": "Reported error up to 0.5.4, compiles from 0.5.5, the release the maintainer's comment names."
+ },
+ "164": {
+  "by": "ai-agent: random sample",
+  "on": "2026-12-30",
+  "finding": "timeline-right",
+  "note": "Reported error up to 0.4.25, compiles from 0.4.26, the release the maintainer's comment names."
+ },
+ "182": {
+  "by": "ai-agent: targeted check",
+  "on": "2026-12-30",
+  "finding": "timeline-right",
+  "note": "Closed with a reference to #90 as the tracking issue. The example shows the reported exit code on all 15 releases (also checked in the pilot)."
+ },
+ "184": {
+  "by": "ai-agent: targeted check",
+  "on": "2026-12-30",
+  "finding": "timeline-right",
+  "note": "Closed with a reference to #92 as the tracking issue. The example shows the reported error on all 15 releases (also checked in the pilot)."
+ },
+ "187": {
+  "by": "ai-agent: targeted check",
+  "on": "2026-12-30",
+  "finding": "timeline-right",
+  "note": "The example compiles and exits 0 on 0.4.22 and 0.4.23, fails to compile with the reported message on 0.4.24 and 0.4.25, and is as expected again from 0.4.26, the release the maintainer's comment names for the fix. The report was made on 0.4.24."
+ },
+ "188": {
+  "by": "ai-agent: targeted check",
+  "on": "2026-12-30",
+  "finding": "timeline-right",
+  "note": "Closed with a reference to #91 as the tracking issue after the maintainer confirmed it. The example fails to compile with the reported message on all 15 releases."
+ },
+ "191": {
+  "by": "ai-agent: targeted check",
+  "on": "2026-12-30",
+  "finding": "timeline-right",
+  "note": "Closed with a reference to #90 as the tracking issue after the maintainer confirmed it on 0.4.25. The example exits with 1 on all 15 releases, as reported; gcc and clang give 0."
+ },
+ "253": {
+  "by": "ai-agent: targeted check",
+  "on": "2026-12-30",
+  "finding": "timeline-right",
+  "note": "The three-file example builds on 0.4.22 and 0.4.23, fails with the reported message from 0.4.24 to 0.5.6, and builds again on 0.5.7. Reported for a64-macos on 0.4.25; the same shows on x64-linux. The issue is open."
+ },
+ "256": {
+  "by": "ai-agent: random sample",
+  "on": "2026-12-30",
+  "finding": "timeline-right",
+  "note": "Reported error up to 0.5.4, compiles from 0.5.5, the release the maintainer's comment names. The second example in the text (std::vector) is not a case: it stands outside the Source block."
+ },
+ "258": {
+  "by": "ai-agent: targeted check",
+  "on": "2026-12-30",
+  "finding": "timeline-right-with-remark",
+  "note": "The example compiles from 0.5.0 on. The maintainer's comment says that it no longer reproduces as of 0.5.5, which says when it was tried, not when it changed; the two agree."
+ },
+ "275": {
+  "by": "ai-agent: targeted check",
+  "on": "2026-12-30",
+  "finding": "timeline-right-with-remark",
+  "note": "The example compiles from 0.4.26 on; a comment on the issue says the same for the form at file scope and gives variants inside a class and inside a function that still failed then. The maintainer's comment names 0.5.0 for the fix, which may cover those variants; this example does not test them."
+ },
+ "276": {
+  "by": "ai-agent: targeted check",
+  "on": "2026-12-30",
+  "finding": "timeline-right-with-remark",
+  "note": "The two-file example builds from 0.4.26 on, earlier than 0.5.0, the release the maintainer's comment names for the fix. The comment describes the fix for a function that takes a struct from the same header; this example may be covered by an earlier change, or the fix covers more than the example."
+ },
+ "330": {
+  "by": "ai-agent: random sample",
+  "on": "2026-12-30",
+  "finding": "timeline-right",
+  "note": "Closed by its reporter as a duplicate three minutes after it was opened. The example prints the reported wrong values up to 0.5.1 and the expected ones from 0.5.2; both references print the expected ones. (Of the attached patch I read the description, not every diff line.)"
+ },
+ "342": {
+  "by": "ai-agent: random sample",
+  "on": "2026-12-30",
+  "finding": "timeline-right",
+  "note": "Reported error up to 0.5.4; builds and exits 0 from 0.5.5, the release the maintainer's comment names. Remark: the comment line that names the file is taken out of the source, so the stored error line number is one lower than in the report."
+ },
+ "358": {
+  "by": "ai-agent: random sample",
+  "on": "2026-12-30",
+  "finding": "timeline-right",
+  "note": "Reported error up to 0.5.2, builds and exits 0 from 0.5.3, the release the maintainer's comment names."
+ },
+ "361": {
+  "by": "ai-agent: random sample and targeted check",
+  "on": "2026-12-30",
+  "finding": "timeline-wrong",
+  "note": "The report asks that the error message of a failing static_assert shows the text of its message object. From 0.5.5 the first error line reads 'static assertion failed: the size is wrong', and the maintainer's comment names 0.5.5 for the fix. The tool took the expected compiler message for program output, which a failing compile cannot meet, so it recorded 'differs' on every release. Read this issue as: differs up to 0.5.4, as expected from 0.5.5."
+ },
+ "393": {
+  "by": "ai-agent: random sample",
+  "on": "2026-12-30",
+  "finding": "timeline-right",
+  "note": "A report about preprocessing time and memory; labelled speed and memory, not judged."
+ },
+ "411": {
+  "by": "ai-agent: random sample",
+  "on": "2026-12-30",
+  "finding": "timeline-right",
+  "note": "A feature request with a patch; labelled feature-request, not judged."
+ },
+ "492": {
+  "by": "ai-agent: random sample",
+  "on": "2026-12-30",
+  "finding": "timeline-right-with-remark",
+  "note": "The main example needs the stdexec headers, which are not installed here: unclear is honest. Remark: the issue also gives five small self-contained examples under numbered headings, outside the Source section; they were not run, and no flag says that code blocks were left unused."
+ },
+ "494": {
+  "by": "ai-agent: random sample",
+  "on": "2026-12-30",
+  "finding": "timeline-right",
+  "note": "A report about run time; labelled speed, not judged."
+ },
+ "507": {
+  "by": "ai-agent: random sample",
+  "on": "2026-12-30",
+  "finding": "timeline-right",
+  "note": "A report about run time; labelled speed, not judged."
+ },
+ "519": {
+  "by": "ai-agent: random sample",
+  "on": "2026-12-30",
+  "finding": "timeline-misleading",
+  "note": "Reported for macOS, and the example shows the same on x64-linux: the program exits 1 on 0.4.22 to 0.5.6 and 0 on 0.5.7, where gcc and clang exit 0; upstream's notes for 0.5.7 name the issue. The report gives the two exit codes in a sentence, without labelled sections, so the tool did not read the claim, and its rule for reports from other systems then left the example unjudged. outcome_changes_at records 0.5.7. Read this issue as: differs up to 0.5.6, as expected from 0.5.7."
+ },
+ "552": {
+  "by": "ai-agent: random sample",
+  "on": "2026-12-30",
+  "finding": "timeline-right",
+  "note": "A report about run time; labelled speed. The maintainer's comment names 0.5.0 for the fix, which is recorded as not measurable for this kind."
+ },
+ "578": {
+  "by": "ai-agent: random sample",
+  "on": "2026-12-30",
+  "finding": "timeline-right",
+  "note": "macOS report that shows on x64-linux with the reported message up to 0.5.6; builds and exits 0 from 0.5.7; upstream's notes for 0.5.7 name the issue. The issue is open."
+ },
+ "603": {
+  "by": "ai-agent: random sample",
+  "on": "2026-12-30",
+  "finding": "timeline-right",
+  "note": "A report about run time; labelled speed, not judged."
+ },
+ "630": {
+  "by": "ai-agent: random sample",
+  "on": "2026-12-30",
+  "finding": "timeline-right",
+  "note": "A report about run time; labelled speed, not judged."
+ },
+ "668": {
+  "by": "ai-agent: random sample",
+  "on": "2026-12-30",
+  "finding": "timeline-right",
+  "note": "A report about run time; labelled speed, not judged."
+ },
+ "670": {
+  "by": "ai-agent: random sample",
+  "on": "2026-12-30",
+  "finding": "timeline-right",
+  "note": "A report about run time; labelled speed, not judged."
+ },
+ "691": {
+  "by": "ai-agent: random sample",
+  "on": "2026-12-30",
+  "finding": "timeline-right",
+  "note": "macOS report that shows on x64-linux with the reported message up to 0.5.2; builds and exits 0 from 0.5.3, the release the maintainer's comment names."
+ },
+ "695": {
+  "by": "ai-agent: random sample",
+  "on": "2026-12-30",
+  "finding": "timeline-right",
+  "note": "Windows report that uses Windows system calls; not judged."
+ },
+ "719": {
+  "by": "ai-agent: random sample",
+  "on": "2026-12-30",
+  "finding": "timeline-wrong",
+  "note": "The report is about a wasm32-wasi cross compiler that writes different bytes on two hosts; the x64-linux release binaries cannot show that. The report has no command for the release binary, so the tool made one (compile and run). The example calls a builtin that only ftlc has, so gcc and clang reject it while ftlc builds it and the program exits 0; the tool reads that as 'differs' on all 15 releases. Read this issue as: not judged here."
+ },
+ "722": {
+  "by": "ai-agent: targeted check",
+  "on": "2026-12-30",
+  "finding": "timeline-right",
+  "note": "Closed by its reporter about 40 minutes after it was opened, with no comment from the maintainer. The example prints the reported values on all 15 releases; gcc and clang print the expected ones."
+ },
+ "723": {
+  "by": "ai-agent: targeted check",
+  "on": "2026-12-30",
+  "finding": "timeline-right",
+  "note": "Closed by its reporter about 40 minutes after it was opened, with no comment from the maintainer. The example prints '8 16 16' and '4 8 8' on all 15 releases; gcc and clang print '8 16 32' and '4 8 16'."
+ },
+ "725": {
+  "by": "ai-agent: targeted check",
+  "on": "2026-12-30",
+  "finding": "timeline-right",
+  "note": "Closed by its reporter about 40 minutes after it was opened, with no comment from the maintainer. The example prints '1 0' on all 15 releases; gcc and clang print '1 1'."
+ },
+ "726": {
+  "by": "ai-agent: targeted check",
+  "on": "2026-12-30",
+  "finding": "timeline-right",
+  "note": "Closed by its reporter about 40 minutes after it was opened, with no comment from the maintainer. The example shows the reported result on all 15 releases."
+ },
+ "727": {
+  "by": "ai-agent: targeted check",
+  "on": "2026-12-30",
+  "finding": "timeline-right",
+  "note": "Closed by its reporter about 40 minutes after it was opened, with no comment from the maintainer. On all 15 releases every regex with a POSIX grammar flag throws with the text 'FTLC does not support the std::regex POSIX grammars'; gcc and clang print the five results."
+ },
+ "728": {
+  "by": "ai-agent: targeted check",
+  "on": "2026-12-30",
+  "finding": "timeline-right",
+  "note": "Closed by its reporter about 40 minutes after it was opened, with no comment from the maintainer. All 15 releases reject the example with 'FTLC does not support the money facets'; gcc and clang build and run it."
+ },
+ "730": {
+  "by": "ai-agent: random sample",
+  "on": "2026-12-30",
+  "finding": "timeline-right",
+  "note": "Prints '?' up to 0.5.4 and 'format_error' four times from 0.5.5, as both references do and, the release the maintainer's comment names."
+ },
+ "731": {
+  "by": "ai-agent: targeted check",
+  "on": "2026-12-30",
+  "finding": "timeline-right",
+  "note": "Closed by its reporter about 40 minutes after it was opened, with no comment from the maintainer. All 15 releases compile the example and print the reported lines; gcc and clang reject it. Issue #1627 was opened later for the same behaviour with common_reference_t."
+ },
+ "733": {
+  "by": "ai-agent: targeted check",
+  "on": "2026-12-30",
+  "finding": "timeline-right",
+  "note": "Closed by its reporter about 40 minutes after it was opened, with no comment from the maintainer. All 15 releases print the reported error for iconv_t; gcc and clang build the example and it exits 0."
+ },
+ "741": {
+  "by": "ai-agent: targeted check",
+  "on": "2026-12-30",
+  "finding": "timeline-right",
+  "note": "Closed by its reporter one minute after it was opened, with no comment from the maintainer. All 15 releases print the reported values; gcc and clang print the expected ones."
+ },
+ "747": {
+  "by": "ai-agent: targeted check",
+  "on": "2026-12-30",
+  "finding": "timeline-right",
+  "note": "The example compiles on 0.4.22 and 0.4.23, is reported as ambiguous from 0.4.24 to 0.5.6, and compiles again on 0.5.7, where upstream's notes name the issue. Reported on 0.4.28 for a64-macos; the same shows on x64-linux. gcc and clang accept it."
+ },
+ "750": {
+  "by": "ai-agent: random sample",
+  "on": "2026-12-30",
+  "finding": "timeline-right",
+  "note": "All 15 releases print the reported error; gcc and clang accept the example. Open issue."
+ },
+ "773": {
+  "by": "ai-agent: targeted check",
+  "on": "2026-12-30",
+  "finding": "timeline-misleading",
+  "note": "From 0.5.5 the example prints the official name 'localhost' for LOCALHOST in both calls; the maintainer's comment names 0.5.5 for the fix. What still differs from the references is the line for IP6-LOCALHOST: the hosts file of the test sandbox has no such name, and the lookup fails with another error code under ftlc (-2) than under glibc (-3). That line is about the sandbox, not about the report. Read this issue as: the reported behaviour changes at 0.5.5."
+ },
+ "786": {
+  "by": "ai-agent: random sample",
+  "on": "2026-12-30",
+  "finding": "timeline-right",
+  "note": "Prints eq=1 up to 0.5.4 and eq=0 from 0.5.5, the release the maintainer's comment names and as both references."
+ },
+ "788": {
+  "by": "ai-agent: random sample",
+  "on": "2026-12-30",
+  "finding": "timeline-right",
+  "note": "The program writes mask=0 and exits 1 on all 15 releases; with both references it writes mask=3 and exits 0. Remark: the expected block mixes a line the program writes to stderr with a line for the exit status, so references_show_expected reads 'no' and claim-not-read is flagged, although the verdict rests on the references and is right."
+ },
+ "808": {
+  "by": "ai-agent: random sample",
+  "on": "2026-12-30",
+  "finding": "timeline-right",
+  "note": "Prints the reported values up to 0.5.6 and the expected ones from 0.5.7, as both references; upstream's notes for 0.5.7 name the issue. The issue is open."
+ },
+ "814": {
+  "by": "ai-agent: random sample",
+  "on": "2026-12-30",
+  "finding": "timeline-wrong",
+  "note": "The report asks for a clearer message, not for the file to build: the unsupported directive should be diagnosed at its own line. From 0.5.7 the first error is at line 2 and says that `.intel_syntax` is not supported (error_line_changes_at has 0.5.7). The tool took 'builds, as gcc and clang do' as the expectation, so every release reads differs. Read this issue as: the message the report asks for appears from 0.5.7."
+ },
+ "823": {
+  "by": "ai-agent: targeted check",
+  "on": "2026-12-30",
+  "finding": "timeline-misleading",
+  "note": "From 0.5.5 the function object is moved into the result instead of copied ('c1 m1' where earlier releases print 'c2 m0'); the maintainer's comment names 0.5.5 for the fix. The output still differs from the report's expected block and from libstdc++ in one place: for_each_n makes one move where libstdc++ makes two. The report is about the copies; the number of moves is a property of the library used for comparison. Read this issue as: the reported behaviour changes at 0.5.5."
+ },
+ "880": {
+  "by": "ai-agent: targeted check",
+  "on": "2026-12-30",
+  "finding": "timeline-right",
+  "note": "Only 0.5.0 differs: the program exits 1 and the second command ends with an internal compiler error. Releases up to 0.4.28 and from 0.5.1 on build both and exit 0. This agrees with the report's title and with the maintainer's comment, which names 0.5.1 for the fix."
+ },
+ "928": {
+  "by": "ai-agent: random sample",
+  "on": "2026-12-30",
+  "finding": "timeline-right",
+  "note": "A report about run time on a64; labelled speed, not judged. The program prints a time, so cells are marked not stable."
+ },
+ "929": {
+  "by": "ai-agent: random sample",
+  "on": "2026-12-30",
+  "finding": "timeline-right",
+  "note": "A report about run time on a64; labelled speed, not judged."
+ },
+ "937": {
+  "by": "ai-agent: random sample",
+  "on": "2026-12-30",
+  "finding": "timeline-right",
+  "note": "The report calls itself a feature request for a missing header; not judged. All 15 releases lack the header."
+ },
+ "957": {
+  "by": "ai-agent: random sample",
+  "on": "2026-12-30",
+  "finding": "timeline-right",
+  "note": "Reported error up to 0.5.6; builds and exits 0 from 0.5.7; upstream's notes for 0.5.7 name the issue. The issue is open."
+ },
+ "1032": {
+  "by": "ai-agent: targeted check",
+  "on": "2026-12-30",
+  "finding": "timeline-right",
+  "note": "The example prints 'invalid=0' up to 0.4.28, 'invalid=1' from 0.5.0 to 0.5.6, and 'invalid=0' again on 0.5.7, where upstream's notes name the issue. The report says the same for the releases it tried (0.4.28, 0.5.3, 0.5.4)."
+ },
+ "1040": {
+  "by": "ai-agent: targeted check",
+  "on": "2026-12-30",
+  "finding": "timeline-right",
+  "note": "Only 0.5.5 shows the reported error; all other releases build the three files and exit 0. The reporter's comment says the same for 0.5.6 and 0.5.7. The issue is open."
+ },
+ "1046": {
+  "by": "ai-agent: random sample",
+  "on": "2026-12-30",
+  "finding": "timeline-misleading",
+  "note": "Four examples. The first two (gcd and lcm with bool) are accepted up to 0.5.6 and rejected from 0.5.7, as by both references. The last two print values that the report compares, but the report's command only compiles them (that they are to be run stands in prose), so they were never run and read 'as expected' on every release. The issue's 'as expected from 0.5.7' therefore rests on two of the four examples."
+ },
+ "1079": {
+  "by": "ai-agent: targeted check",
+  "on": "2026-12-30",
+  "finding": "timeline-right",
+  "note": "0.5.5 and 0.5.6 print '0 0 0' for the first input; releases up to 0.5.4 and 0.5.7 print '1 1 0', as gcc and clang do. Upstream's notes for 0.5.7 name the issue. The report does not say that earlier releases were different; the measurement adds that."
+ },
+ "1082": {
+  "by": "ai-agent: targeted check",
+  "on": "2026-12-30",
+  "finding": "timeline-right",
+  "note": "0.5.5 and 0.5.6 show the reported error; releases up to 0.5.4 and 0.5.7 build the example and exit 0. A comment confirms the error on 0.5.6; upstream's notes for 0.5.7 name the issue."
+ },
+ "1083": {
+  "by": "ai-agent: targeted check",
+  "on": "2026-12-30",
+  "finding": "timeline-right",
+  "note": "0.5.5 and 0.5.6 show the reported error; releases up to 0.5.4 and 0.5.7 build the example and exit 0. Upstream's notes for 0.5.7 name the issue. The issue is open."
+ },
+ "1085": {
+  "by": "ai-agent: targeted check",
+  "on": "2026-12-30",
+  "finding": "timeline-right",
+  "note": "The program exits 1 on 0.5.5 and 0.5.6 and 0 on all other releases, as with gcc and clang. Upstream's notes for 0.5.7 name the issue. The issue is open."
+ },
+ "1087": {
+  "by": "ai-agent: targeted check",
+  "on": "2026-12-30",
+  "finding": "timeline-right-with-remark",
+  "note": "Only 0.5.5 shows the reported error for the example in the report; the reporter's later comment says the same for 0.5.6. That comment adds a second example about 0.5.6 (the deduced type depends on the order of the files), which was not run here; upstream's notes name the issue at 0.5.7."
+ },
+ "1128": {
+  "by": "ai-agent: random sample",
+  "on": "2026-12-30",
+  "finding": "timeline-right-with-remark",
+  "note": "Both examples print '0 1' up to 0.5.6 and '1 1' from 0.5.7, as both references; upstream's notes for 0.5.7 name the issue. Remark: self_check says differs-but-not-as-reported although the named release prints exactly the reported line; the tool read the claim as a compile error."
+ },
+ "1139": {
+  "by": "ai-agent: random sample",
+  "on": "2026-12-30",
+  "finding": "timeline-right",
+  "note": "Both examples are accepted up to 0.5.6 and rejected from 0.5.7, as by both references; upstream's notes for 0.5.7 name the issue."
+ },
+ "1145": {
+  "by": "ai-agent: random sample",
+  "on": "2026-12-30",
+  "finding": "timeline-right",
+  "note": "Prints '0 1 1 1 1' up to 0.5.6 and '0 0 0 0 0' from 0.5.7, as both references. The expected value stands in prose and in a table, so only the reference decides."
+ },
+ "1180": {
+  "by": "ai-agent: random sample",
+  "on": "2026-12-30",
+  "finding": "timeline-right",
+  "note": "All 15 releases print the reported error; gcc and clang accept the example. Open issue."
+ },
+ "1201": {
+  "by": "ai-agent: targeted check",
+  "on": "2026-12-30",
+  "finding": "timeline-right",
+  "note": "The example builds up to 0.4.28, shows the reported error from 0.5.0 to 0.5.6, and builds again on 0.5.7. The report (for a64-macos) says 0.4.25 compiles it and 0.5.4 and 0.5.5 do not; the same shows on x64-linux. The issue is open and upstream's notes for 0.5.7 do not name it."
+ },
+ "1239": {
+  "by": "ai-agent: random sample",
+  "on": "2026-12-30",
+  "finding": "timeline-right-with-remark",
+  "note": "All 15 releases print 0, as reported. Neither reference links the example with the options of the ftlc command, so there is no second oracle and the result is unclear. Remark: the report's own line for g++ names an extra library that would let the reference link; the tool does not take options from those lines."
+ },
+ "1265": {
+  "by": "ai-agent: random sample",
+  "on": "2026-12-30",
+  "finding": "timeline-right",
+  "note": "All 15 releases print the reported error; both references build it and print the expected lines. Open issue."
+ },
+ "1288": {
+  "by": "ai-agent: targeted check",
+  "on": "2026-12-30",
+  "finding": "timeline-misleading",
+  "note": "Releases up to 0.5.4 reject the example, but for another reason than the one the report asks for: they do not know __VA_OPT__ at all ('use of undeclared identifier'). From 0.5.5 the example is accepted, where gcc and clang reject the nested use. So 'as expected, then differs at 0.5.5' marks the release in which __VA_OPT__ arrived, not a change of a check that had worked before."
+ },
+ "1297": {
+  "by": "ai-agent: random sample",
+  "on": "2026-12-30",
+  "finding": "timeline-right",
+  "note": "Reported error up to 0.5.5, builds from 0.5.6; the reporter's own comment says the same. The command was made from the Flags line."
+ },
+ "1306": {
+  "by": "ai-agent: random sample",
+  "on": "2026-12-30",
+  "finding": "timeline-right",
+  "note": "All 15 releases accept the example and print 1; both references reject it. Open issue."
+ },
+ "1318": {
+  "by": "ai-agent: random sample",
+  "on": "2026-12-30",
+  "finding": "timeline-right",
+  "note": "All 15 releases accept the example; both references reject it. Open issue."
+ },
+ "1326": {
+  "by": "ai-agent: targeted check",
+  "on": "2026-12-30",
+  "finding": "timeline-misleading",
+  "note": "Releases up to 0.5.4 reject the example because they do not accept a pack in a structured binding at all ('expected identifier but found ...'). From 0.5.5 the example is accepted, where gcc and clang reject it outside a template. So 'as expected, then differs at 0.5.5' marks the release in which the feature arrived, not a change of a check that had worked before."
+ },
+ "1335": {
+  "by": "ai-agent: random sample",
+  "on": "2026-12-30",
+  "finding": "timeline-right",
+  "note": "All 15 releases print the reported error; both references here build it and exit 0. Open issue."
+ },
+ "1389": {
+  "by": "ai-agent: targeted check",
+  "on": "2026-12-30",
+  "finding": "timeline-right",
+  "note": "The example builds up to 0.4.28 and shows the reported error from 0.5.0 to 0.5.7; gcc and clang build it. The report names 0.5.5 and 0.5.6 only; the measurement adds that earlier releases accepted this order of the two calls."
+ },
+ "1394": {
+  "by": "ai-agent: random sample",
+  "on": "2026-12-30",
+  "finding": "timeline-right",
+  "note": "All 15 releases print the reported error; both references build it. Open issue."
+ },
+ "1419": {
+  "by": "ai-agent: random sample",
+  "on": "2026-12-30",
+  "finding": "timeline-right-with-remark",
+  "note": "All 15 releases print '0 0 3'; both references print '1 1 3'. Remark: self_check says differs-but-not-as-reported although the named release prints exactly the reported line; the tool read the claim as a compile error."
+ },
+ "1433": {
+  "by": "ai-agent: random sample",
+  "on": "2026-12-30",
+  "finding": "timeline-right",
+  "note": "Both examples are accepted by all 15 releases and rejected by both references. Open issue."
+ },
+ "1439": {
+  "by": "ai-agent: random sample",
+  "on": "2026-12-30",
+  "finding": "timeline-right",
+  "note": "Both examples are accepted by all 15 releases and rejected by both references. Open issue."
+ },
+ "1444": {
+  "by": "ai-agent: random sample",
+  "on": "2026-12-30",
+  "finding": "timeline-right",
+  "note": "All three examples are accepted by all 15 releases and rejected by both references. Open issue."
+ },
+ "1450": {
+  "by": "ai-agent: targeted check",
+  "on": "2026-12-30",
+  "finding": "timeline-right",
+  "note": "The example prints 1 up to 0.4.25 and 0 from 0.4.26 to 0.5.7; gcc and clang print 1. The report names 0.5.5 and 0.5.6 only; the measurement adds the release where the output changed."
+ },
+ "1474": {
+  "by": "ai-agent: targeted check",
+  "on": "2026-12-30",
+  "finding": "timeline-right",
+  "note": "0.5.5 and 0.5.6 print '0 0'; releases up to 0.5.4 and 0.5.7 print '1 1', as gcc and clang do. The same behaviour is reported in #1079, which upstream's notes for 0.5.7 name. The issue is open."
+ },
+ "1535": {
+  "by": "ai-agent: random sample",
+  "on": "2026-12-30",
+  "finding": "timeline-right",
+  "note": "Accepted by all 15 releases; rejected by both references. Open issue."
+ },
+ "1567": {
+  "by": "ai-agent: targeted check",
+  "on": "2026-12-30",
+  "finding": "timeline-right",
+  "note": "With -fhardened the example prints 1 up to 0.5.4 and aborts with 'index out of range' from 0.5.5 to 0.5.7. The report was made on 0.5.6. Only gcc serves as reference here; clang does not take the option."
+ },
+ "1582": {
+  "by": "ai-agent: targeted check",
+  "on": "2026-12-30",
+  "finding": "timeline-misleading",
+  "note": "Releases up to 0.5.4 reject the example because std::variant has no member visit there at all. From 0.5.5 the member exists and the example is accepted with -std=c++17, where gcc and clang reject it. So 'as expected, then differs at 0.5.5' marks the release in which the member arrived, not a change of a check on the language version that had worked before."
+ },
+ "1627": {
+  "by": "ai-agent: random sample",
+  "on": "2026-12-30",
+  "finding": "timeline-right",
+  "note": "All 15 releases build it and print the reported line; both references reject it. Open issue."
+ },
+ "1646": {
+  "by": "ai-agent: targeted check",
+  "on": "2026-12-30",
+  "finding": "timeline-right",
+  "note": "Closed by the maintainer with a comment that these functions will not be provided. Reported for a64-linux; on x64-linux all 15 releases print the reported error, and gcc and clang build the example."
+ },
+ "1663": {
+  "by": "ai-agent: targeted check",
+  "on": "2026-12-30",
+  "finding": "timeline-right",
+  "note": "The example builds up to 0.5.5 and shows the reported error on 0.5.6 and 0.5.7, as the report says; gcc and clang build it."
+ }
+}

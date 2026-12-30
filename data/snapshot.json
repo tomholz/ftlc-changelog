@@ -1,0 +1,175 @@
+{
+ "repository": "rysana-os/ftlc",
+ "snapshot_started": "2026-12-30T16:30:39Z",
+ "snapshot_ended": "2026-12-30T16:32:40Z",
+ "issues": 1665,
+ "open": 1154,
+ "closed": 511,
+ "comments": 927,
+ "tool_version": "5",
+ "releases": [
+  "0.4.22",
+  "0.4.23",
+  "0.4.24",
+  "0.4.25",
+  "0.4.26",
+  "0.4.27",
+  "0.4.28",
+  "0.5.0",
+  "0.5.1",
+  "0.5.2",
+  "0.5.3",
+  "0.5.4",
+  "0.5.5",
+  "0.5.6",
+  "0.5.7"
+ ],
+ "latest": "0.5.7",
+ "tag_times": {
+  "0.4.22": "2026-12-25T19:14:59",
+  "0.4.23": "2026-12-26T04:56:21",
+  "0.4.24": "2026-12-26T14:08:48",
+  "0.4.25": "2026-12-26T20:21:00",
+  "0.4.26": "2026-12-27T02:44:41",
+  "0.4.27": "2026-12-27T09:05:36",
+  "0.4.28": "2026-12-27T13:05:11",
+  "0.5.0": "2026-12-28T15:59:54",
+  "0.5.1": "2026-12-28T17:33:01",
+  "0.5.2": "2026-12-28T19:52:23",
+  "0.5.3": "2026-12-28T22:09:05",
+  "0.5.4": "2026-12-29T03:23:27",
+  "0.5.5": "2026-12-29T14:00:33",
+  "0.5.6": "2026-12-30T07:46:41",
+  "0.5.7": "2026-12-30T15:22:43"
+ },
+ "targets": [
+  "0.4.22",
+  "0.4.23",
+  "0.4.24",
+  "0.4.25",
+  "0.4.26",
+  "0.4.27",
+  "0.4.28",
+  "0.5.0",
+  "0.5.1",
+  "0.5.2",
+  "0.5.3",
+  "0.5.4",
+  "0.5.5",
+  "0.5.6",
+  "0.5.7",
+  "gcc",
+  "gcc-pedantic",
+  "clang",
+  "clang-pedantic"
+ ],
+ "max_cases_per_issue": 12,
+ "counts": {
+  "extracted": 1600,
+  "issues_run": 1600,
+  "cases_run": 1912,
+  "cells": 36366,
+  "cells_run_a_second_time": 1530,
+  "timelines": {
+   "differs-on-latest": 535,
+   "differs-then-as-expected": 612,
+   "differs-then-unclear": 13,
+   "never-differs": 28,
+   "not-applicable": 351,
+   "not-run": 65,
+   "unclear": 61
+  },
+  "reviewed": 112
+ },
+ "compilers": {
+  "ftlc": {
+   "0.4.22": {
+    "says": "ftlc 0.4.22 (x64-linux)",
+    "sha256": "6258f30b33cdbe2e147e3343781fadefa603c4339aa08da9807cd98ba79b41a2",
+    "bytes": 27251856
+   },
+   "0.4.23": {
+    "says": "ftlc 0.4.23 (x64-linux)",
+    "sha256": "d96ce0133e300e34057f94f55175a9a70082a6b1c10c94e02341930501706ed0",
+    "bytes": 27263504
+   },
+   "0.4.24": {
+    "says": "ftlc 0.4.24 (x64-linux)",
+    "sha256": "7244508f1d3121e284c6c90a952976ba20c1e3168bf7337dc977af154bb9aa7c",
+    "bytes": 27301776
+   },
+   "0.4.25": {
+    "says": "ftlc 0.4.25 (x64-linux)",
+    "sha256": "e25c9f0607bf5edcc5347b7ca9f64c051edff881c563bbd8755e0c52fa835160",
+    "bytes": 27337488
+   },
+   "0.4.26": {
+    "says": "ftlc 0.4.26 (x64-linux)",
+    "sha256": "35bc9b7788f7ef1c1d06a6cd2fb5c19b9ebf605885cfb7be2b5abb9445e9a61c",
+    "bytes": 27754192
+   },
+   "0.4.27": {
+    "says": "ftlc 0.4.27 (x64-linux)",
+    "sha256": "651768f901372226db20b87f3f3b84826e6157cc341b5701f439242fdba14f35",
+    "bytes": 27775760
+   },
+   "0.4.28": {
+    "says": "ftlc 0.4.28 (x64-linux)",
+    "sha256": "aa745a5c199ed656c109e4dc41fb6d251168a2a8b29cbc4eab0aae382271665c",
+    "bytes": 27782544
+   },
+   "0.5.0": {
+    "says": "ftlc 0.5.0 (x64-linux)",
+    "sha256": "57a7323fadc2aa41dc165a871cfba76ce929d02c2ec8d64242418bc0cdcfe9c3",
+    "bytes": 28736160
+   },
+   "0.5.1": {
+    "says": "ftlc 0.5.1 (x64-linux)",
+    "sha256": "13efc47f86116ba380c9990bad8af4bde88172cb98058be9ff5fe60965a821ec",
+    "bytes": 28736160
+   },
+   "0.5.2": {
+    "says": "ftlc 0.5.2 (x64-linux)",
+    "sha256": "0b779e236af09099239297fb9249864a127ab9d73753de1ddc483edc7728d576",
+    "bytes": 28742752
+   },
+   "0.5.3": {
+    "says": "ftlc 0.5.3 (x64-linux)",
+    "sha256": "ac8ff1d2053de2fad012e7190e9028962f039d4baf40acad41d4951e44755af0",
+    "bytes": 28792864
+   },
+   "0.5.4": {
+    "says": "ftlc 0.5.4 (x64-linux)",
+    "sha256": "34b5bee74a1f50a0aeea374d0bfaa38757973dea15dae98f3fb5132285d7d3f7",
+    "bytes": 28804576
+   },
+   "0.5.5": {
+    "says": "ftlc 0.5.5 (x64-linux)",
+    "sha256": "2d10f303ee3d57c4d565b02c313d2d585c59ec1602b83d92bd54fc32983e6ab7",
+    "bytes": 29341088
+   },
+   "0.5.6": {
+    "says": "ftlc 0.5.6 (x64-linux)",
+    "sha256": "91c97fe194d2c23e0bd867b0983c1918a4f867c1cc067c904f2a988d5a6b2004",
+    "bytes": 29448416
+   },
+   "0.5.7": {
+    "says": "ftlc 0.5.7 (x64-linux)",
+    "sha256": "b8077dbda8b938508c9f225ef264512b1f9ce184f72baf5b6abd67557f0de793",
+    "bytes": 30171648
+   }
+  },
+  "references": {
+   "gcc": "gcc (GCC) 16.2.1 20261029 (Red Hat 16.2.1-3)",
+   "g++": "g++ (GCC) 16.2.1 20261029 (Red Hat 16.2.1-3)",
+   "clang": "clang version 23.1.8 (Fedora 23.1.8-2.fc45)",
+   "clang++": "clang version 23.1.8 (Fedora 23.1.8-2.fc45)",
+   "c++ library": "20261029 16 (libstdc++: date, release; used by g++ and clang++)",
+   "c library": "ldd (GNU libc) 2.44"
+  },
+  "machine": "Linux x86_64"
+ },
+ "upstream_changes_md": {
+  "issues_named": 264
+ }
+}
