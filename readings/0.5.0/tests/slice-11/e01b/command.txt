@@ -1,0 +1,1 @@
+$FTLC -fPIE -Wl,-pie a.cpp -o p && od -An -tx1 -j16 -N1 p && $FTLC -fPIE -Xlinker -pie a.cpp -o q && od -An -tx1 -j16 -N1 q && $FTLC -fPIE -pie -no-pie a.cpp -o r && od -An -tx1 -j16 -N1 r && ./p && ./q && ./r

@@ -1,0 +1,1 @@
+$FTLC -O2 -S f.c -o f.s && awk "/^f:/{p=1} /^g:/{p=0} p" f.s | grep -c -E "test|cmp"

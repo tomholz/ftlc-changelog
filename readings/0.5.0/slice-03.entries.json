@@ -1,0 +1,327 @@
+{
+ "release": "0.5.0",
+ "previous": "0.4.28",
+ "slice": "slice-03",
+ "reader": "Claude Opus 5.6",
+ "entries": [
+  {
+   "id": "0.5.0-s03-e01",
+   "summary": "On arm64, functions can now take and return 16-byte vector types by value; before, the compiler stopped with \"vector arguments and results are not supported on arm64\".",
+   "kind": "new",
+   "effect": "compile-accepts",
+   "area": "codegen-a64",
+   "targets": [
+    "a64-linux",
+    "a64-macos"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0029",
+    "H0030",
+    "H0031"
+   ],
+   "evidence": [
+    {
+     "file": "src/arch/a64/codegen.cpp",
+     "function": "operand_hints, arg_hints, tail_call, frame_facts",
+     "what": "Vector values are now counted and placed with the floating-point registers v0 to v7 (in_v); before, only float and double were."
+    },
+    {
+     "file": "src/arch/a64/codegen.cpp",
+     "function": "prepare",
+     "what": "The earlier error for vector operands of calls and returns is gone at the new tag (read there, outside this slice)."
+    }
+   ],
+   "tests": [],
+   "notes": "Cannot be run here. The moves at calls and at function entry continue in other slices."
+  },
+  {
+   "id": "0.5.0-s03-e02",
+   "summary": "On arm64 Linux, position-independent executables can be made with -pie or -static-pie; before, these options had no effect.",
+   "kind": "new",
+   "effect": "output-format",
+   "area": "codegen-a64",
+   "targets": [
+    "a64-linux"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0025",
+    "H0026"
+   ],
+   "evidence": [
+    {
+     "file": "src/arch/a64/codegen.cpp",
+     "function": "mov_addr",
+     "what": "With pie_output, addresses are formed relative to the program counter (adrp and add), as was already done for macOS, instead of from absolute 32-bit values."
+    },
+    {
+     "file": "src/arch/a64/codegen.cpp",
+     "function": "FuncCode",
+     "what": "code_words records absolute 32-bit code addresses for jump tables; they are used only when the output is not position-independent (read at the tag)."
+    }
+   ],
+   "tests": [],
+   "notes": "Cannot be run here. The option handling, start code and linker part are outside this slice; at the tag the driver accepts -pie on all Linux targets."
+  },
+  {
+   "id": "0.5.0-s03-e03",
+   "summary": "Programs built for arm64 Linux that use atomic operations now also run on processors without the ARMv8.1 atomic instructions (LSE); before, those instructions were always used.",
+   "kind": "new",
+   "effect": "wrong-code",
+   "area": "codegen-a64",
+   "targets": [
+    "a64-linux"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0021",
+    "H0025"
+   ],
+   "evidence": [
+    {
+     "file": "src/arch/a64/codegen.cpp",
+     "function": "in_place, slow_atomic",
+     "what": "A start-up flag (__ftl_lse, index lse_global) is tested and an exclusive load/store loop is used when it is zero; register x18 holds the flag. Before, swpal, ldaddal, casal and caspal were emitted without a test."
+    },
+    {
+     "file": "src/arch/a64/a64_asm.h",
+     "function": "ldaxp, stlxp",
+     "what": "New encodings for the 16-byte compare-and-exchange without LSE."
+    }
+   ],
+   "tests": [],
+   "notes": "Cannot be run here. The slice holds the declarations and encodings; the use was read at the tag. There, -march=armv8.1-a and later or +lse leave the test out. macOS always uses LSE."
+  },
+  {
+   "id": "0.5.0-s03-e04",
+   "summary": "On arm64, atomic operations respect a weaker memory order than sequentially consistent and no longer force values out of registers as a call does; the same holds for volatile accesses, pauses and barriers.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "codegen-a64",
+   "targets": [
+    "a64-linux",
+    "a64-macos"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0022",
+    "H0029",
+    "H0033"
+   ],
+   "evidence": [
+    {
+     "file": "src/arch/a64/codegen.cpp",
+     "function": "strip_atomic",
+     "what": "The order argument is turned into acquire/release flags; a relaxed load or store becomes a plain one, and read-modify-write operations drop the unneeded acquire or release part. Before, all used the strongest form."
+    },
+    {
+     "file": "src/arch/a64/codegen.cpp",
+     "function": "in_place_asm, calls",
+     "what": "Atomics, pause, nop, isb and fences no longer count as calls that clobber the caller-saved registers."
+    },
+    {
+     "file": "src/arch/a64/a64_asm.h",
+     "function": "dmb_ishld",
+     "what": "New encoding; at the tag an acquire fence uses it, and a compiler-only barrier emits no instruction, where both emitted dmb ish before."
+    }
+   ],
+   "tests": [],
+   "notes": "Cannot be run here. Passing the order to the code generator is outside this slice. __atomic_nand and the 16-byte compare-and-exchange keep the call-like form."
+  },
+  {
+   "id": "0.5.0-s03-e05",
+   "summary": "On arm64, there is now an instruction-cache flush, __clear_cache.",
+   "kind": "new",
+   "effect": "missing-name",
+   "area": "codegen-a64",
+   "targets": [
+    "a64-linux",
+    "a64-macos"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0022"
+   ],
+   "evidence": [
+    {
+     "file": "src/arch/a64/a64_asm.h",
+     "function": "dc_cvau, ic_ivau, mrs_ctr, dsb_ish, isb",
+     "what": "New encodings, used at the tag by clear_cache in codegen.cpp for the runtime function __clear_cache in src/rt/arch/a64.c, which the previous release does not have."
+    }
+   ],
+   "tests": [],
+   "notes": "Cannot be run here; the function itself is outside this slice. The builtin __builtin___clear_cache is still reported as not supported on arm64 at the new tag (src/front/parse_exprs.cpp)."
+  },
+  {
+   "id": "0.5.0-s03-e06",
+   "summary": "Optimized arm64 code can use the link register, and on Linux also the frame pointer, as ordinary registers, and sets up smaller stack frames.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "codegen-a64",
+   "targets": [
+    "a64-linux",
+    "a64-macos"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0026",
+    "H0027",
+    "H0028",
+    "H0029",
+    "H0031",
+    "H0032"
+   ],
+   "evidence": [
+    {
+     "file": "src/arch/a64/codegen.cpp",
+     "function": "a64_register_file",
+     "what": "Six register sets, by whether x29 and x30 are free, instead of one that never used them."
+    },
+    {
+     "file": "src/arch/a64/codegen.cpp",
+     "function": "FuncGen::run, frame_facts",
+     "what": "A frame record is kept on macOS, with -g and with -fno-omit-frame-pointer, in functions that use the frame or return address, and with over-aligned locals; other optimized functions go without."
+    },
+    {
+     "file": "src/arch/a64/codegen.cpp",
+     "function": "calls, fixed_reg_op",
+     "what": "A copy of 128 bytes or more no longer counts as a call, so values stay in caller-saved registers across it."
+    }
+   ],
+   "tests": [],
+   "notes": "Cannot be run here. Visible besides speed: tools that walk the stack by frame pointers need -fno-omit-frame-pointer on arm64 Linux; before, optimized functions with calls always kept the record."
+  },
+  {
+   "id": "0.5.0-s03-e07",
+   "summary": "On arm64 Linux, the address of a thread-local variable takes fewer instructions when the program's thread-local data is under 16 MB.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "codegen-a64",
+   "targets": [
+    "a64-linux"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0025",
+    "H0031"
+   ],
+   "evidence": [
+    {
+     "file": "src/arch/a64/codegen.cpp",
+     "function": "frame_facts",
+     "what": "With tls_bound (the total size) under 2^24 the address is the thread pointer minus one or two immediates, so no helper register and no frame record are needed; before, the offset was built with three instructions and the link register held the thread pointer."
+    }
+   ],
+   "tests": [],
+   "notes": "Cannot be run here; the emission itself was read at the tag, outside this slice."
+  },
+  {
+   "id": "0.5.0-s03-e08",
+   "summary": "arm64 code uses more of the instruction set for scalar work: conditional invert, bit-field insert and extract from a register pair, 16-bit byte reversal, sign-extending pair loads, chained floating-point comparisons, absolute difference, unsigned conversion, and shorter sequences for constants.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "codegen-a64",
+   "targets": [
+    "a64-linux",
+    "a64-macos"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0018",
+    "H0019",
+    "H0020",
+    "H0023",
+    "H0028",
+    "H0029"
+   ],
+   "evidence": [
+    {
+     "file": "src/arch/a64/a64_asm.h",
+     "function": "extr, rev16, csinv, ldpsw, fccmp, fmadd_form, fcvtzu, fabd",
+     "what": "New encodings; their uses are in codegen.cpp at the tag."
+    },
+    {
+     "file": "src/arch/a64/a64_asm.h",
+     "function": "A64Asm::mov_imm",
+     "what": "A 64-bit constant with a zero upper half is built in 32-bit form, and some constants now take two instructions (orr and movk)."
+    },
+    {
+     "file": "src/arch/a64/codegen.cpp",
+     "function": "FuncGen",
+     "what": "New tables for bit-field inserts and 16-bit swaps (inserts_) and for addresses of which only the page is needed (page_only_); keeps_flags lets a comparison result be used again after instructions that leave the flags alone."
+    }
+   ],
+   "tests": [],
+   "notes": "Cannot be run here. Most uses of the new encodings are in other slices."
+  },
+  {
+   "id": "0.5.0-s03-e09",
+   "summary": "On arm64, the assembler part gains the NEON integer and floating-point vector instructions that vectorized loops and vector types need.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "codegen-a64",
+   "targets": [
+    "a64-linux",
+    "a64-macos"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0023",
+    "H0024",
+    "H0029"
+   ],
+   "evidence": [
+    {
+     "file": "src/arch/a64/a64_asm.h",
+     "function": "vsame, vlong, vmisc, vshift, vpermute, vtbl, vmovi_for, vbsl",
+     "what": "New encodings for vector arithmetic, widening, shifts, permutations, selection and constants; before, only a few floating-point ones existed."
+    },
+    {
+     "file": "src/arch/a64/codegen.cpp",
+     "function": "def_hints",
+     "what": "Accumulating and inserting vector instructions ask for the same register for result and first operand, which saves moves."
+    }
+   ],
+   "tests": [],
+   "notes": "Cannot be run here. The users of these encodings (neon_form.h, neon_shifts.h, the vectorizer) are in other slices."
+  },
+  {
+   "id": "0.5.0-s03-e10",
+   "summary": "Internal: arm64 machine code is kept as 32-bit words, and the encoder for logical immediates is rewritten.",
+   "kind": "internal",
+   "effect": "none-visible",
+   "area": "codegen-a64",
+   "targets": [
+    "a64-linux",
+    "a64-macos"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0017",
+    "H0023",
+    "H0027"
+   ],
+   "evidence": [
+    {
+     "file": "src/arch/a64/a64_asm.h",
+     "function": "bitmask_imm",
+     "what": "Computed with bit counts and rotations instead of loops. A copy of both forms in Python gave the same result for about 110,000 values, all 5,334 encodable ones among them."
+    },
+    {
+     "file": "src/arch/a64/a64_asm.h",
+     "function": "A64Asm",
+     "what": "code is a vector of words instead of bytes."
+    },
+    {
+     "file": "src/arch/a64/codegen.cpp",
+     "function": "FuncGen",
+     "what": "Functions are generated up to three times (short test branches first, long branches last) instead of twice."
+    }
+   ],
+   "tests": [],
+   "notes": ""
+  }
+ ],
+ "not_explained": []
+}

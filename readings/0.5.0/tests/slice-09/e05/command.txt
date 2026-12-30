@@ -1,0 +1,1 @@
+$FTLC -O2 -fprofile-generate a.cpp -o p && ./p && $FTLC -O2 -fprofile-use a.cpp -o p && ./p && $FTLC -O2 -fprofile-use=p.ftlprof -S a.cpp -o a.s; echo compares with 5: $(grep -cE 'cmp[lq]?[[:space:]].*\$?5\b' a.s)

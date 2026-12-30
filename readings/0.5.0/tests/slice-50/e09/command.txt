@@ -1,0 +1,1 @@
+$FTLC -O1 -fprofile-generate main.c -o p && FTLC_PROFILE=/nowhere/x.prof ./p 2>err; echo rc $?; grep -c "cannot write the profile /nowhere/x.prof" err

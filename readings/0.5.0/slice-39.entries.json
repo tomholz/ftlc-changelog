@@ -1,0 +1,326 @@
+{
+ "release": "0.5.0",
+ "previous": "0.4.28",
+ "slice": "slice-39",
+ "reader": "Claude Opus 5.6",
+ "entries": [
+  {
+   "id": "0.5.0-s39-e01",
+   "summary": "With optimization on, a switch whose cases only choose constants (integer or floating-point, returned or assigned to variables) is now compiled to a load from a constant table instead of a jump table or a chain of comparisons.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "optimizer",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H1425"
+   ],
+   "evidence": [
+    {
+     "file": "src/ir/value_tables.cpp",
+     "function": "ValueTables::form",
+     "what": "New pass over switches: it evaluates the outcome for every value in the covered range and replaces the branches by table loads; an index outside the range gets an extra table entry, a select or one branch to the default code. Release 0.4.28 had a table pass (form_value_tables in src/ir/constants.cpp) that started only from conditional branches on a byte or a masked value and produced only integers."
+    },
+    {
+     "file": "src/ir/value_tables.cpp",
+     "function": "ValueTables::table",
+     "what": "Entries are stored in 1, 2, 4 or 8 bytes, the smallest size that holds all values."
+    },
+    {
+     "file": "src/ir/value_tables.cpp",
+     "function": "table_candidate",
+     "what": "A switch in a block marked cold is left as it is, and at least three outcomes and three tests are needed."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-39/e01a",
+     "command": "$FTLC -O2 -S f.c -o f.s; echo \"conditional jumps: $(grep -cE \"^[[:space:]]+j[a-ln-z][a-z]*[[:space:]]\" f.s), indirect jumps: $(grep -cE \"^[[:space:]]+jmpq?[[:space:]]+[*]\" f.s)\"; $FTLC -O2 main.c f.c -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "conditional jumps: 1, indirect jumps: 1\n-1 -1 17 4 90 33 71 8 55 -1 -1 -1 -1\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "conditional jumps: 0, indirect jumps: 0\n-1 -1 17 4 90 33 71 8 55 -1 -1 -1 -1\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "conditional jumps: 1, indirect jumps: 0\n-1 -1 17 4 90 33 71 8 55 -1 -1 -1 -1\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "conditional jumps: 1, indirect jumps: 0\n-1 -1 17 4 90 33 71 8 55 -1 -1 -1 -1\n"
+     },
+     "note": "The difference is only in the generated assembly (number of jump instructions); the built programs print the same results with all four compilers."
+    },
+    {
+     "path": "tests/slice-39/e01b",
+     "command": "$FTLC -O2 -S f.c -o f.s; echo \"conditional jumps: $(grep -cE \"^[[:space:]]+j[a-ln-z][a-z]*[[:space:]]\" f.s), indirect jumps: $(grep -cE \"^[[:space:]]+jmpq?[[:space:]]+[*]\" f.s)\"; $FTLC -O2 main.c f.c -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "conditional jumps: 1, indirect jumps: 1\n100 100 0.5 2.25 7 -3.5 11 100 100 100 1.5\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "conditional jumps: 0, indirect jumps: 0\n100 100 0.5 2.25 7 -3.5 11 100 100 100 1.5\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "conditional jumps: 1, indirect jumps: 0\n100 100 0.5 2.25 7 -3.5 11 100 100 100 1.5\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "conditional jumps: 1, indirect jumps: 0\n100 100 0.5 2.25 7 -3.5 11 100 100 100 1.5\n"
+     },
+     "note": "The difference is only in the generated assembly (number of jump instructions); the built programs print the same results with all four compilers."
+    },
+    {
+     "path": "tests/slice-39/e01c",
+     "command": "$FTLC -O2 -S f.c -o f.s; echo \"conditional jumps: $(grep -cE \"^[[:space:]]+j[a-ln-z][a-z]*[[:space:]]\" f.s), indirect jumps: $(grep -cE \"^[[:space:]]+jmpq?[[:space:]]+[*]\" f.s)\"; $FTLC -O2 main.c f.c -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "conditional jumps: 1, indirect jumps: 1\n2 1 310 25 777 102 -4 640 11 -7 -8 -1000\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "conditional jumps: 1, indirect jumps: 0\n2 1 310 25 777 102 -4 640 11 -7 -8 -1000\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "conditional jumps: 1, indirect jumps: 1\n2 1 310 25 777 102 -4 640 11 -7 -8 -1000\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "conditional jumps: 1, indirect jumps: 0\n2 1 310 25 777 102 -4 640 11 -7 -8 -1000\n"
+     },
+     "note": "The difference is only in the generated assembly (number of jump instructions); the built programs print the same results with all four compilers."
+    }
+   ],
+   "notes": "Shown only in the assembly (-S), no time measured, so the entry stays 'read'. The pass is called from optimize_function in src/ir/pipeline.cpp (outside this slice) at every level except -O0. Limits read in the code: at most 1024 values, and a table size of 64 + 16 bytes per case, or 1024 bytes when the table covers every possible value of the operand and there are at least 4 cases. An earlier form of test e01b, with floating-point results, a gap in the case values and a default that is a variable, gave the same code with both releases; the final form has no gap."
+  },
+  {
+   "id": "0.5.0-s39-e02",
+   "summary": "With optimization on, a switch whose results rise or fall by a constant step (for example 25, 32, 39, ...) is now compiled to a multiplication and an addition, without a table or a jump.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "optimizer",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H1425"
+   ],
+   "evidence": [
+    {
+     "file": "src/ir/value_tables.cpp",
+     "function": "ValueTables::form",
+     "what": "When the difference between neighbouring results is the same over the whole range (Shape::linear), the result is computed from the switch operand; values outside the range select the default."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-39/e02",
+     "command": "$FTLC -O2 -S f.c -o f.s; echo \"conditional jumps: $(grep -cE \"^[[:space:]]+j[a-ln-z][a-z]*[[:space:]]\" f.s), indirect jumps: $(grep -cE \"^[[:space:]]+jmpq?[[:space:]]+[*]\" f.s)\"; $FTLC -O2 main.c f.c -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "conditional jumps: 1, indirect jumps: 1\n0 0 0 25 32 39 46 53 60 0 0 0\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "conditional jumps: 0, indirect jumps: 0\n0 0 0 25 32 39 46 53 60 0 0 0\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "conditional jumps: 0, indirect jumps: 0\n0 0 0 25 32 39 46 53 60 0 0 0\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "conditional jumps: 0, indirect jumps: 0\n0 0 0 25 32 39 46 53 60 0 0 0\n"
+     },
+     "note": "The difference is only in the generated assembly (number of jump instructions); the built programs print the same results with all four compilers."
+    }
+   ],
+   "notes": "Shown only in the assembly (-S), no time measured, so the entry stays 'read'. GCC and Clang also produce code without jumps for this test."
+  },
+  {
+   "id": "0.5.0-s39-e03",
+   "summary": "With optimization on, a switch that chooses between two integer constants over a range of up to 63 values is now compiled to a bit test and a conditional move, without a conditional jump.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "optimizer",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H1425"
+   ],
+   "evidence": [
+    {
+     "file": "src/ir/value_tables.cpp",
+     "function": "ValueTables::form",
+     "what": "When only two different results occur (Shape::bits), the cases are stored as a 64-bit mask, and the bit for the operand selects the result."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-39/e03",
+     "command": "$FTLC -O2 -S f.c -o f.s; echo \"conditional jumps: $(grep -cE \"^[[:space:]]+j[a-ln-z][a-z]*[[:space:]]\" f.s), indirect jumps: $(grep -cE \"^[[:space:]]+jmpq?[[:space:]]+[*]\" f.s)\"; $FTLC -O2 main.c f.c -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "conditional jumps: 1, indirect jumps: 0\n9 9 40 9 9 40 9 9 40 9 9 9 9 40 9 9 9 9 9 40 9 9 9 9 40 9 9 9\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "conditional jumps: 0, indirect jumps: 0\n9 9 40 9 9 40 9 9 40 9 9 9 9 40 9 9 9 9 9 40 9 9 9 9 40 9 9 9\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "conditional jumps: 1, indirect jumps: 0\n9 9 40 9 9 40 9 9 40 9 9 9 9 40 9 9 9 9 9 40 9 9 9 9 40 9 9 9\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "conditional jumps: 1, indirect jumps: 0\n9 9 40 9 9 40 9 9 40 9 9 9 9 40 9 9 9 9 9 40 9 9 9 9 40 9 9 9\n"
+     },
+     "note": "The difference is only in the generated assembly (number of jump instructions); the built programs print the same results with all four compilers."
+    }
+   ],
+   "notes": "Shown only in the assembly (-S), no time measured, so the entry stays 'read'. Release 0.4.28 already used a bit mask for the test's function, followed by a conditional jump."
+  },
+  {
+   "id": "0.5.0-s39-e04",
+   "summary": "With optimization on, a switch that adds different constants to several integer variables (such as counters updated per character in a loop) is now compiled to additions of table values or comparison results instead of branches.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "optimizer",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H1425"
+   ],
+   "evidence": [
+    {
+     "file": "src/ir/value_tables.cpp",
+     "function": "ValueTables::form",
+     "what": "A result of the form 'old value plus a constant' (Slot::based) is replaced by the old value plus a looked-up constant; in a loop, a variable with only two different increments uses up to six range comparisons instead of a table."
+    },
+    {
+     "file": "src/ir/value_tables.cpp",
+     "function": "ValueTables::plan_domain",
+     "what": "For a byte operand the table covers all 256 values, so no range check is needed."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-39/e04",
+     "command": "$FTLC -O2 -S f.c -o f.s; echo \"conditional jumps: $(grep -cE \"^[[:space:]]+j[a-ln-z][a-z]*[[:space:]]\" f.s), indirect jumps: $(grep -cE \"^[[:space:]]+jmpq?[[:space:]]+[*]\" f.s)\"; $FTLC -O2 main.c f.c -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "conditional jumps: 8, indirect jumps: 0\n10 6 6\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "conditional jumps: 5, indirect jumps: 0\n10 6 6\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "conditional jumps: 6, indirect jumps: 1\n10 6 6\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "conditional jumps: 3, indirect jumps: 1\n10 6 6\n"
+     },
+     "note": "The difference is only in the generated assembly (number of jump instructions); the built programs print the same results with all four compilers."
+    }
+   ],
+   "notes": "Shown only in the assembly (-S), no time measured, so the entry stays 'read'. In the test the new release also unrolls the loop once the branches are gone; jump counts therefore include loop jumps. Up to 8 variables per switch are handled, up to 4 of them when a table is needed."
+  },
+  {
+   "id": "0.5.0-s39-e05",
+   "summary": "With optimization on, a switch with constant results whose default part gives different constants below and above the cases (for example 'if (k < 0) return 7; return 99;') is now compiled to a clamped index and a table load instead of branches.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "optimizer",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H1425"
+   ],
+   "evidence": [
+    {
+     "file": "src/ir/value_tables.cpp",
+     "function": "ValueTables::form",
+     "what": "When the values below and above the covered range have different outcomes (two_sided), the operand is limited to one value beyond each end of the range, and both ends get a table entry."
+    },
+    {
+     "file": "src/ir/value_tables.cpp",
+     "function": "ValueTables::grow",
+     "what": "Side-effect-free conditions and nested switches reached only from the switch are evaluated as part of it."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-39/e05",
+     "command": "$FTLC -O2 -S f.c -o f.s; echo \"conditional jumps: $(grep -cE \"^[[:space:]]+j[a-ln-z][a-z]*[[:space:]]\" f.s), indirect jumps: $(grep -cE \"^[[:space:]]+jmpq?[[:space:]]+[*]\" f.s)\"; $FTLC -O2 main.c f.c -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "conditional jumps: 5, indirect jumps: 0\n7 7 12 5 81 44 99 99 99 7 99\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "conditional jumps: 0, indirect jumps: 0\n7 7 12 5 81 44 99 99 99 7 99\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "conditional jumps: 1, indirect jumps: 0\n7 7 12 5 81 44 99 99 99 7 99\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "conditional jumps: 1, indirect jumps: 0\n7 7 12 5 81 44 99 99 99 7 99\n"
+     },
+     "note": "The difference is only in the generated assembly (number of jump instructions); the built programs print the same results with all four compilers."
+    }
+   ],
+   "notes": "Shown only in the assembly (-S), no time measured, so the entry stays 'read'. This needs all plain order comparisons of the operand to be of one kind, signed or unsigned."
+  },
+  {
+   "id": "0.5.0-s39-e06",
+   "summary": "Internal: a cleanup step removes merge points with a single incoming value after switch tables are formed.",
+   "kind": "internal",
+   "effect": "none-visible",
+   "area": "optimizer",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H1425"
+   ],
+   "evidence": [
+    {
+     "file": "src/ir/value_tables.cpp",
+     "function": "drop_single_phis",
+     "what": "New helper that replaces a phi in a block with one predecessor by its operand; it is called after form_switch_tables."
+    }
+   ],
+   "tests": [],
+   "notes": ""
+  }
+ ],
+ "not_explained": []
+}

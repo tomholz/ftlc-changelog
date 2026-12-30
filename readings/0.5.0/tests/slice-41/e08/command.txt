@@ -1,0 +1,1 @@
+$FTLC -O2 -S t.c -o t.s && echo "loops $(grep -c "^	j[a-z]*	.*L" t.s)"; echo "16-byte loads $(grep -c "(%r.*xmm" t.s)"; echo "32-byte loads $(grep -c "(%r.*ymm" t.s)"

@@ -1,0 +1,1 @@
+$FTLC --help=env > h 2>&1; $FTLC --help env >> h 2>&1; grep -c FTLC_UNIT_JOBS h; FTLC_UNIT_JOBS=2 $FTLC -c a.c b.c; $FTLC a.o b.o -o p && ./p

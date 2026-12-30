@@ -1,0 +1,1 @@
+$FTLC -O2 -S a.c -o a.s; echo square roots: $(grep -c sqrtsd a.s)

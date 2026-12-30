@@ -1,0 +1,1 @@
+$FTLC -O2 -S a.c -o a.s && echo "compares: $(grep -cE "^[[:space:]]*cmp" a.s), jumps: $(grep -cE "^[[:space:]]*j" a.s)"

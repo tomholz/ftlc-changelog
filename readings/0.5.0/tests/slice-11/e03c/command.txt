@@ -1,0 +1,1 @@
+$FTLC -O0 -fwrapv -ftrapv a.cpp -o p && ./p; test $? -ne 0 && echo stopped

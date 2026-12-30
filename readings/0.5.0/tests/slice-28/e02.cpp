@@ -1,0 +1,45 @@
+#include <cstdio>
+template<class T> concept C0 = sizeof(T) > 0;
+template<class T> concept C1 = C0<T> && (sizeof(T) < 1001);
+template<class T> concept C2 = C1<T> && (sizeof(T) < 1002);
+template<class T> concept C3 = C2<T> && (sizeof(T) < 1003);
+template<class T> concept C4 = C3<T> && (sizeof(T) < 1004);
+template<class T> concept C5 = C4<T> && (sizeof(T) < 1005);
+template<class T> concept C6 = C5<T> && (sizeof(T) < 1006);
+template<class T> concept C7 = C6<T> && (sizeof(T) < 1007);
+template<class T> concept C8 = C7<T> && (sizeof(T) < 1008);
+template<class T> concept C9 = C8<T> && (sizeof(T) < 1009);
+template<class T> concept C10 = C9<T> && (sizeof(T) < 1010);
+template<class T> concept C11 = C10<T> && (sizeof(T) < 1011);
+template<class T> concept C12 = C11<T> && (sizeof(T) < 1012);
+template<class T> concept C13 = C12<T> && (sizeof(T) < 1013);
+template<class T> concept C14 = C13<T> && (sizeof(T) < 1014);
+template<class T> concept C15 = C14<T> && (sizeof(T) < 1015);
+template<class T> concept C16 = C15<T> && (sizeof(T) < 1016);
+template<class T> concept C17 = C16<T> && (sizeof(T) < 1017);
+template<class T> concept C18 = C17<T> && (sizeof(T) < 1018);
+template<class T> concept C19 = C18<T> && (sizeof(T) < 1019);
+template<class T> concept C20 = C19<T> && (sizeof(T) < 1020);
+template<class T> concept C21 = C20<T> && (sizeof(T) < 1021);
+template<class T> concept C22 = C21<T> && (sizeof(T) < 1022);
+template<class T> concept C23 = C22<T> && (sizeof(T) < 1023);
+template<class T> concept C24 = C23<T> && (sizeof(T) < 1024);
+template<class T> concept C25 = C24<T> && (sizeof(T) < 1025);
+template<class T> concept C26 = C25<T> && (sizeof(T) < 1026);
+template<class T> concept C27 = C26<T> && (sizeof(T) < 1027);
+template<class T> concept C28 = C27<T> && (sizeof(T) < 1028);
+template<class T> concept C29 = C28<T> && (sizeof(T) < 1029);
+template<class T> concept C30 = C29<T> && (sizeof(T) < 1030);
+template<class T> concept C31 = C30<T> && (sizeof(T) < 1031);
+template<class T> concept C32 = C31<T> && (sizeof(T) < 1032);
+template<class T> concept C33 = C32<T> && (sizeof(T) < 1033);
+template<class T> concept C34 = C33<T> && (sizeof(T) < 1034);
+template<class T> concept C35 = C34<T> && (sizeof(T) < 1035);
+template<class T> concept C36 = C35<T> && (sizeof(T) < 1036);
+template<class T> concept C37 = C36<T> && (sizeof(T) < 1037);
+template<class T> concept C38 = C37<T> && (sizeof(T) < 1038);
+template<class T> concept C39 = C38<T> && (sizeof(T) < 1039);
+template<class T> concept C40 = C39<T> && (sizeof(T) < 1040);
+template<class T> requires C0<T> int f(T) { return 0; }
+template<class T> requires C40<T> int f(T) { return 1; }
+int main() { std::printf("%d\n", f(1)); }

@@ -1,0 +1,1 @@
+$FTLC -O2 -pthread -fprofile-generate a.cpp -o p; ./p; od -An -v -t u8 -w8 p.ftlprof | tr -d ' ' > n; echo counted: $(grep -cx 12345 n | sed 's/^[1-9].*/yes/;s/^0$/no/')

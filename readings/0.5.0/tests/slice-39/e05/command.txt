@@ -1,0 +1,1 @@
+$FTLC -O2 -S f.c -o f.s; echo "conditional jumps: $(grep -cE "^[[:space:]]+j[a-ln-z][a-z]*[[:space:]]" f.s), indirect jumps: $(grep -cE "^[[:space:]]+jmpq?[[:space:]]+[*]" f.s)"; $FTLC -O2 main.c f.c -o p && ./p

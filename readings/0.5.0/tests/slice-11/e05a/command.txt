@@ -1,0 +1,1 @@
+for o in -fprofile-correction -fno-profile-correction -fprofile-partial-training -fprofile-update=atomic -fno-profile-values -fprofile-reorder-functions; do $FTLC $o a.c -o p 2> /dev/null && echo "$o accepted" || echo "$o rejected"; done

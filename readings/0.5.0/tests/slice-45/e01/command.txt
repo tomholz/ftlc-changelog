@@ -1,0 +1,1 @@
+$FTLC -O3 -S -o k.s k.c && echo "lines with ymm registers: $(grep -c ymm k.s)" && $FTLC -O3 main.c k.c -o p && ./p && if $FTLC -O3 --facts=k.json main.c k.c -o q 2>/dev/null; then grep -o "\"how\": *\"[a-z ]*\"" k.json | sort | uniq -c; fi

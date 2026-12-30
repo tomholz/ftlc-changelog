@@ -1,0 +1,1 @@
+$FTLC -O2 -S f.cpp -o f.s; grep -oE "[$](0x6f|0xde|0x14d|111|222|333)," f.s

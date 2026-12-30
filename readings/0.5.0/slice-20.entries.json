@@ -1,0 +1,1460 @@
+{
+ "release": "0.5.0",
+ "previous": "0.4.28",
+ "slice": "slice-20",
+ "reader": "Claude Opus 5.6",
+ "entries": [
+  {
+   "id": "0.5.0-s20-e01",
+   "summary": "A namespace alias to a program's own namespace called 'views' or 'ranges', reached through a using-directive, now names that namespace instead of the standard library's.",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "c++/overload-and-lookup",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0634"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/parser_state.cpp",
+     "function": "Parser::ranges_alias",
+     "what": "Looks the first name up and leaves the alias alone when it is a namespace other than the library's own; before, only the spelling was compared."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-20/e01.cpp",
+     "command": "$FTLC  e01.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "first_error": "e01.cpp:7:34: error: use of undeclared identifier 'v'",
+      "stdout": ""
+     },
+     "new": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "7\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "7\n"
+     },
+     "clang": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "7\n"
+     }
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "0.5.0-s20-e02",
+   "summary": "After 'using std::ranges::max;' (and the other algorithms that have a function object), a call with a braced list such as max({3, 9, 4}) is now accepted.",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0552",
+    "H0635",
+    "H0636"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/parser_state.cpp",
+     "function": "Parser::ranges_callee, Parser::range_using_rename",
+     "what": "The using-declaration records a second name for calls, the function template, and uses it when '(' follows; before, calls also went to the function object, whose forwarding parameters take no braced list."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-20/e02.cpp",
+     "command": "$FTLC  e02.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "first_error": "e02.cpp:4:37: error: no matching member function for call to 'operator()(<brace-enclosed initializer list>)'",
+      "stdout": ""
+     },
+     "new": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "9\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "9\n"
+     },
+     "clang": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "9\n"
+     }
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "0.5.0-s20-e03",
+   "summary": "A partial specialization that was declared first and is then defined with a differently spelled but equal argument list (P<T, int> and P<T, I> with I = int) is now one specialization; before, uses were reported as ambiguous.",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "c++/templates",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0563"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/sema_templates.cpp",
+     "function": "Parser::same_args_types",
+     "what": "New: compares the argument types of the two declarations when their tokens differ."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-20/e03.cpp",
+     "command": "$FTLC  e03.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "first_error": "e03.cpp:6:46: error: ambiguous partial specializations of 'P'",
+      "stdout": ""
+     },
+     "new": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "5\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "5\n"
+     },
+     "clang": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "5\n"
+     }
+    }
+   ],
+   "notes": "The slice holds only the declaration; the function was read at the tag."
+  },
+  {
+   "id": "0.5.0-s20-e04",
+   "summary": "An explicit specialization of a member function template written inside the class ('template <> int f<int>(int)') is now used; before it was ignored, and one for operator() was rejected.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c++/templates",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0589"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/sema_templates.cpp",
+     "function": "Parser::member_specialization",
+     "what": "Takes the class being defined as an argument and finds the member name without a qualifier; member_template calls it for in-class specializations."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-20/e04.cpp",
+     "command": "$FTLC  e04.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "1 1\n"
+     },
+     "new": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "1 2\n"
+     },
+     "gcc": {
+      "rc": 1,
+      "first_error": "e04.cpp:4:15: error: explicit specialization in non-namespace scope ‘struct S’",
+      "stdout": ""
+     },
+     "clang": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "1 2\n"
+     }
+    },
+    {
+     "path": "tests/slice-20/e04b.cpp",
+     "command": "$FTLC  e04b.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "first_error": "ftlc: error: expected a type",
+      "stdout": ""
+     },
+     "new": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "2 3 4\n"
+     },
+     "gcc": {
+      "rc": 1,
+      "first_error": "e04b.cpp:4:71: error: explicit specialization in non-namespace scope ‘struct Q’",
+      "stdout": ""
+     },
+     "clang": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "2 3 4\n"
+     }
+    }
+   ],
+   "notes": "GCC rejects explicit specializations at class scope; Clang accepts them and agrees with the new release. The slice holds only the declaration; the function was read at the tag."
+  },
+  {
+   "id": "0.5.0-s20-e05",
+   "summary": "An explicit specialization of a variable template with a run-time initializer is now defined, and its initializer run, even if the program never names it.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c++/templates",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0574"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/sema_templates.cpp",
+     "function": "Parser::define_var_template_spec",
+     "what": "New: after a non-constexpr explicit specialization outside the library, refers to the variable from the global initialization function, so that it is instantiated."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-20/e05.cpp",
+     "command": "$FTLC  e05.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "main\n"
+     },
+     "new": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "init 4\nmain\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "init 4\nmain\n"
+     },
+     "clang": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "init 4\nmain\n"
+     }
+    }
+   ],
+   "notes": "The slice holds only the declaration; the function was read at the tag."
+  },
+  {
+   "id": "0.5.0-s20-e06",
+   "summary": "A comparison rewritten from operator<=> no longer rewrites the resulting comparison with 0 a second time: 'a < b' is rejected when <=> returns a class that itself has only operator<=>.",
+   "kind": "stricter",
+   "effect": "compile-rejects",
+   "area": "c++/overload-and-lookup",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0601"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/sema_exprs.cpp",
+     "function": "Parser::binary",
+     "what": "Sets no_rewrite_ while it builds the comparison of a class-type three-way result with 0."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-20/e06.cpp",
+     "command": "$FTLC  e06.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "1\n"
+     },
+     "new": {
+      "rc": 1,
+      "first_error": "e06.cpp:5:50: error: invalid operands 'Ord' and 'int' to binary 'operator<'",
+      "stdout": ""
+     },
+     "gcc": {
+      "rc": 1,
+      "first_error": "e06.cpp:5:50: error: no match for ‘operator<’ (operand types are ‘Ord’ and ‘int’)",
+      "stdout": ""
+     },
+     "clang": {
+      "rc": 1,
+      "first_error": "e06.cpp:5:50: error: invalid operands to binary expression ('Ord' and 'int')",
+      "stdout": ""
+     }
+    }
+   ],
+   "notes": "The slice holds only the declaration; the function was read at the tag."
+  },
+  {
+   "id": "0.5.0-s20-e07",
+   "summary": "The arguments of std::string calls with a checked position (such as replace with a substring) and of the substring constructor are now all evaluated in one consistent order, before the range check; before, their order was mixed.",
+   "kind": "behaviour",
+   "effect": "wrong-code",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0616"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/sema_library.cpp",
+     "function": "Parser::evaluate_first",
+     "what": "New: puts an argument with side effects in a temporary; string_method applies it to each argument in the target's order, string_ctor_n from left to right."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-20/e07.cpp",
+     "command": "$FTLC  e07.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "acbdef aYZdefgh YZ\n"
+     },
+     "new": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "dcbaef aYZdefgh YZ\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "dcbafe aYZdefgh YZ\n"
+     },
+     "clang": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "abcdef aYZdefgh YZ\n"
+     }
+    }
+   ],
+   "notes": "The order is unspecified in C++: GCC evaluates all six arguments of the test in reverse, Clang from left to right. The new release goes right to left for replace (as GCC) and left to right for the constructor (as Clang). The slice holds only the declaration; the function was read at the tag."
+  },
+  {
+   "id": "0.5.0-s20-e08",
+   "summary": "std::vector<T>'s constructor from an initializer_list object now copies elements as const, so T(const T&) is chosen and not T(T&).",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0618"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/parser_impl.h",
+     "function": "Parser::vector_init",
+     "what": "The begin and end pointers given to the range assignment have the type 'const T*'; before 'T*'."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-20/e08.cpp",
+     "command": "$FTLC  e08.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "100\n"
+     },
+     "new": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "200\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "200\n"
+     },
+     "clang": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "200\n"
+     }
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "0.5.0-s20-e09",
+   "summary": "A program's explicit specialization of std::swap for its own class is now used when std::swap swaps arrays or library class objects (such as std::pair) that contain that class.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0619"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/sema_library.cpp",
+     "function": "Parser::swap_specialization, Parser::own_swap",
+     "what": "New: finds an explicit specialization of the library's swap for a type; own_swap and the swap call use it."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-20/e09b.cpp",
+     "command": "$FTLC  e09b.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "0 0\n"
+     },
+     "new": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "2 1\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "2 1\n"
+     },
+     "clang": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "2 1\n"
+     }
+    },
+    {
+     "path": "tests/slice-20/e09.cpp",
+     "command": "$FTLC  e09.cpp -o p && ./p",
+     "shows_difference": false,
+     "old": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "4 0\n"
+     },
+     "new": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "4 0\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "4 2\n"
+     },
+     "clang": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "4 2\n"
+     }
+    }
+   ],
+   "notes": "std::reverse on an array of such a class still does not call the specialization in the new release (e09.cpp); GCC and Clang (same library, libstdc++) do. The slice holds only the declaration; the function was read at the tag."
+  },
+  {
+   "id": "0.5.0-s20-e10",
+   "summary": "A nested class of a class template may now derive from a sibling nested class that is defined later in the same template.",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "c++/templates",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0575"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/parse_decls.cpp",
+     "function": "Parser::defer_nested_class",
+     "what": "New: when a base named in the nested class is still incomplete, the nested class's body is put off until it is needed."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-20/e12.cpp",
+     "command": "$FTLC  e12.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "first_error": "e12.cpp:4:18: error: base class 'Out<int>::A' is incomplete",
+      "stdout": ""
+     },
+     "new": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "3\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "3\n"
+     },
+     "clang": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "3\n"
+     }
+    }
+   ],
+   "notes": "The slice holds only the declaration; the function was read at the tag."
+  },
+  {
+   "id": "0.5.0-s20-e11",
+   "summary": "With several C++ files in one command, a class with the same name in another namespace no longer makes a forward-declared class a different type from the one another file defines; before, functions taking it were reported as never defined.",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "several-files",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0593"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/parse_decls.cpp",
+     "function": "Parser::unit_defines_tag, Parser::tu_unit_defines_same",
+     "what": "Each class definition of the unit is recorded with its namespace, and only definitions in the current namespace are compared; before, only the name was compared."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-20/e13",
+     "command": "$FTLC a.cpp b.cpp -o t && ./t",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "first_error": "a.cpp:3:5: error: 'other(Item*)' is declared but never defined",
+      "stdout": ""
+     },
+     "new": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "4\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "4\n"
+     },
+     "clang": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "4\n"
+     }
+    }
+   ],
+   "notes": "The slice holds only the declaration; the function was read at the tag."
+  },
+  {
+   "id": "0.5.0-s20-e12",
+   "summary": "With several C++ files in one command, functions and variables of an unnamed namespace in a shared header are now separate for each file; before, all files shared one copy.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "several-files",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0594"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/parser_impl.h",
+     "function": "Parser::header_unnamed",
+     "what": "New: true for a declaration in an unnamed namespace of a header; such functions and variables are given internal linkage per file, as 'static' ones."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-20/e14",
+     "command": "$FTLC a.cpp b.cpp -o t && ./t",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "3 3\n"
+     },
+     "new": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "2 1\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "2 1\n"
+     },
+     "clang": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "2 1\n"
+     }
+    }
+   ],
+   "notes": "The uses of the new function are outside the slice and were read at the tag."
+  },
+  {
+   "id": "0.5.0-s20-e13",
+   "summary": "With several C++ files in one command, a static object with a destructor in a shared header is now destroyed once per file's own copy at exit; before, the copy of the last file was destroyed in place of the others.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "several-files",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0592"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/sema_library.cpp",
+     "function": "Parser::header_static_pick",
+     "what": "Returns the variable it was given while the wrapper around main is built (no_static_pick_), instead of the copy that belongs to the last file."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-20/e14b",
+     "command": "$FTLC a.cpp b.cpp -o t && ./t",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "end 2\nend 2\n"
+     },
+     "new": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "end 2\nend 1\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "end 2\nend 1\n"
+     },
+     "clang": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "end 2\nend 1\n"
+     }
+    }
+   ],
+   "notes": "The slice holds only the declaration; the function was read at the tag."
+  },
+  {
+   "id": "0.5.0-s20-e14",
+   "summary": "A condition with __builtin_constant_p on a function parameter is no longer decided as false while the function is parsed; it can become true after inlining.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "optimizer",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0622"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/parse_init.cpp",
+     "function": "Parser::const_false, Parser::const_true",
+     "what": "Use the new mode Arm, in which the evaluator gives no answer for an undecided __builtin_constant_p; before it counted as 0."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-20/e15.c",
+     "command": "$FTLC -O2 e15.c -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "2\n"
+     },
+     "new": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "1\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "1\n"
+     },
+     "clang": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "1\n"
+     }
+    }
+   ],
+   "notes": "Tested with -O2. Without -O, GCC and Clang print 2 and the new release prints 1. The slice holds only the declaration; the function was read at the tag."
+  },
+  {
+   "id": "0.5.0-s20-e15",
+   "summary": "A constexpr function that reads through a reinterpret_cast to another type is no longer accepted as a constant expression.",
+   "kind": "stricter",
+   "effect": "compile-rejects",
+   "area": "c++/constant-evaluation",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0583"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/parse_exprs.cpp",
+     "function": "Parser::reinterpreted",
+     "what": "New: marks the cast made by reinterpret_cast when the pointed-to type changes; the constant evaluator stops at a marked cast inside a constexpr function."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-20/e16.cpp",
+     "command": "$FTLC  e16.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "1\n"
+     },
+     "new": {
+      "rc": 1,
+      "first_error": "e16.cpp:3:20: error: constexpr variable 'v' must be initialized by a constant expression",
+      "stdout": ""
+     },
+     "gcc": {
+      "rc": 1,
+      "first_error": "e16.cpp:3:25: error: ‘constexpr unsigned int f()’ called in a constant expression",
+      "stdout": ""
+     },
+     "clang": {
+      "rc": 1,
+      "first_error": "e16.cpp:3:20: error: constexpr variable 'v' must be initialized by a constant expression",
+      "stdout": ""
+     }
+    }
+   ],
+   "notes": "The slice holds only the declaration; the function was read at the tag."
+  },
+  {
+   "id": "0.5.0-s20-e16",
+   "summary": "Overload resolution among 16 or more functions now takes into account a default argument that a later redeclaration adds; before, an earlier answer for the same argument types was reused.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c++/overload-and-lookup",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0558"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/sema_overload.cpp",
+     "function": "Parser::pick_overload, Parser::set_defaults",
+     "what": "A remembered result carries a revision number, which changes when default arguments are added; the slice adds the number to the memo."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-20/e22.cpp",
+     "command": "$FTLC  e22.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "2 2\n"
+     },
+     "new": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "2 3\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "2 3\n"
+     },
+     "clang": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "2 3\n"
+     }
+    }
+   ],
+   "notes": "The use of the number was read at the tag, outside the slice."
+  },
+  {
+   "id": "0.5.0-s20-e17",
+   "summary": "'restrict' inside the brackets of an array parameter (int a[restrict]) is now used by the optimizer.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "optimizer",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0614"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/sema_exprs.cpp",
+     "function": "Parser::restrict_param, Parser::rare_param",
+     "what": "New: finds the parameter's name before the brackets and marks the parameter as restrict-qualified; before, only 'restrict name' directly in front of ',' or ')' was recognised."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-20/e19",
+     "command": "$FTLC -O2 -S a.c -o a.s && grep -A12 \"^f:\" a.s | grep -c \"mov.*\\[rdi\\]\\|mov.*(%rdi)\"",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "2\n"
+     },
+     "new": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "1\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "1\n"
+     },
+     "clang": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "1\n"
+     },
+     "note": "counts the instructions in f that access (%rdi) in the -S output: the reload after the other store is gone"
+    }
+   ],
+   "notes": "Shown by the generated assembly only. The slice holds only the declaration; the function was read at the tag."
+  },
+  {
+   "id": "0.5.0-s20-e18",
+   "summary": "In C, 'static' in an array parameter (int p[static 4]) now tells the optimizer that the pointer is not null and that many elements can be read.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "optimizer",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0614"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/sema_exprs.cpp",
+     "function": "Parser::static_extent, Parser::rare_param",
+     "what": "New: records the declared extent for the parameter; lowering passes it on as the number of readable bytes."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-20/e20",
+     "command": "$FTLC -O2 -S a.c -o a.s && sed -n \"/^f:/,/\\.size/p\" a.s | grep -c \"test\\|cmp\"; true",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "1\n"
+     },
+     "new": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "0\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "0\n"
+     },
+     "clang": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "0\n"
+     },
+     "note": "counts the test and compare instructions in f in the -S output: the null check is gone"
+    }
+   ],
+   "notes": "Shown by the generated assembly only. It applies when null-pointer checks may be removed (the 'nonnull' option in lower.cpp). The slice holds only the declaration; the function was read at the tag."
+  },
+  {
+   "id": "0.5.0-s20-e19",
+   "summary": "On arm64, inline assembly with wfe, wfi, sev, sevl, csdb, all dmb and dsb forms, and mrs/msr of a set of system registers (cntvct_el0, tpidr_el0, ctr_el0, fpcr and others) is now translated.",
+   "kind": "new",
+   "effect": "compile-accepts",
+   "area": "codegen-a64",
+   "targets": [
+    "a64-linux",
+    "a64-macos"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0595"
+   ],
+   "evidence": [
+    {
+     "file": "src/arch/a64/parse_system.h",
+     "function": "Parser::a64_system_asm",
+     "what": "New file and function: turns these statements into the matching instruction words."
+    }
+   ],
+   "tests": [],
+   "notes": "Not run here (arm64). The slice holds only the declaration; the function was read at the tag."
+  },
+  {
+   "id": "0.5.0-s20-e20",
+   "summary": "On arm64, arithmetic, comparisons, shuffles and conversions on vector_size types are now built from NEON operations where one fits.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "codegen-a64",
+   "targets": [
+    "a64-linux",
+    "a64-macos"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0613"
+   ],
+   "evidence": [
+    {
+     "file": "src/arch/a64/sema_neon.h",
+     "function": "Parser::vec_neon, neon_shuffle, neon_convert",
+     "what": "New: choose a NEON operation for each 16-byte part and return nothing when none fits."
+    }
+   ],
+   "tests": [],
+   "notes": "Not run here (arm64). The slice holds only the declaration; the function was read at the tag."
+  },
+  {
+   "id": "0.5.0-s20-e21",
+   "summary": "The macros HWCAP_* and HWCAP2_* (HWCAP_ASIMD, HWCAP_CRC32, HWCAP_ATOMICS, HWCAP2_BTI and others) are now available on arm64.",
+   "kind": "new",
+   "effect": "missing-name",
+   "area": "headers-and-os-names",
+   "targets": [
+    "a64-linux"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0647"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/preprocess.cpp",
+     "function": "find_header_int",
+     "what": "The table of header constants has these names when built for arm64."
+    }
+   ],
+   "tests": [],
+   "notes": "Not run here (arm64). The entries stand among the Linux AT_* names."
+  },
+  {
+   "id": "0.5.0-s20-e22",
+   "summary": "With several C++ files in one command, a function template declared in one file is matched to another file's definition by its parameter types after substitution, and further candidates are tried when one does not match.",
+   "kind": "fix",
+   "effect": "unknown",
+   "area": "several-files",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0567"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/sema_templates.cpp",
+     "function": "Parser::attach_late_template_definition",
+     "what": "With the new argument same_params, refuses a definition whose substituted parameter types differ; the caller in parser.cpp then goes on to the next overload. Before, the first one of similar shape was taken."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-20/e17-late",
+     "command": "$FTLC a.cpp b.cpp -o t && ./t",
+     "shows_difference": false,
+     "old": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "1 2\n"
+     },
+     "new": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "1 2\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "1 2\n"
+     },
+     "clang": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "1 2\n"
+     }
+    }
+   ],
+   "notes": "Three forms of the test gave the same result with both releases; the last is kept. The slice holds only the declaration; the function was read at the tag."
+  },
+  {
+   "id": "0.5.0-s20-e23",
+   "summary": "Overload resolution now treats a materialized temporary (such as the class result of a statement expression) as an rvalue when it decides whether a program's function with a non-const reference parameter can take it.",
+   "kind": "stricter",
+   "effect": "unknown",
+   "area": "c++/overload-and-lookup",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0569"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/sema_overload.cpp",
+     "function": "Parser::plain_rvalue",
+     "what": "Returns true for a variable marked as a prvalue when the function is not a library one."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-20/e11.cpp",
+     "command": "$FTLC  e11.cpp -o p && ./p",
+     "shows_difference": false,
+     "old": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "2\n"
+     },
+     "new": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "2\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "2\n"
+     },
+     "clang": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "2\n"
+     }
+    },
+    {
+     "path": "tests/slice-20/e11b.cpp",
+     "command": "$FTLC  e11b.cpp -o p && ./p",
+     "shows_difference": false,
+     "old": {
+      "rc": 1,
+      "first_error": "e11b.cpp:3:23: error: cannot bind non-const lvalue reference of type 'A&' to an rvalue of type 'A'",
+      "stdout": ""
+     },
+     "new": {
+      "rc": 1,
+      "first_error": "e11b.cpp:3:23: error: cannot bind non-const lvalue reference of type 'A&' to an rvalue of type 'A'",
+      "stdout": ""
+     },
+     "gcc": {
+      "rc": 1,
+      "first_error": "e11b.cpp:3:23: error: cannot bind non-const lvalue reference of type ‘A&’ to an rvalue of type ‘A’",
+      "stdout": ""
+     },
+     "clang": {
+      "rc": 1,
+      "first_error": "e11b.cpp:3:21: error: no matching function for call to 'f'",
+      "stdout": ""
+     }
+    }
+   ],
+   "notes": "The tests behave the same with both releases. The slice holds only the declaration; the function was read at the tag."
+  },
+  {
+   "id": "0.5.0-s20-e24",
+   "summary": "When it looks for files to include ahead of time, the compiler no longer takes names that its own library may define (M_*, PRI*, SCN*, _mm*, _MM_*, alloca, pthread_cleanup_* and others) as certainly undefined in #if and #ifdef.",
+   "kind": "behaviour",
+   "effect": "unknown",
+   "area": "preprocessor",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0649"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/preprocess.cpp",
+     "function": "pp_library_defined_name",
+     "what": "New: a list of name beginnings; name_state in include_expand.cpp answers 'unknown' for them."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-20/e18-names",
+     "command": "$FTLC a.cpp -o t && ./t",
+     "shows_difference": false,
+     "old": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "1\n"
+     },
+     "new": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "1\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "1\n"
+     },
+     "clang": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "1\n"
+     }
+    }
+   ],
+   "notes": "The test behaves the same with both releases. The use is outside the slice and was read at the tag."
+  },
+  {
+   "id": "0.5.0-s20-e25",
+   "summary": "Constant evaluation does less repeated work: results of calls with arithmetic arguments are remembered, and initializers that read a run-time variable are recognised before they are evaluated.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "c++/constant-evaluation",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0588",
+    "H0615",
+    "H0625"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/parser_impl.h",
+     "function": "Parser::CeMemo",
+     "what": "New table of function, arguments and value, used by the evaluator for longer evaluations."
+    },
+    {
+     "file": "src/front/sema_consteval.cpp",
+     "function": "Parser::never_constant",
+     "what": "New: finds an initializer that needs a run-time variable, so that evaluation is not tried; ce_unread_ skips a second evaluation."
+    }
+   ],
+   "tests": [],
+   "notes": "Time was not measured. The slice holds only the declaration; the function was read at the tag."
+  },
+  {
+   "id": "0.5.0-s20-e26",
+   "summary": "Name lookup does less work with many using-directives, many overloads and many declarations of one name.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "c++/overload-and-lookup",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0566",
+    "H0568",
+    "H0570",
+    "H0576",
+    "H0580",
+    "H0607",
+    "H0608",
+    "H0609",
+    "H0612",
+    "H0638",
+    "H0639",
+    "H0640",
+    "H0641",
+    "H0643"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/parser_impl.h",
+     "function": "Parser::using_reaches, Parser::NsSeen",
+     "what": "Visited namespaces are kept in one bit set, so each namespace is searched once per lookup; before, only the current path was checked, and a namespace reached by several paths was searched again."
+    },
+    {
+     "file": "src/front/parser_state.cpp",
+     "function": "Parser::lookup_ns, Parser::usings_before",
+     "what": "Skips unrelated namespaces, stops at a match in the current namespace, and remembers the using-directives before a position."
+    },
+    {
+     "file": "src/front/parser_impl.h",
+     "function": "Parser::OverloadIndex",
+     "what": "New index of the overloads of one name, by signature."
+    }
+   ],
+   "tests": [],
+   "notes": "Time was not measured. Several functions behind the declarations were read at the tag."
+  },
+  {
+   "id": "0.5.0-s20-e27",
+   "summary": "Overload resolution and the library's concepts and type aliases take shorter paths for common argument types (arithmetic types, pointers, simple lambdas).",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "c++/templates",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0557",
+    "H0558",
+    "H0561",
+    "H0582"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/sema_templates.cpp",
+     "function": "Parser::shape_concept, Parser::closure_concept, Parser::shape_alias",
+     "what": "New: answer library concepts and aliases directly for simple types and return 'not known' otherwise."
+    },
+    {
+     "file": "src/front/sema_overload.cpp",
+     "function": "Parser::conv_seq, Parser::narrow_by_class",
+     "what": "An argument of exactly the parameter's scalar type is answered at once; candidates are narrowed by the first two arguments."
+    }
+   ],
+   "tests": [],
+   "notes": "Time was not measured. The slice holds the declarations; the functions were read at the tag."
+  },
+  {
+   "id": "0.5.0-s20-e28",
+   "summary": "Macro expansion copies fewer tokens, and the files of one command can be preprocessed in parallel.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "preprocessor",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0644",
+    "H0645",
+    "H0648",
+    "H0650",
+    "H0652",
+    "H0654"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/preprocess.cpp",
+     "function": "MacroArgs, append_tokens, TokenPlace",
+     "what": "Macro arguments refer to the tokens in place instead of copying them, and tokens are written with SSE2 where it is available."
+    },
+    {
+     "file": "src/front/preprocess.cpp",
+     "function": "Preprocessor::line_map",
+     "what": "Line lookups use the worker's own table when a unit is preprocessed apart (trial); run_units_apart, outside the slice, starts the workers."
+    }
+   ],
+   "tests": [],
+   "notes": "Time was not measured. The change seems to continue in other parts of preprocess.cpp."
+  },
+  {
+   "id": "0.5.0-s20-e29",
+   "summary": "Common declaration beginnings and simple expressions are parsed by a shorter path.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "c++/parse",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0621",
+    "H0623",
+    "H0628",
+    "H0629",
+    "H0630"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/parse_decls.cpp",
+     "function": "Parser::decl_spec",
+     "what": "A lone keyword or type name after 'const' is handled directly; decl_spec_impl is told about the 'const' already read."
+    },
+    {
+     "file": "src/front/parser_impl.h",
+     "function": "Parser::soft_enter, Parser::soft_leave",
+     "what": "Trial parses skip saving and restoring empty lists."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-20/e10.cpp",
+     "command": "$FTLC  e10.cpp -o p && ./p",
+     "shows_difference": false,
+     "old": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "1 1 1 1\n"
+     },
+     "new": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "1 1 1 1\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "1 1 1 1\n"
+     },
+     "clang": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "1 1 1 1\n"
+     }
+    }
+   ],
+   "notes": "Time was not measured. The test checks that 'const' is kept; both releases agree."
+  },
+  {
+   "id": "0.5.0-s20-e30",
+   "summary": "Parser state is grouped in two structures that are saved and restored as a whole, and lists are passed and stored in more compact types.",
+   "kind": "internal",
+   "effect": "none-visible",
+   "area": "other",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0553",
+    "H0554",
+    "H0555",
+    "H0556",
+    "H0559",
+    "H0560",
+    "H0562",
+    "H0564",
+    "H0565",
+    "H0571",
+    "H0572",
+    "H0573",
+    "H0577",
+    "H0578",
+    "H0579",
+    "H0581",
+    "H0584",
+    "H0585",
+    "H0586",
+    "H0587",
+    "H0590",
+    "H0591",
+    "H0596",
+    "H0597",
+    "H0598",
+    "H0599",
+    "H0600",
+    "H0602",
+    "H0603",
+    "H0604",
+    "H0605",
+    "H0606",
+    "H0610",
+    "H0611",
+    "H0617",
+    "H0620",
+    "H0624",
+    "H0626",
+    "H0627",
+    "H0631",
+    "H0632",
+    "H0633",
+    "H0637",
+    "H0642",
+    "H0646",
+    "H0651",
+    "H0653"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/parser_state.cpp",
+     "function": "Parser::save, Parser::restore",
+     "what": "Copy the base structure ParseState; before, a macro listed each member."
+    },
+    {
+     "file": "src/front/parser_impl.h",
+     "function": "class Parser",
+     "what": "Parameters 'const Vec<T>&' became ListRef<T>, stored Vec<Pair<..>> became ThinVec<PlainPair<..>>, and Var::data and Type::vla became functions."
+    }
+   ],
+   "tests": [],
+   "notes": "May lower the compiler's memory use; that was not examined."
+  }
+ ],
+ "not_explained": []
+}

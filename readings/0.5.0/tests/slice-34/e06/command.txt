@@ -1,0 +1,1 @@
+$FTLC -O2 -mavx2 a.cpp -o p && ./p && $FTLC -O2 -mavx2 -S a.cpp -o a.s && echo "vtestps $(grep -c vtestps a.s) vtestpd $(grep -c vtestpd a.s)"

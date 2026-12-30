@@ -1,0 +1,596 @@
+{
+ "release": "0.5.0",
+ "previous": "0.4.28",
+ "slice": "slice-38",
+ "reader": "Claude Opus 5.6",
+ "entries": [
+  {
+   "id": "0.5.0-s38-e01",
+   "summary": "A loop with a constant start whose tested value (the counter plus a constant) passes the largest int is no longer unrolled with a wrong number of rounds.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "optimizer",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H1413",
+    "H1415"
+   ],
+   "evidence": [
+    {
+     "file": "src/ir/unroll.cpp",
+     "function": "Counted::trip",
+     "what": "Also refuses to give a round count when the tested value, that is the counter plus the offset, leaves the range of its type in the first or last round; before, only the counter itself was checked."
+    },
+    {
+     "file": "src/ir/unroll.cpp",
+     "function": "latch_counted",
+     "what": "Records the offset between the tested value and the counter."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-38/e01.c",
+     "command": "$FTLC -O2 e01.c -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "1 6ffffff8 0\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "10 6ffffff8 7ffffff8\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "10 6ffffff8 7ffffff8\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "10 6ffffff8 7ffffff8\n"
+     },
+     "note": "The loop runs 10 rounds; the old release runs 1."
+    }
+   ],
+   "notes": "The test uses unsigned additions converted to int, so nothing in it overflows a signed type. A first form of the test, which hashed the counter instead of storing it, showed no difference."
+  },
+  {
+   "id": "0.5.0-s38-e02",
+   "summary": "With -frounding-math, a floating-point comparison that does not change in a loop is no longer moved in front of the loop when the loop might not have executed it, so no exception flag is raised by a comparison the program does not make.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "optimizer",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H1420"
+   ],
+   "evidence": [
+    {
+     "file": "src/ir/unswitch.cpp",
+     "function": "Unswitcher::invariant",
+     "what": "Returns false under -frounding-math for operations that can raise a floating-point exception flag; before, such a comparison could be moved out."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-38/e02",
+     "command": "$FTLC -O2 -frounding-math t.c -o t -lm && ./t",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "0 invalid=1\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "0 invalid=0\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "0 invalid=0\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "0 invalid=0\n"
+     },
+     "note": "FE_INVALID is set with the old release although no comparison with the NaN is executed."
+    }
+   ],
+   "notes": "GCC and Clang agree with the new release."
+  },
+  {
+   "id": "0.5.0-s38-e03",
+   "summary": "A switch case marked [[likely]], or named by __builtin_expect on the switch value, is now tested first, before the jump table or compare tree.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "codegen-x64",
+   "targets": [
+    "x64-linux",
+    "x64-windows"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H1401"
+   ],
+   "evidence": [
+    {
+     "file": "src/ir/switch.cpp",
+     "function": "hinted_case",
+     "what": "Finds the single case (or run of adjacent values) marked as likely."
+    },
+    {
+     "file": "src/ir/switch.cpp",
+     "function": "peel_hot_cases",
+     "what": "Puts a compare for that case in front of the switch. Called from the x64 code generator only."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-38/e03",
+     "command": "$FTLC -O2 -S t.cpp -o t.s && grep -A4 -E \"^(pick|attr):\" t.s | grep -c jne; true",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "0\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "2\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "0\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "0\n"
+     },
+     "note": "The difference is in the generated assembly only; the command counts matching lines in it. It counts a jne within four lines of the start of each of two functions: 0 before, 2 now (one for [[likely]], one for __builtin_expect)."
+    }
+   ],
+   "notes": "Where the hint is read from the source is outside the slice (src/ir/lower.cpp). In a first form of the test, with sparse case values and calls in tail position, the generated code did not change. GCC and Clang print assembly in another form, so their counts are no reference."
+  },
+  {
+   "id": "0.5.0-s38-e04",
+   "summary": "A chain of eight or more if tests of one value against constants on both sides of zero (such as -5 to 4) can now become a jump table.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "optimizer",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H1403"
+   ],
+   "evidence": [
+    {
+     "file": "src/ir/switch.cpp",
+     "function": "SwitchFormer::form",
+     "what": "When the keys, read as unsigned, lie 4096 or more apart and include negative and non-negative values, their range is measured in signed order; before, the range was too large for a table."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-38/e04",
+     "command": "$FTLC -O2 -S t.c -o t.s && grep -c quad t.s; true",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "0\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "10\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "10\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "0\n"
+     },
+     "note": "The difference is in the generated assembly only; the command counts matching lines in it. It counts jump table entries: 0 before, 10 now."
+    }
+   ],
+   "notes": "GCC also builds a table for this function. Clang's count is 0 because it writes its result in another form."
+  },
+  {
+   "id": "0.5.0-s38-e05",
+   "summary": "A switch with two outcomes whose case values run from negative through zero to positive (such as -3 to 2) now compiles to a single range check.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "optimizer",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H1402"
+   ],
+   "evidence": [
+    {
+     "file": "src/ir/switch.cpp",
+     "function": "switches_to_branches",
+     "what": "Joins neighbouring case ranges, and joins a range that starts at 0 with one that ends at the largest unsigned value; before, only a switch with exactly one range was turned into a branch."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-38/e05",
+     "command": "$FTLC -O2 -S t.c -o t.s && grep -c cmp t.s; true",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "6\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "2\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "2\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "2\n"
+     },
+     "note": "The difference is in the generated assembly only; the command counts matching lines in it. It counts compares in two functions: 6 before, 2 now. The function with cases 10 to 14 is the same in both releases."
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "0.5.0-s38-e06",
+   "summary": "A byte copying loop that is turned into a memmove call now makes the call from 4 bytes on; before, from 8.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "optimizer",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H1418",
+    "H1419"
+   ],
+   "evidence": [
+    {
+     "file": "src/ir/unroll.cpp",
+     "function": "fill_loops_as_memset",
+     "what": "Uses the new limit copy_call_min = 4 for copies; the limit for fills stays 8."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-38/e06",
+     "command": "$FTLC -O2 t.c -o t && ./t && $FTLC -O2 -S t.c -o t.s && awk \"/^copy:/{p=1} /size.*copy/{p=0} p\" t.s | grep -c \"cmpq.*0x4,\"; true",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "ababcd\n1\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "ababcd\n2\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "ababcd\n0\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "ababcd\n0\n"
+     },
+     "note": "The difference is in the generated assembly only; the command counts matching lines in it. It counts compares with 4 in the copy function: 1 before, 2 now; the assembly shows the limit in front of the memmove call changing from 8 to 4."
+    }
+   ],
+   "notes": "The loop is turned into a call only when the program also uses the compiler's own memset and memmove. Two earlier forms of the test, in which the program defined memmove itself and counted calls, showed no calls with either release."
+  },
+  {
+   "id": "0.5.0-s38-e07",
+   "summary": "A loop that calls a function marked cold can now be split into one loop per outcome of a condition that does not change inside it.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "optimizer",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H1421"
+   ],
+   "evidence": [
+    {
+     "file": "src/ir/unswitch.cpp",
+     "function": "collect_small_body",
+     "what": "A call to a function with the cold attribute no longer prevents the split; before, any call did."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-38/e07",
+     "command": "$FTLC -O2 -S t.c -o t.s && grep -cE \"cmpl.*(0x4d|.77),\" t.s; true",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "1\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "2\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "3\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "1\n"
+     },
+     "note": "The difference is in the generated assembly only; the command counts matching lines in it. It counts the compare with 77 in the loop body: 1 before (one loop), 2 now (two loops)."
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "0.5.0-s38-e08",
+   "summary": "With -fprofile-use, the case of a switch that the profile shows as taken most often is tested first, and the other compares are ordered by the recorded counts.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "optimizer",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H1401"
+   ],
+   "evidence": [
+    {
+     "file": "src/ir/switch.cpp",
+     "function": "peel_hot_cases",
+     "what": "Puts a compare in front of the switch for a single value that takes at least 60 percent of the recorded runs (x64 code generator)."
+    },
+    {
+     "file": "src/ir/switch.cpp",
+     "function": "lower_switch",
+     "what": "Passes the recorded hits of each case to the lowering, which at the new tag tests a dominant case first and sets the branch shares from them (the lowering itself is only partly in the slice)."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-38/e08",
+     "command": "$FTLC -O2 -fprofile-generate t.c -o t && ./t && $FTLC -O2 -fprofile-use=t.ftlprof -S t.c -o t.s; awk \"/^pick:/{p=1} /size.*pick/{p=0} p\" t.s | head -8 | grep -c \"cmp.*0x7,\"",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "stdout": "63169688\n0\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "63169688\n1\n"
+     },
+     "gcc": {
+      "rc": 1,
+      "stdout": "63169688\n0\n"
+     },
+     "clang": {
+      "rc": 1,
+      "stdout": "63169688\n0\n",
+      "first_error": "clang: error: Error in reading profile t.ftlprof: No such file or directory"
+     },
+     "note": "The difference is in the generated assembly only; the command counts matching lines in it. It looks for a compare with the hot value 7 at the start of the function: 0 before, 1 now."
+    }
+   ],
+   "notes": "Clang needs its profile converted by another tool, and GCC did not find its profile under the name used, so neither is a reference here."
+  },
+  {
+   "id": "0.5.0-s38-e09",
+   "summary": "With -fprofile-use, a switch on a value read from a constant table (switch (kind[x])) can jump directly on the table's index, without reading the table.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "codegen-x64",
+   "targets": [
+    "x64-linux",
+    "x64-windows"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H1401"
+   ],
+   "evidence": [
+    {
+     "file": "src/ir/switch.cpp",
+     "function": "tighten_switches",
+     "what": "New: for a switch that ran in the profile and whose value has a known bound below 512, builds the cases for every index, reading never-written tables at compile time, and drops the range check. Called from the x64 code generator only."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-38/e09",
+     "command": "$FTLC -O2 -fprofile-generate t.c -o t && ./t && $FTLC -O2 -fprofile-use=t.ftlprof -S t.c -o t.s; awk \"/^pick:/{p=1} /size.*pick/{p=0} p\" t.s | grep -c \"quad\"",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "156419759\n8\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "156419759\n16\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "156419759\n8\n"
+     },
+     "clang": {
+      "rc": 1,
+      "stdout": "156419759\n0\n",
+      "first_error": "clang: error: Error in reading profile t.ftlprof: No such file or directory"
+     },
+     "note": "The difference is in the generated assembly only; the command counts matching lines in it. It counts jump table entries: 8 before (indexed by the loaded value), 16 now (indexed by x & 15, with no load)."
+    }
+   ],
+   "notes": "GCC and Clang had no usable profile in this test and are no reference."
+  },
+  {
+   "id": "0.5.0-s38-e10",
+   "summary": "With -fprofile-use, the recorded execution counts are kept up to date when loops are unrolled, split or rotated, when tail recursion becomes a loop, and when if chains become a switch.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "optimizer",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H1405",
+    "H1406",
+    "H1407",
+    "H1411",
+    "H1412",
+    "H1417",
+    "H1423"
+   ],
+   "evidence": [
+    {
+     "file": "src/ir/unroll.cpp",
+     "function": "Unroller, FullUnroller",
+     "what": "Divides the count of a loop between the unrolled loop and the rest, or between the copies of its body."
+    },
+    {
+     "file": "src/ir/unswitch.cpp",
+     "function": "Unswitcher::unswitch",
+     "what": "Divides the counts between the copies by the measured share of the condition."
+    },
+    {
+     "file": "src/ir/tailrec.cpp",
+     "function": "rotate_loop, eliminate_tail_recursion",
+     "what": "Set the count of the loop's entry block."
+    },
+    {
+     "file": "src/ir/switch.cpp",
+     "function": "SwitchFormer::rewrite",
+     "what": "Uses the measured share of each branch for the weights of the cases; before, every branch counted as even."
+    }
+   ],
+   "tests": [],
+   "notes": "Seen only with -fprofile-use. Not tested by itself: other parts of the profile support also change between the two releases, so a difference in the generated code could not be ascribed to these hunks. The same work is in slice-32 (entry e03) and seems to continue in other slices."
+  },
+  {
+   "id": "0.5.0-s38-e11",
+   "summary": "On arm64, conversions from floating point to integer use shorter code: float to unsigned 64-bit becomes one fcvtzu with a range check, and the range check's constants can be shared between conversions.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "codegen-a64",
+   "targets": [
+    "a64-linux",
+    "a64-macos"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H1408",
+    "H1409"
+   ],
+   "evidence": [
+    {
+     "file": "src/ir/target_ops.cpp",
+     "function": "lower_target_ops",
+     "what": "On arm64 now recognizes the general sequence for unsigned 64-bit conversion and calls lower_fp_to_int."
+    },
+    {
+     "file": "src/arch/a64/fp_to_int.h",
+     "function": "lower_fp_to_int",
+     "what": "New file, outside the slice: writes the range check as ordinary operations that the optimizer can simplify or share; before, the code generator emitted a fixed sequence with every conversion."
+    }
+   ],
+   "tests": [],
+   "notes": "arm64 cannot be run here. From the code, results for out-of-range values look unchanged (the smallest integer, as on x64)."
+  },
+  {
+   "id": "0.5.0-s38-e12",
+   "summary": "Loops made by splitting a loop on an unchanging condition can now be vectorized and unrolled.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "optimizer",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H1424"
+   ],
+   "evidence": [
+    {
+     "file": "src/ir/unswitch.cpp",
+     "function": "Unswitcher::unswitch",
+     "what": "Gives each copy of the loop an entry block of its own; before, the copies were entered directly from the branch that chooses between them."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-38/e12",
+     "command": "$FTLC -O2 -S t.c -o t.s && grep -c ymm t.s; true",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "0\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "9\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "0\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "0\n"
+     },
+     "note": "The difference is in the generated assembly only; the command counts matching lines in it. It counts lines with ymm registers: 0 before, 9 now. Both releases split the loop; only the new one vectorizes the two loops."
+    }
+   ],
+   "notes": "That the entry block is what lets the vectorizer accept the loops is inferred: another change of the release may contribute. GCC and Clang were run with -O2 and use no ymm registers without a -march option."
+  },
+  {
+   "id": "0.5.0-s38-e13",
+   "summary": "Internal: container types, a function made available to other files, integer types, and a target test that gives the same result on every target.",
+   "kind": "internal",
+   "effect": "none-visible",
+   "area": "optimizer",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H1404",
+    "H1410",
+    "H1414",
+    "H1416",
+    "H1422"
+   ],
+   "evidence": [
+    {
+     "file": "src/ir/unroll.cpp",
+     "function": "latch_counted",
+     "what": "Reads the requested unroll count from the low half of a field whose upper half now holds the branch share."
+    },
+    {
+     "file": "src/ir/unroll.cpp",
+     "function": "FullUnroller::try_loop",
+     "what": "Tests target_has_vec128_int in place of target_has_x86_vector_ops; it differs on arm64 only, where the nested unrolling that reaches this code is switched off (target_unrolls_nests)."
+    }
+   ],
+   "tests": [],
+   "notes": ""
+  }
+ ],
+ "not_explained": []
+}

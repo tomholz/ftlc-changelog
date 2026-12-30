@@ -1,0 +1,1 @@
+$FTLC -O2 -fprofile-generate a.cpp -o p; ./p; for n in qsort operator; do echo $n: $(grep -a -c $n p.ftlprof | sed 's/^[1-9].*/yes/;s/^0$/no/'); done; strings -n 60 p.ftlprof | cut -c1-2000 >&2

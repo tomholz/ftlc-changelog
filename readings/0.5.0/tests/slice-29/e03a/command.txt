@@ -1,0 +1,1 @@
+$FTLC -O2 -march=x86-64-v3 -S t.c -o t.s && awk '/^(kern|low):/{f=$1} /popcnt/{c[f]++} END{print "kern", c["kern:"]+0, "low", c["low:"]+0}' t.s

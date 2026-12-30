@@ -1,0 +1,1 @@
+$FTLC -O2 -S a.c -o a.s; echo compares: $(grep -cE '^[[:space:]]*(cmp|test)' a.s); cat a.s >&2

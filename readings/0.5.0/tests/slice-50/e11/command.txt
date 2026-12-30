@@ -1,0 +1,1 @@
+$FTLC -O1 -fprofile-generate main.c -o p && ln -s real.prof link.prof && FTLC_PROFILE=link.prof ./p; test -L link.prof && echo still a link; test -s real.prof && echo target written

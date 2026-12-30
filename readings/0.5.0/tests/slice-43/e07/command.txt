@@ -1,0 +1,1 @@
+$FTLC -O2 -march=x86-64-v3 -S e07.cpp -o e07.s && grep -c 'vpmullw' e07.s

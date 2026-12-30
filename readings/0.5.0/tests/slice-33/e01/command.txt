@@ -1,0 +1,1 @@
+$FTLC -O2 -march=x86-64-v3 a.c -o p && ./p && $FTLC -O2 -march=x86-64-v3 -S a.c -o a.s && awk '/^f_[a-z0-9_]*:/{f=$1} /^main:/{f=""} f!=""&&/ymm/{n[f]=1} /^f_[a-z0-9_]*:/{o[++k]=$1} END{for(i=1;i<=k;i++)print o[i], (n[o[i]]?"ymm":"no ymm")}' a.s

@@ -1,0 +1,1 @@
+$FTLC lib.c -Wl,-shared -o lib.so

@@ -1,0 +1,253 @@
+{
+ "release": "0.5.0",
+ "previous": "0.4.28",
+ "slice": "slice-40",
+ "reader": "Claude Opus 5.6",
+ "entries": [
+  {
+   "id": "0.5.0-s40-e01",
+   "summary": "A loop `for (i = s; i != e; i += element size)` over a 64-bit byte offset that is added to a base address no longer runs past its end when the offset crosses 2^63.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "optimizer",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H1426"
+   ],
+   "evidence": [
+    {
+     "file": "src/ir/vectorize.cpp",
+     "function": "guard_walk",
+     "what": "New helper: when no load or store uses the loop counter itself as the address base, the vector loop is entered only if start < bound as signed numbers; otherwise the scalar loop runs."
+    },
+    {
+     "file": "src/ir/vectorize.cpp",
+     "function": "FloatVectorizer::transform",
+     "what": "The guard of a loop ending on != now goes through guard_walk; at 0.4.28 only the element count was tested, so the vector loop's limit (bound minus one step) could wrap around."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-40/e01a.c",
+     "command": "$FTLC  e01a.c -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 139,
+      "first_error": "",
+      "stdout": ""
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "16 elements doubled\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "16 elements doubled\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "16 elements doubled\n"
+     }
+    },
+    {
+     "path": "tests/slice-40/e01b.c",
+     "command": "$FTLC  e01b.c -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 139,
+      "first_error": "",
+      "stdout": ""
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "32 elements changed\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "32 elements changed\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "32 elements changed\n"
+     }
+    }
+   ],
+   "notes": "The programs built by 0.4.28 stop with a segmentation fault (exit code 139). e01a uses double, e01b int (the integer vectorizer calls the same helper, outside this slice). The start and end are read through a volatile variable so that the loop is not evaluated at compile time. Shown on x64-linux; the code is shared by all targets with vector loops."
+  },
+  {
+   "id": "0.5.0-s40-e02",
+   "summary": "On arm64, more float and double loops are vectorized: absolute value, negation, fused multiply-add, minimum and maximum, and loops that run through arrays backwards.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "optimizer",
+   "targets": [
+    "a64-linux",
+    "a64-macos"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H1430",
+    "H1431",
+    "H1432",
+    "H1433"
+   ],
+   "evidence": [
+    {
+     "file": "src/ir/vectorize.cpp",
+     "function": "FloatVectorizer::match_offsets",
+     "what": "The conditions that turned these loops down on targets without x86 vector operations now let them through when the target has NEON; the FFma, FNeg and absolute-value cases accept NEON besides AVX."
+    },
+    {
+     "file": "src/ir/passes.h",
+     "function": "target_vector_op",
+     "what": "At 0.5.0 the list of operations with a vector form includes negation, absolute value, minimum, maximum and fused multiply-add for NEON; at 0.4.28 it did not."
+    }
+   ],
+   "tests": [],
+   "notes": "target_vector_op is outside the slice and was read at both tags; the code that emits the vectors is also outside it. Read only: arm64 cannot be run here."
+  },
+  {
+   "id": "0.5.0-s40-e03",
+   "summary": "On arm64, loops that mix int and floating-point arrays are vectorized: int to float or double, float to int, 8-bit and 16-bit integers to float, and int arithmetic on array elements or the loop counter that is converted to double.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "optimizer",
+   "targets": [
+    "a64-linux",
+    "a64-macos"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H1428",
+    "H1430",
+    "H1431",
+    "H1432"
+   ],
+   "evidence": [
+    {
+     "file": "src/ir/vectorize.cpp",
+     "function": "int_lane_op, is_small, small_source, small_address, int_lanes",
+     "what": "New helpers, active only with NEON, recognize 32-bit integer operations and loads of 8-bit and 16-bit elements that feed a float loop."
+    },
+    {
+     "file": "src/ir/vectorize.cpp",
+     "function": "FloatVectorizer::match_offsets",
+     "what": "The match accepts these operations and tracks them as 32-bit integer lanes; at 0.4.28 a target without x86 vector operations turned down every load that was not of the loop's floating-point type."
+    }
+   ],
+   "tests": [],
+   "notes": "Double to int is still turned down on arm64 (case FToSI). Read only: arm64 cannot be run here."
+  },
+  {
+   "id": "0.5.0-s40-e04",
+   "summary": "On arm64, a loop that adds up floating-point values in order is partly vectorized when it also contains a division, a square root or an int-to-floating-point conversion; the additions keep their order.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "optimizer",
+   "targets": [
+    "a64-linux",
+    "a64-macos"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H1430",
+    "H1434"
+   ],
+   "evidence": [
+    {
+     "file": "src/ir/vectorize.cpp",
+     "function": "FloatVectorizer::match_offsets",
+     "what": "Loops with a sum are no longer turned down on NEON targets; there they are taken only if the loop contains FDiv, FSqrt or SIToF (variable heavy). On x64 the condition is unchanged."
+    }
+   ],
+   "tests": [],
+   "notes": "Read only: arm64 cannot be run here."
+  },
+  {
+   "id": "0.5.0-s40-e05",
+   "summary": "On arm64, vectorized floating-point loops can process four vectors per turn with neighbouring loads and stores placed next to each other, and use a one-vector loop for the remainder; loops that update an array in place use at least two vectors per turn where they used one.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "optimizer",
+   "targets": [
+    "a64-linux",
+    "a64-macos"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H1426",
+    "H1427",
+    "H1429"
+   ],
+   "evidence": [
+    {
+     "file": "src/ir/vectorize.cpp",
+     "function": "pair_vector_accesses",
+     "what": "New function: reorders 16-byte loads and stores of a vector loop so that accesses to neighbouring addresses follow each other."
+    },
+    {
+     "file": "src/ir/vectorize.cpp",
+     "function": "FloatVectorizer",
+     "what": "New constructor arguments rest (collects remainder loops) and single (one vector per turn)."
+    },
+    {
+     "file": "src/ir/vectorize.cpp",
+     "function": "FloatVectorizer::match_offsets",
+     "what": "The reduction to one vector per turn for loops that load and store the same address no longer applies to NEON targets."
+    }
+   ],
+   "tests": [],
+   "notes": "The choice of four vectors (widens_unroll) and the second pass over the remainder loops (vectorize_loops) are outside the slice and were read at the tag; both are left out when optimizing for size. That neighbouring accesses are placed together so that they can become paired load and store instructions is an inference from the function's name. Constant trip counts too small for two vectors still use one. Read only: arm64 cannot be run here."
+  },
+  {
+   "id": "0.5.0-s40-e06",
+   "summary": "With a recorded profile (-fprofile-use), the measured execution count of a loop that is vectorized is now divided between the vector loop and the remainder loop.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "optimizer",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H1426"
+   ],
+   "evidence": [
+    {
+     "file": "src/ir/loop_driver.h",
+     "function": "vector_latch",
+     "what": "The function, removed from vectorize.cpp by this hunk, stands in the new header with an added call of split_loop_count, which assigns counts to the guard, the vector loop and the remainder loop."
+    }
+   ],
+   "tests": [],
+   "notes": "Found by reading the moved function in its new place at the tag; the header itself is outside the slice. Which later decisions use the counts was not followed, and no test was written."
+  },
+  {
+   "id": "0.5.0-s40-e07",
+   "summary": "Internal: the helpers shared by the vectorizers (loop frame, overlap checks, address analysis, LoopDriver) move from vectorize.cpp to the new header loop_driver.h.",
+   "kind": "internal",
+   "effect": "none-visible",
+   "area": "optimizer",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H1426"
+   ],
+   "evidence": [
+    {
+     "file": "src/ir/loop_driver.h",
+     "function": "LoopDriver and helpers",
+     "what": "Same code as the removed lines, except for the profile counts (entry e06) and a flag that restores the operand order of an address when a tried rewrite is undone."
+    }
+   ],
+   "tests": [],
+   "notes": "The header was read at tag 0.5.0 and compared with the removed lines of this slice."
+  }
+ ],
+ "not_explained": []
+}

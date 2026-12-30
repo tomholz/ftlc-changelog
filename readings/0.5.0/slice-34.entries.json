@@ -1,0 +1,466 @@
+{
+ "release": "0.5.0",
+ "previous": "0.4.28",
+ "slice": "slice-34",
+ "reader": "Claude Opus 5.6",
+ "entries": [
+  {
+   "id": "0.5.0-s34-e01",
+   "summary": "The loop-vectorizer helper code moves from vectorize.cpp into a header of its own, and accessors, container types and syntax-tree fields used during lowering are renamed or changed, with no visible effect.",
+   "kind": "internal",
+   "effect": "none-visible",
+   "area": "optimizer",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H1275",
+    "H1277",
+    "H1279",
+    "H1280",
+    "H1283",
+    "H1285",
+    "H1286",
+    "H1287",
+    "H1291"
+   ],
+   "evidence": [
+    {
+     "file": "src/ir/loop_driver.h",
+     "function": "LoopDriver",
+     "what": "The code is the same as in vectorize.cpp of 0.4.28 except for the profile counts (entry e02) and for restoring the original operand order of an address when a loop is not vectorized."
+    },
+    {
+     "file": "src/ir/lower.cpp",
+     "function": "Lowerer",
+     "what": "Fields such as data, relocs, fp_table, label_addrs and dispatch_of are read through accessors, some Vec are ThinVec, and the cleanup of a try statement is read from another field."
+    }
+   ],
+   "tests": [],
+   "notes": ""
+  },
+  {
+   "id": "0.5.0-s34-e02",
+   "summary": "When a build uses profile data, a loop that the compiler vectorizes now gets separate execution counts for its vector part and its scalar remainder, which later optimizations can use.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "optimizer",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H1275"
+   ],
+   "evidence": [
+    {
+     "file": "src/ir/loop_driver.h",
+     "function": "vector_latch",
+     "what": "It now calls split_loop_count, which divides the measured count of the loop between the guard, the vector loop and the scalar rest; before, no counts were divided here."
+    },
+    {
+     "file": "src/ir/cfg.cpp",
+     "function": "profile_split_loop_count",
+     "what": "Does nothing unless the function has profile data (file read at the tag, outside the slice)."
+    }
+   ],
+   "tests": [],
+   "notes": "Not tested: no small program was found that isolates the effect. The function called is outside the slice."
+  },
+  {
+   "id": "0.5.0-s34-e03",
+   "summary": "At -O2 and above, a C parameter declared with a static array size (int a[static 4]) is taken to point to at least that much readable memory, so a comparison of it with a null pointer is folded.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "optimizer",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H1284"
+   ],
+   "evidence": [
+    {
+     "file": "src/ir/lower.cpp",
+     "function": "Lowerer",
+     "what": "The declared extent in bytes is stored in deref_params of the parameter, as was already done for references; it applies only when the nonnull option is set."
+    },
+    {
+     "file": "src/driver/main.cpp",
+     "function": "",
+     "what": "The option is set at -O2 and above without sanitizer checks and unless null-pointer checks are to be kept (read at the tag, outside the slice)."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-34/e03.c",
+     "command": "$FTLC -O2 e03.c -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "1\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "0\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "0\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "0\n"
+     },
+     "note": "The program passes a null pointer, which C does not allow for such a parameter; this makes the folded comparison visible."
+    }
+   ],
+   "notes": "deref_params is also what loop-invariant code motion consults before it moves a load out of a loop. GCC and Clang fold the comparison too. The recording of the extent in the parser and the use in branches.cpp are outside the slice."
+  },
+  {
+   "id": "0.5.0-s34-e04",
+   "summary": "A switch with one case marked [[likely]] now tests for that case first, before the jump table or the other comparisons.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "optimizer",
+   "targets": [
+    "x64-linux",
+    "x64-windows"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H1288",
+    "H1289",
+    "H1290"
+   ],
+   "evidence": [
+    {
+     "file": "src/ir/lower.cpp",
+     "function": "case_reps",
+     "what": "Collects the likely and unlikely marks of the cases; when exactly one target is marked likely, its block is flagged likely_case."
+    },
+    {
+     "file": "src/ir/switch.cpp",
+     "function": "peel_hot_cases",
+     "what": "Compares with the flagged case before the switch; called from the x86-64 code generator (read at the tag, outside the slice)."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-34/e04",
+     "command": "$FTLC -O2 -S a.cpp -o a.s && grep -m1 -E \"^[[:space:]]*(cmp|sub|lea)\" a.s | tr -s \"[:space:]\" \" \"",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": " cmpl $0x5,%r11d "
+     },
+     "new": {
+      "rc": 0,
+      "stdout": " cmpl $0x4,%edi "
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": " cmpl $5, %edi "
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": " cmpl $5, %edi "
+     },
+     "note": "Only the generated assembly differs: the first comparison is with the marked case (4) and not with the table bound (5)."
+    }
+   ],
+   "notes": "GCC and Clang do not test the marked case first in this example. The call of peel_hot_cases was seen only in the x86-64 code generator. The parser part and switch.cpp are outside the slice."
+  },
+  {
+   "id": "0.5.0-s34-e05",
+   "summary": "switch (__builtin_expect(x, k)) now tests for the expected value k first, and __builtin_expect_with_probability in a switch is now used as a hint as well (probability at least 0.9: expected; at most 0.1: that case is treated as rarely taken).",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "optimizer",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H1290"
+   ],
+   "evidence": [
+    {
+     "file": "src/ir/lower.cpp",
+     "function": "expected_key",
+     "what": "Recognizes both built-in functions, also through integer casts, and applies the casts to the expected value; before, only __builtin_expect was recognized for a switch."
+    },
+    {
+     "file": "src/ir/lower.cpp",
+     "function": "mark_cold_cases",
+     "what": "With __builtin_expect the other cases were already marked as cold; now a value with a probability of at most 0.1 marks its own case as cold."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-34/e05a",
+     "command": "$FTLC -O2 -S a.cpp -o a.s && grep -m1 -E \"^[[:space:]]*(cmp|sub|lea)\" a.s | tr -s \"[:space:]\" \" \"",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": " cmpq $0x5,%rsi "
+     },
+     "new": {
+      "rc": 0,
+      "stdout": " cmpq $0x4,%rsi "
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": " cmpl $5, %edi "
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": " cmpl $4, %edi "
+     },
+     "note": "Only the generated assembly differs: the first comparison is with the expected value (4) and not with the table bound (5)."
+    },
+    {
+     "path": "tests/slice-34/e05b",
+     "command": "$FTLC -O2 -S a.cpp -o a.s && grep -m1 -E \"^[[:space:]]*(cmp|sub|lea)\" a.s | tr -s \"[:space:]\" \" \"",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": " cmpq $0x5,%rsi "
+     },
+     "new": {
+      "rc": 0,
+      "stdout": " cmpq $0x4,%rsi "
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": " cmpl $5, %edi "
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": " cmpl $4, %edi "
+     },
+     "note": "As e05a, with __builtin_expect_with_probability(x, 4, 0.95)."
+    }
+   ],
+   "notes": "Clang also compares with the expected value first in both tests; GCC does not. The early comparison was seen only in the x86-64 code generator; the marking of cold cases applies to all targets."
+  },
+  {
+   "id": "0.5.0-s34-e06",
+   "summary": "The AVX intrinsics _mm_testz_ps, _mm256_testz_ps, _mm256_testc_pd and their relatives now compile to the vtestps and vtestpd instructions.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "codegen-x64",
+   "targets": [
+    "x64-linux",
+    "x64-windows"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H1294"
+   ],
+   "evidence": [
+    {
+     "file": "src/ir/lower.cpp",
+     "function": "Lowerer",
+     "what": "The internal test built-in accepts and passes on a lane type (float or double) next to the operation."
+    },
+    {
+     "file": "src/rt/prelude/intrinsics.hpp",
+     "function": "__FTL_VTEST",
+     "what": "With AVX the intrinsics call this built-in; before, they were written as a loop over the lanes (read at both tags, outside the slice)."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-34/e06",
+     "command": "$FTLC -O2 -mavx2 a.cpp -o p && ./p && $FTLC -O2 -mavx2 -S a.cpp -o a.s && echo \"vtestps $(grep -c vtestps a.s) vtestpd $(grep -c vtestpd a.s)\"",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "100 vtestps 0 vtestpd 0\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "100 vtestps 1 vtestpd 1\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "100 vtestps 1 vtestpd 1\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "100 vtestps 1 vtestpd 1\n"
+     },
+     "note": "The results printed by the program are the same; the assembly has one vtestps and one vtestpd, and had none."
+    }
+   ],
+   "notes": "Without AVX the loop over the lanes is still used."
+  },
+  {
+   "id": "0.5.0-s34-e07",
+   "summary": "On arm64, an assignment to an _Atomic object (in C) is compiled to a store-release instruction instead of an atomic exchange.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "codegen-a64",
+   "targets": [
+    "a64-linux",
+    "a64-macos"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H1281",
+    "H1282"
+   ],
+   "evidence": [
+    {
+     "file": "src/ir/lower.cpp",
+     "function": "store",
+     "what": "Uses AtomicStore for atomic types on arm64 (stlr in the arm64 code generator), where it used AtomicXchg; other targets keep the exchange."
+    }
+   ],
+   "tests": [],
+   "notes": ""
+  },
+  {
+   "id": "0.5.0-s34-e08",
+   "summary": "On arm64, structs of 16 bytes that hold a 128-bit vector are returned, and passed by value where the compiler passes structs in registers, in one vector register.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "codegen-a64",
+   "targets": [
+    "a64-linux",
+    "a64-macos"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H1276"
+   ],
+   "evidence": [
+    {
+     "file": "src/ir/lower.cpp",
+     "function": "reg_ret_pieces",
+     "what": "The case that yields a single 128-bit piece was limited to targets with x86 vector instructions and now covers arm64."
+    }
+   ],
+   "tests": [],
+   "notes": "Cannot be run here; how the arm64 code generator uses the piece is outside the slice."
+  },
+  {
+   "id": "0.5.0-s34-e09",
+   "summary": "On arm64, the compiler's internal 128-bit vector operation is now accepted, which its NEON code for vector types uses.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "codegen-a64",
+   "targets": [
+    "a64-linux",
+    "a64-macos"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H1293"
+   ],
+   "evidence": [
+    {
+     "file": "src/ir/lower.cpp",
+     "function": "Lowerer",
+     "what": "__builtin_ftl_vop is no longer refused with 'x86 vector intrinsics are not available' when the target has NEON; the other x86 vector built-ins still are."
+    }
+   ],
+   "tests": [],
+   "notes": "The hunk only lifts the refusal; the code that uses the operation (src/arch/a64/sema_neon.h) is outside the slice."
+  },
+  {
+   "id": "0.5.0-s34-e10",
+   "summary": "The compiler releases the memory of string literals of 64 KiB and more that the generated program does not refer to, before it goes on to generate code.",
+   "kind": "speed",
+   "effect": "memory",
+   "area": "optimizer",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H1278"
+   ],
+   "evidence": [
+    {
+     "file": "src/ir/lower.cpp",
+     "function": "Lowerer",
+     "what": "When the program has large strings, those not marked as used are swapped with an empty string after lowering; before, they were kept."
+    }
+   ],
+   "tests": [],
+   "notes": "A literal that only initializes a character array may be such a case; memory use was not measured."
+  },
+  {
+   "id": "0.5.0-s34-e11",
+   "summary": "Copying an object of a type of size 0 no longer creates a copy operation inside the compiler; no visible effect was found.",
+   "kind": "internal",
+   "effect": "none-visible",
+   "area": "optimizer",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H1292"
+   ],
+   "evidence": [
+    {
+     "file": "src/ir/lower.cpp",
+     "function": "copy",
+     "what": "Returns early when the number of bytes is 0; before, only empty classes returned early and other types of size 0 produced a copy of 0 bytes."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-34/e11a.c",
+     "command": "$FTLC  e11a.c -o p && ./p",
+     "shows_difference": false,
+     "old": {
+      "rc": 0,
+      "stdout": "0\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "0\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "0\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "0\n"
+     }
+    },
+    {
+     "path": "tests/slice-34/e11b",
+     "command": "$FTLC -O0 -S a.c -o a.s && grep -cE \"^[[:space:]]+[a-z]\" a.s",
+     "shows_difference": false,
+     "old": {
+      "rc": 0,
+      "stdout": "20\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "20\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "14\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "16\n"
+     },
+     "note": "Counts the instructions at -O0: the number is the same with both releases, only register choices differ."
+    }
+   ],
+   "notes": ""
+  }
+ ],
+ "not_explained": []
+}

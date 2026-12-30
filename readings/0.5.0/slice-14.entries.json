@@ -1,0 +1,289 @@
+{
+ "release": "0.5.0",
+ "previous": "0.4.28",
+ "slice": "slice-14",
+ "reader": "Claude Opus 5.6",
+ "entries": [
+  {
+   "id": "0.5.0-s14-e01",
+   "summary": "The x86 intrinsic macros for mpsadbw and the GFNI affine operations now choose between the instruction and the library function with a condition that is constant in the front end; no visible difference was found.",
+   "kind": "internal",
+   "effect": "none-visible",
+   "area": "headers-and-os-names",
+   "targets": [
+    "x64-linux",
+    "x64-windows"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0299",
+    "H0300"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/intrinsic_macros.cpp",
+     "function": "intrinsic_macros",
+     "what": "The test `__builtin_constant_p(n)` is now written `sizeof(char[__builtin_constant_p(n) ? 1 : 2]) == 1` in __ftl_gfa, __ftl_gfak, _mm_mpsadbw_epu8 and _mm256_mpsadbw_epu8; before, the plain call was the condition."
+    },
+    {
+     "file": "src/front/sema_consteval.cpp",
+     "function": "ConstEval, case ExprKind::Syscall",
+     "what": "Outside this slice, read at the tag: in 0.5.0 one evaluation mode (ConstVal::Arm) no longer folds an undecided __builtin_constant_p to 0, in 0.4.28 it was folded to 0."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-14/e01a.cpp",
+     "command": "$FTLC -O2 -mavx2 e01a.cpp -o p && ./p",
+     "shows_difference": false,
+     "old": {
+      "rc": 1,
+      "first_error": "e01a.cpp:3:65: error: the intrinsic's immediate argument (a predicate, shift, selector or scale) must be an integer constant",
+      "stdout": ""
+     },
+     "new": {
+      "rc": 1,
+      "first_error": "e01a.cpp:3:65: error: the intrinsic's immediate argument (a predicate, shift, selector or scale) must be an integer constant",
+      "stdout": ""
+     },
+     "gcc": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "22 44 72 100 128 156 184 212 \n"
+     },
+     "clang": {
+      "rc": 1,
+      "first_error": "e01a.cpp:3:65: error: argument to '__builtin_ia32_mpsadbw128' must be a constant integer",
+      "stdout": ""
+     },
+     "note": "C++, immediate passed through a function parameter: both releases reject it."
+    },
+    {
+     "path": "tests/slice-14/e01b.cpp",
+     "command": "$FTLC -O2 -mgfni -mavx2 e01b.cpp -o p && ./p",
+     "shows_difference": false,
+     "old": {
+      "rc": 1,
+      "first_error": "e01b.cpp:4:65: error: the intrinsic's immediate argument (a predicate, shift, selector or scale) must be an integer constant",
+      "stdout": ""
+     },
+     "new": {
+      "rc": 1,
+      "first_error": "e01b.cpp:4:65: error: the intrinsic's immediate argument (a predicate, shift, selector or scale) must be an integer constant",
+      "stdout": ""
+     },
+     "gcc": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "90 45 147 138 52 89 231 254 35 84 116 96 134 229 54 34 \n"
+     },
+     "clang": {
+      "rc": 1,
+      "first_error": "e01b.cpp:4:65: error: argument to '__builtin_ia32_vgf2p8affineqb_v16qi' must be a constant integer",
+      "stdout": ""
+     },
+     "note": "C++, GFNI, immediate passed through a function parameter: both releases reject it."
+    },
+    {
+     "path": "tests/slice-14/e01d.c",
+     "command": "$FTLC -O2 -mavx2 e01d.c -o p && ./p",
+     "shows_difference": false,
+     "old": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "22 44 72 100 128 156 184 212 272 300 328 356 384 412 440 468 \n96 68 40 16 22 44 72 100 322 308 294 280 266 252 252 252 \n336 308 280 252 224 196 168 140 176 176 176 176 176 176 178 192 \n"
+     },
+     "new": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "22 44 72 100 128 156 184 212 272 300 328 356 384 412 440 468 \n96 68 40 16 22 44 72 100 322 308 294 280 266 252 252 252 \n336 308 280 252 224 196 168 140 176 176 176 176 176 176 178 192 \n"
+     },
+     "gcc": {
+      "rc": 1,
+      "first_error": "/usr/lib/gcc/x86_64-redhat-linux/16/include/avx2intrin.h:45:20: error: the last argument must be an 8-bit immediate",
+      "stdout": ""
+     },
+     "clang": {
+      "rc": 1,
+      "first_error": "e01d.c:4:84: error: argument to '__builtin_ia32_mpsadbw256' must be a constant integer",
+      "stdout": ""
+     },
+     "note": "C, immediate that is a run-time value: both releases compile it and print the same values."
+    }
+   ],
+   "notes": "Tests show no difference between the releases. The rewritten condition appears to keep these macros working alongside the change of __builtin_constant_p folding in sema_consteval.cpp, which is outside this slice; that link is inferred from the code. A non-constant immediate: Clang rejects it in all three tests; GCC accepts it in the two C++ tests at -O2, where inlining makes it constant, and rejects it in the C test."
+  },
+  {
+   "id": "0.5.0-s14-e02",
+   "summary": "The search for #include directives before preprocessing now loads the headers found in one round as a group, using several threads when there is enough work, and scans large sources in pieces in parallel.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "preprocessor",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0298"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/include_expand.cpp",
+     "function": "IncludePlan::read_pending",
+     "what": "Newly found headers are collected and read together; with at least 8 files under 1 MiB and enough estimated work, reading and scanning them runs in parallel. Before, each header was read when its #include line was met."
+    },
+    {
+     "file": "src/front/include_expand.cpp",
+     "function": "IncludePlan::mark_files",
+     "what": "Text not yet scanned is cut into pieces of about 128 KiB and scanned in parallel when it is 1 MiB or more in total; before, one loop scanned file after file."
+    },
+    {
+     "file": "src/front/include_expand.cpp",
+     "function": "IncludePlan::scan_file",
+     "what": "Works on the recorded list of directives of a file instead of walking its text."
+    }
+   ],
+   "tests": [],
+   "notes": "Speed was not measured. The order in which files are added is the same as before. Helper members used here (files->size_of, read_whole, room) lie outside this slice."
+  },
+  {
+   "id": "0.5.0-s14-e03",
+   "summary": "For an #include whose name comes from a macro, the search for that macro's definitions now goes through a recorded list of #define positions instead of the whole program text, and repeated identical #include lines of this kind in one file are handled once.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "preprocessor",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0298"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/include_expand.cpp",
+     "function": "IncludePlan::mark_directives",
+     "what": "Records the position and first bytes of the name of each #define (also of the word `define` in block comments)."
+    },
+    {
+     "file": "src/front/include_expand.cpp",
+     "function": "IncludePlan::next_define",
+     "what": "Outside this slice, read at the tag: compares names against that list; it falls back to a search of the full text when a directive has a comment or a backslash directly after the # (MarkOdd). Before, read_computed searched the full text for each name."
+    },
+    {
+     "file": "src/front/include_expand.cpp",
+     "function": "IncludePlan::scan_file",
+     "what": "A computed #include with the same file, kind and names as an earlier one is dropped from the list."
+    }
+   ],
+   "tests": [],
+   "notes": "Speed was not measured. The change continues in the hunks of include_expand.cpp before this one."
+  },
+  {
+   "id": "0.5.0-s14-e04",
+   "summary": "Repeating the same #pragma GCC target option directly after itself no longer makes the internal option list grow with every repetition.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "c/front-end",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0304"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/lexer.cpp",
+     "function": "finish_tokens (target_pragma)",
+     "what": "An option string is appended to the current target list only if the list does not already end with it; before, it was always appended, and each repetition recorded a new, longer target region that the parser reads again."
+    }
+   ],
+   "tests": [],
+   "notes": "The set of enabled features is the same by the code, so no test was written; speed was not measured. Applies to C and C++."
+  },
+  {
+   "id": "0.5.0-s14-e05",
+   "summary": "In sources where a backslash-newline joins a token or a comment mark, the first tokenizing pass now stops at the first such place instead of running to the end before the text is spliced and tokenized again.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "preprocessor",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0306"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/lexer.cpp",
+     "function": "lex_chunked",
+     "what": "Takes a new parameter quit_at_splice, which is passed to the raw lexer."
+    },
+    {
+     "file": "src/front/lexer_raw.cpp",
+     "function": "RawLexer::blank_backslash, odd_splice",
+     "what": "Outside this slice, read at the tag: with quit_at_splice set, the lexer goes to the end of its input as soon as it notices that splicing is needed."
+    }
+   ],
+   "tests": [],
+   "notes": "Speed was not measured. In the same hunk, the token storage gets a constructor that leaves it uninitialised, so it is no longer filled with zeros first. Continues in later hunks of lexer.cpp and in lexer_raw.cpp."
+  },
+  {
+   "id": "0.5.0-s14-e06",
+   "summary": "The last pass over the preprocessed tokens can now jump from one token that needs work to the next, using positions noted by the preprocessor, instead of testing every token.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "preprocessor",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0301",
+    "H0302",
+    "H0305"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/lexer.cpp",
+     "function": "finish_tokens (next_check)",
+     "what": "If a list of marks is given, the next position comes from that list; without one, tokens are tested one by one as before. A checked build verifies the list."
+    },
+    {
+     "file": "src/front/lexer.cpp",
+     "function": "finish_kinds",
+     "what": "The kinds of token that need work now come from the shared list finish_checked in lexer.h."
+    }
+   ],
+   "tests": [],
+   "notes": "Speed was not measured. At the tag, lex_text's caller asks for marks when the input has at least 8192 tokens; that code and the marking in preprocess.cpp are outside this slice."
+  },
+  {
+   "id": "0.5.0-s14-e07",
+   "summary": "Two fixed names in the token pass are looked up through a new helper; no visible effect.",
+   "kind": "internal",
+   "effect": "none-visible",
+   "area": "other",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0302",
+    "H0303"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/lexer.cpp",
+     "function": "finish_tokens",
+     "what": "_Pragma and __ftl_tu_end are obtained with static_name(...) instead of interner().intern(...)."
+    }
+   ],
+   "tests": [],
+   "notes": ""
+  }
+ ],
+ "not_explained": []
+}

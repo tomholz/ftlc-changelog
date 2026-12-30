@@ -1,0 +1,1 @@
+$FTLC -fPIC a.c -o p 2> msg; grep -c "only defines its macros" msg; ./p

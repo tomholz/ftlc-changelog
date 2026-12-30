@@ -1,0 +1,1 @@
+$FTLC -O2 -S a.c -o a.s && echo "reads of a[2]: $(grep -cE "8\(%rdi\)" a.s), packed adds: $(grep -c vpaddd a.s), jumps: $(grep -cE "^[[:space:]]*j" a.s)"

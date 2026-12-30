@@ -1,0 +1,517 @@
+{
+ "release": "0.5.0",
+ "previous": "0.4.28",
+ "slice": "slice-42",
+ "reader": "Claude Opus 5.6",
+ "entries": [
+  {
+   "id": "0.5.0-s42-e01",
+   "summary": "A vectorized loop that reads one array both forwards (a[i]) and backwards (a[k - i]) now gives the right result when the array it writes overlaps the part read forwards.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "optimizer",
+   "targets": [
+    "x64-linux",
+    "x64-windows"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H1472"
+   ],
+   "evidence": [
+    {
+     "file": "src/ir/vectorize.cpp",
+     "function": "IntVectorizer::transform (pair_check)",
+     "what": "The run-time overlap check compared the written range only with the range read backwards when an array had a backward access; it now checks each direction in which the array is accessed and requires all of them to be clear."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-42/e01.cpp",
+     "command": "$FTLC -O2 e01.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "wrong elements: 99\n"
+     },
+     "new": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "wrong elements: 0\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "wrong elements: 0\n"
+     },
+     "clang": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "wrong elements: 0\n"
+     }
+    }
+   ],
+   "notes": "Tested at -O2 with 32-bit elements and the written array one element after the read one. GCC and Clang agree with the new release."
+  },
+  {
+   "id": "0.5.0-s42-e02",
+   "summary": "A vectorized loop of the form 'for (i = from; i != to; ++i)' over 64-bit unsigned indices now works when the index passes 2^63 on the way; the test program stopped with a segmentation fault before.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "optimizer",
+   "targets": [
+    "x64-linux",
+    "x64-windows"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H1471"
+   ],
+   "evidence": [
+    {
+     "file": "src/ir/vectorize.cpp",
+     "function": "IntVectorizer::transform, guard_walk",
+     "what": "For loops ending on '!=', the vector loop is now entered only if the start is below the bound as signed numbers, unless the counter is itself the address; before, only the trip count was checked."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-42/e02.cpp",
+     "command": "$FTLC -O2 e02.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 139,
+      "first_error": "",
+      "stdout": ""
+     },
+     "new": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "wrong sums: 0\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "wrong sums: 0\n"
+     },
+     "clang": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "wrong sums: 0\n"
+     }
+    }
+   ],
+   "notes": "The test forms the address as an integer base plus the index, so that the accesses themselves are ordinary. GCC and Clang agree with the new release. guard_walk is defined outside this slice and is also called by the floating-point vectorizer there."
+  },
+  {
+   "id": "0.5.0-s42-e03",
+   "summary": "Loops that sum 8- and 16-bit elements, their products, or matches of a comparison into an int or a 64-bit integer are now vectorized in 8- or 16-bit lanes with AVX2 (multiply-add and sum-of-differences instructions) instead of being widened first.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "optimizer",
+   "targets": [
+    "x64-linux",
+    "x64-windows"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H1470",
+    "H1473",
+    "H1476",
+    "H1480"
+   ],
+   "evidence": [
+    {
+     "file": "src/ir/vectorize.cpp",
+     "function": "IntVectorizer::transform (narrow_update)",
+     "what": "New reduction forms use pmaddwd and psadbw on 32-byte vectors and accumulate in 32- or 64-bit lanes."
+    },
+    {
+     "file": "src/ir/vectorize.cpp",
+     "function": "bounded_sums, fold_wide",
+     "what": "For 64-bit sums the first part of a long loop runs with 32-bit accumulators for a bounded number of elements, which cannot overflow, and is then folded to 64 bits."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-42/e03",
+     "command": "$FTLC -O2 -S a.cpp -o a.s && echo \"multiply-add of 16-bit pairs (pmaddwd): $(grep -q pmaddwd a.s && echo used || echo not used)\"; $FTLC -O2 a.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "multiply-add of 16-bit pairs (pmaddwd): not used\nwrong results: 0\n"
+     },
+     "new": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "multiply-add of 16-bit pairs (pmaddwd): used\nwrong results: 0\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "multiply-add of 16-bit pairs (pmaddwd): used\nwrong results: 0\n"
+     },
+     "clang": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "multiply-add of 16-bit pairs (pmaddwd): used\nwrong results: 0\n"
+     },
+     "note": "The only difference is in the generated assembly; the program's results are right with both releases."
+    }
+   ],
+   "notes": "The test records assembly and correct results only; no time was measured. The test compares ten kinds of sum with a scalar loop, for lengths 0 to 600000 and extreme values. The recognition of these loops is outside this slice."
+  },
+  {
+   "id": "0.5.0-s42-e04",
+   "summary": "Loops that compute the minimum, maximum, bitwise and, or, or xor of 8- or 16-bit elements are now vectorized in lanes of the element's own size with AVX2.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "optimizer",
+   "targets": [
+    "x64-linux",
+    "x64-windows"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H1470",
+    "H1473",
+    "H1476"
+   ],
+   "evidence": [
+    {
+     "file": "src/ir/vectorize.cpp",
+     "function": "IntVectorizer::fold_narrow, narrow_identity, narrow_update",
+     "what": "New code keeps the running value in 8- or 16-bit lanes, starts from the operation's neutral value and folds the lanes and the initial value together after the loop."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-42/e04",
+     "command": "$FTLC -O2 -S a.cpp -o a.s && echo \"byte/word min/max instructions: $(grep -qE \"pmaxub|pminsb|pmaxsw|pminuw\" a.s && echo used || echo not used)\"; $FTLC -O2 a.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "byte/word min/max instructions: not used\nwrong results: 0\n"
+     },
+     "new": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "byte/word min/max instructions: used\nwrong results: 0\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "byte/word min/max instructions: not used\nwrong results: 0\n"
+     },
+     "clang": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "byte/word min/max instructions: not used\nwrong results: 0\n"
+     },
+     "note": "The only difference is in the generated assembly; the program's results are right with both releases."
+    }
+   ],
+   "notes": "The test records assembly and correct results only; no time was measured. The recognition of these loops is outside this slice."
+  },
+  {
+   "id": "0.5.0-s42-e05",
+   "summary": "More element-wise loops over 8- and 16-bit data are now vectorized in lanes of the element's size with AVX2: rounded average (a + b + 1) >> 1, shifts and multiplication of bytes, minimum and maximum, and selections by a comparison, also of unsigned values.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "optimizer",
+   "targets": [
+    "x64-linux",
+    "x64-windows"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H1473",
+    "H1476",
+    "H1480",
+    "H1481",
+    "H1483"
+   ],
+   "evidence": [
+    {
+     "file": "src/ir/vectorize.cpp",
+     "function": "IntVectorizer::transform",
+     "what": "New branches emit pavgb/pavgw for the rounded average, 16-bit shifts and multiplies with masks for bytes, and pminub/pmaxub-style instructions for selections that are a minimum or maximum."
+    },
+    {
+     "file": "src/ir/vectorize.cpp",
+     "function": "IntVectorizer::transform (narrow_mask)",
+     "what": "Comparisons in 8- and 16-bit lanes now cover unsigned operands and combinations with 'and' and 'or'; before, such masks existed only for signed-range 16-bit lanes of byte loops."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-42/e05",
+     "command": "$FTLC -O2 -S a.cpp -o a.s && echo \"average instructions (pavgb, pavgw): $(grep -qE \"pavgb|pavgw\" a.s && echo used || echo not used), byte max: $(grep -q pmaxub a.s && echo used || echo not used)\"; $FTLC -O2 a.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "average instructions (pavgb, pavgw): not used, byte max: not used\nwrong elements: 0\n"
+     },
+     "new": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "average instructions (pavgb, pavgw): used, byte max: used\nwrong elements: 0\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "average instructions (pavgb, pavgw): not used, byte max: not used\nwrong elements: 0\n"
+     },
+     "clang": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "average instructions (pavgb, pavgw): used, byte max: used\nwrong elements: 0\n"
+     },
+     "note": "The only difference is in the generated assembly; the program's results are right with both releases."
+    }
+   ],
+   "notes": "The test records assembly and correct results only; no time was measured. The recognition of these loops is outside this slice."
+  },
+  {
+   "id": "0.5.0-s42-e06",
+   "summary": "Loops that compute the minimum or maximum of 64-bit integers now use four vector accumulators instead of two, and for unsigned elements do fewer operations per vector.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "optimizer",
+   "targets": [
+    "x64-linux",
+    "x64-windows"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H1469",
+    "H1470",
+    "H1473",
+    "H1476"
+   ],
+   "evidence": [
+    {
+     "file": "src/ir/vectorize.cpp",
+     "function": "IntVectorizer::minmax, flip64",
+     "what": "The sign-bit flip needed for an unsigned comparison is applied once to each loaded vector and to the start value; before, both the running value and the element were flipped at each step."
+    },
+    {
+     "file": "src/ir/vectorize.cpp",
+     "function": "IntVectorizer::transform",
+     "what": "copies is set to 4 for 64-bit minimum and maximum chains."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-42/e06",
+     "command": "$FTLC -O2 -S a.cpp -o a.s && echo \"vpcmpgtq: $(grep -c pcmpgtq a.s), vpxor ymm: $(grep pxor a.s | grep -c ymm)\"; $FTLC -O2 a.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "vpcmpgtq: 6, vpxor ymm: 13\nwrong results: 0\n"
+     },
+     "new": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "vpcmpgtq: 24, vpxor ymm: 10\nwrong results: 0\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "vpcmpgtq: 0, vpxor ymm: 0\nwrong results: 0\n"
+     },
+     "clang": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "vpcmpgtq: 0, vpxor ymm: 0\nwrong results: 0\n"
+     },
+     "note": "The only difference is in the generated assembly; the program's results are right with both releases."
+    }
+   ],
+   "notes": "The test records assembly and correct results only; no time was measured. The counts in the test cover the whole file; in the unsigned maximum's main loop there is one flip per vector, before there were two."
+  },
+  {
+   "id": "0.5.0-s42-e07",
+   "summary": "Loops that sum 64-bit products of 32-bit integers now load whole 32-byte vectors and multiply the even and the odd elements, instead of widening each group of four elements on loading.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "optimizer",
+   "targets": [
+    "x64-linux",
+    "x64-windows"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H1470",
+    "H1474",
+    "H1475",
+    "H1476"
+   ],
+   "evidence": [
+    {
+     "file": "src/ir/vectorize.cpp",
+     "function": "IntVectorizer::paired_dwords, transform",
+     "what": "For reductions whose loads are used only in widening multiplications, one full load serves two copies of the body, the second one through a shuffle that brings the odd elements into place."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-42/e07",
+     "command": "$FTLC -O2 -S a.cpp -o a.s && echo \"pmovzxdq/pmovsxdq: $(grep -cE \"pmov[sz]xdq\" a.s)\"; $FTLC -O2 a.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "pmovzxdq/pmovsxdq: 8\nwrong results: 0\n"
+     },
+     "new": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "pmovzxdq/pmovsxdq: 0\nwrong results: 0\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "pmovzxdq/pmovsxdq: 0\nwrong results: 0\n"
+     },
+     "clang": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "pmovzxdq/pmovsxdq: 0\nwrong results: 0\n"
+     },
+     "note": "The only difference is in the generated assembly; the program's results are right with both releases."
+    }
+   ],
+   "notes": "The test records assembly and correct results only; no time was measured. "
+  },
+  {
+   "id": "0.5.0-s42-e08",
+   "summary": "Element-wise byte loops with 16-bit intermediate results, such as blending two images, now process 32 bytes per vector step with AVX2, taking the even and the odd bytes of one load as two sets of 16-bit lanes.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "optimizer",
+   "targets": [
+    "x64-linux",
+    "x64-windows"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H1470",
+    "H1474",
+    "H1475",
+    "H1476"
+   ],
+   "evidence": [
+    {
+     "file": "src/ir/vectorize.cpp",
+     "function": "IntVectorizer::transform (paired_)",
+     "what": "A 32-byte load is split into even and odd bytes by masks and shifts, both halves are computed in 16-bit lanes and merged for one 32-byte store."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-42/e08",
+     "command": "$FTLC -O2 -S a.cpp -o a.s && echo \"16-bit multiplies (pmullw): $(grep -c pmullw a.s), 32-bit (pmulld): $(grep -c pmulld a.s)\"; $FTLC -O2 a.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "16-bit multiplies (pmullw): 0, 32-bit (pmulld): 2\nwrong elements: 0\n"
+     },
+     "new": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "16-bit multiplies (pmullw): 6, 32-bit (pmulld): 0\nwrong elements: 0\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "16-bit multiplies (pmullw): 0, 32-bit (pmulld): 0\nwrong elements: 0\n"
+     },
+     "clang": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "16-bit multiplies (pmullw): 6, 32-bit (pmulld): 0\nwrong elements: 0\n"
+     },
+     "note": "The only difference is in the generated assembly; the program's results are right with both releases."
+    }
+   ],
+   "notes": "The test records assembly and correct results only; no time was measured. In the test the loop was computed in 32-bit lanes, eight elements at a time, before; why it did not use 16-bit lanes there is decided outside this slice."
+  },
+  {
+   "id": "0.5.0-s42-e09",
+   "summary": "After the main vector loop over 8- or 16-bit elements, up to one more narrower-step vector loop now handles most of the remainder before the scalar loop; 64-bit minimum and maximum loops get a one-vector loop likewise.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "optimizer",
+   "targets": [
+    "x64-linux",
+    "x64-windows"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H1470"
+   ],
+   "evidence": [
+    {
+     "file": "src/ir/vectorize.cpp",
+     "function": "IntVectorizer::half_step",
+     "what": "New function that adds an entry block before the remaining scalar loop and vectorizes that loop again with a smaller step."
+    }
+   ],
+   "tests": [],
+   "notes": "Seen in the assembly of the tests of e06 and e08; no test of its own. The calls of half_step are outside this slice."
+  },
+  {
+   "id": "0.5.0-s42-e10",
+   "summary": "For arm64, counted loops over integers are now vectorized with NEON, including widening loads, narrowing stores, minimum, maximum and absolute value, averages, byte swap, bit count, constant rotation, and products of which the high half is used.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "optimizer",
+   "targets": [
+    "a64-linux",
+    "a64-macos"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H1469",
+    "H1470",
+    "H1472",
+    "H1473",
+    "H1476",
+    "H1477",
+    "H1478",
+    "H1479",
+    "H1480",
+    "H1481",
+    "H1482",
+    "H1483"
+   ],
+   "evidence": [
+    {
+     "file": "src/ir/vectorize.cpp",
+     "function": "IntVectorizer::transform",
+     "what": "Branches under target_has_neon and for 16-byte vectors emit NEON comparisons, pairwise widening additions, lane extension and narrowing, byte swap and bit count."
+    },
+    {
+     "file": "src/ir/vectorize.cpp",
+     "function": "IntVectorizer::transform",
+     "what": "Independent accesses are grouped so that two or four copies of the body share one load or store, and up to four copies are used for short bodies."
+    },
+    {
+     "file": "src/ir/vectorize.cpp",
+     "function": "vectorize_loops",
+     "what": "At the old tag this function runs only the floating-point vectorizer on targets without x86 vector operations; at the new tag the integer one also runs on arm64."
+    }
+   ],
+   "tests": [],
+   "notes": "Not run: arm64 programs cannot be run here. The evidence on vectorize_loops was read at the two tags, outside this slice; the change continues there."
+  }
+ ],
+ "not_explained": []
+}

@@ -1,0 +1,1 @@
+$FTLC -O1 -S a.cpp -o a.s && grep -E "call|jmp" a.s | sed "s/@PLT//;s/ \+/ /g"

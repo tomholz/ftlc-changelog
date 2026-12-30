@@ -1,0 +1,1 @@
+printf 'this is not a profile, only some text\n' > p.ftlprof; $FTLC -O2 -fprofile-use a.c -o p 2> msg; ./p; echo damaged: $(grep -c damaged msg); echo other: $(grep -c 'does not match this program' msg); cat msg >&2; true

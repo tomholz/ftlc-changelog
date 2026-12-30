@@ -1,0 +1,1 @@
+$FTLC -O2 -S a.c -o a.s && grep -A12 "^f:" a.s | grep -c "mov.*\[rdi\]\|mov.*(%rdi)"

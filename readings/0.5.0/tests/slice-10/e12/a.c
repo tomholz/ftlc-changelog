@@ -1,0 +1,78 @@
+#include <immintrin.h>
+/* More vector values alive at once than there are registers. */
+void f(__m256i *p) {
+    __m256i v0 = _mm256_loadu_si256(p + 0);
+    __m256i v1 = _mm256_loadu_si256(p + 1);
+    __m256i v2 = _mm256_loadu_si256(p + 2);
+    __m256i v3 = _mm256_loadu_si256(p + 3);
+    __m256i v4 = _mm256_loadu_si256(p + 4);
+    __m256i v5 = _mm256_loadu_si256(p + 5);
+    __m256i v6 = _mm256_loadu_si256(p + 6);
+    __m256i v7 = _mm256_loadu_si256(p + 7);
+    __m256i v8 = _mm256_loadu_si256(p + 8);
+    __m256i v9 = _mm256_loadu_si256(p + 9);
+    __m256i v10 = _mm256_loadu_si256(p + 10);
+    __m256i v11 = _mm256_loadu_si256(p + 11);
+    __m256i v12 = _mm256_loadu_si256(p + 12);
+    __m256i v13 = _mm256_loadu_si256(p + 13);
+    __m256i v14 = _mm256_loadu_si256(p + 14);
+    __m256i v15 = _mm256_loadu_si256(p + 15);
+    __m256i v16 = _mm256_loadu_si256(p + 16);
+    __m256i v17 = _mm256_loadu_si256(p + 17);
+    __m256i v18 = _mm256_loadu_si256(p + 18);
+    __m256i v19 = _mm256_loadu_si256(p + 19);
+    __m256i v20 = _mm256_loadu_si256(p + 20);
+    __m256i v21 = _mm256_loadu_si256(p + 21);
+    __m256i v22 = _mm256_loadu_si256(p + 22);
+    __m256i v23 = _mm256_loadu_si256(p + 23);
+    for (int k = 0; k < 9; k++) {
+        v0 = _mm256_add_epi32(_mm256_xor_si256(v0, v1), v7);
+        v1 = _mm256_add_epi32(_mm256_xor_si256(v1, v2), v8);
+        v2 = _mm256_add_epi32(_mm256_xor_si256(v2, v3), v9);
+        v3 = _mm256_add_epi32(_mm256_xor_si256(v3, v4), v10);
+        v4 = _mm256_add_epi32(_mm256_xor_si256(v4, v5), v11);
+        v5 = _mm256_add_epi32(_mm256_xor_si256(v5, v6), v12);
+        v6 = _mm256_add_epi32(_mm256_xor_si256(v6, v7), v13);
+        v7 = _mm256_add_epi32(_mm256_xor_si256(v7, v8), v14);
+        v8 = _mm256_add_epi32(_mm256_xor_si256(v8, v9), v15);
+        v9 = _mm256_add_epi32(_mm256_xor_si256(v9, v10), v16);
+        v10 = _mm256_add_epi32(_mm256_xor_si256(v10, v11), v17);
+        v11 = _mm256_add_epi32(_mm256_xor_si256(v11, v12), v18);
+        v12 = _mm256_add_epi32(_mm256_xor_si256(v12, v13), v19);
+        v13 = _mm256_add_epi32(_mm256_xor_si256(v13, v14), v20);
+        v14 = _mm256_add_epi32(_mm256_xor_si256(v14, v15), v21);
+        v15 = _mm256_add_epi32(_mm256_xor_si256(v15, v16), v22);
+        v16 = _mm256_add_epi32(_mm256_xor_si256(v16, v17), v23);
+        v17 = _mm256_add_epi32(_mm256_xor_si256(v17, v18), v0);
+        v18 = _mm256_add_epi32(_mm256_xor_si256(v18, v19), v1);
+        v19 = _mm256_add_epi32(_mm256_xor_si256(v19, v20), v2);
+        v20 = _mm256_add_epi32(_mm256_xor_si256(v20, v21), v3);
+        v21 = _mm256_add_epi32(_mm256_xor_si256(v21, v22), v4);
+        v22 = _mm256_add_epi32(_mm256_xor_si256(v22, v23), v5);
+        v23 = _mm256_add_epi32(_mm256_xor_si256(v23, v0), v6);
+    }
+    _mm256_storeu_si256(p + 0, v0);
+    _mm256_storeu_si256(p + 1, v1);
+    _mm256_storeu_si256(p + 2, v2);
+    _mm256_storeu_si256(p + 3, v3);
+    _mm256_storeu_si256(p + 4, v4);
+    _mm256_storeu_si256(p + 5, v5);
+    _mm256_storeu_si256(p + 6, v6);
+    _mm256_storeu_si256(p + 7, v7);
+    _mm256_storeu_si256(p + 8, v8);
+    _mm256_storeu_si256(p + 9, v9);
+    _mm256_storeu_si256(p + 10, v10);
+    _mm256_storeu_si256(p + 11, v11);
+    _mm256_storeu_si256(p + 12, v12);
+    _mm256_storeu_si256(p + 13, v13);
+    _mm256_storeu_si256(p + 14, v14);
+    _mm256_storeu_si256(p + 15, v15);
+    _mm256_storeu_si256(p + 16, v16);
+    _mm256_storeu_si256(p + 17, v17);
+    _mm256_storeu_si256(p + 18, v18);
+    _mm256_storeu_si256(p + 19, v19);
+    _mm256_storeu_si256(p + 20, v20);
+    _mm256_storeu_si256(p + 21, v21);
+    _mm256_storeu_si256(p + 22, v22);
+    _mm256_storeu_si256(p + 23, v23);
+}

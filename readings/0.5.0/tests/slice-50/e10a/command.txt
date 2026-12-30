@@ -1,0 +1,1 @@
+$FTLC -O1 -fprofile-generate main.c -o p && $FTLC count.c -o c && FTLC_PROFILE=p.prof ./p && ./c p.prof 123457 246914

@@ -1,0 +1,233 @@
+{
+ "release": "0.5.0",
+ "previous": "0.4.28",
+ "slice": "slice-17",
+ "reader": "Claude Opus 5.6",
+ "entries": [
+  {
+   "id": "0.5.0-s17-e01",
+   "summary": "Each compilation does less work to find which parts of the built-in standard library a source file needs: the lookup from a name to its library records is now stored in the compiler instead of being built at every start.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "several-files",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0350",
+    "H0351",
+    "H0352",
+    "H0353",
+    "H0355",
+    "H0362",
+    "H0365",
+    "H0366",
+    "H0367",
+    "H0368",
+    "H0369",
+    "H0370",
+    "H0371",
+    "H0372"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/libimage.cpp",
+     "function": "build_library_image",
+     "what": "Writes a sorted table from each name to the library records that declare it; the previous release wrote no such table."
+    },
+    {
+     "file": "src/front/libimage.cpp",
+     "function": "Filter::init",
+     "what": "Before, created one Rec object for every record of every selected section and linked them by name; now reads only the short list of conditional records and keeps one bit per record for 'loaded'."
+    },
+    {
+     "file": "src/front/libimage.cpp",
+     "function": "Filter::decode",
+     "what": "Visits only the set bits of the loaded records; before, it went through all records, also to add up the room for records loaded later, a sum that is now stored in the image."
+    },
+    {
+     "file": "src/front/libimage.cpp",
+     "function": "library_mark_demand_keys",
+     "what": "New function that marks the names loadable later directly in the parser's table; the parser used to get them through a temporary list."
+    }
+   ],
+   "tests": [],
+   "notes": "No time was measured. The rules for which records are loaded read the same as before. The declarations are in libimage.h and the caller of library_mark_demand_keys is in parser_impl.h, both outside this slice (read at the tag)."
+  },
+  {
+   "id": "0.5.0-s17-e02",
+   "summary": "The tokens of the built-in standard library are stored in a new form that is decoded in one pass, and the per-token validity checks are left out for the library embedded in the compiler.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "several-files",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0347",
+    "H0357",
+    "H0358",
+    "H0359",
+    "H0360",
+    "H0361",
+    "H0363",
+    "H0364",
+    "H0368",
+    "H0370"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/libimage.cpp",
+     "function": "Reader::run",
+     "what": "Reads one 32-bit word per token (kind, flags, value class, line step) plus its value; before, kinds, metadata and line steps lay in three separate arrays read in several passes."
+    },
+    {
+     "file": "src/front/libimage.cpp",
+     "function": "Reader::tokens",
+     "what": "Uses the unchecked form of the decoder when the image is marked trusted, and the checked form otherwise; before, the checks always ran."
+    },
+    {
+     "file": "src/front/libimage.cpp",
+     "function": "load_library_image",
+     "what": "Passes the existing 'trusted' argument on to the token, macro and lazy-body readers."
+    }
+   ],
+   "tests": [],
+   "notes": "No time was measured. main.cpp (outside this slice, read at the tag) passes trusted = true unless the debugging variable FTLC_LIBIMAGE names another image; for such an image the checks remain and also cover brace pairs and the value class of each token. The checks of sizes and of the end position remain in both cases. The writer of the new form is not in these hunks."
+  },
+  {
+   "id": "0.5.0-s17-e03",
+   "summary": "For a large source file that also uses much of the standard library, the library's tokens are now decoded by several threads.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "several-files",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0368"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/libimage.cpp",
+     "function": "Filter::decode",
+     "what": "Splits the decoding into runs of about 8192 tokens handed to parallel_for when more than one job is allowed and both the library part and the unit's size estimate reach 65536 tokens; before, decoding was always sequential."
+    }
+   ],
+   "tests": [],
+   "notes": "No time was measured. For the first load the unit's size estimate is its token count plus one eighth (place_library_tokens, read at the tag)."
+  },
+  {
+   "id": "0.5.0-s17-e04",
+   "summary": "Standard library functions whose internal names start with __ftl_od_ (used by floating-point std::to_chars and std::from_chars, std::format and stream output) no longer count as needed by the library code that mentions them, so they can be loaded only when a program uses them.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0349"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/libimage.cpp",
+     "function": "record_uses",
+     "what": "When the library image is built, a name with the prefix __ftl_od_ in a header section is no longer recorded as a use of the surrounding declaration; before, every such name made its definition load together with the declaration."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-17/e04.cpp",
+     "command": "$FTLC  e04.cpp -o p && ./p",
+     "shows_difference": false,
+     "old": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "0.1 1\n1.500e+00 1\n2.25\n"
+     },
+     "new": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "0.1 1\n1.500e+00 1\n2.25\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "0.1 1\n1.500e+00 1\n2.25\n"
+     },
+     "clang": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "0.1 1\n1.500e+00 1\n2.25\n"
+     }
+    }
+   ],
+   "notes": "Seems to continue elsewhere: the functions with these names are in src/rt/prelude (algorithm_more.hpp, format.hpp, iostream.hpp, chrono.hpp), outside this slice (read at the tag). That they are then loaded at first use rests on the existing on-demand mechanism (demand_library). No time was measured. The test calls such functions directly, through a pasted name and from a template; it shows no difference in behaviour, as expected."
+  },
+  {
+   "id": "0.5.0-s17-e05",
+   "summary": "On Linux, when compiling a small source file, the compiler asks the kernel not to use huge pages for its token buffer.",
+   "kind": "speed",
+   "effect": "memory",
+   "area": "several-files",
+   "targets": [
+    "x64-linux",
+    "a64-linux"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0368"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/libimage.cpp",
+     "function": "Filter::decode",
+     "what": "Wraps the reservation of the token buffer in SmallPages when library and unit tokens together take less than 320 KiB; before, the buffer was reserved without this."
+    },
+    {
+     "file": "src/support/support.cpp",
+     "function": "SmallPages::keep",
+     "what": "Switches transparent huge pages off for the process during the reservation and marks the buffer MADV_NOHUGEPAGE; empty where the Linux calls are not available."
+    }
+   ],
+   "tests": [],
+   "notes": "The class SmallPages is outside this slice (read at the tag). The buffer is reserved much larger than it is filled, so a huge page would hold mostly unused memory; the memory use was not measured."
+  },
+  {
+   "id": "0.5.0-s17-e06",
+   "summary": "Layout changes in the library image and in the source, without a visible effect.",
+   "kind": "internal",
+   "effect": "none-visible",
+   "area": "build-and-release",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0348",
+    "H0354",
+    "H0356"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/libimage.cpp",
+     "function": "record_uses",
+     "what": "The case labels of one switch are arranged on fewer lines; the list is the same."
+    },
+    {
+     "file": "src/front/libimage.cpp",
+     "function": "build_library_image",
+     "what": "The stored name table has at least twice as many slots as names instead of four times, and eight zero bytes are added at the end of the image, which the unchecked decoder needs because it reads eight bytes at a time."
+    }
+   ],
+   "tests": [],
+   "notes": "The smaller name table may make the compiler's file a little smaller; not measured."
+  }
+ ],
+ "not_explained": []
+}

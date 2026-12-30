@@ -1,0 +1,788 @@
+{
+ "release": "0.5.0",
+ "previous": "0.4.28",
+ "slice": "slice-50",
+ "reader": "Claude Opus 5.6",
+ "entries": [
+  {
+   "id": "0.5.0-s50-e01",
+   "summary": "sinf and cosf use a new reduction and new polynomials, and more of their results are the correctly rounded ones; the last bit of some results therefore changes.",
+   "kind": "behaviour",
+   "effect": "wrong-code",
+   "area": "c-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H1719"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/runtime/math_float.c",
+     "function": "__FTL_SINCOSF_CORE",
+     "what": "Arguments up to 2^28 are now reduced with a two-part pi/2 (before: up to 120 with one part, larger ones through the integer reduction), and the polynomials have other coefficients."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-50/e01.c",
+     "command": "$FTLC  e01.c -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "sinf 26148 cosf 25927 far 0\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "sinf 600 cosf 614 far 0\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "sinf 26148 cosf 25927 far 0\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "sinf 26148 cosf 25927 far 0\n"
+     }
+    }
+   ],
+   "notes": "GCC and Clang use the same C library here, so they are one reference. The test counts, out of 2,000,000 arguments, the float results that differ from the rounded double result: about 26,000 per function before (the same counts as glibc), about 600 now. No difference is larger than about one unit in the last place. The code also looks meant to be faster; that was not measured."
+  },
+  {
+   "id": "0.5.0-s50-e02",
+   "summary": "sinhf, coshf, tanhf, expm1f, log1pf, log10f, asinhf, acoshf and atanhf have direct float computations instead of calling the double functions.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "c-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H1720",
+    "H1721"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/runtime/math_float.c",
+     "function": "__FTL_HYPF_CORE",
+     "what": "One core computes the nine functions with short polynomials and tables and calls the double function only when the rounding to float is uncertain or the argument is special; before, each function always called its double counterpart."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-50/e02.c",
+     "command": "$FTLC  e02.c -o p && ./p",
+     "shows_difference": false,
+     "old": {
+      "rc": 0,
+      "stdout": "0:0 1:0 2:0 3:0 4:0 5:0 6:0 7:0 8:0 \n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "0:0 1:0 2:0 3:0 4:0 5:0 6:0 7:0 8:0 \n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "0:0 1:0 2:0 3:0 4:0 5:0 6:0 7:0 8:0 \n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "0:0 1:0 2:0 3:0 4:0 5:0 6:0 7:0 8:0 \n"
+     }
+    }
+   ],
+   "notes": "The test compares results and shows none that differ between the two releases; the time was not measured. GCC and Clang use the same C library here, so they are one reference. "
+  },
+  {
+   "id": "0.5.0-s50-e03",
+   "summary": "sin, cos and sincos of double have a shorter path for arguments below 2^16, with the full computation kept for results whose rounding is uncertain.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "c-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H1722",
+    "H1723",
+    "H1724"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/runtime/math_trig2.c",
+     "function": "__FTL_SINCOS_CORE",
+     "what": "When fused multiply-add is available, a short table-and-polynomial evaluation is tried first and its result is returned if an error bound shows that the rounding is certain."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-50/e03.c",
+     "command": "$FTLC  e03.c -o p && ./p",
+     "shows_difference": false,
+     "old": {
+      "rc": 0,
+      "stdout": "82881ed1a92c9aea\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "82881ed1a92c9aea\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "82bc5a3cf53dbf3b\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "82bc5a3cf53dbf3b\n"
+     }
+    }
+   ],
+   "notes": "The test compares results and shows none that differ between the two releases; the time was not measured. The hash of glibc's results is another one than that of both releases."
+  },
+  {
+   "id": "0.5.0-s50-e04",
+   "summary": "acosh and log10 return another last bit for some arguments; asinh, acosh, atanh and log10 now use one table-based logarithm.",
+   "kind": "behaviour",
+   "effect": "wrong-code",
+   "area": "c-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H1726",
+    "H1727",
+    "H1728",
+    "H1729"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/runtime/math_trig2.c",
+     "function": "__ftl_hy_log",
+     "what": "The logarithm with extra precision now comes from __ftl_log_dd_hw/_sw; before, log was called and corrected by evaluating the exponential of its result."
+    },
+    {
+     "file": "src/rt/runtime/math_trig2.c",
+     "function": "log10",
+     "what": "The separate path through log1p for arguments near 1 is gone, and very small and very large arguments are scaled by 2^60 first."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-50/e04.c",
+     "command": "$FTLC  e04.c -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "0:0:9495b4dbf71511e2 1:0:9ec95dd6bb213a72 2:0:3df3464ca7341166 3:0:7a06a5dd6e384741 4:0:b93d2665338af11c \n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "0:0:9495b4dbf71511e2 1:0:241851c0dbe57f6c 2:0:3df3464ca7341166 3:0:1fb5ca05b2db7c66 4:0:fa440186d4e429ac \n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "0:46:f04bb9e32ba00585 1:54:241851c0dbe57f6c 2:56:33863b10cc2cfc6e 3:16187:bbe080bb633d3068 4:8517:6d2802b534e1f705 \n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "0:46:f04bb9e32ba00585 1:54:241851c0dbe57f6c 2:56:33863b10cc2cfc6e 3:16187:bbe080bb633d3068 4:8517:6d2802b534e1f705 \n"
+     }
+    }
+   ],
+   "notes": "GCC and Clang use the same C library here, so they are one reference. The test prints, per function, a hash of 200,000 results: those of acosh and log10 (and log1p, see e15) differ between the releases, those of asinh and atanh do not. How many results differ was not counted; in the 20,000 arguments per function of e15.c, all results of log10 and acosh are correctly rounded with both releases. The new hash of acosh equals glibc's. The count in the output compares with the long double functions, which seem to go through double in this program, so it says nothing about accuracy. The code avoids an exponential, so it looks meant to be faster; not measured. The logarithm itself is in math_exp_log.c, outside this slice."
+  },
+  {
+   "id": "0.5.0-s50-e05",
+   "summary": "remainder computes its result through remquo.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "c-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H1730"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/runtime/math_trig2.c",
+     "function": "remainder",
+     "what": "The function now only calls remquo; before, it reduced with fmod and adjusted the result itself. remquo at the new tag reduces with an integer routine (read in math.c, outside this slice)."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-50/e05.c",
+     "command": "$FTLC  e05.c -o p && ./p",
+     "shows_difference": false,
+     "old": {
+      "rc": 0,
+      "stdout": "2cf4a84edb6e19a7 1 4.94066e-324 -5e+307\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "2cf4a84edb6e19a7 1 4.94066e-324 -5e+307\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "2cf4a84edb6e19a7 1 4.94066e-324 -5e+307\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "2cf4a84edb6e19a7 1 4.94066e-324 -5e+307\n"
+     }
+    }
+   ],
+   "notes": "The test compares results and shows none that differ between the two releases; the time was not measured. GCC and Clang use the same C library here, so they are one reference. That the new way is faster is an assumption from the code."
+  },
+  {
+   "id": "0.5.0-s50-e06",
+   "summary": "std::regex_search no longer overflows the stack in a pattern with a back-reference when a repeated character class, followed by a character outside the class, matches a very long run.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H1733",
+    "H1734",
+    "H1735",
+    "H1736",
+    "H1737"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/runtime/regex.c",
+     "function": "__ftl_rx_bt",
+     "what": "For a greedy loop over one character or class whose next character the class cannot match, the end of the run is found in a loop and remembered, and only that end is tried; before, the matcher called itself once for every character of the run."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-50/e06.cpp",
+     "command": "$FTLC  e06.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 139,
+      "stdout": ""
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "1 1000003\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "1 1000003\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "1 1000003\n"
+     }
+    }
+   ],
+   "notes": "The run in the test is 1,000,000 characters long. The change also saves repeated scanning of the same run; the time was not measured."
+  },
+  {
+   "id": "0.5.0-s50-e07",
+   "summary": "Addition, subtraction, multiplication and division of __float128 and the conversion from double have short paths for normal numbers.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "c-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H1738",
+    "H1739",
+    "H1740",
+    "H1741",
+    "H1742"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/runtime/softfloat.c",
+     "function": "__ftl_f128_usual",
+     "what": "Normal operands and results are rounded and packed directly; other values, and inexact results in a rounding mode other than to-nearest, go to the general code that was always used before."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-50/e07.c",
+     "command": "$FTLC  e07.c -o p && ./p",
+     "shows_difference": false,
+     "old": {
+      "rc": 0,
+      "stdout": "a5fcd7f181f20c4c\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "a5fcd7f181f20c4c\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "a5fcd7f181f20c4c\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "a5fcd7f181f20c4c\n"
+     }
+    }
+   ],
+   "notes": "The test compares results and shows none that differ between the two releases; the time was not measured. The test covers all four rounding modes."
+  },
+  {
+   "id": "0.5.0-s50-e08",
+   "summary": "The decimal digits of a 128-bit integer for std::to_chars come from a new helper that divides by 10^19 instead of dividing the 128-bit value once per digit.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H1743"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/runtime/softfloat_text.c",
+     "function": "__ftl_u128_dec",
+     "what": "New function that splits the value into blocks of 19 digits. Its caller, __ftl_to_chars_any in src/rt/prelude/algorithm_more.hpp (read at the tag, outside this slice), produced one digit per 128-bit division before."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-50/e08.cpp",
+     "command": "$FTLC  e08.cpp -o p && ./p",
+     "shows_difference": false,
+     "old": {
+      "rc": 0,
+      "stdout": "e1bcc97b3a33fca6 340282366920938463463374607431768211455\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "e1bcc97b3a33fca6 340282366920938463463374607431768211455\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "e1bcc97b3a33fca6 340282366920938463463374607431768211455\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "e1bcc97b3a33fca6 340282366920938463463374607431768211455\n"
+     }
+    }
+   ],
+   "notes": "The test compares results and shows none that differ between the two releases; the time was not measured. The change continues in algorithm_more.hpp."
+  },
+  {
+   "id": "0.5.0-s50-e09",
+   "summary": "A program built with -fprofile-generate prints \"ftlc: cannot write the profile <path>: <reason>\" when it cannot open its profile file for writing.",
+   "kind": "new",
+   "effect": "diagnostic",
+   "area": "driver-and-options",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H1747"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/runtime/stdio_out.c",
+     "function": "__ftl_prof_flush",
+     "what": "The profile path is opened for writing first and a failure is reported on standard error; before, the program ended without a message."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-50/e09",
+     "command": "$FTLC -O1 -fprofile-generate main.c -o p && FTLC_PROFILE=/nowhere/x.prof ./p 2>err; echo rc $?; grep -c \"cannot write the profile /nowhere/x.prof\" err",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "stdout": "rc 0\n0\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "rc 0\n1\n"
+     },
+     "gcc": {
+      "rc": 1,
+      "stdout": "rc 0\n0\n"
+     },
+     "clang": {
+      "rc": 1,
+      "stdout": "rc 0\n0\n"
+     }
+    }
+   ],
+   "notes": "GCC and Clang write their profiles under other names and in another format, so they are no reference for this test. The exit code of the program stays the same."
+  },
+  {
+   "id": "0.5.0-s50-e10",
+   "summary": "A program built with -fprofile-generate also records its profile when it ends through _exit, and a forked child no longer adds the counts its parent had made before the fork.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "driver-and-options",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H1747"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/runtime/stdio_out.c",
+     "function": "__ftl_prof_fork",
+     "what": "New: clears the counters, the list of threads and the lock in a forked child; before, the child kept a copy of the parent's counts and added them to the file at its end."
+    },
+    {
+     "file": "src/rt/runtime/stdio_out.c",
+     "function": "__ftl_prof_flush",
+     "what": "New: collects the counts of all threads, writes them and sets them to zero, so that it can be called at more than one place."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-50/e10a",
+     "command": "$FTLC -O1 -fprofile-generate main.c -o p && $FTLC count.c -o c && FTLC_PROFILE=p.prof ./p && ./c p.prof 123457 246914",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "123457 not found\n246914 found\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "123457 found\n246914 not found\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "no profile\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "no profile\n"
+     }
+    },
+    {
+     "path": "tests/slice-50/e10b",
+     "command": "$FTLC -O1 -fprofile-generate main.c -o p && $FTLC count.c -o c && FTLC_PROFILE=p.prof ./p; ./c p.prof 123457",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "no profile\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "123457 found\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "no profile\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "no profile\n"
+     }
+    }
+   ],
+   "notes": "GCC and Clang write their profiles under other names and in another format, so they are no reference for this test. e10a shows the fork, e10b _exit. The calls are inserted by src/ir/profile.cpp (read at the tag, outside this slice), which also names quick_exit, _Exit, execve and fexecve; those were not tested."
+  },
+  {
+   "id": "0.5.0-s50-e11",
+   "summary": "When the profile path of a program built with -fprofile-generate is a symbolic link, the file it points to is written and the link stays.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "driver-and-options",
+   "targets": [
+    "x64-linux",
+    "a64-linux"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H1747"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/runtime/stdio_out.c",
+     "function": "__ftl_prof_write",
+     "what": "A path that is a symbolic link or not a regular file is written in place; before, a temporary file was always renamed over the path, which replaced the link. The check is compiled for Linux only."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-50/e11",
+     "command": "$FTLC -O1 -fprofile-generate main.c -o p && ln -s real.prof link.prof && FTLC_PROFILE=link.prof ./p; test -L link.prof && echo still a link; test -s real.prof && echo target written",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "stdout": ""
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "still a link\ntarget written\n"
+     },
+     "gcc": {
+      "rc": 1,
+      "stdout": "still a link\n"
+     },
+     "clang": {
+      "rc": 1,
+      "stdout": "still a link\n"
+     }
+    }
+   ],
+   "notes": "GCC and Clang write their profiles under other names and in another format, so they are no reference for this test. "
+  },
+  {
+   "id": "0.5.0-s50-e12",
+   "summary": "Programs built with -fprofile-generate that end at the same time no longer lose each other's counts in a shared profile file.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "driver-and-options",
+   "targets": [
+    "x64-linux",
+    "a64-linux"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H1747"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/runtime/stdio_out.c",
+     "function": "__ftl_prof_write",
+     "what": "The profile file is locked while it is read, added to and replaced, and is opened again if it was replaced while waiting for the lock; before, there was no lock. The lock is compiled for Linux only. Signals are also blocked while the counters are collected."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-50/e12",
+     "command": "$FTLC -O1 -fprofile-generate main.c -o p && $FTLC count.c -o c && export FTLC_PROFILE=p.prof; for i in 1 2 3 4 5; do ./p; done; echo one by one; ./c p.prof 50000; for i in $(seq 1 200); do ./p & done; wait; echo at the same time; ./c p.prof 2050000",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "one by one\n50000 found\nat the same time\n2050000 not found\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "one by one\n50000 found\nat the same time\n2050000 found\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "one by one\nno profile\nat the same time\nno profile\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "one by one\nno profile\nat the same time\nno profile\n"
+     }
+    }
+   ],
+   "notes": "GCC and Clang write their profiles under other names and in another format, so they are no reference for this test. The test runs the program 5 times one after the other (both releases have the full count) and then 200 times at the same time. The old result depends on timing; it was the same in both runs made."
+  },
+  {
+   "id": "0.5.0-s50-e13",
+   "summary": "Printing a very small double with a fixed number of decimals (%.3f of 1e-30) takes the short path instead of the exact one.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "c-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H1748"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/runtime/stdio_out.c",
+     "function": "__ftl_scaled_round",
+     "what": "For a binary exponent of -128 or less the rounded value is now returned as zero; before, the function gave up and the exact conversion followed."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-50/e13.c",
+     "command": "$FTLC  e13.c -o p && ./p",
+     "shows_difference": false,
+     "old": {
+      "rc": 0,
+      "stdout": "0.000 0 0.0000000000000000000 -0.000000\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "0.000 0 0.0000000000000000000 -0.000000\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "0.000 0 0.0000000000000000000 -0.000000\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "0.000 0 0.0000000000000000000 -0.000000\n"
+     }
+    }
+   ],
+   "notes": "The test compares results and shows none that differ between the two releases; the time was not measured. "
+  },
+  {
+   "id": "0.5.0-s50-e14",
+   "summary": "log1pf returns another result for some arguments in the rounding modes upward, downward and toward zero.",
+   "kind": "behaviour",
+   "effect": "wrong-code",
+   "area": "c-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H1721",
+    "H1731"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/runtime/math_float.c",
+     "function": "__ftl_hypf_slow",
+     "what": "log1pf is computed by the new float code, which adds or subtracts a small amount for tiny arguments so that the rounding mode takes effect; before, it rounded the result of the double log1p, which has also changed."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-50/e14.c",
+     "command": "$FTLC  e14.c -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "8bc9bd27 8f35556e 76918117 6a7b18cb 653ba5bf 653ba5bf ff1662bd 991e3328 878527f7 cc63851f b9a83d3 94a426cb 1f255b69 68c1d3fb ee0ce901 1d42acf1 9a4d8bb3 8631a1b 4a8def15 16505524 334511d1 8a035f4 a1ee0abc a1ee0abc 9e59ce5 1c2fc5e0 95157e17 \n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "8bc9bd27 8f35556e 76918117 6a7b18cb 653ba5bf 653ba5bf ff1662bd 991e3328 878527f7 cc63851f b9a83d3 94a426cb daf1f899 f8a257d7 19f72ad 1d42acf1 9a4d8bb3 8631a1b 4a8def15 16505524 334511d1 8a035f4 a1ee0abc a1ee0abc 9e59ce5 1c2fc5e0 95157e17 \n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "8bc9bd27 8f35556e 76918117 647b12a2 653ba5bf 653ba5bf ff1662bd 991e3328 878527f7 2475f814 b9a83d3 57a57d48 daf1f899 a1115fbe 6e9e5a4d 1d42acf1 9a4d8bb3 8631a1b 4a8def15 16505524 334511d1 8a035f4 a1ee0abc a1ee0abc 9e59ce5 1c2fc5e0 95157e17 \n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "8bc9bd27 8f35556e 76918117 647b12a2 653ba5bf 653ba5bf ff1662bd 991e3328 878527f7 2475f814 b9a83d3 57a57d48 daf1f899 a1115fbe 6e9e5a4d 1d42acf1 9a4d8bb3 8631a1b 4a8def15 16505524 334511d1 8a035f4 a1ee0abc a1ee0abc 9e59ce5 1c2fc5e0 95157e17 \n"
+     }
+    }
+   ],
+   "notes": "GCC and Clang use the same C library here, so they are one reference. The test prints one hash for each of nine functions in three rounding modes; only the three of log1pf (13th to 15th) differ between the releases. The new one for upward equals glibc's, those for downward and toward zero differ from glibc's with both releases. Which results are the correctly rounded ones was not examined."
+  },
+  {
+   "id": "0.5.0-s50-e15",
+   "summary": "More results of log1p are the correctly rounded ones; the last bit of many results therefore changes.",
+   "kind": "behaviour",
+   "effect": "wrong-code",
+   "area": "c-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H1731"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/runtime/math_trig2.c",
+     "function": "log1p",
+     "what": "The version that corrected log(1 + x) with expm1 is removed here; a new one built on the table-based logarithm is in math_exp_log.c (read at the tag, outside this slice)."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-50/e15.c",
+     "command": "$FTLC  e15.c -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "0:4666 1:0 2:0 \n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "0:0 1:0 2:0 \n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "0:1765 1:946 2:0 \n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "0:1765 1:946 2:0 \n"
+     }
+    }
+   ],
+   "notes": "GCC and Clang use the same C library here, so they are one reference. The test compares 20,000 results each of log1p, log10 and acosh with a 128-bit computation of its own: 4,666 results of log1p were not the correctly rounded ones before, none now (glibc: 1,765). The change continues in math_exp_log.c."
+  },
+  {
+   "id": "0.5.0-s50-e16",
+   "summary": "A search for a string of three or more characters no longer reads past the end of the searched text in a rare case on targets other than x64.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c++-library",
+   "targets": [
+    "a64-linux",
+    "a64-macos",
+    "wasm"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H1732"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/runtime/posix_more.c",
+     "function": "__ftl_find_swar",
+     "what": "When much comparison work has been done, the search changes to a rolling hash starting at the next position; this now happens only if a next position exists. Before, a change at the last possible position started the hash search beyond its end condition."
+    }
+   ],
+   "tests": [],
+   "notes": "The function is compiled only where __x86_64__ is not defined, so it cannot be run here. Two-character searches use it as well, but reach the limit less easily."
+  },
+  {
+   "id": "0.5.0-s50-e17",
+   "summary": "Internal: helper functions of the 128-bit floating-point text conversion are renamed, and a bit pattern uses unsigned long long instead of unsigned long.",
+   "kind": "internal",
+   "effect": "none-visible",
+   "area": "other",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H1725",
+    "H1744",
+    "H1745",
+    "H1746"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/runtime/softfloat_text.c",
+     "function": "__ftl_od_f128_chars, __ftl_od_sf_2s, __ftl_od_sf_parse",
+     "what": "The names have the new prefix __ftl_od_; the code is the same."
+    },
+    {
+     "file": "src/rt/runtime/math_trig2.c",
+     "function": "__ftl_hy_p2",
+     "what": "unsigned long has 64 bits on every target of the compiler (src/targets.h), so the type change has no effect there."
+    }
+   ],
+   "tests": [],
+   "notes": ""
+  }
+ ],
+ "not_explained": []
+}

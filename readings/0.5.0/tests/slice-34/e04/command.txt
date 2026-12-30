@@ -1,0 +1,1 @@
+$FTLC -O2 -S a.cpp -o a.s && grep -m1 -E "^[[:space:]]*(cmp|sub|lea)" a.s | tr -s "[:space:]" " "

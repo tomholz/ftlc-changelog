@@ -1,0 +1,1 @@
+$FTLC -O2 -S a.cpp -o a.s && echo "pmovzxdq/pmovsxdq: $(grep -cE "pmov[sz]xdq" a.s)"; $FTLC -O2 a.cpp -o p && ./p

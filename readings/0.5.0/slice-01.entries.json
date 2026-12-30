@@ -1,0 +1,206 @@
+{
+ "release": "0.5.0",
+ "previous": "0.4.28",
+ "slice": "slice-01",
+ "reader": "Claude Opus 5.6",
+ "entries": [
+  {
+   "id": "0.5.0-s01-e01",
+   "summary": "The new layout plugin reports an error for a struct marked [[layout::tight]] that contains padding, with notes on where the padding is and, where it applies, an order of the fields that takes less space.",
+   "kind": "new",
+   "effect": "compile-rejects",
+   "area": "plugins",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0009",
+    "H0010"
+   ],
+   "evidence": [
+    {
+     "file": "plugins/layout/layout.cpp",
+     "function": "check_struct",
+     "what": "For a struct with the attribute, sums the gaps between fields and at the end, reports an error when there are any, and computes the size with the fields sorted by alignment."
+    },
+    {
+     "file": "plugins/layout/example.cpp",
+     "function": "PackedTrade",
+     "what": "Shows the attribute on a struct without padding."
+    }
+   ],
+   "tests": [],
+   "notes": "Read only: a test needs an FTLC built with the plugins (plugins/build.sh), and no compiler is built for this reading. The bytes before the first field (a base class or virtual table pointer) are not counted as padding."
+  },
+  {
+   "id": "0.5.0-s01-e02",
+   "summary": "The new layout plugin reports an error for a struct marked [[layout::fits(N)]] that takes more than N bytes, and names its largest field.",
+   "kind": "new",
+   "effect": "compile-rejects",
+   "area": "plugins",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0009",
+    "H0010"
+   ],
+   "evidence": [
+    {
+     "file": "plugins/layout/layout.cpp",
+     "function": "check_struct",
+     "what": "Compares the struct's size with the attribute's one integer argument; another number or kind of arguments, or a value of zero or less, is an error too."
+    },
+    {
+     "file": "plugins/layout/example.cpp",
+     "function": "Node",
+     "what": "Shows the attribute with 64 bytes."
+    }
+   ],
+   "tests": [],
+   "notes": "Read only: a test needs an FTLC built with the plugins (plugins/build.sh), and no compiler is built for this reading. "
+  },
+  {
+   "id": "0.5.0-s01-e03",
+   "summary": "The new layout plugin reports an error for a field marked [[layout::alone]] when another field shares its 64-byte cache line, or when the struct is not aligned to 64 bytes.",
+   "kind": "new",
+   "effect": "compile-rejects",
+   "area": "plugins",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0009",
+    "H0010"
+   ],
+   "evidence": [
+    {
+     "file": "plugins/layout/layout.cpp",
+     "function": "check_struct",
+     "what": "Compares the cache lines each field covers and suggests alignas(64) in a note; the line size is the constant 64."
+    },
+    {
+     "file": "plugins/layout/example.cpp",
+     "function": "Ring",
+     "what": "Shows the attribute on two atomic members."
+    }
+   ],
+   "tests": [],
+   "notes": "Read only: a test needs an FTLC built with the plugins (plugins/build.sh), and no compiler is built for this reading. "
+  },
+  {
+   "id": "0.5.0-s01-e04",
+   "summary": "The new layout plugin writes layout.svg, a drawing of the fields and the padding of each struct that carries a layout attribute, in rows of 64 bytes; [[layout::show]] asks for the drawing alone.",
+   "kind": "new",
+   "effect": "unknown",
+   "area": "plugins",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0009",
+    "H0010"
+   ],
+   "evidence": [
+    {
+     "file": "plugins/layout/layout.cpp",
+     "function": "emit",
+     "what": "Writes one drawing for all structs marked with any layout attribute (also one on a field); unions are left out."
+    },
+    {
+     "file": "plugins/layout/layout.cpp",
+     "function": "check",
+     "what": "A layout attribute in a place where it has no meaning (alone on a struct, the others on a field, any on a union, enum or function) is an error."
+    }
+   ],
+   "tests": [],
+   "notes": "Read only: a test needs an FTLC built with the plugins (plugins/build.sh), and no compiler is built for this reading. "
+  },
+  {
+   "id": "0.5.0-s01-e05",
+   "summary": "plugins/build.sh now builds eight plugins by default instead of five: si, soa and layout are added to json, csv, toml, sql and regex.",
+   "kind": "new",
+   "effect": "unknown",
+   "area": "plugins",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0008"
+   ],
+   "evidence": [
+    {
+     "file": "plugins/build.sh",
+     "function": "",
+     "what": "The list written to plugins/ftlc_plugins.inc when that file is missing has three more names; an existing file is still used as it is."
+    }
+   ],
+   "tests": [],
+   "notes": "Read only: a test needs an FTLC built with the plugins (plugins/build.sh), and no compiler is built for this reading. The sources of si and soa are outside this slice."
+  },
+  {
+   "id": "0.5.0-s01-e06",
+   "summary": "A new si plugin offers physical quantities with units as literals, such as si`9.81 m/s^2` and si`${x} g`, with types such as si::Mass and si::Power and conversion through .in(si`W`).",
+   "kind": "new",
+   "effect": "unknown",
+   "area": "plugins",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0012"
+   ],
+   "evidence": [
+    {
+     "file": "plugins/si/example.cpp",
+     "function": "main",
+     "what": "The example uses unit literals, also with a run-time value and in constant expressions, and arithmetic that combines units."
+    }
+   ],
+   "tests": [],
+   "notes": "Read only: a test needs an FTLC built with the plugins (plugins/build.sh), and no compiler is built for this reading. Rests on the example only; the plugin itself (plugins/si/si.cpp) is outside this slice."
+  },
+  {
+   "id": "0.5.0-s01-e07",
+   "summary": "Comments, step names and one message of the release workflow are reworded, and a switch in the regex plugin is laid out on fewer lines; nothing changes for a user.",
+   "kind": "internal",
+   "effect": "none-visible",
+   "area": "build-and-release",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0001",
+    "H0002",
+    "H0003",
+    "H0004",
+    "H0005",
+    "H0006",
+    "H0007",
+    "H0011"
+   ],
+   "evidence": [
+    {
+     "file": ".github/workflows/release.yml",
+     "function": "",
+     "what": "Only comments, step names and the text of a notice differ; the commands are the same."
+    },
+    {
+     "file": "plugins/regex/re.cpp",
+     "function": "Parser",
+     "what": "The same cases return the same values."
+    }
+   ],
+   "tests": [],
+   "notes": ""
+  }
+ ],
+ "not_explained": []
+}

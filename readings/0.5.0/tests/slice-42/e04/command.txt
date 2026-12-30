@@ -1,0 +1,1 @@
+$FTLC -O2 -S a.cpp -o a.s && echo "byte/word min/max instructions: $(grep -qE "pmaxub|pminsb|pmaxsw|pminuw" a.s && echo used || echo not used)"; $FTLC -O2 a.cpp -o p && ./p

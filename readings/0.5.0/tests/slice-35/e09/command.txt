@@ -1,0 +1,1 @@
+$FTLC -O2 -S a.c -o a.s && echo "calls: $(grep -cE "^[[:space:]]*call" a.s)"

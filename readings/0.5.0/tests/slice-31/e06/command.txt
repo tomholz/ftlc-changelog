@@ -1,0 +1,1 @@
+$FTLC -O2 -fprofile-generate a.cpp -o p && ./p 2>out1 && $FTLC -O2 -fprofile-use a.cpp -o p && ./p 2>out2 && cmp out1 out2 && $FTLC -O2 -fprofile-use=p.ftlprof -S a.cpp -o a.s && sed -n '/^_*[a-zA-Z0-9]*other[a-z]*:/,/size/p' a.s | grep -c 'call.*step'; true

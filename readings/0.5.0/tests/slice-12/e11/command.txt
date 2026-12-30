@@ -1,0 +1,1 @@
+$FTLC -c lib.c -o lib.o && ar rcs libx.a lib.o && $FTLC -c main.c -o main.o && $FTLC main.o libx.a -o p && ./p

@@ -1,0 +1,1 @@
+$FTLC -O2 -S a.c -o a.s && grep -cE "[$]?\b(11|0xb)\b" a.s || true

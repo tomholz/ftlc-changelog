@@ -1,0 +1,1 @@
+$FTLC -O2 -S a.c -o a.s && sed -n '/^f:/,/^.L2:/p' a.s | grep -c '8(%rdx)' || true

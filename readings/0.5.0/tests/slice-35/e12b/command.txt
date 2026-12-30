@@ -1,0 +1,1 @@
+echo "not a profile" > a.prof && $FTLC -O2 -fprofile-use=./a.prof a.c -o q 2>&1 && ./q

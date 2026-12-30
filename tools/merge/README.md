@@ -19,3 +19,11 @@ python3 tools/merge/render.py --repo .
 
 `--snapshot` takes the issue snapshot with the maintainer's comments, as `tools/issues/fetch.py` writes it. The
 comments are shown to the editor and are not stored in this repository.
+
+## Before a push
+
+`prepublish.py --repo . --snapshot <issues.jsonl of the work folder>` makes two checks on what would be
+published. It fails when a tracked file or a commit holds a detail of the local machine (its name, a path under
+`/home`, an e-mail address that is not a no-reply one). And it prints every run of nine or more words that the
+editors' text shares with an issue body or a comment not written by the maintainer, for a person to judge:
+compiler messages and lists of names are expected there, copied sentences are not.

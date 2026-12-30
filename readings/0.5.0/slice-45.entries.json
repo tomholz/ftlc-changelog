@@ -1,0 +1,359 @@
+{
+ "release": "0.5.0",
+ "previous": "0.4.28",
+ "slice": "slice-45",
+ "reader": "Claude Opus 5.6",
+ "entries": [
+  {
+   "id": "0.5.0-s45-e01",
+   "summary": "Loops that only rearrange bytes between arrays (swapping colour channels, RGB to RGBA and back, interleaving or splitting planes, copying small groups in reverse order) are now compiled to 256-bit vector shuffles on x86-64.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "optimizer",
+   "targets": [
+    "x64-linux",
+    "x64-windows"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H1509"
+   ],
+   "evidence": [
+    {
+     "file": "src/ir/vectorize_permute.cpp",
+     "function": "GroupVectorizer::bytes_known",
+     "what": "New: traces every stored byte back to a loaded byte, a constant or a value fixed outside the loop, through shifts by whole bytes, masks, byte swaps, rotates and extensions; earlier releases have no such pass."
+    },
+    {
+     "file": "src/ir/vectorize_permute.cpp",
+     "function": "GroupVectorizer::choose",
+     "what": "New: compares several ways of loading and shuffling by an estimated cost per byte and takes the cheapest."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-45/e01",
+     "command": "$FTLC -O3 -S -o k.s k.c && echo \"lines with ymm registers: $(grep -c ymm k.s)\" && $FTLC -O3 main.c k.c -o p && ./p && if $FTLC -O3 --facts=k.json main.c k.c -o q 2>/dev/null; then grep -o \"\\\"how\\\": *\\\"[a-z ]*\\\"\" k.json | sort | uniq -c; fi",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "lines with ymm registers: 0\ndc9dd04f\n      2 \"how\": \"integer lanes\"\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "lines with ymm registers: 119\ndc9dd04f\n      6 \"how\": \"byte permutation\"\n      2 \"how\": \"integer lanes\"\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "lines with ymm registers: 0\ndc9dd04f\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "lines with ymm registers: 0\ndc9dd04f\n"
+     },
+     "note": "The difference is in the generated assembly and the --facts file only; the program's result (the hexadecimal line) is the same with both releases, GCC and Clang. GCC and Clang are given no optimization target with 256-bit registers, so their count of 0 says nothing about whether they vectorize. Six of the seven loops are reported as \"byte permutation\"; the seventh (byteswap) is vectorized by another pass of the new release, \"mixed-width lanes\"."
+    }
+   ],
+   "notes": "Up to six address streams, groups of up to 64 bytes per iteration. The code needs x86-64 with AVX2 (FTLC's default target has it) and is not used when optimizing for size. The vector loop is entered only after run-time checks of the trip count and, where the arrays are not known to be distinct, of overlap; the scalar loop does the rest. Time was not measured."
+  },
+  {
+   "id": "0.5.0-s45-e02",
+   "summary": "Loops that pack the results of 8, 16 or 32 byte comparisons per iteration into one integer bit mask are now compiled to vector compares on x86-64.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "optimizer",
+   "targets": [
+    "x64-linux",
+    "x64-windows"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H1509"
+   ],
+   "evidence": [
+    {
+     "file": "src/ir/vectorize_permute.cpp",
+     "function": "GroupVectorizer::bits_known",
+     "what": "New: recognizes an OR of shifted comparisons of consecutive bytes with one common constant (==, !=, <, <=, >, >=, or the top bit taken by a shift) that sets every bit of the stored 8-, 16- or 32-bit value."
+    },
+    {
+     "file": "src/ir/vectorize_permute.cpp",
+     "function": "GroupVectorizer::store_masks",
+     "what": "New: emits two 32-byte compares and mask extractions per round, with a byte shuffle for another bit order."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-45/e02",
+     "command": "$FTLC -O3 -S -o k.s k.c && echo \"lines with ymm registers: $(grep -c ymm k.s)\" && $FTLC -O3 main.c k.c -o p && ./p && if $FTLC -O3 --facts=k.json main.c k.c -o q 2>/dev/null; then grep -o \"\\\"how\\\": *\\\"[a-z ]*\\\"\" k.json | sort | uniq -c; fi",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "lines with ymm registers: 0\n0e690f20\n      1 \"how\": \"integer lanes\"\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "lines with ymm registers: 25\n0e690f20\n      3 \"how\": \"bit masks\"\n      1 \"how\": \"integer lanes\"\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "lines with ymm registers: 0\n0e690f20\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "lines with ymm registers: 0\n0e690f20\n"
+     },
+     "note": "The difference is in the generated assembly and the --facts file only; the program's result (the hexadecimal line) is the same with both releases, GCC and Clang. GCC and Clang are given no optimization target with 256-bit registers, so their count of 0 says nothing about whether they vectorize. All three loops are reported as \"bit masks\"; the test covers the 8-bit mask only."
+    }
+   ],
+   "notes": "The 16- and 32-bit masks are read from the code. All comparisons of a group must use the same operator and constant. The code needs x86-64 with AVX2 (FTLC's default target has it) and is not used when optimizing for size. The vector loop is entered only after run-time checks of the trip count and, where the arrays are not known to be distinct, of overlap; the scalar loop does the rest. Time was not measured."
+  },
+  {
+   "id": "0.5.0-s45-e03",
+   "summary": "Loops that compute small groups of float or double values per iteration (complex multiplication, sums and differences of pairs, four-component scaling) are now vectorized across the group on x86-64, or vectorized with fewer instructions than before.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "optimizer",
+   "targets": [
+    "x64-linux",
+    "x64-windows"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H1509"
+   ],
+   "evidence": [
+    {
+     "file": "src/ir/vectorize_permute.cpp",
+     "function": "GroupVectorizer::floats_known",
+     "what": "New: accepts groups of float or double results made of +, -, * and / when the estimated vector cost is under half of the scalar estimate."
+    },
+    {
+     "file": "src/ir/vectorize_permute.cpp",
+     "function": "GroupVectorizer::node",
+     "what": "New: matches the operations lane by lane, including lanes that alternate between addition and subtraction."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-45/e03",
+     "command": "$FTLC -O3 -S -o k.s k.c && echo \"lines with ymm registers: $(grep -c ymm k.s)\" && $FTLC -O3 main.c k.c -o p && ./p && if $FTLC -O3 --facts=k.json main.c k.c -o q 2>/dev/null; then grep -o \"\\\"how\\\": *\\\"[a-z ]*\\\"\" k.json | sort | uniq -c; fi",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "lines with ymm registers: 118\n1c2c4025\n      2 \"how\": \"integer lanes\"\n      1 \"how\": \"interleaved groups\"\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "lines with ymm registers: 58\n1c2c4025\n      4 \"how\": \"float groups\"\n      2 \"how\": \"integer lanes\"\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "lines with ymm registers: 0\n1c2c4025\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "lines with ymm registers: 0\n1c2c4025\n"
+     },
+     "note": "The difference is in the generated assembly and the --facts file only; the program's result (the hexadecimal line) is the same with both releases, GCC and Clang. GCC and Clang are given no optimization target with 256-bit registers, so their count of 0 says nothing about whether they vectorize. All four loops are reported as \"float groups\" with 0.5.0. With 0.4.28 three of them are reported as not vectorized and scale4 as \"interleaved groups\"; that function goes from 118 to 10 lines with ymm registers, which is why the total falls."
+    }
+   ],
+   "notes": "The operations are not reassociated: each lane does the source's operations, with x + x sometimes done as x * 2 and operands of + and * sometimes exchanged; the test's results are bit-identical to GCC and Clang. The code needs x86-64 with AVX2 (FTLC's default target has it) and is not used when optimizing for size. The vector loop is entered only after run-time checks of the trip count and, where the arrays are not known to be distinct, of overlap; the scalar loop does the rest. Time was not measured."
+  },
+  {
+   "id": "0.5.0-s45-e04",
+   "summary": "Loops that expand a bitmap into one byte per bit (0/1 or any two constants, lowest or highest bit first) are now compiled to vector code that writes 32 bytes per round on x86-64.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "optimizer",
+   "targets": [
+    "x64-linux",
+    "x64-windows"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H1509"
+   ],
+   "evidence": [
+    {
+     "file": "src/ir/vectorize_permute.cpp",
+     "function": "BitExpander::match",
+     "what": "New: recognizes a byte store selected by bit i & 7 of byte i >> 3, for a counter that steps by 1 and starts at a constant multiple of 8."
+    },
+    {
+     "file": "src/ir/vectorize_permute.cpp",
+     "function": "BitExpander::transform",
+     "what": "New: loads 32 bits, spreads them over 32 bytes, tests one bit in each and stores the two chosen values."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-45/e04",
+     "command": "$FTLC -O3 -S -o k.s k.c && echo \"lines with ymm registers: $(grep -c ymm k.s)\" && $FTLC -O3 main.c k.c -o p && ./p && if $FTLC -O3 --facts=k.json main.c k.c -o q 2>/dev/null; then grep -o \"\\\"how\\\": *\\\"[a-z ]*\\\"\" k.json | sort | uniq -c; fi",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "lines with ymm registers: 0\n02e838ea\n      1 \"how\": \"integer lanes\"\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "lines with ymm registers: 27\n02e838ea\n      3 \"how\": \"bitmap expansion\"\n      1 \"how\": \"integer lanes\"\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "lines with ymm registers: 0\n02e838ea\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "lines with ymm registers: 0\n02e838ea\n"
+     },
+     "note": "The difference is in the generated assembly and the --facts file only; the program's result (the hexadecimal line) is the same with both releases, GCC and Clang. GCC and Clang are given no optimization target with 256-bit registers, so their count of 0 says nothing about whether they vectorize. All three loops are reported as \"bitmap expansion\"."
+    }
+   ],
+   "notes": "The bound must be a constant or a sign-extended 32-bit value. In an earlier form of the test, where the functions were inlined into a caller's loop, the loops were not vectorized. The code needs x86-64 with AVX2 (FTLC's default target has it) and is not used when optimizing for size. The vector loop is entered only after run-time checks of the trip count and, where the arrays are not known to be distinct, of overlap; the scalar loop does the rest. Time was not measured."
+  },
+  {
+   "id": "0.5.0-s45-e05",
+   "summary": "The file written by --facts names four further ways in which a loop was vectorized: \"byte permutation\", \"bit masks\", \"float groups\" and \"bitmap expansion\".",
+   "kind": "new",
+   "effect": "output-format",
+   "area": "driver-and-options",
+   "targets": [
+    "x64-linux",
+    "x64-windows"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H1509"
+   ],
+   "evidence": [
+    {
+     "file": "src/ir/vectorize_permute.cpp",
+     "function": "GroupVectorizer::run",
+     "what": "New: reports \"bit masks\", \"byte permutation\" or \"float groups\" for each loop it transforms."
+    },
+    {
+     "file": "src/ir/vectorize_permute.cpp",
+     "function": "BitExpander::run",
+     "what": "New: reports \"bitmap expansion\"."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-45/e01",
+     "command": "$FTLC -O3 -S -o k.s k.c && echo \"lines with ymm registers: $(grep -c ymm k.s)\" && $FTLC -O3 main.c k.c -o p && ./p && if $FTLC -O3 --facts=k.json main.c k.c -o q 2>/dev/null; then grep -o \"\\\"how\\\": *\\\"[a-z ]*\\\"\" k.json | sort | uniq -c; fi",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "lines with ymm registers: 0\ndc9dd04f\n      2 \"how\": \"integer lanes\"\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "lines with ymm registers: 119\ndc9dd04f\n      6 \"how\": \"byte permutation\"\n      2 \"how\": \"integer lanes\"\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "lines with ymm registers: 0\ndc9dd04f\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "lines with ymm registers: 0\ndc9dd04f\n"
+     },
+     "note": "The last lines count the values of \"how\" in the --facts file; GCC and Clang have no such option, so they print no such lines."
+    },
+    {
+     "path": "tests/slice-45/e02",
+     "command": "$FTLC -O3 -S -o k.s k.c && echo \"lines with ymm registers: $(grep -c ymm k.s)\" && $FTLC -O3 main.c k.c -o p && ./p && if $FTLC -O3 --facts=k.json main.c k.c -o q 2>/dev/null; then grep -o \"\\\"how\\\": *\\\"[a-z ]*\\\"\" k.json | sort | uniq -c; fi",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "lines with ymm registers: 0\n0e690f20\n      1 \"how\": \"integer lanes\"\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "lines with ymm registers: 25\n0e690f20\n      3 \"how\": \"bit masks\"\n      1 \"how\": \"integer lanes\"\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "lines with ymm registers: 0\n0e690f20\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "lines with ymm registers: 0\n0e690f20\n"
+     },
+     "note": "The last lines count the values of \"how\" in the --facts file; GCC and Clang have no such option, so they print no such lines."
+    },
+    {
+     "path": "tests/slice-45/e03",
+     "command": "$FTLC -O3 -S -o k.s k.c && echo \"lines with ymm registers: $(grep -c ymm k.s)\" && $FTLC -O3 main.c k.c -o p && ./p && if $FTLC -O3 --facts=k.json main.c k.c -o q 2>/dev/null; then grep -o \"\\\"how\\\": *\\\"[a-z ]*\\\"\" k.json | sort | uniq -c; fi",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "lines with ymm registers: 118\n1c2c4025\n      2 \"how\": \"integer lanes\"\n      1 \"how\": \"interleaved groups\"\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "lines with ymm registers: 58\n1c2c4025\n      4 \"how\": \"float groups\"\n      2 \"how\": \"integer lanes\"\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "lines with ymm registers: 0\n1c2c4025\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "lines with ymm registers: 0\n1c2c4025\n"
+     },
+     "note": "The last lines count the values of \"how\" in the --facts file; GCC and Clang have no such option, so they print no such lines."
+    },
+    {
+     "path": "tests/slice-45/e04",
+     "command": "$FTLC -O3 -S -o k.s k.c && echo \"lines with ymm registers: $(grep -c ymm k.s)\" && $FTLC -O3 main.c k.c -o p && ./p && if $FTLC -O3 --facts=k.json main.c k.c -o q 2>/dev/null; then grep -o \"\\\"how\\\": *\\\"[a-z ]*\\\"\" k.json | sort | uniq -c; fi",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "lines with ymm registers: 0\n02e838ea\n      1 \"how\": \"integer lanes\"\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "lines with ymm registers: 27\n02e838ea\n      3 \"how\": \"bitmap expansion\"\n      1 \"how\": \"integer lanes\"\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "lines with ymm registers: 0\n02e838ea\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "lines with ymm registers: 0\n02e838ea\n"
+     },
+     "note": "The last lines count the values of \"how\" in the --facts file; GCC and Clang have no such option, so they print no such lines."
+    },
+    {
+     "path": "tests/slice-45/e05",
+     "command": "$FTLC -O3 --facts=k.json -o p k.c && ./p && grep -o \"\\\"how\\\": *\\\"[a-z ]*\\\"\" k.json | sort | uniq -c",
+     "shows_difference": false,
+     "old": {
+      "rc": 0,
+      "stdout": ""
+     },
+     "new": {
+      "rc": 0,
+      "stdout": ""
+     },
+     "gcc": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "gcc: error: unrecognized command-line option ‘--facts=k.json’"
+     },
+     "clang": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "clang: error: unknown argument: '--facts=k.json'"
+     },
+     "note": "Shows no difference: the loops' functions are not in the --facts file of either release because the program never calls them. Kept as a record."
+    }
+   ],
+   "notes": "The option itself is in both releases. This goes with entries e01 to e04. GCC and Clang have no option of this name."
+  }
+ ],
+ "not_explained": []
+}

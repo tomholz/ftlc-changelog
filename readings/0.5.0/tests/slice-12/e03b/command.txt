@@ -1,0 +1,1 @@
+$FTLC main.c -Wl,-pie -o p && ./p && test "$(od -An -tu2 -j16 -N2 p | tr -d ' ')" = 3 && echo "ELF type DYN"; $FTLC -pie main.c -no-pie -o q && ./q && test "$(od -An -tu2 -j16 -N2 q | tr -d ' ')" = 2 && echo "ELF type EXEC"

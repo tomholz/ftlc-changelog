@@ -1,0 +1,1 @@
+$FTLC -O2 -S t.cpp -o t.s && awk '/^[ \t]+test/{n++} END{print "null tests:", n+0}' t.s

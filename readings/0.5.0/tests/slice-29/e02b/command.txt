@@ -1,0 +1,1 @@
+$FTLC -O2 -w t.cpp -o t && ./t

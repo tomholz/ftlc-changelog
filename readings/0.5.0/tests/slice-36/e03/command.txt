@@ -1,0 +1,1 @@
+$FTLC -O2 -fprofile-generate a.c -o p; for w in return _exit quick exec; do rm -f *.ftlprof *.gcda *.profraw; ./p $w; cat *.ftlprof *.gcda *.profraw 2>/dev/null | grep -q . && echo $w: written || echo $w: not written; done

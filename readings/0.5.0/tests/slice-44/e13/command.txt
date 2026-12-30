@@ -1,0 +1,1 @@
+$FTLC -O2 t.c -o p --facts=facts.json && grep -c "mixed-width lanes" facts.json; grep -o "vectorized[^,}]*\|mixed-width lanes[^,}]*" facts.json | sort | uniq -c | head -20

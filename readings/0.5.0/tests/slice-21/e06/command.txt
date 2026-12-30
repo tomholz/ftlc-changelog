@@ -1,0 +1,1 @@
+truncate -s 900M big.bin; ulimit -v 700000; $FTLC a.c -o p && ./p

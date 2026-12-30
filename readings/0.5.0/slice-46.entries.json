@@ -1,0 +1,808 @@
+{
+ "release": "0.5.0",
+ "previous": "0.4.28",
+ "slice": "slice-46",
+ "reader": "Claude Opus 5.6",
+ "entries": [
+  {
+   "id": "0.5.0-s46-e01",
+   "summary": "No visible change: the plugin code reads a variable's data and relocations through accessors, the macOS ioctl table is laid out on fewer lines, and the arm64 runtime declares three vector builtins.",
+   "kind": "internal",
+   "effect": "none-visible",
+   "area": "other",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H1525",
+    "H1526",
+    "H1527",
+    "H1528",
+    "H1529",
+    "H1530",
+    "H1531",
+    "H1532",
+    "H1533",
+    "H1534",
+    "H1535",
+    "H1536",
+    "H1537",
+    "H1538",
+    "H1539",
+    "H1540",
+    "H1541",
+    "H1542",
+    "H1543",
+    "H1544",
+    "H1545",
+    "H1546",
+    "H1547",
+    "H1551"
+   ],
+   "evidence": [
+    {
+     "file": "src/plugin/load.cpp",
+     "function": "Loader",
+     "what": "Uses data(), relocs(), vla() and ThinVec where it used plain members and Vec; the values written are the same."
+    },
+    {
+     "file": "src/rt/os/macos.c",
+     "function": "__FTL_NR_ioctl",
+     "what": "The same request numbers map to the same values; only the line breaks differ."
+    },
+    {
+     "file": "src/rt/arch/a64.c",
+     "function": "",
+     "what": "Declares __builtin_ftl_vop, __builtin_ftl_vsplat and __builtin_ftl_vsplatf; their use is not in these hunks."
+    }
+   ],
+   "tests": [],
+   "notes": "The accessors belong to a change of the variable type that is outside this slice."
+  },
+  {
+   "id": "0.5.0-s46-e02",
+   "summary": "With -pie on Linux the compiler now writes a position-independent executable that is loaded at a random address; before, -pie printed a warning and the program had a fixed address.",
+   "kind": "new",
+   "effect": "wrong-code",
+   "area": "linker-and-objects",
+   "targets": [
+    "x64-linux",
+    "a64-linux"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H1512",
+    "H1513",
+    "H1514",
+    "H1515",
+    "H1516",
+    "H1517",
+    "H1518",
+    "H1519",
+    "H1520",
+    "H1521",
+    "H1522",
+    "H1523",
+    "H1524"
+   ],
+   "evidence": [
+    {
+     "file": "src/os/linux/elf.cpp",
+     "function": "write_executable",
+     "what": "With img.pie the image base is 0, the ELF type is 3 (ET_DYN), and PT_PHDR and, where needed, PT_DYNAMIC and PT_GNU_RELRO headers are written; before, the type was always 2 and the base 0x400000."
+    },
+    {
+     "file": "src/os/linux/elf.cpp",
+     "function": "encode_relative",
+     "what": "New: packs the addresses to be relocated into RELR words, with RELA entries for those not aligned to 8."
+    },
+    {
+     "file": "src/os/linux/elf.cpp",
+     "function": "append_symbols",
+     "what": "With symbols or debug data the section table also lists .data.rel.ro, .dynamic and .dynstr when the image has them."
+    },
+    {
+     "file": "src/driver/main.cpp",
+     "function": "",
+     "what": "Outside the slice, read at both tags: -pie, -static-pie and -no-pie set the link option in 0.5.0; in 0.4.28 -pie only gave the note that it has no effect."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-46/e02.cpp",
+     "command": "$FTLC -fPIE -pie e02.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "type 2\nabove 4 GiB: 0\none two 8 7 7\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "type 3\nabove 4 GiB: 1\none two 8 7 7\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "type 3\nabove 4 GiB: 1\none two 8 7 7\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "type 3\nabove 4 GiB: 1\none two 8 7 7\n"
+     }
+    }
+   ],
+   "notes": "Without -pie the executable still has a fixed address. Constant data that holds addresses goes into a separate part, marked as read-only after relocation. The program relocates itself, and the code for that is outside this slice, as is the option handling. By the code, a -pie program with data aligned to more than a page needs Linux 6.10 or newer and otherwise stops at start with a message. GCC and Clang need -fPIE in addition to -pie here, so the test passes both."
+  },
+  {
+   "id": "0.5.0-s46-e03",
+   "summary": "With -pie, an asm block that uses the absolute address of a variable, a string or a label is rejected with a message that suggests a rip-relative form or -no-pie.",
+   "kind": "stricter",
+   "effect": "compile-rejects",
+   "area": "linker-and-objects",
+   "targets": [
+    "x64-linux",
+    "a64-linux"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H1517",
+    "H1523"
+   ],
+   "evidence": [
+    {
+     "file": "src/os/linux/elf.cpp",
+     "function": "mark_live",
+     "what": "New fatal error for an Abs32 relocation when img.pie is set."
+    },
+    {
+     "file": "src/os/linux/elf.cpp",
+     "function": "write_executable",
+     "what": "New fatal error for an Abs32Code relocation when img.pie is set."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-46/e03a.c",
+     "command": "$FTLC -fPIE -pie e03a.c -o p && ./p",
+     "shows_difference": false,
+     "old": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e03a.c:5:3: error: impossible constraint in 'asm'"
+     },
+     "new": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e03a.c:5:3: error: impossible constraint in 'asm'"
+     },
+     "gcc": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "collect2: error: ld returned 1 exit status"
+     },
+     "clang": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "clang: error: linker command failed with exit code 1 (use -v to see invocation)"
+     }
+    },
+    {
+     "path": "tests/slice-46/e03b.c",
+     "command": "$FTLC -fPIE -pie e03b.c -o p && ./p",
+     "shows_difference": false,
+     "old": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e03b.c:4:3: error: cannot assemble this inline assembly: the address of label '1f' here is not supported by FTLC yet in \"movq $1f, %0"
+     },
+     "new": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e03b.c:4:3: error: cannot assemble this inline assembly: the address of label '1f' here is not supported by FTLC yet in \"movq $1f, %0"
+     },
+     "gcc": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "collect2: error: ld returned 1 exit status"
+     },
+     "clang": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "clang: error: linker command failed with exit code 1 (use -v to see invocation)"
+     }
+    }
+   ],
+   "notes": "Not reached by the tests: the asm forms tried (a symbol name as an immediate, an \"i\" operand with an address, the address of a local label) are rejected by both releases for other reasons. GCC and Clang fail at link time for them with -pie."
+  },
+  {
+   "id": "0.5.0-s46-e04",
+   "summary": "On arm64, a program whose thread-local data does not fit 32-bit offsets now gets the error 'thread-local data too large for 32-bit addressing'; before, the offset was cut to 32 bits without a message.",
+   "kind": "stricter",
+   "effect": "compile-rejects",
+   "area": "codegen-a64",
+   "targets": [
+    "a64-linux"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H1522"
+   ],
+   "evidence": [
+    {
+     "file": "src/os/linux/elf.cpp",
+     "function": "write_executable",
+     "what": "The A64MovTpOff32 case now checks that the offset from the thread pointer fits a signed 32-bit value."
+    }
+   ],
+   "tests": [],
+   "notes": "Cannot be run here."
+  },
+  {
+   "id": "0.5.0-s46-e05",
+   "summary": "On arm64 Linux, the address of a thread-local variable is formed with one or two subtract instructions when the program's thread-local data is under 16 MiB, in place of a longer sequence.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "codegen-a64",
+   "targets": [
+    "a64-linux"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H1517",
+    "H1522"
+   ],
+   "evidence": [
+    {
+     "file": "src/os/linux/elf.cpp",
+     "function": "write_executable",
+     "what": "New relocation A64TpSub12 fills in the 12-bit immediates and turns an unneeded high part into a nop."
+    },
+    {
+     "file": "src/arch/a64/codegen.cpp",
+     "function": "remat",
+     "what": "Outside the slice, read at 0.5.0: emits the thread-pointer read followed by one or two subtractions when the bound allows."
+    }
+   ],
+   "tests": [],
+   "notes": "Cannot be run here. The code generation is outside this slice."
+  },
+  {
+   "id": "0.5.0-s46-e06",
+   "summary": "On arm64 Linux the runtime library now has the function __clear_cache.",
+   "kind": "new",
+   "effect": "missing-name",
+   "area": "c-library",
+   "targets": [
+    "a64-linux"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H1548"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/arch/a64.c",
+     "function": "__clear_cache",
+     "what": "New function, defined for Linux only, that runs a compiler-provided asm sequence on the range."
+    }
+   ],
+   "tests": [],
+   "notes": "Cannot be run here. In the file at 0.5.0 outside this slice, the spelling __builtin___clear_cache is still reported as not supported on arm64."
+  },
+  {
+   "id": "0.5.0-s46-e07",
+   "summary": "Searching for a longer substring that ends in repeats of its first character is faster on x86-64 with AVX2, because the search compares the last byte that differs from the first one.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "c-library",
+   "targets": [
+    "x64-linux",
+    "x64-windows"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H1549",
+    "H1550"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/arch/x64.c",
+     "function": "__ftl_find32_rest",
+     "what": "When the first and last bytes of the needle are equal, the second byte to filter on is taken from the last 8 bytes where one differs; before, it was always the last byte."
+    }
+   ],
+   "tests": [],
+   "notes": "The function handles needles of more than 10 bytes and the later part of a search for shorter ones; the new choice applies from 8 bytes. The positions found are meant to be the same. Not measured."
+  },
+  {
+   "id": "0.5.0-s46-e08",
+   "summary": "push_range of std::stack, std::queue and std::priority_queue calls the range's end() once, not once per element.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H1552",
+    "H1553",
+    "H1554",
+    "H1555"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/adaptors.hpp",
+     "function": "__ftl_append_range",
+     "what": "New helper that keeps the end in a variable; before, each push_range evaluated it in the loop condition."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-46/e08.cpp",
+     "command": "$FTLC  e08.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "4 4 4; end() calls more than twice: 1 1 1\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "4 4 4; end() calls more than twice: 0 0 0\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "4 4 4; end() calls more than twice: 0 0 0\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "4 4 4; end() calls more than twice: 0 0 0\n"
+     }
+    }
+   ],
+   "notes": "The test counts the calls. GCC and Clang use the same library (libstdc++) here."
+  },
+  {
+   "id": "0.5.0-s46-e09",
+   "summary": "std::to_chars of a 128-bit integer in base 10 is faster: it converts blocks of 19 digits, not one digit at a time by 128-bit division.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H1556",
+    "H1558"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/algorithm_more.hpp",
+     "function": "__ftl_to_chars_any",
+     "what": "For base 10 and types over 8 bytes calls __ftl_u128_dec; other bases keep the digit loop."
+    }
+   ],
+   "tests": [],
+   "notes": "The helper is defined outside this slice. Not measured."
+  },
+  {
+   "id": "0.5.0-s46-e10",
+   "summary": "No visible change: internal helpers of <charconv> and of duration output are renamed with the prefix __ftl_od_, and the two shortest to_chars functions for float and double share one helper.",
+   "kind": "internal",
+   "effect": "none-visible",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H1557",
+    "H1559",
+    "H1560",
+    "H1561",
+    "H1562",
+    "H1572"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/algorithm_more.hpp",
+     "function": "__ftl_od_tc_short",
+     "what": "Holds the body that to_chars(double) and to_chars(float) each had."
+    },
+    {
+     "file": "src/rt/prelude/chrono.hpp",
+     "function": "__ftl_dur_text",
+     "what": "Calls __ftl_od_fmt_float under its new name."
+    }
+   ],
+   "tests": [],
+   "notes": "In 0.5.0, src/front/libimage.cpp (outside this slice) leaves names with this prefix out when it notes what a function refers to; whether that has a visible effect was not determined."
+  },
+  {
+   "id": "0.5.0-s46-e11",
+   "summary": "std::stable_sort of 256 or more int, unsigned, long or unsigned long values with std::less or std::greater now uses the std::sort path.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H1563"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/algorithm_more.hpp",
+     "function": "stable_sort",
+     "what": "For pointer iterators, these four element types and a standard comparison object, calls std::sort from 256 elements on; before, always the merge-based stable sort."
+    }
+   ],
+   "tests": [],
+   "notes": "This is the overload with a comparison argument. Equal integers cannot be told apart, so the result is the same. Not measured."
+  },
+  {
+   "id": "0.5.0-s46-e12",
+   "summary": "Constructing or assigning a std::vector that has a non-default allocator from std::deque iterators copies scalar elements block by block.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H1564",
+    "H1565",
+    "H1566"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/alloc_containers.hpp",
+     "function": "vector::__ucopy",
+     "what": "When the source is a deque iterator over the same scalar type and the allocator has no construct hooks, calls std::copy; before, it copied element by element."
+    }
+   ],
+   "tests": [],
+   "notes": "Not measured."
+  },
+  {
+   "id": "0.5.0-s46-e13",
+   "summary": "A std::vector of a type that can be neither copied nor moved can now be constructed from a pair of iterators when its elements can be constructed from the values.",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H1567",
+    "H1569"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/array_optional.hpp",
+     "function": "__ftl_range_assign",
+     "what": "Allocates fresh storage for a type that is not move constructible, and no longer instantiates the emplace_back path after the direct one; before, it called reserve and both paths were compiled."
+    },
+    {
+     "file": "src/rt/prelude/array_optional.hpp",
+     "function": "__ftl_vec_extend",
+     "what": "Uses emplace_back for rvalue sources only if the type is move constructible."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-46/e13.cpp",
+     "command": "$FTLC  e13.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e13.cpp:12:22: error: call to deleted copy constructor of 'Fixed'"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "3 6\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "3 6\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "3 6\n"
+     }
+    }
+   ],
+   "notes": "GCC and Clang use the same library (libstdc++) here."
+  },
+  {
+   "id": "0.5.0-s46-e14",
+   "summary": "Constructing a std::string from std::deque<char> iterators copies the characters block by block.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H1568"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/array_optional.hpp",
+     "function": "__ftl_range_assign",
+     "what": "For a string and deque iterators over char, uses resize_and_overwrite with std::copy; before, it added one character at a time."
+    }
+   ],
+   "tests": [],
+   "notes": "Not measured."
+  },
+  {
+   "id": "0.5.0-s46-e15",
+   "summary": "The swap functions of std::array and std::tuple check whether the elements are movable before they check whether they are swappable, so the second check is skipped for movable elements.",
+   "kind": "unknown",
+   "effect": "unknown",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H1570",
+    "H1571"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/array_optional.hpp",
+     "function": "swap(array&, array&), swap(tuple&, tuple&)",
+     "what": "The two parts of the constraint are exchanged; the condition as a whole is the same."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-46/e15.cpp",
+     "command": "$FTLC  e15.cpp -o p && ./p",
+     "shows_difference": false,
+     "old": {
+      "rc": 0,
+      "stdout": "2 1\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "2 1\n"
+     },
+     "gcc": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e15.cpp:4:59: error: static assertion failed: instantiated"
+     },
+     "clang": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e15.cpp:4:49: error: static assertion failed due to requirement 'sizeof(int) == 0': instantiated"
+     }
+    }
+   ],
+   "notes": "The order can matter only where the check for swappable is itself an error or costs compile time. The test, which has a swap whose return type cannot be formed, compiles with both releases; GCC and Clang reject it."
+  },
+  {
+   "id": "0.5.0-s46-e16",
+   "summary": "std::chrono::parse reads only as many fractional digits of the seconds as the target duration can hold, and leaves the rest in the stream; before, it read all digits.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H1573",
+    "H1574",
+    "H1575"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/chrono.hpp",
+     "function": "__ftl_chrono_parse",
+     "what": "The parameter frac is now a count of digits and ends the loop; before, it was a yes/no value."
+    },
+    {
+     "file": "src/rt/prelude/chrono.hpp",
+     "function": "__ftl_chrono_read",
+     "what": "The count is hh_mm_ss<...>::fractional_width of the target type."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-46/e16.cpp",
+     "command": "$FTLC  e16.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "1 45296789 'tail'\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "1 45296789 '123'\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "1 45296789 '123'\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "1 45296789 '123'\n"
+     }
+    }
+   ],
+   "notes": "For milliseconds that is 3 digits. GCC and Clang use the same library (libstdc++) here."
+  },
+  {
+   "id": "0.5.0-s46-e17",
+   "summary": "std::chrono::parse into a floating-point duration of whole seconds or longer units now reads the fractional part of the seconds; before, it stopped at the decimal point.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H1573",
+    "H1574",
+    "H1575"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/chrono.hpp",
+     "function": "__ftl_chrono_read",
+     "what": "For a floating-point representation without fractional digits in its period, all digits are read; before, the fraction was read only when the period was shorter than a second."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-46/e17.cpp",
+     "command": "$FTLC  e17.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "1 1 '.5'\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "1 1.5 'tail'\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "1 1.5 'tail'\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "1 1.5 'tail'\n"
+     }
+    }
+   ],
+   "notes": "Tested with duration<double>. GCC and Clang use the same library (libstdc++) here."
+  },
+  {
+   "id": "0.5.0-s46-e18",
+   "summary": "std::hypot with three arguments now returns NaN when any argument is NaN and none is infinite; before, it returned 0 for a NaN in the second or third place with zeros elsewhere.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H1576"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/cmath.hpp",
+     "function": "__ftl_hypot3",
+     "what": "When the largest value found is 0 the function returns x + y + z, which keeps a NaN; before, it returned 0."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-46/e18.cpp",
+     "command": "$FTLC  e18.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "1 0 0\n1 0 0\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "1 1 1\n1 1 1\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "1 0 0\n1 0 0\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "1 0 0\n1 0 0\n"
+     }
+    }
+   ],
+   "notes": "GCC and Clang, which use the same library (libstdc++) here, give the result of the old release for this input."
+  },
+  {
+   "id": "0.5.0-s46-e19",
+   "summary": "std::hypot with three arguments no longer scales the arguments for ordinary values, which is faster and changes the last digit of some results.",
+   "kind": "behaviour",
+   "effect": "wrong-code",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H1576"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/cmath.hpp",
+     "function": "__ftl_hypot3",
+     "what": "float is computed in double, and double and long double take the square root of the plain sum of squares when the values are in a safe range; before, all values were divided by the largest one first."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-46/e19.cpp",
+     "command": "$FTLC  e19.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "1 1\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "0 0\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "1 1\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "1 1\n"
+     }
+    }
+   ],
+   "notes": "In the test, 11 triples of small integers with an integer result: the old release is inexact for one of them in double and for one in float, the new release for none. GCC and Clang, which use the same library (libstdc++) here, print the same as the old release. Speed was not measured."
+  },
+  {
+   "id": "0.5.0-s46-e20",
+   "summary": "The compiler does less work in one loop optimization: a table for the whole function is made only if the function has a loop counter that the pass can use.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "optimizer",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H1510",
+    "H1511"
+   ],
+   "evidence": [
+    {
+     "file": "src/ir/widen.cpp",
+     "function": "widen_counted_extensions",
+     "what": "The map 'twin' is created after the early return for functions without such counters; before, it was created first."
+    }
+   ],
+   "tests": [],
+   "notes": "Affects compile time only; the generated code is the same. Not measured."
+  }
+ ],
+ "not_explained": []
+}

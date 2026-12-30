@@ -1,0 +1,1 @@
+$FTLC -O3 --facts=k.json -o p k.c && ./p && grep -o "\"how\": *\"[a-z ]*\"" k.json | sort | uniq -c

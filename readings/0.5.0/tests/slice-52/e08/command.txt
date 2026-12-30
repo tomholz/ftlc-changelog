@@ -1,0 +1,1 @@
+$FTLC -O3 -mavx2 -S t.c -o t.s && grep -c "pshufb" t.s

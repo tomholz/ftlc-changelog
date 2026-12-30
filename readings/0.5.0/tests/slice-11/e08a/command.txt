@@ -1,0 +1,1 @@
+$FTLC help all | grep -c -e "FTLC_UNIT_JOBS" -e "load the program at a random address" -e "Linux, -pie, -no-pie"

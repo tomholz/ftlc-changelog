@@ -1,0 +1,491 @@
+{
+ "release": "0.5.0",
+ "previous": "0.4.28",
+ "slice": "slice-43",
+ "reader": "Claude Opus 5.6",
+ "entries": [
+  {
+   "id": "0.5.0-s43-e01",
+   "summary": "A search loop over 16- or 32-bit elements now finds an element that is there when the loop's bound is far larger than the array (for example LONG_MAX); before, it could return \"not found\".",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "optimizer",
+   "targets": [
+    "x64-linux",
+    "x64-windows"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H1490",
+    "H1491",
+    "H1492"
+   ],
+   "evidence": [
+    {
+     "file": "src/ir/vectorize.cpp",
+     "function": "SearchVectorizer::transform",
+     "what": "The vector part is entered only if fewer than 2^56 elements remain (max_elements), otherwise the scalar loop goes on; before, there was no upper limit, and the end address base + (bound << shift) could wrap around, so the vector loop stopped after its first block."
+    },
+    {
+     "file": "src/ir/vectorize.cpp",
+     "function": "SearchVectorizer::transform",
+     "what": "The room and alignment tests now follow the first 64 bytes of scalar search instead of standing before the loop; the scalar loop's own limit is a phi that becomes the full bound when it is entered again."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-43/e01.cpp",
+     "command": "$FTLC -O2 e01.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "1000\n-1\n"
+     },
+     "new": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "1000\n1000\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "1000\n1000\n"
+     },
+     "clang": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "1000\n1000\n"
+     }
+    }
+   ],
+   "notes": "The array holds the element at index 1000, so the program never reads outside it. Per the sources, 8-bit searches are not handled by this pass (min_shift = 1). The moved tests also shorten the way for searches that end early; that part is not shown."
+  },
+  {
+   "id": "0.5.0-s43-e02",
+   "summary": "Two nested loops that are merged into one now give the right result when the value of the inner loop's end test is also used in the loop's body.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "optimizer",
+   "targets": [
+    "x64-linux",
+    "x64-windows",
+    "wasm"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H1488"
+   ],
+   "evidence": [
+    {
+     "file": "src/ir/vectorize.cpp",
+     "function": "collapse_nests",
+     "what": "The nest is merged only if the inner comparison has a single user, the branch; before, a second user was not looked for, and it then saw the comparison with the merged bound (rows times columns) instead of the inner one."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-43/e02.cpp",
+     "command": "$FTLC -O2 e02.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "6399\n"
+     },
+     "new": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "6300\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "6300\n"
+     },
+     "clang": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "6300\n"
+     }
+    }
+   ],
+   "notes": "The pass does not run on arm64 (target_unrolls_nests in src/targets.h); tested on x64-linux only."
+  },
+  {
+   "id": "0.5.0-s43-e03",
+   "summary": "Loops that find the smallest or largest of unsigned 64-bit numbers do more of the work with vector instructions: the partial results are combined with vector comparisons instead of one by one through the stack, and leftover elements get a vector loop of their own.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "optimizer",
+   "targets": [
+    "x64-linux",
+    "x64-windows"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H1485",
+    "H1486",
+    "H1487"
+   ],
+   "evidence": [
+    {
+     "file": "src/ir/vectorize.cpp",
+     "function": "IntVectorizer::transform",
+     "what": "Unsigned 64-bit minimum and maximum no longer turn off the shuffle-based final step; the accumulators hold values with the sign bit flipped, which is undone after the final step."
+    },
+    {
+     "file": "src/ir/vectorize.cpp",
+     "function": "IntVectorizer::transform",
+     "what": "For 64-bit minimum and maximum (signed and unsigned) with an unknown count, half_step adds a second loop of one vector per step for the rest."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-43/e03",
+     "command": "$FTLC -O2 -march=x86-64-v3 -S e03.cpp -o e03.s && grep -c 'vpcmpgtq.*xmm' e03.s",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "first_error": "",
+      "stdout": "0\n"
+     },
+     "new": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "4\n"
+     },
+     "gcc": {
+      "rc": 1,
+      "first_error": "",
+      "stdout": "0\n"
+     },
+     "clang": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "2\n"
+     },
+     "note": "The command counts one instruction in the generated assembly (the count in stdout); the instruction choice of GCC and Clang is their own and is no reference for the count."
+    }
+   ],
+   "notes": "The accumulator changes in the loop itself seem to be in another slice. Shown in the assembly only; no time was measured."
+  },
+  {
+   "id": "0.5.0-s43-e04",
+   "summary": "Loops that add up 8- or 16-bit numbers, or products of them, into a 64-bit sum can now work on 16-bit elements with multiply-and-add instructions instead of widening every element to 64 bits first.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "optimizer",
+   "targets": [
+    "x64-linux",
+    "x64-windows"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H1484",
+    "H1487",
+    "H1503",
+    "H1505"
+   ],
+   "evidence": [
+    {
+     "file": "src/ir/vectorize.cpp",
+     "function": "IntVectorizer::transform",
+     "what": "New final steps (fold_wide, fold_narrow) for sums kept in 32-bit parts; the vector loop's bound is capped so that these parts cannot overflow, and half_step continues with the rest."
+    },
+    {
+     "file": "src/ir/vectorize.cpp",
+     "function": "vectorize_wide_sums",
+     "what": "New function, called for AVX2 when not optimizing for size, that tries such sums before the general integer pass."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-43/e04",
+     "command": "$FTLC -O2 -march=x86-64-v3 -S e04.cpp -o e04.s && grep -c 'vpmaddwd' e04.s",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "first_error": "",
+      "stdout": "0\n"
+     },
+     "new": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "5\n"
+     },
+     "gcc": {
+      "rc": 1,
+      "first_error": "",
+      "stdout": "0\n"
+     },
+     "clang": {
+      "rc": 1,
+      "first_error": "",
+      "stdout": "0\n"
+     },
+     "note": "The command counts one instruction in the generated assembly (the count in stdout); the instruction choice of GCC and Clang is their own and is no reference for the count."
+    }
+   ],
+   "notes": "The matching of these sums is in other parts of the file (read at the tag). A plain 64-bit sum of unsigned short gave the same instruction count in both releases. Shown in the assembly only; no time was measured."
+  },
+  {
+   "id": "0.5.0-s43-e05",
+   "summary": "Loops that rearrange bytes within small groups, such as exchanging two colour channels, are now vectorized on x64 with AVX2.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "optimizer",
+   "targets": [
+    "x64-linux",
+    "x64-windows"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H1505"
+   ],
+   "evidence": [
+    {
+     "file": "src/ir/vectorize.cpp",
+     "function": "vectorize_loops",
+     "what": "Calls the new pass vectorize_permutations when AVX2 is available and the code is not optimized for size."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-43/e05",
+     "command": "$FTLC -O2 -march=x86-64-v3 -S e05.cpp -o e05.s && grep -c 'vpshufb' e05.s",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "first_error": "",
+      "stdout": "0\n"
+     },
+     "new": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "2\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "2\n"
+     },
+     "clang": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "6\n"
+     },
+     "note": "The command counts one instruction in the generated assembly (the count in stdout); the instruction choice of GCC and Clang is their own and is no reference for the count."
+    }
+   ],
+   "notes": "This slice holds only the call; the pass is in src/ir/vectorize_permute.cpp, which another slice should cover. Its sources also name bit masks, float groups and bitmap expansion. Shown in the assembly only; no time was measured."
+  },
+  {
+   "id": "0.5.0-s43-e06",
+   "summary": "Loops that mix element widths, for example storing 32-bit numbers as limited 16-bit numbers, are now vectorized by a further pass on x64 with AVX2 and handle more elements per step.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "optimizer",
+   "targets": [
+    "x64-linux",
+    "x64-windows"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H1503",
+    "H1505",
+    "H1506"
+   ],
+   "evidence": [
+    {
+     "file": "src/ir/vectorize.cpp",
+     "function": "vectorize_loops",
+     "what": "Calls the new vectorize_lanes before and after the integer pass and for loops with rewritten counters (AVX2, not for size), and gives leftover elements of its reductions a second loop; it receives the module as a new argument."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-43/e06",
+     "command": "$FTLC -O2 -march=x86-64-v3 -S e06.cpp -o e06.s && grep -c 'vpackssdw' e06.s",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "first_error": "",
+      "stdout": "0\n"
+     },
+     "new": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "10\n"
+     },
+     "gcc": {
+      "rc": 1,
+      "first_error": "",
+      "stdout": "0\n"
+     },
+     "clang": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "5\n"
+     },
+     "note": "The command counts one instruction in the generated assembly (the count in stdout); the instruction choice of GCC and Clang is their own and is no reference for the count."
+    }
+   ],
+   "notes": "This slice holds only the calls; the pass is in src/ir/vectorize_lanes.cpp, which another slice should cover. Shown in the assembly only; no time was measured."
+  },
+  {
+   "id": "0.5.0-s43-e07",
+   "summary": "Vectorized loops over bytes that take 32 elements per step now have a second vector loop for 16 or more leftover elements.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "optimizer",
+   "targets": [
+    "x64-linux",
+    "x64-windows"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H1487"
+   ],
+   "evidence": [
+    {
+     "file": "src/ir/vectorize.cpp",
+     "function": "IntVectorizer::transform",
+     "what": "After the main loop half_step matches the scalar rest loop again with a smaller step, unless the known count leaves fewer than 16 elements; before, the rest was left to the scalar loop."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-43/e07",
+     "command": "$FTLC -O2 -march=x86-64-v3 -S e07.cpp -o e07.s && grep -c 'vpmullw' e07.s",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "2\n"
+     },
+     "new": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "6\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "4\n"
+     },
+     "clang": {
+      "rc": 1,
+      "first_error": "",
+      "stdout": "0\n"
+     },
+     "note": "The command counts one instruction in the generated assembly (the count in stdout); the instruction choice of GCC and Clang is their own and is no reference for the count."
+    }
+   ],
+   "notes": "The main loop's 32-element step seems to be in another slice, and the count includes it. Shown in the assembly only; no time was measured."
+  },
+  {
+   "id": "0.5.0-s43-e08",
+   "summary": "On arm64, loops over integers are now vectorized with NEON instructions; before, only floating-point loops were.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "optimizer",
+   "targets": [
+    "a64-linux",
+    "a64-macos"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H1484",
+    "H1486",
+    "H1489",
+    "H1504",
+    "H1505",
+    "H1506",
+    "H1507"
+   ],
+   "evidence": [
+    {
+     "file": "src/ir/vectorize.cpp",
+     "function": "vectorize_loops",
+     "what": "Targets without x86 vector instructions returned after the floating-point pass; now only targets without 128-bit integer vectors do (WebAssembly), and arm64 also runs the sum-of-differences, interleaving, byte-reduction and integer passes. The bundled C library's own functions keep the earlier treatment."
+    },
+    {
+     "file": "src/ir/vectorize.cpp",
+     "function": "vectorize_loops",
+     "what": "On arm64, leftover elements of integer, byte and floating-point loops are vectorized again with one vector per step."
+    },
+    {
+     "file": "src/ir/vectorize.cpp",
+     "function": "IntVectorizer::transform",
+     "what": "Forms for 128-bit vectors: variable shifts without the 256-bit flags, right shifts of which only the low byte is used, and 32-bit sums of truncated 64-bit values."
+    }
+   ],
+   "tests": [],
+   "notes": "Cannot be run here. The NEON code generation is in other slices."
+  },
+  {
+   "id": "0.5.0-s43-e09",
+   "summary": "On arm64, loops over arrays of structures with two or four equal fields (also from up to three arrays at once) are now vectorized.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "optimizer",
+   "targets": [
+    "a64-linux",
+    "a64-macos"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H1493",
+    "H1494",
+    "H1495",
+    "H1496",
+    "H1497",
+    "H1498",
+    "H1499",
+    "H1500",
+    "H1501",
+    "H1502",
+    "H1505"
+   ],
+   "evidence": [
+    {
+     "file": "src/ir/vectorize.cpp",
+     "function": "InterleaveVectorizer",
+     "what": "The pass, until now for AVX2 only, gets 16-byte vectors and NEON permutations (rows) to split and join the fields; groups of three fields, 64-bit multiplication and some groups of 8-byte fields are left out on arm64."
+    },
+    {
+     "file": "src/ir/vectorize.cpp",
+     "function": "InterleaveVectorizer::match",
+     "what": "On arm64 further source arrays (more_) and repeated loads of a field (again_) are accepted; each further array gets its own overlap test."
+    }
+   ],
+   "tests": [],
+   "notes": "Cannot be run here. For x64 the code reads as unchanged in effect."
+  },
+  {
+   "id": "0.5.0-s43-e10",
+   "summary": "Internal: equal loop variables are merged once more at the start of loop vectorization.",
+   "kind": "internal",
+   "effect": "none-visible",
+   "area": "optimizer",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H1505"
+   ],
+   "evidence": [
+    {
+     "file": "src/ir/vectorize.cpp",
+     "function": "vectorize_loops",
+     "what": "Calls merge_duplicate_phis, which now returns whether it changed something, before merge_second_counters."
+    }
+   ],
+   "tests": [],
+   "notes": ""
+  }
+ ],
+ "not_explained": []
+}

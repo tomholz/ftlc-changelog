@@ -1,0 +1,1 @@
+$FTLC -O3 -S a.c -o a.s && echo "shuffles: $(grep -cE "(pshuf|punpck|perm|shufp|pblend)" a.s), lines: $(wc -l < a.s)"

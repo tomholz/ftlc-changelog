@@ -82,7 +82,7 @@ both are recorded in the change's note and the disagreement is left standing. Th
 | "Still differs on the latest release" in that sample | 16 of 19 right |
 | The maintainer's "Fixed in X", where the example could be run | the example changes at X or earlier for 344 of 353 |
 | Examples that worked and then began to differ | 21 by the rule; all read by hand; 18 remained |
-| Readers' tests run a second time, independently | 1,568 of 1,571 as recorded; 3 print a value that varies from run to run |
+| Readers' tests run a second time, independently | 2,099 of 2,102 as recorded; 3 print a value that varies from run to run |
 | Blind reading against upstream's stated changes (trial on one release) | 84 of 86 stated changes found |
 | Editor's links against six fixes known beforehand (trial on one release) | 6 of 6 linked to the right change |
 
@@ -93,9 +93,9 @@ the tools do not compare.
 
 - **One platform.** Only the x64-linux compilers were run. Changes for arm64, macOS, Windows and WebAssembly
   are *read* at best.
-- **One release not read.** The source difference of 0.5.0 is the largest (about 30,000 changed lines) and has
-  not been read. Its page shows the issue examples and the scripted record only, so changes that nobody
-  reported are missing there.
+- **Much of the largest release is read, not tested.** In 0.5.0 (about 30,000 changed lines) half of the
+  changes are speed changes in the optimizer and the arm64 code generator; 225 of its 405 changes rest on
+  the source alone.
 - **Speed and memory were not measured.** A "speed" line says what the source now does. Upstream's figures are
   quoted as upstream's.
 - **The references.** GCC 16.2.1 and Clang 23.1.8, both with libstdc++ and glibc 2.44: for library behaviour

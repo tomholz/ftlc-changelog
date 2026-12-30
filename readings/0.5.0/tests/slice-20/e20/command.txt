@@ -1,0 +1,1 @@
+$FTLC -O2 -S a.c -o a.s && sed -n "/^f:/,/\.size/p" a.s | grep -c "test\|cmp"; true

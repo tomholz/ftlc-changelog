@@ -1,0 +1,1 @@
+$FTLC -E a.cpp > out.txt && grep -o 'sizeof(.*std::thing)' out.txt

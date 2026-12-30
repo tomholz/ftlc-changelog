@@ -1,0 +1,966 @@
+{
+ "release": "0.5.0",
+ "previous": "0.4.28",
+ "slice": "slice-12",
+ "reader": "Claude Opus 5.6",
+ "entries": [
+  {
+   "id": "0.5.0-s12-e01",
+   "summary": "In a `-Wl,` list, a two-character linker flag such as `-s` no longer swallows the item after it, so `-Wl,-s,-lfoo` now links libfoo.",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "driver-and-options",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0241"
+   ],
+   "evidence": [
+    {
+     "file": "src/driver/main.cpp",
+     "function": "parse_args",
+     "what": "The next comma-separated item is taken as the flag's value only for -l, -L and -z; before, it was for every two-character item."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-12/e01",
+     "command": "$FTLC -c twice.c -o twice.o && ar rcs libtwice.a twice.o && $FTLC main.c -L. -Wl,-s,-ltwice -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "main.c:2:5: error: 'twice(int)' is declared but never defined"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "42\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "42\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "42\n"
+     }
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "0.5.0-s12-e02",
+   "summary": "`-Wl,-shared` (also `--shared` and `-Bshareable`) is now an error saying that FTLC does not support shared libraries; before, it was accepted and a normal executable was written.",
+   "kind": "stricter",
+   "effect": "compile-rejects",
+   "area": "driver-and-options",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0241"
+   ],
+   "evidence": [
+    {
+     "file": "src/driver/main.cpp",
+     "function": "parse_args",
+     "what": "Calls option_error for these three items of a -Wl, list; before, they were passed over."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-12/e02",
+     "command": "$FTLC lib.c -Wl,-shared -o lib.so",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": ""
+     },
+     "new": {
+      "rc": 2,
+      "stdout": "",
+      "first_error": "ftlc: error: '-Wl,-shared': FTLC does not support shared libraries (it writes static executables)"
+     },
+     "gcc": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "collect2: error: ld returned 1 exit status"
+     },
+     "clang": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "clang: error: linker command failed with exit code 1 (use -v to see invocation)"
+     }
+    }
+   ],
+   "notes": "GCC and Clang support the option; in the test they fail because the source is not compiled with -fPIC."
+  },
+  {
+   "id": "0.5.0-s12-e03",
+   "summary": "On Linux, `-pie` and `-static-pie` (also `-Wl,-pie` and similar spellings) now write a position-independent executable, and `-no-pie` turns that off again; before, `-pie` had no effect and gave a warning.",
+   "kind": "new",
+   "effect": "output-format",
+   "area": "driver-and-options",
+   "targets": [
+    "x64-linux",
+    "a64-linux"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0241",
+    "H0245",
+    "H0264"
+   ],
+   "evidence": [
+    {
+     "file": "src/driver/main.cpp",
+     "function": "parse_args",
+     "what": "Sets o.link.pie where target_can_pie holds; before, -pie and -static-pie only produced a note."
+    },
+    {
+     "file": "src/driver/main.cpp",
+     "function": "compile",
+     "what": "Passes the setting on to the back end as co.pie."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-12/e03a",
+     "command": "$FTLC -fPIE -pie main.c -o p && ./p && test \"$(od -An -tu2 -j16 -N2 p | tr -d ' ')\" = 3 && echo \"ELF type DYN\"",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "stdout": "7 1\n",
+      "stderr_head": "ftlc: warning: -fPIE has no effect: FTLC's executables load at a fixed address\nftlc: warning: -pie has no effect: FTLC's executables load at a fixed address\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "7 1\nELF type DYN\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "7 1\nELF type DYN\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "7 1\nELF type DYN\n"
+     }
+    },
+    {
+     "path": "tests/slice-12/e03b",
+     "command": "$FTLC main.c -Wl,-pie -o p && ./p && test \"$(od -An -tu2 -j16 -N2 p | tr -d ' ')\" = 3 && echo \"ELF type DYN\"; $FTLC -pie main.c -no-pie -o q && ./q && test \"$(od -An -tu2 -j16 -N2 q | tr -d ' ')\" = 2 && echo \"ELF type EXEC\"",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "7 1\n7 1\nELF type EXEC\n",
+      "stderr_head": "ftlc: warning: -pie has no effect: FTLC's executables load at a fixed address\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "7 1\nELF type DYN\n7 1\nELF type EXEC\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "7 1\nELF type EXEC\n",
+      "first_error": "collect2: error: ld returned 1 exit status"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "7 1\nELF type EXEC\n",
+      "first_error": "clang: error: linker command failed with exit code 1 (use -v to see invocation)"
+     },
+     "note": "GCC and Clang fail at the first command, because -fPIE is not given."
+    }
+   ],
+   "notes": "The default stays a fixed-address executable. target_can_pie is target_os_linux (src/targets.h). On macOS the warning for -pie is gone too (read). The code generation continues in other slices."
+  },
+  {
+   "id": "0.5.0-s12-e04",
+   "summary": "The warning for `-fPIC`, `-fpic`, `-fPIE` and `-fpie` on Linux now says that the option only defines its macros and that `-pie` makes a position-independent executable; it is not given when `-pie` is also used, and at most one of the options is named.",
+   "kind": "behaviour",
+   "effect": "diagnostic",
+   "area": "diagnostics",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0244",
+    "H0247"
+   ],
+   "evidence": [
+    {
+     "file": "src/driver/main.cpp",
+     "function": "parse_args",
+     "what": "The option is remembered and reported after all arguments are read, unless pie is on or the target is macOS; before, each option was reported at once as having no effect."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-12/e04",
+     "command": "$FTLC -fPIC -c a.c -o a.o 2> msg; grep -c \"only defines its macros\" msg; $FTLC -fPIC -pie a.c -o p 2> msg2; wc -l < msg2; grep -c \"no effect\" msg2; ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "0\n2\n2\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "1\n0\n0\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "0\n0\n0\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "0\n0\n0\n"
+     },
+     "note": "The numbers are counts of message lines."
+    }
+   ],
+   "notes": "GCC and Clang give no such message."
+  },
+  {
+   "id": "0.5.0-s12-e05",
+   "summary": "`-fno-trapv` is now accepted, and of `-ftrapv` and `-fwrapv` the last one given applies; before, `-ftrapv -fwrapv` still stopped the program at a signed overflow.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "driver-and-options",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0242",
+    "H0247"
+   ],
+   "evidence": [
+    {
+     "file": "src/driver/main.cpp",
+     "function": "parse_args",
+     "what": "-ftrapv is a switch that is applied after all arguments are read, and only when -fwrapv is not in force; before, it turned the overflow check on at once and -fno-trapv was an unknown option."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-12/e05a",
+     "command": "$FTLC -ftrapv -fno-trapv a.c -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 2,
+      "stdout": "",
+      "first_error": "ftlc: error: '-fno-trapv': not an option FTLC knows (FTLC accepts the -f options it implements and those that change nothing in its output)"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "wrapped\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "wrapped\n"
+     },
+     "clang": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "clang: error: unknown argument '-fno-trapv'; did you mean '-fno-wrapv'?"
+     }
+    },
+    {
+     "path": "tests/slice-12/e05b",
+     "command": "$FTLC -ftrapv -fwrapv a.c -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "a.c:4:22: runtime error: signed integer overflow: 2147483647 + 1 cannot be represented in type 'int'"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "wrapped\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "wrapped\n"
+     },
+     "clang": {
+      "rc": 132,
+      "stdout": ""
+     }
+    },
+    {
+     "path": "tests/slice-12/e05c",
+     "command": "$FTLC -fwrapv -ftrapv a.c -o p && ./p; test $? -ne 0 && echo stopped",
+     "shows_difference": false,
+     "old": {
+      "rc": 0,
+      "stdout": "stopped\n",
+      "first_error": "a.c:4:22: runtime error: signed integer overflow: 2147483647 + 1 cannot be represented in type 'int'"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "stopped\n",
+      "first_error": "a.c:4:22: runtime error: signed integer overflow: 2147483647 + 1 cannot be represented in type 'int'"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "stopped\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "stopped\n"
+     },
+     "note": "The order -fwrapv -ftrapv stops the program with both releases."
+    }
+   ],
+   "notes": "GCC and Clang differ from each other: for -ftrapv -fwrapv GCC wraps, as the new release does, and Clang stops the program; Clang does not know -fno-trapv."
+  },
+  {
+   "id": "0.5.0-s12-e06",
+   "summary": "With `-fwrapv`, `-fsanitize=undefined` no longer reports signed overflow.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "driver-and-options",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0247"
+   ],
+   "evidence": [
+    {
+     "file": "src/driver/main.cpp",
+     "function": "parse_args",
+     "what": "With wrapv set, SanSignedOverflow and SanShiftBase are removed from the active checks; before, they stayed on."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-12/e06",
+     "command": "$FTLC -fsanitize=undefined -fno-sanitize-recover=undefined -fwrapv a.c -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "a.c:4:22: runtime error: signed integer overflow: 2147483647 + 1 cannot be represented in type 'int'"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "wrapped\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "wrapped\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "wrapped\n"
+     }
+    }
+   ],
+   "notes": "The code removes the check on the shifted value (shift-base) in the same way; the test shows only the overflow check."
+  },
+  {
+   "id": "0.5.0-s12-e07",
+   "summary": "`-fno-profile-generate` and `-fno-profile-use` are now accepted and cancel an earlier `-fprofile-generate` or `-fprofile-use`.",
+   "kind": "new",
+   "effect": "compile-accepts",
+   "area": "driver-and-options",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0243"
+   ],
+   "evidence": [
+    {
+     "file": "src/driver/main.cpp",
+     "function": "parse_args",
+     "what": "A new branch resets the profile mode if it is the one named; before, the options were unknown."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-12/e07",
+     "command": "$FTLC -fprofile-generate -fno-profile-generate a.c -o p && ./p && ls | grep -cE 'prof|gcda'; $FTLC -fprofile-use -fno-profile-use a.c -o q 2> msg; wc -l < msg",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "1\n",
+      "first_error": "ftlc: error: '-fno-profile-generate': not an option FTLC knows (FTLC accepts the -f options it implements and those that change nothing in its output)"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "ok\n0\n0\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "ok\n0\n0\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "ok\n1\n0\n"
+     }
+    }
+   ],
+   "notes": "In the test Clang still leaves a file with 'prof' in its name for the first command; GCC and the new release do not."
+  },
+  {
+   "id": "0.5.0-s12-e08",
+   "summary": "`-fprofile-generate=` and `-fprofile-use=` now accept an existing directory: the profile is then the file `<output name>.ftlprof` in it.",
+   "kind": "new",
+   "effect": "output-format",
+   "area": "driver-and-options",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0263"
+   ],
+   "evidence": [
+    {
+     "file": "src/driver/main.cpp",
+     "function": "compile",
+     "what": "If the profile path is a directory, the output's base name and .ftlprof are appended; before, the path was always used as the file itself."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-12/e08",
+     "command": "mkdir d && $FTLC -O2 -fprofile-generate=d a.c -o p && ./p && ls d | grep -c 'prof\\|gcda'; $FTLC -O2 -fprofile-use=d a.c -o p 2> msg && ./p; wc -l < msg",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "332667\n0\n332667\n1\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "332667\n1\n332667\n0\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "332667\n1\n332667\n0\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "332667\n1\n1\n"
+     },
+     "note": "The second number counts profile files in the directory, the last one counts message lines."
+    }
+   ],
+   "notes": "GCC also takes a directory. Clang's count of messages comes from its own steps for profile data (llvm-profdata)."
+  },
+  {
+   "id": "0.5.0-s12-e09",
+   "summary": "With the new environment variable `FTLC_UNIT_JOBS=<n>`, `-c` or `-fsyntax-only` with several sources compiles up to n of them at the same time on Linux; messages still come out in the order of the sources.",
+   "kind": "new",
+   "effect": "speed",
+   "area": "driver-and-options",
+   "targets": [
+    "x64-linux",
+    "a64-linux"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0265",
+    "H0266",
+    "H0268"
+   ],
+   "evidence": [
+    {
+     "file": "src/driver/main.cpp",
+     "function": "source_jobs",
+     "what": "Reads the variable and limits the number to the sources and to the thread count; it stays at 1 for dependency output, fix modes, plugin output and output names that coincide or are not plain files."
+    },
+    {
+     "file": "src/driver/main.cpp",
+     "function": "compile_sources",
+     "what": "Starts one child process per source, largest first, and prints the collected messages in source order; before, the children ran one after the other."
+    },
+    {
+     "file": "src/driver/main.cpp",
+     "function": "uncached_variable",
+     "what": "The variable is listed among those that do not change the output, so the build cache stays usable."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-12/e09a",
+     "command": "$FTLC --help=env > h 2>&1; $FTLC --help env >> h 2>&1; grep -c FTLC_UNIT_JOBS h; FTLC_UNIT_JOBS=2 $FTLC -c a.c b.c; $FTLC a.o b.o -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "0\n2\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "1\n2\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "0\n2\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "0\n2\n"
+     },
+     "note": "The first number counts the lines of the help text that name the variable."
+    },
+    {
+     "path": "tests/slice-12/e09b",
+     "command": "(echo 'int main(void) { return 0; }'; i=0; while [ $i -lt 20000 ]; do echo \"int f$i(int x) { int s = 0; for (int i = 0; i < x; ++i) s += i * $i; return s; }\"; i=$((i+1)); done) > a.c; echo 'int b;' > b.c; FTLC_UNIT_JOBS=2 $FTLC -c a.c b.c && if [ a.o -nt b.o ]; then echo \"b.o was finished before a.o\"; else echo \"a.o was finished before b.o\"; fi",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "a.o was finished before b.o\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "b.o was finished before a.o\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "a.o was finished before b.o\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "a.o was finished before b.o\n"
+     },
+     "note": "a.c is much larger than b.c; the order in which the objects were finished shows that they were compiled together."
+    }
+   ],
+   "notes": "The default is still one after the other. The help text itself is outside this slice. GCC and Clang have no such variable."
+  },
+  {
+   "id": "0.5.0-s12-e10",
+   "summary": "`--pgo-train` together with `-c`, `-S`, `-E` or `-fsyntax-only` no longer starts a training run; before, `-c` ran the training command on an object file and warned that no profile was written.",
+   "kind": "fix",
+   "effect": "diagnostic",
+   "area": "driver-and-options",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0267"
+   ],
+   "evidence": [
+    {
+     "file": "src/driver/main.cpp",
+     "function": "compile_main",
+     "what": "The training branch is entered only when an executable is made; before, always when the option was given."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-12/e10",
+     "command": "$FTLC -O2 --pgo-train={exe} -c a.c -o a.o 2> msg; grep -c \"training run wrote no profile\" msg; $FTLC a.o -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "1\nok\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "0\nok\n"
+     },
+     "gcc": {
+      "rc": 1,
+      "stdout": "0\n",
+      "first_error": "collect2: error: ld returned 1 exit status"
+     },
+     "clang": {
+      "rc": 1,
+      "stdout": "0\n",
+      "first_error": "clang: error: no such file or directory: 'a.o'"
+     },
+     "note": "The first number counts the warning's lines."
+    }
+   ],
+   "notes": "Only -c was tested. GCC and Clang do not have the option."
+  },
+  {
+   "id": "0.5.0-s12-e11",
+   "summary": "A variable that is declared `extern` but never used no longer pulls the member that defines it out of a static library.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "linker-and-objects",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0256"
+   ],
+   "evidence": [
+    {
+     "file": "src/driver/main.cpp",
+     "function": "link_summary",
+     "what": "An undefined variable is listed as wanted only when it is referenced; before, every declared one was."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-12/e11",
+     "command": "$FTLC -c lib.c -o lib.o && ar rcs libx.a lib.o && $FTLC -c main.c -o main.o && $FTLC main.o libx.a -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "member linked\nmain\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "main\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "main\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "main\n"
+     }
+    }
+   ],
+   "notes": "The difference is visible when the member has constructors, as in the test."
+  },
+  {
+   "id": "0.5.0-s12-e12",
+   "summary": "With `-c` or several inputs, a header found through a `-I` directory that is a symbolic link keeps the directory's name as given, for example in `__FILE__`; before, the link was resolved.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "driver-and-options",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0255",
+    "H0269"
+   ],
+   "evidence": [
+    {
+     "file": "src/driver/main.cpp",
+     "function": "unit_from_source",
+     "what": "Include directories are made absolute with absolute_spelling, without resolving links; before, canonical_path resolved them."
+    },
+    {
+     "file": "src/driver/main.cpp",
+     "function": "compile_main",
+     "what": "The same directories are passed on unchanged when sources are linked; before, they were resolved first."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-12/e12a",
+     "command": "mkdir real && echo 'static const char* where(void) { return __FILE__; }' > real/h.h && ln -s real link && $FTLC -Ilink -c a.c -o a.o && $FTLC a.o -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "real\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "link\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "link\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "link\n"
+     }
+    },
+    {
+     "path": "tests/slice-12/e12b",
+     "command": "mkdir -p deep/real && echo '#define V 1' > deep/h.h && echo '#define V 2' > h.h && ln -s deep/real link && $FTLC -Ilink/.. -c a.c -o a.o && $FTLC a.o -o p && ./p",
+     "shows_difference": false,
+     "old": {
+      "rc": 0,
+      "stdout": "1\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "1\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "1\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "1\n"
+     },
+     "note": "A directory given as link/.. finds the same header with both releases."
+    }
+   ],
+   "notes": "Only -c was tested."
+  },
+  {
+   "id": "0.5.0-s12-e13",
+   "summary": "From `-O2` on, a check for null of a C parameter declared `T a[static N]` is removed as always false, unless a sanitizer or `-fno-delete-null-pointer-checks` is on.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "optimizer",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0262"
+   ],
+   "evidence": [
+    {
+     "file": "src/driver/main.cpp",
+     "function": "compile",
+     "what": "Sets the new lowering option nonnull at -O2 and above, without sanitizer checks and with delete_null_checks on."
+    },
+    {
+     "file": "src/ir/lower.cpp",
+     "function": "lower",
+     "what": "Outside this slice, read at the tag: with that option the parameter's extent goes into deref_params, which the null-check removal and loop optimizations read."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-12/e13",
+     "command": "$FTLC -O2 -S a.c -o a.s; sed -n '/^f:/,/ret/p' a.s | grep -cE 'test|cmp'",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "1\n"
+     },
+     "new": {
+      "rc": 1,
+      "stdout": "0\n"
+     },
+     "gcc": {
+      "rc": 1,
+      "stdout": "0\n"
+     },
+     "clang": {
+      "rc": 1,
+      "stdout": "0\n"
+     },
+     "note": "Counts the compare and test instructions in the assembly of the function: 1 before, 0 now."
+    }
+   ],
+   "notes": "Seen in the generated assembly only. GCC and Clang remove the check too. It continues outside this slice (parser, lowering)."
+  },
+  {
+   "id": "0.5.0-s12-e14",
+   "summary": "On arm64 Linux, `-march=` and `-mcpu=` now decide about LSE atomics: `-march=armv8.1-a` or later, armv9 or `+lse` turns them on, `+nolse` or an older `-march=` turns them off; before, these options were accepted without effect.",
+   "kind": "new",
+   "effect": "unknown",
+   "area": "codegen-a64",
+   "targets": [
+    "a64-linux",
+    "a64-macos"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0246"
+   ],
+   "evidence": [
+    {
+     "file": "src/driver/main.cpp",
+     "function": "parse_args",
+     "what": "Sets a64_lse from the text of the option; before, the options were skipped."
+    }
+   ],
+   "tests": [],
+   "notes": "The default is off on Linux and on on macOS (src/targets.h). The generated code is outside this slice; there the program looks for LSE at its start when the setting is off."
+  },
+  {
+   "id": "0.5.0-s12-e15",
+   "summary": "The arm64 Linux build of ftlc no longer stops at its start with a message that the CPU needs LSE atomics (ARMv8.1).",
+   "kind": "looser",
+   "effect": "unknown",
+   "area": "build-and-release",
+   "targets": [
+    "a64-linux"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0270",
+    "H0271"
+   ],
+   "evidence": [
+    {
+     "file": "src/driver/main.cpp",
+     "function": "__ftl_cpu_gate",
+     "what": "The arm64 version of the start check and its call in main are removed; before, it ended the program when the LSE bit was missing."
+    }
+   ],
+   "tests": [],
+   "notes": "It fits the change of the atomics code for arm64, which is outside this slice."
+  },
+  {
+   "id": "0.5.0-s12-e16",
+   "summary": "The driver scans the source text for includes, pragmas and plugin names fewer times and copies it less, and the x86 intrinsic macros of an indirectly included header are added at the end instead of at the front.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "driver-and-options",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0248",
+    "H0249",
+    "H0250",
+    "H0251",
+    "H0252",
+    "H0253",
+    "H0254",
+    "H0257",
+    "H0259",
+    "H0260",
+    "H0261"
+   ],
+   "evidence": [
+    {
+     "file": "src/driver/main.cpp",
+     "function": "scan_text",
+     "what": "One scan now also records the places of #pragma GCC lines, which the target-pragma functions then use; before, they searched the whole text again."
+    },
+    {
+     "file": "src/driver/main.cpp",
+     "function": "compile",
+     "what": "The scan of the main source is reused for the expanded text, and the source is read into one buffer behind the predefined macros; before, both texts were built and scanned separately."
+    }
+   ],
+   "tests": [],
+   "notes": "No visible difference other than compile time was found by reading; no time was measured. It continues in the include expansion, outside this slice."
+  },
+  {
+   "id": "0.5.0-s12-e17",
+   "summary": "The compiler's records for types, fields and template arguments are smaller, so that compiling should need less memory.",
+   "kind": "speed",
+   "effect": "memory",
+   "area": "other",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0272",
+    "H0273",
+    "H0274"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/ast.h",
+     "function": "Type",
+     "what": "Flags are bit-fields and pointers that exclude each other share a union; static assertions fix the sizes at 96 bytes for Type, 56 for Field and 40 for TArg."
+    },
+    {
+     "file": "src/front/ast.h",
+     "function": "MethodList",
+     "what": "Uses ThinVec instead of Vec."
+    }
+   ],
+   "tests": [],
+   "notes": "Not measured. The uses of the new accessors are outside this slice."
+  },
+  {
+   "id": "0.5.0-s12-e18",
+   "summary": "No visible change: a loop variable is no longer const so that the scan result can be stored in it.",
+   "kind": "internal",
+   "effect": "none-visible",
+   "area": "other",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0258"
+   ],
+   "evidence": [
+    {
+     "file": "src/driver/main.cpp",
+     "function": "compile",
+     "what": "The loop over the units takes them by non-const reference."
+    }
+   ],
+   "tests": [],
+   "notes": ""
+  },
+  {
+   "id": "0.5.0-s12-e19",
+   "summary": "`-fprofile-use` now keeps using a profile after part of the program or the compiler release changed: unchanged functions use it exactly, changed ones approximately or not at all, and the warning gives their numbers; before, the whole profile was ignored.",
+   "kind": "new",
+   "effect": "speed",
+   "area": "optimizer",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0263"
+   ],
+   "evidence": [
+    {
+     "file": "src/driver/main.cpp",
+     "function": "compile",
+     "what": "Profiles are no longer tied to a digest of the compiler's source, and attach_profile returns counts per function; the messages now tell apart a missing, foreign, older, unreadable and partly fitting profile. Before, there were two messages."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-12/e19a",
+     "command": "$FTLC -O2 -fprofile-generate=x.prof a.c -o p && ./p && $FTLC -O2 -fprofile-use=x.prof b.c -o q 2> msg && ./q; grep -c \"ignored\" msg; grep -c \"functions changed since the profile was recorded\" msg",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "stdout": "332667\n332667 0\n1\n0\n"
+     },
+     "new": {
+      "rc": 1,
+      "stdout": "332667\n332667 0\n0\n0\n"
+     },
+     "gcc": {
+      "rc": 1,
+      "stdout": "332667\n332667 0\n0\n0\n"
+     },
+     "clang": {
+      "rc": 1,
+      "stdout": "332667\n0\n0\n"
+     },
+     "note": "A function was added and main changed: the old release ignores the profile, the new one gives no message. The numbers at the end count message lines."
+    },
+    {
+     "path": "tests/slice-12/e19b",
+     "command": "$FTLC -O2 -fprofile-generate=x.prof a.c -o p && ./p && $FTLC -O2 -fprofile-use=x.prof b.c -o q 2> msg && ./q; grep -c \"functions changed since the profile was recorded\" msg",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "stdout": "332667\n332381\n0\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "332667\n332381\n1\n"
+     },
+     "gcc": {
+      "rc": 1,
+      "stdout": "332667\n332381\n0\n"
+     },
+     "clang": {
+      "rc": 1,
+      "stdout": "332667\n0\n"
+     },
+     "note": "A function was changed: the new release says how many functions changed."
+    }
+   ],
+   "notes": "The tests show the messages, not the speed of the program. That a profile outlives a change of compiler release was read, not tested; one from a release with the older format is ignored with its own message. The matching itself is in src/ir/profile.cpp, outside this slice."
+  }
+ ],
+ "not_explained": []
+}

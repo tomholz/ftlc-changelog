@@ -1,0 +1,1 @@
+$FTLC -O2 t.c -o t && ./t && $FTLC -O2 -S t.c -o t.s && awk "/^copy:/{p=1} /size.*copy/{p=0} p" t.s | grep -c "cmpq.*0x4,"; true

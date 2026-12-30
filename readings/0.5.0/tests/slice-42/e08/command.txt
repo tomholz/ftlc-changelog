@@ -1,0 +1,1 @@
+$FTLC -O2 -S a.cpp -o a.s && echo "16-bit multiplies (pmullw): $(grep -c pmullw a.s), 32-bit (pmulld): $(grep -c pmulld a.s)"; $FTLC -O2 a.cpp -o p && ./p

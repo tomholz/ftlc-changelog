@@ -1,0 +1,247 @@
+{
+ "release": "0.5.0",
+ "previous": "0.4.28",
+ "slice": "slice-16",
+ "reader": "Claude Opus 5.6",
+ "entries": [
+  {
+   "id": "0.5.0-s16-e01",
+   "summary": "A macro argument that contains `::std` keeps the leading `::` when it is turned into a string with `#`: `STR(::std::string)` now gives \"::std::string\", before \"std::string\".",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "preprocessor",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0341"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/lexer_raw.cpp",
+     "function": "RawLexer::lex_all",
+     "what": "For `::` directly before `std` in C++ code, the lexer now marks the `std` token as preceded by `::` (with or without a gap) when spellings are kept; before, the `::` token was dropped without a trace."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-16/e01a.cpp",
+     "command": "$FTLC  e01a.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "std::string\nstd::string\na = std :: string()\n"
+     },
+     "new": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "::std::string\n::std::string\na = :: std :: string()\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "::std::string\n::std::string\na = :: std :: string()\n"
+     },
+     "clang": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "::std::string\n::std::string\na = :: std :: string()\n"
+     }
+    },
+    {
+     "path": "tests/slice-16/e01b.cpp",
+     "command": "$FTLC  e01b.cpp -o p && ./p",
+     "shows_difference": false,
+     "old": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "16 16\n"
+     },
+     "new": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "16 16\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "16 1\n"
+     },
+     "clang": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "16 1\n"
+     }
+    }
+   ],
+   "notes": "The code that uses the mark while building the string (stringify in src/front/preprocess.cpp, read at the tag) is outside this slice. Second test, on name lookup rather than spelling: with a nested namespace `user::std`, both releases take `std::` inside `user` to be the global `std`; GCC and Clang take the nested one."
+  },
+  {
+   "id": "0.5.0-s16-e02",
+   "summary": "The output of `-E` keeps the leading `::` of `::std`; before, `::std::thing` was printed as `std::thing`.",
+   "kind": "fix",
+   "effect": "output-format",
+   "area": "preprocessor",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0341"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/lexer_raw.cpp",
+     "function": "RawLexer::lex_all",
+     "what": "For `::` directly before `std` in C++ code, the lexer now marks the `std` token as preceded by `::` (with or without a gap) when spellings are kept; before, the `::` token was dropped without a trace."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-16/e02",
+     "command": "$FTLC -E a.cpp > out.txt && grep -o 'sizeof(.*std::thing)' out.txt",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "sizeof(std::thing)\n"
+     },
+     "new": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "sizeof(::std::thing)\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "sizeof(::std::thing)\n"
+     },
+     "clang": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "sizeof(::std::thing)\n"
+     }
+    }
+   ],
+   "notes": "The code that prints the mark (src/front/preprocessed_text.cpp, read at the tag) is outside this slice."
+  },
+  {
+   "id": "0.5.0-s16-e03",
+   "summary": "The compiler's fast path for splitting source text into tokens now also covers string and character literals, `#`, `%`, long names and numbers with suffixes, and writes its tokens directly into the token list.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "other",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0340",
+    "H0342"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/lexer_raw.cpp",
+     "function": "RawLexer::run_common",
+     "what": "String and character literals, `#`, `%`, and numbers other than plain decimal integers are handled inside the fast loop, and tokens go straight to the token list; before, these ended the fast loop and tokens went through a 128-entry buffer."
+    },
+    {
+     "file": "src/front/lexer_raw.cpp",
+     "function": "RawLexer::udl_token",
+     "what": "Returns the token for a user-defined literal suffix, so that the fast loop can also store it; before, it was only appended to the list."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-16/e03.cpp",
+     "command": "$FTLC  e03.cpp -o p && ./p",
+     "shows_difference": false,
+     "old": {
+      "rc": 1,
+      "first_error": "e03.cpp:2:20: error: unterminated string literal",
+      "stdout": ""
+     },
+     "new": {
+      "rc": 1,
+      "first_error": "e03.cpp:2:20: error: unterminated string literal",
+      "stdout": ""
+     },
+     "gcc": {
+      "rc": 1,
+      "first_error": "e03.cpp:2:20: error: missing terminating \" character",
+      "stdout": ""
+     },
+     "clang": {
+      "rc": 1,
+      "first_error": "e03.cpp:2:20: error: expected expression",
+      "stdout": ""
+     }
+    }
+   ],
+   "notes": "No time was measured. The test checks that an unterminated string, which the fast loop hands back to the general code, gives the same message as before. The tables the loop uses are outside this slice."
+  },
+  {
+   "id": "0.5.0-s16-e04",
+   "summary": "FTLC builds that do not run on x86-64 (such as the arm64 ones) now use the fast path for splitting source text into tokens, which was limited to x86-64 before.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "other",
+   "targets": [
+    "a64-linux",
+    "a64-macos"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0340"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/lexer_raw.cpp",
+     "function": "RawLexer::run_common, RawLexer::lex_all",
+     "what": "The `#if defined(__x86_64__)` around the fast loop and its call is gone, and the SSE2 instructions in it are replaced by helper functions."
+    }
+   ],
+   "tests": [],
+   "notes": "No time was measured. This concerns the machine the compiler runs on, not the target it compiles for. The helper functions, with a version in plain 64-bit arithmetic for other machines, are outside this slice (read at the tag)."
+  },
+  {
+   "id": "0.5.0-s16-e05",
+   "summary": "The compiler's built-in, already tokenized copy of its library has a new storage layout, and the layout part of its check value is computed when FTLC is built rather than when it runs.",
+   "kind": "internal",
+   "effect": "none-visible",
+   "area": "build-and-release",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0343",
+    "H0344",
+    "H0345",
+    "H0346"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/libimage.cpp",
+     "function": "layout_hash, source_hash",
+     "what": "The hash over the layout facts is a compile-time constant combined with the library hash; before, it was computed at first use."
+    },
+    {
+     "file": "src/front/libimage.cpp",
+     "function": "Writer::tokens",
+     "what": "Kind, line start, column, value class and line step of a token are stored in one 32-bit word, and closing braces also store the distance to their opening brace; before, they were in three separate arrays and only opening braces had the distance."
+    },
+    {
+     "file": "src/front/libimage.cpp",
+     "function": "Reader",
+     "what": "New fields `trusted`, `nstr` and `nlazy` take the place of `str_end` and `lazy_end`."
+    }
+   ],
+   "tests": [],
+   "notes": "The rest of the reader, which uses the new layout, is outside this slice; any effect on compile time would come from there."
+  }
+ ],
+ "not_explained": []
+}

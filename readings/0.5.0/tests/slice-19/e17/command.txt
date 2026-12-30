@@ -1,0 +1,1 @@
+$FTLC -fprofile-generate main.c -o prog && FTLC_PROFILE=/nonexistent/dir/p ./prog 2>&1

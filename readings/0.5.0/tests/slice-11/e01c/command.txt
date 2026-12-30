@@ -1,0 +1,1 @@
+$FTLC -fPIE -pie a.cpp -o p && od -An -tx1 -j16 -N1 p && ./p

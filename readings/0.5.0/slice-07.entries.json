@@ -1,0 +1,386 @@
+{
+ "release": "0.5.0",
+ "previous": "0.4.28",
+ "slice": "slice-07",
+ "reader": "Claude Opus 5.6",
+ "entries": [
+  {
+   "id": "0.5.0-s07-e01",
+   "summary": "On arm64, 128-bit integer vector operations (arithmetic, compares, shifts, multiplies, shuffles, widening and narrowing, table lookups, sums across lanes) are generated as NEON instructions.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "codegen-a64",
+   "targets": [
+    "a64-linux",
+    "a64-macos"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0069",
+    "H0070"
+   ],
+   "evidence": [
+    {
+     "file": "src/arch/a64/codegen.cpp",
+     "function": "vector, vec_op, vec_int, vec_shuffle, vec_insert",
+     "what": "The code generator now has NEON forms for the compiler's integer vector operations, including combined ones such as widening multiply-add, shift-and-insert rotates and absolute-difference sums; before, vector() handled only constants, splats, copies and the lane operations of float and double, and stopped with an internal error for anything else."
+    },
+    {
+     "file": "src/arch/a64/codegen.cpp",
+     "function": "unary",
+     "what": "New cases VToInt and VLane move a lane of a vector to a general or floating-point register."
+    }
+   ],
+   "tests": [],
+   "notes": "Not run: only the x64-linux compilers can be run here. The passes that create these operations are outside the slice: at the tags, the integer vectorizers are enabled by target_has_x86_vector_ops in 0.4.28 and by target_has_vec128_int, which includes arm64, in 0.5.0 (src/targets.h, src/ir/pipeline.cpp)."
+  },
+  {
+   "id": "0.5.0-s07-e02",
+   "summary": "On arm64, vectorized float and double code can also use negation, absolute value, minimum, maximum, fused multiply-add and multiplication by one lane.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "codegen-a64",
+   "targets": [
+    "a64-linux",
+    "a64-macos"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0069"
+   ],
+   "evidence": [
+    {
+     "file": "src/arch/a64/codegen.cpp",
+     "function": "vector",
+     "what": "New branches emit FNEG, FABS, FCMGT with a bit select for minimum and maximum, FMLA, and FMUL by lane 0; before, the lane operations were add, subtract, multiply, divide and square root."
+    }
+   ],
+   "tests": [],
+   "notes": "Not run: only the x64-linux compilers can be run here. target_vector_op in src/ir/passes.h, outside the slice, lists the added operations for NEON at the 0.5.0 tag."
+  },
+  {
+   "id": "0.5.0-s07-e03",
+   "summary": "On arm64, 128-bit vector values can be passed to functions in vector registers.",
+   "kind": "speed",
+   "effect": "unknown",
+   "area": "codegen-a64",
+   "targets": [
+    "a64-linux",
+    "a64-macos"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0075"
+   ],
+   "evidence": [
+    {
+     "file": "src/arch/a64/codegen.cpp",
+     "function": "entry_moves",
+     "what": "A parameter is now taken from a vector register if its type is floating-point or a vector (in_v); before, only if it was floating-point (is_fp)."
+    },
+    {
+     "file": "src/arch/a64/codegen.cpp",
+     "function": "analyze",
+     "what": "Code outside the slice, at the 0.4.28 tag: a call or return with a vector operand stopped with 'vector arguments and results are not supported on arm64'; that message is not in the file at 0.5.0."
+    }
+   ],
+   "tests": [],
+   "notes": "Not run: only the x64-linux compilers can be run here. Whether a source program could reach that message in 0.4.28 was not established."
+  },
+  {
+   "id": "0.5.0-s07-e04",
+   "summary": "On arm64, a scalar floating-point negation or subtraction is combined with its neighbour into one instruction: negated products, multiply-subtract forms and absolute differences; copysign stays in the vector registers.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "codegen-a64",
+   "targets": [
+    "a64-linux",
+    "a64-macos"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0069",
+    "H0071",
+    "H0072"
+   ],
+   "evidence": [
+    {
+     "file": "src/arch/a64/codegen.cpp",
+     "function": "multiply_add",
+     "what": "A fused multiply-add whose operands are negations is emitted as the matching FMADD, FMSUB, FNMADD or FNMSUB form; before, always FMADD after separate negations."
+    },
+    {
+     "file": "src/arch/a64/codegen.cpp",
+     "function": "unary",
+     "what": "-(a*b) becomes FNMUL and fabs(a-b) becomes FABD; copysign uses a vector shift and an insert instead of moving both values through general registers."
+    }
+   ],
+   "tests": [],
+   "notes": "Not run: only the x64-linux compilers can be run here. The choice of which operations to fold is made in analyze(), outside the slice."
+  },
+  {
+   "id": "0.5.0-s07-e05",
+   "summary": "On arm64, more short integer sequences become one or two instructions: negated products and shifts, extraction of bit fields with extension, 16-bit byte swaps, and population count of 32-bit values.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "codegen-a64",
+   "targets": [
+    "a64-linux",
+    "a64-macos"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0069",
+    "H0070",
+    "H0072",
+    "H0073"
+   ],
+   "evidence": [
+    {
+     "file": "src/arch/a64/codegen.cpp",
+     "function": "unary",
+     "what": "Neg of a multiplication or shift is emitted in one step; sign and zero extensions first try a bit-field instruction (move_bits); a recognized 16-bit byte swap becomes REV16, or REV and a shift; Popcnt moves a 32-bit value directly without a separate zero extension."
+    }
+   ],
+   "tests": [],
+   "notes": "Not run: only the x64-linux compilers can be run here. The recognition of the patterns is in analyze(), outside the slice."
+  },
+  {
+   "id": "0.5.0-s07-e06",
+   "summary": "On arm64, round() uses the single instruction FRINTA.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "codegen-a64",
+   "targets": [
+    "a64-linux",
+    "a64-macos"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0072"
+   ],
+   "evidence": [
+    {
+     "file": "src/arch/a64/codegen.cpp",
+     "function": "unary",
+     "what": "FRound with bit 16 of its mode set now selects RintA; before, there was no such mode."
+    },
+    {
+     "file": "src/rt/runtime/math.c",
+     "function": "round",
+     "what": "File read at both tags, outside the slice: on arm64 round() now returns __builtin_ftl_round(x, 16); before, it combined two truncations and a check of the exponent."
+    }
+   ],
+   "tests": [],
+   "notes": "Not run: only the x64-linux compilers can be run here."
+  },
+  {
+   "id": "0.5.0-s07-e07",
+   "summary": "On arm64, conversion of a floating-point value to a 64-bit unsigned integer uses the FCVTZU instruction, and conversions already guarded by a compare are no longer followed by a second range check.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "codegen-a64",
+   "targets": [
+    "a64-linux",
+    "a64-macos"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0074"
+   ],
+   "evidence": [
+    {
+     "file": "src/arch/a64/codegen.cpp",
+     "function": "unary",
+     "what": "FToSI marked fp_to_u64_saturated emits FCVTZU, and any marked conversion returns before the range check; before, every conversion was FCVTZS followed by the check."
+    },
+    {
+     "file": "src/arch/a64/fp_to_int.h",
+     "function": "lower_fp_to_int",
+     "what": "File outside the slice, read at the 0.5.0 tag: it marks the conversions and builds the compare and select around them."
+    }
+   ],
+   "tests": [],
+   "notes": "Not run: only the x64-linux compilers can be run here. Seems to continue in src/arch/a64/fp_to_int.h and src/ir/target_ops.cpp."
+  },
+  {
+   "id": "0.5.0-s07-e08",
+   "summary": "On arm64 Linux, optimized functions no longer set up a frame pointer (x29) unless -fno-omit-frame-pointer or -g is given.",
+   "kind": "behaviour",
+   "effect": "speed",
+   "area": "codegen-a64",
+   "targets": [
+    "a64-linux"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0075",
+    "H0078"
+   ],
+   "evidence": [
+    {
+     "file": "src/arch/a64/codegen.cpp",
+     "function": "generate",
+     "what": "It takes a new argument keep_fp and hands it to the function generator; before, a frame record did not depend on an option."
+    },
+    {
+     "file": "src/arch/a64/codegen.cpp",
+     "function": "entry_moves",
+     "what": "Parameters on the stack are read relative to SP when there is no frame record; before, always relative to FP."
+    },
+    {
+     "file": "src/arch/a64/codegen.cpp",
+     "function": "layout_frame, Executable::take",
+     "what": "Code outside the slice, at the tags: in 0.4.28 every function with a call had a frame record; in 0.5.0 optimized code has one only with keep_fp, which is set for macOS, -g and -fno-omit-frame-pointer."
+    }
+   ],
+   "tests": [],
+   "notes": "Not run: only the x64-linux compilers can be run here. Tools that walk the stack through frame pointers see the difference."
+  },
+  {
+   "id": "0.5.0-s07-e09",
+   "summary": "On arm64, the code of a short switch dispatch can be copied to the places that jump to it, and jump tables in non-PIE Linux programs hold absolute addresses, which saves an addition.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "codegen-a64",
+   "targets": [
+    "a64-linux",
+    "a64-macos"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0076",
+    "H0077",
+    "H0078"
+   ],
+   "evidence": [
+    {
+     "file": "src/arch/a64/codegen.cpp",
+     "function": "emit",
+     "what": "The code of each block is recorded (record_code) so that a later jump can repeat it; jump-table entries are written as absolute addresses through code_words unless the output is position-independent; before, entries were always relative to the table."
+    },
+    {
+     "file": "src/arch/a64/codegen.cpp",
+     "function": "copy_dispatch, jump_table",
+     "what": "Code outside the slice, at the 0.5.0 tag: a jump to a recorded dispatch within a size budget is replaced by a copy, and the table address is added only for position-independent output."
+    }
+   ],
+   "tests": [],
+   "notes": "Not run: only the x64-linux compilers can be run here. The absolute table entries concern Linux only: macOS output is always position-independent. The copying seems to continue in other hunks of the file."
+  },
+  {
+   "id": "0.5.0-s07-e10",
+   "summary": "Programs built for arm64 Linux can perform atomic operations on processors without the LSE atomic instructions (ARMv8.0).",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "codegen-a64",
+   "targets": [
+    "a64-linux"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0076",
+    "H0077"
+   ],
+   "evidence": [
+    {
+     "file": "src/arch/a64/codegen.cpp",
+     "function": "emit",
+     "what": "After the blocks of a function, an alternative sequence is emitted for each atomic operation (slow_atomic), and the knowledge that the LSE test value is loaded is reset at each block."
+    },
+    {
+     "file": "src/arch/a64/codegen.cpp",
+     "function": "in_place, slow_atomic",
+     "what": "Code outside the slice, at the tags: 0.4.28 always emits the LSE instructions (SWPAL, LDADDAL, CASAL); 0.5.0 tests a flag set at program start and otherwise branches to a load-exclusive/store-exclusive loop."
+    }
+   ],
+   "tests": [],
+   "notes": "Not run: only the x64-linux compilers can be run here. Seems to continue in other slices. At the 0.5.0 tag, an -march option that includes LSE leaves the test out (src/driver/main.cpp), and macOS always uses LSE."
+  },
+  {
+   "id": "0.5.0-s07-e11",
+   "summary": "On arm64, large functions use the short test-and-branch instructions where the target is near, and a function whose branches do not reach is generated again in two steps before long branches are used throughout.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "codegen-a64",
+   "targets": [
+    "a64-linux",
+    "a64-macos"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0076",
+    "H0078"
+   ],
+   "evidence": [
+    {
+     "file": "src/arch/a64/codegen.cpp",
+     "function": "emit",
+     "what": "The distance between blocks is estimated from instruction counts per block (before_); before, one limit of 3072 instructions for the whole function decided (small_)."
+    },
+    {
+     "file": "src/arch/a64/codegen.cpp",
+     "function": "generate",
+     "what": "Up to three attempts: with short tests, without them, then with long branches; if the last does not reach, compilation stops with an internal error. Before, two attempts, and the result of the second was not checked."
+    }
+   ],
+   "tests": [],
+   "notes": "Not run: only the x64-linux compilers can be run here."
+  },
+  {
+   "id": "0.5.0-s07-e12",
+   "summary": "On arm64, a comparison whose result is still in the condition flags from the preceding block is not repeated.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "codegen-a64",
+   "targets": [
+    "a64-linux",
+    "a64-macos"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0076"
+   ],
+   "evidence": [
+    {
+     "file": "src/arch/a64/codegen.cpp",
+     "function": "emit",
+     "what": "At the start of a block the state of the flags is taken over from its single predecessor (enter_flags), and the positions of definitions are kept for this purpose (def_at_)."
+    }
+   ],
+   "tests": [],
+   "notes": "Not run: only the x64-linux compilers can be run here. The use of the flags is in functions outside the slice (same_flags, flags_from_def)."
+  },
+  {
+   "id": "0.5.0-s07-e13",
+   "summary": "The arm64 code generator loads floating-point constants through a shared function, and keeps machine code as 32-bit words, with a check that assembly blobs are whole instructions.",
+   "kind": "internal",
+   "effect": "none-visible",
+   "area": "codegen-a64",
+   "targets": [
+    "a64-linux",
+    "a64-macos"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0069",
+    "H0078"
+   ],
+   "evidence": [
+    {
+     "file": "src/arch/a64/codegen.cpp",
+     "function": "fp_const",
+     "what": "The code that loads a floating-point constant moved out of value() and gives the same value."
+    },
+    {
+     "file": "src/arch/a64/codegen.cpp",
+     "function": "generate",
+     "what": "The bytes of an assembly blob are copied as words, and a length that is not a multiple of 4 is reported as an error; before, they were appended as bytes."
+    }
+   ],
+   "tests": [],
+   "notes": "Not run: only the x64-linux compilers can be run here. naked_body in src/front/parse_stmts.cpp rejects naked functions on targets other than x64 at both tags; whether another path leads assembly blobs to this check on arm64 was not established."
+  }
+ ],
+ "not_explained": []
+}

@@ -1,0 +1,1 @@
+$FTLC -O2 -S t.c -o t.s && for i in pmaxub pmaxuw pminub pminuw pcmpgtb pcmpgtw pcmpgtd pcmpeqb pcmpeqw pblendvb pmovzxbw pmovzxbd; do echo "$i $(grep -cwi "v\?$i" t.s)"; done

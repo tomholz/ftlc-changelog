@@ -1,0 +1,1 @@
+$FTLC -O2 -S a.c -o a.s; grep -cE "^[[:space:]]+(call|jmp)" a.s; grep -cE "^[[:space:]]+v?mul|^[[:space:]]+v?fmadd" a.s; true

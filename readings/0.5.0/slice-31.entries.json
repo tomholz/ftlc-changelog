@@ -1,0 +1,554 @@
+{
+ "release": "0.5.0",
+ "previous": "0.4.28",
+ "slice": "slice-31",
+ "reader": "Claude Opus 5.6",
+ "entries": [
+  {
+   "id": "0.5.0-s31-e01",
+   "summary": "A loop in which one floating-point comparison chooses both between two pairs of doubles held in vector registers and between two scalar results now computes the right values; before, the choice between the pairs was lost and an unrelated register could be overwritten.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "optimizer",
+   "targets": [
+    "x64-linux",
+    "x64-windows"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H1222"
+   ],
+   "evidence": [
+    {
+     "file": "src/ir/ifconvert.cpp",
+     "function": "if_convert",
+     "what": "A branch is no longer turned into a select when a merged value has any vector type; the check covered the integer vector types only, so a two-double value (Ty::V2F64) got a select, for which the x64 code generator emitted a conditional move of general registers."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-31/e01.cpp",
+     "command": "$FTLC -O2 e01.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "2 6 6\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "134 618 9\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "134 618 9\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "134 618 9\n"
+     }
+    }
+   ],
+   "notes": "The assembly of 0.4.28 for the test's loop holds 'cmovaq %rbx,%rcx' where the pair should be chosen, %rcx being the loop bound. The path needs AVX2 (part of the default target) and arms short enough to be converted. Tested on x64-linux; the condition for this conversion is specific to x86 vector operations."
+  },
+  {
+   "id": "0.5.0-s31-e02",
+   "summary": "A call in a one-block inner loop that the surrounding loop may skip now counts as made in every iteration of the inner loop, so a medium-sized function called there can be inlined.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "optimizer",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H1233"
+   ],
+   "evidence": [
+    {
+     "file": "src/ir/inline.cpp",
+     "function": "every_iteration",
+     "what": "A loop header that is its own latch is no longer put on the work list, so the body of a one-block loop is that block alone; before, the walk went on to the blocks in front of the loop, and the surrounding loop could be chosen as the innermost one."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-31/e02",
+     "command": "$FTLC -O2 -S -c a.cpp -o a.s && sed -n '/^_*[a-z0-9_]*walk[a-z]*:/,/ret/p' a.s | grep -c 'call.*mix'; true",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "1\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "0\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "0\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "0\n"
+     },
+     "note": "The difference is in the generated assembly: the command counts the call instructions left in one function."
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "0.5.0-s31-e03",
+   "summary": "Small inline and in-class functions called in the arms of an if / else if chain that compares one variable with constants are now inlined there, as they are in the cases of a switch.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "optimizer",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H1232"
+   ],
+   "evidence": [
+    {
+     "file": "src/ir/inline.cpp",
+     "function": "is_cold_call",
+     "what": "An arm entered by 'x == constant' next to another such test of the same value is now classed as a case arm, for which small inline and in-class callees are exempt from being treated as rarely called; before, it was classed as a guess by the compared constant, which exempts only template instances."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-31/e03",
+     "command": "$FTLC -O2 -S -c a.cpp -o a.s && sed -n '/^_*[a-zA-Z0-9_]*run[a-zA-Z0-9_]*:/,/size/p' a.s | grep -c 'call.*step'; true",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "3\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "0\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "0\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "0\n"
+     },
+     "note": "The difference is in the generated assembly: the command counts the call instructions left in one function."
+    }
+   ],
+   "notes": "The next entry describes the same change for function templates."
+  },
+  {
+   "id": "0.5.0-s31-e04",
+   "summary": "Function templates of more than minimal size called in the arms of an if / else if chain that compares one variable with constants are now left as calls, as they are in the cases of a switch; before, they were inlined there.",
+   "kind": "behaviour",
+   "effect": "speed",
+   "area": "optimizer",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H1232"
+   ],
+   "evidence": [
+    {
+     "file": "src/ir/inline.cpp",
+     "function": "is_cold_call",
+     "what": "The arms of such a chain are now classed as case arms; the exemption for template instances (guess_ignored in inline_calls) applies only to the other class, and the one for case arms (arm_ignored) leaves template instances out."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-31/e04",
+     "command": "$FTLC -O2 -S -c a.cpp -o a.s && sed -n '/^_*[a-zA-Z0-9_]*run[a-zA-Z0-9_]*:/,/size/p' a.s | grep -c 'call.*step'; true",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "0\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "3\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "0\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "0\n"
+     },
+     "note": "The difference is in the generated assembly: the command counts the call instructions left in one function."
+    }
+   ],
+   "notes": "Same code as the previous entry, with the opposite result for templates."
+  },
+  {
+   "id": "0.5.0-s31-e05",
+   "summary": "With -fprofile-use, functions called from the places where the training run spent 99 percent of its instructions are now inlined up to a larger size, in and outside loops.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "optimizer",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H1235",
+    "H1236",
+    "H1239",
+    "H1240",
+    "H1243"
+   ],
+   "evidence": [
+    {
+     "file": "src/ir/inline.cpp",
+     "function": "profile_thresholds",
+     "what": "New: finds the execution count above which blocks hold 99 percent of the executed instructions; before, a block was hot at 1/64 of the highest count in the program."
+    },
+    {
+     "file": "src/ir/inline.cpp",
+     "function": "inline_calls (HotSites::fits)",
+     "what": "A hot call is inlined when the executed part of the callee is at most 300 instructions (120 for recursive callees) and the whole at most 800; the caller may be up to 2 times, or for callees of at most 40 instructions 6 times, the usual cap. Before, the rule for hot calls held only in loops, up to 200, and only for callers already larger than that."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-31/e05",
+     "command": "$FTLC -O2 -fprofile-generate a.cpp -o p && ./p 2>out1 && $FTLC -O2 -fprofile-use a.cpp -o p && ./p 2>out2 && cmp out1 out2 && $FTLC -O2 -fprofile-use=p.ftlprof -S a.cpp -o a.s && sed -n '/^_*[a-zA-Z0-9]*drive[a-z]*:/,/size/p' a.s | grep -c 'call.*work'; true",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "1\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "0\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "0\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "",
+      "first_error": "clang++: error: Error in reading profile default.profdata: No such file or directory"
+     },
+     "note": "The difference is in the generated assembly: the command counts the call instructions left in one function. The profile is recorded and read back within the command; that part does not work for GCC and Clang here (their profile file names and formats differ), so their results are no reference."
+    }
+   ],
+   "notes": "Not applied when optimizing for size. The profile code itself (src/ir/profile.cpp) is outside this slice."
+  },
+  {
+   "id": "0.5.0-s31-e06",
+   "summary": "With -fprofile-use, calls that the training run made rarely or never are now left as calls when the callee is not minimal in size, and measured counts take the place of the compiler's guesses about which calls are rare.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "optimizer",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H1235",
+    "H1236",
+    "H1239",
+    "H1240"
+   ],
+   "evidence": [
+    {
+     "file": "src/ir/inline.cpp",
+     "function": "inline_calls (HotSites::measured_cold)",
+     "what": "A call whose block ran fewer times than the count that covers 99.99 percent of the executed instructions is treated as rarely made, and one that ran more often is not put to the compiler's own guesses; before, only guesses were used."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-31/e06",
+     "command": "$FTLC -O2 -fprofile-generate a.cpp -o p && ./p 2>out1 && $FTLC -O2 -fprofile-use a.cpp -o p && ./p 2>out2 && cmp out1 out2 && $FTLC -O2 -fprofile-use=p.ftlprof -S a.cpp -o a.s && sed -n '/^_*[a-zA-Z0-9]*other[a-z]*:/,/size/p' a.s | grep -c 'call.*step'; true",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "0\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "2\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "0\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "",
+      "first_error": "clang++: error: Error in reading profile default.profdata: No such file or directory"
+     },
+     "note": "The difference is in the generated assembly: the command counts the call instructions left in one function. The profile is recorded and read back within the command; that part does not work for GCC and Clang here (their profile file names and formats differ), so their results are no reference."
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "0.5.0-s31-e07",
+   "summary": "With -fprofile-use, hot calls between functions that call each other recursively can now be inlined up to four levels deep; without a profile the earlier one-level limit stays.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "optimizer",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H1236",
+    "H1241",
+    "H1242",
+    "H1243",
+    "H1245"
+   ],
+   "evidence": [
+    {
+     "file": "src/ir/inline.cpp",
+     "function": "inline_calls (HotSites::unrolls_no_cycle, extend_chain)",
+     "what": "For each call exposed by inlining, the chain of functions it came through is recorded; a hot call is inlined when the chain is shorter than four and does not hold the callee yet. Before, a recursive callee exposed by inlining a recursive callee was always left as a call."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-31/e07",
+     "command": "$FTLC -O2 -fprofile-generate a.cpp -o p && ./p 2>out1 && $FTLC -O2 -fprofile-use a.cpp -o p && ./p 2>out2 && cmp out1 out2 && $FTLC -O2 -fprofile-use=p.ftlprof -S a.cpp -o a.s && grep 'call.*\\(first\\|second\\|third\\)' a.s | sed 's,.*call[a-z]*[^a-z0-9_]*,,' | sort | uniq -c; true",
+     "shows_difference": false,
+     "old": {
+      "rc": 0,
+      "stdout": "      9 first\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "      9 first\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "      3 _Z5firstjjPKj.part.0\n      2 _Z5thirdjjPKj.part.0\n      2 _Z6secondjjPKj.part.0\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "",
+      "first_error": "clang++: error: Error in reading profile default.profdata: No such file or directory"
+     },
+     "note": "The difference is in the generated assembly: the command counts the call instructions left in one function. The profile is recorded and read back within the command; that part does not work for GCC and Clang here (their profile file names and formats differ), so their results are no reference."
+    }
+   ],
+   "notes": "The test (three functions that call each other in a ring) shows no difference: both releases leave the same calls."
+  },
+  {
+   "id": "0.5.0-s31-e08",
+   "summary": "With -fprofile-use, hot calls of runtime library functions that are normally kept as one shared copy, such as strrchr, can now be inlined.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "optimizer",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H1226",
+    "H1236",
+    "H1239",
+    "H1244"
+   ],
+   "evidence": [
+    {
+     "file": "src/ir/inline.cpp",
+     "function": "shared_callee, HotSites::shared",
+     "what": "New: a runtime function marked noinline (and not cold) that has a profile of its own becomes a candidate at hot calls when its executed part is at most 120 instructions; before, noinline runtime functions were never candidates."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-31/e08",
+     "command": "$FTLC -O2 -fprofile-generate a.cpp -o p && ./p 2>out1 && $FTLC -O2 -fprofile-use a.cpp -o p && ./p 2>out2 && cmp out1 out2 && $FTLC -O2 -fprofile-use=p.ftlprof -S a.cpp -o a.s && sed -n '/^_*[a-zA-Z0-9]*drive[a-z]*:/,/size/p' a.s | grep -c 'call.*strrchr'; true",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "1\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "0\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "0\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "",
+      "first_error": "clang++: error: Error in reading profile default.profdata: No such file or directory"
+     },
+     "note": "The difference is in the generated assembly: the command counts the call instructions left in one function. The profile is recorded and read back within the command; that part does not work for GCC and Clang here (their profile file names and formats differ), so their results are no reference."
+    }
+   ],
+   "notes": "Functions of the user's program marked noinline are not affected by this code."
+  },
+  {
+   "id": "0.5.0-s31-e09",
+   "summary": "With -fprofile-use, measured counts now survive inlining, partial inlining and the conversion of selects into branches, so later optimizations see them.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "optimizer",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H1223",
+    "H1224",
+    "H1225",
+    "H1228",
+    "H1231"
+   ],
+   "evidence": [
+    {
+     "file": "src/ir/inline.cpp",
+     "function": "Inliner::inline_call and the partial inliner",
+     "what": "A block that ran keeps a count of at least 1 after scaling, a one-block callee without a profile takes the caller's count, blocks inlined into a never-run call are marked cold, and the fast and slow side of a partially inlined callee get their measured shares."
+    },
+    {
+     "file": "src/ir/ifconvert.cpp",
+     "function": "fold_branch_selects",
+     "what": "When a branch is turned round, its recorded taken share is turned round too; the block after a select made into a branch gets the count of the block before it."
+    }
+   ],
+   "tests": [],
+   "notes": "No test: the effect is on the choices of later passes. The recorded share of a branch (taken_share in src/ir/cfg.h) is new in 0.5.0 and seems to be used in several files outside this slice."
+  },
+  {
+   "id": "0.5.0-s31-e10",
+   "summary": "Compile time: passing constant arguments and constant structures into functions, and the inliner's bookkeeping, now do more work in parallel and scan each function's instructions less often.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "optimizer",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H1217",
+    "H1218",
+    "H1219",
+    "H1227",
+    "H1234",
+    "H1237",
+    "H1238",
+    "H1246",
+    "H1247",
+    "H1248",
+    "H1249",
+    "H1250"
+   ],
+   "evidence": [
+    {
+     "file": "src/ir/constants.cpp",
+     "function": "propagate_constant_arguments, loads_of_copies",
+     "what": "Calls are sorted by callee into one array and every callee is examined in parallel; before, one thread filled a hash map from callee to call sites."
+    },
+    {
+     "file": "src/ir/inline.cpp",
+     "function": "list_calls_and_global_uses, inline_calls",
+     "what": "Each function keeps a list of its calls, its uses of globals and whether it holds vector code, made once after inlining; the inliner and the pass that forwards constant arguments read these lists and no longer walk all instructions."
+    }
+   ],
+   "tests": [],
+   "notes": "Not measured. The conditions under which constants are passed on read the same before and after. The lists seem to be used in other slices too."
+  },
+  {
+   "id": "0.5.0-s31-e11",
+   "summary": "_mm_testz_ps, _mm256_testc_pd and the other sign-bit tests of float and double vectors now compile to the vtestps and vtestpd instructions; before, they were loops over the elements.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "codegen-x64",
+   "targets": [
+    "x64-linux",
+    "x64-windows"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H1251"
+   ],
+   "evidence": [
+    {
+     "file": "src/ir/ir.h",
+     "function": "vtest_ps, vtest_pd",
+     "what": "New constants that mark a vector test as one of 32-bit or 64-bit sign bits."
+    },
+    {
+     "file": "src/rt/prelude/intrinsics.hpp",
+     "function": "testz_ps, testc_ps, testnzc_ps and the pd forms",
+     "what": "Outside the slice, read at the tag: with AVX the functions call the compiler's vector-test builtin with such a mark; in 0.4.28 they copy the vectors to arrays and loop."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-31/e09",
+     "command": "$FTLC -O2 -mavx2 -S -c a.cpp -o a.s && grep -c 'vtestp[sd]' a.s; true",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "0\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "2\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "2\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "2\n"
+     },
+     "note": "The difference is in the generated assembly: the command counts the vtestps and vtestpd instructions."
+    }
+   ],
+   "notes": "The slice holds only the constants; the code that uses them is in src/arch/x64/codegen.cpp, src/ir/lower.cpp and the header, so the change continues in other slices."
+  },
+  {
+   "id": "0.5.0-s31-e12",
+   "summary": "No visible change: switch labels written on fewer lines, a renamed field in the dominator tree, and two reservations dropped.",
+   "kind": "internal",
+   "effect": "none-visible",
+   "area": "optimizer",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H1220",
+    "H1221",
+    "H1229",
+    "H1230"
+   ],
+   "evidence": [
+    {
+     "file": "src/ir/dse.cpp",
+     "function": "fold_fresh_local_loads",
+     "what": "Case labels are joined on one line; the same in drop_undemanded_extensions (src/ir/extend.cpp)."
+    },
+    {
+     "file": "src/ir/inline.cpp",
+     "function": "Inliner",
+     "what": "The swapped field dom_children is now last_kid, and two calls of reserve for block edges are gone."
+    }
+   ],
+   "tests": [],
+   "notes": ""
+  }
+ ],
+ "not_explained": []
+}

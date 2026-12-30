@@ -1,0 +1,1 @@
+$FTLC -O2 t.c -o t && ./t

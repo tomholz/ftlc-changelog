@@ -1,0 +1,1 @@
+$FTLC -O3 -S a.c -o a.s && echo "loads of an input byte: $(grep -c 'movzbl\|movzx' a.s), compares: $(grep -c '^[[:space:]]*cmp' a.s), indirect jumps: $(grep -cE 'jmp[a-z]*[[:space:]]+(\*|r|q)' a.s)" && $FTLC -O3 -DRUN a.c -o p && ./p

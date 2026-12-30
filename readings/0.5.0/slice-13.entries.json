@@ -1,0 +1,540 @@
+{
+ "release": "0.5.0",
+ "previous": "0.4.28",
+ "slice": "slice-13",
+ "reader": "Claude Opus 5.6",
+ "entries": [
+  {
+   "id": "0.5.0-s13-e01",
+   "summary": "When several C++ files are compiled in one command, a group in a shared header that tests a library macro such as M_PI, pthread_cleanup_push, alloca or _MM_SHUFFLE with #ifdef keeps its text; before, the text was dropped as if the macro were undefined.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "several-files",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0291"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/include_expand.cpp",
+     "function": "IncludeText::name_state",
+     "what": "A name that starts with __cpp_, or that pp_library_defined_name lists by prefix (M_, PRI, SCN, _mm, _MM_, pthread_cleanup_, alloca and others), now counts as possibly defined by the library; before, such a name could count as undefined and blank_dead_groups blanked its group."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-13/e01b",
+     "command": "$FTLC a.cpp b.cpp -o t && ./t",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "011000\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "111111\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "111111\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "111111\n"
+     }
+    },
+    {
+     "path": "tests/slice-13/e01",
+     "command": "$FTLC a.cpp b.cpp -o t && ./t",
+     "shows_difference": false,
+     "old": {
+      "rc": 0,
+      "stdout": "many 1\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "many 1\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "many 1\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "many 1\n"
+     }
+    }
+   ],
+   "notes": "In 0.4.28 the output of e01b is 011000: the PRId64 and SCNu32 groups were already kept, the other four were dropped without a message. When the group holds a whole function, the program is rejected instead (undeclared identifier). Test e01 has all 213 __cpp_ names found in the 0.5.0 sources and shows no difference, so no visible effect of the __cpp_ part was found. pp_library_defined_name itself is outside this slice."
+  },
+  {
+   "id": "0.5.0-s13-e02",
+   "summary": "When several C++ files are compiled in one command, a #define written after a comment on the same line, or with a comment between # and define, is taken into account for the #ifdef groups of a shared header.",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "several-files",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0290",
+    "H0296"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/include_expand.cpp",
+     "function": "IncludeText::odd_directive",
+     "what": "New function that recognizes directives with a comment or a line continuation before or inside the directive's name, or with form feeds or %: ."
+    },
+    {
+     "file": "src/front/include_expand.cpp",
+     "function": "IncludePlan::blank_dead_groups",
+     "what": "The step that blanks groups known to be false now returns without blanking anything when it finds such a directive; before, the definition was not seen and groups that depended on it were blanked."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-13/e02",
+     "command": "$FTLC a.cpp b.cpp -o t && ./t",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "a.cpp:4:37: error: use of undeclared identifier 'a'"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "1 1\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "1 1\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "1 1\n"
+     }
+    },
+    {
+     "path": "tests/slice-13/e02b",
+     "command": "$FTLC a.cpp b.cpp -o t && ./t",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "a.cpp:4:37: error: use of undeclared identifier 'a'"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "1 1\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "1 1\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "1 1\n"
+     }
+    },
+    {
+     "path": "tests/slice-13/e02c",
+     "command": "$FTLC a.cpp b.cpp -o t && ./t",
+     "shows_difference": false,
+     "old": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "a.cpp:4:37: error: use of undeclared identifier 'a'"
+     },
+     "new": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "a.cpp:4:37: error: use of undeclared identifier 'a'"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "1 1\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "1 1\n"
+     }
+    }
+   ],
+   "notes": "Test e02c spells the directive %:define; there both releases reject the program with the same message, while GCC and Clang accept it. H0296 also contains a faster skip to the next line of interest (see the entry on speed)."
+  },
+  {
+   "id": "0.5.0-s13-e03",
+   "summary": "When several C++ files are compiled in one command, a shared header may have a skipped line with a number followed by an apostrophe that is not a digit separator (such as 5' ) before a quoted /*; before, this was reported as an unterminated #if.",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "several-files",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0289"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/include_expand.cpp",
+     "function": "IncludeText::digit_separator",
+     "what": "An apostrophe after a number now counts as a digit separator only if an identifier character follows it; before, any apostrophe after a number did, so the /* inside the following quotes was taken as the start of a comment."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-13/e03",
+     "command": "$FTLC a.cpp b.cpp -o t && ./t",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "h.h:2:2: error: unterminated conditional directive (no matching #endif)"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "3\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "3\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "3\n"
+     }
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "0.5.0-s13-e04",
+   "summary": "A reinterpret_cast to a different pointee type inside a constexpr or consteval function is no longer accepted during constant evaluation; the message is 'a reinterpret_cast is not a constant expression'.",
+   "kind": "stricter",
+   "effect": "compile-rejects",
+   "area": "c++/constant-evaluation",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0278"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/ast.h",
+     "function": "Expr::reinterpreting",
+     "what": "New marker value for a cast expression; at the 0.5.0 tag Parser::reinterpreted (parse_exprs.cpp) sets it and the constant evaluator (sema_consteval.cpp) stops at it."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-13/e04.cpp",
+     "command": "$FTLC  e04.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "7\n"
+     },
+     "new": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e04.cpp:5:39: error: call to consteval function 'first' is not a constant expression"
+     },
+     "gcc": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e04.cpp:5:39: error: call to consteval function ‘first((& p))’ is not a constant expression"
+     },
+     "clang": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e04.cpp:5:34: error: call to consteval function 'first' is not a constant expression"
+     }
+    },
+    {
+     "path": "tests/slice-13/e04b.cpp",
+     "command": "$FTLC  e04b.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": ""
+     },
+     "new": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e04b.cpp:4:20: error: non-constant condition for static assertion"
+     },
+     "gcc": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e04b.cpp:4:25: error: non-constant condition for static assertion"
+     },
+     "clang": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e04b.cpp:4:15: error: static assertion expression is not an integral constant expression"
+     }
+    }
+   ],
+   "notes": "The slice holds only the declaration; the code that sets and reads the marker is outside it and was read at the tag. GCC and Clang also reject both tests."
+  },
+  {
+   "id": "0.5.0-s13-e05",
+   "summary": "A C parameter declared with a static array size (int a[static 4]) is treated as pointing to that much readable memory, so a null test on it can be removed when optimizing.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "optimizer",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0280"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/ast.h",
+     "function": "Program::param_extents",
+     "what": "New table from parameter to extent; at the 0.5.0 tag Parser::rare_param (sema_exprs.cpp) fills it and lower.cpp copies the extent to the function's deref_params, which branches.cpp and licm.cpp use, when the nonnull option is on."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-13/e05b",
+     "command": "$FTLC -O2 -S f.c -o f.s && awk \"/^f:/{p=1} /^g:/{p=0} p\" f.s | grep -c -E \"test|cmp\"",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "1\n"
+     },
+     "new": {
+      "rc": 1,
+      "stdout": "0\n"
+     },
+     "gcc": {
+      "rc": 1,
+      "stdout": "0\n"
+     },
+     "clang": {
+      "rc": 1,
+      "stdout": "0\n"
+     },
+     "note": "Counts test and cmp instructions in the assembly of f; only the generated assembly differs."
+    },
+    {
+     "path": "tests/slice-13/e05.c",
+     "command": "$FTLC  e05.c -o p && ./p",
+     "shows_difference": false,
+     "old": {
+      "rc": 0,
+      "stdout": "2\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "2\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "2\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "2\n"
+     }
+    }
+   ],
+   "notes": "The slice holds only the declaration; the rest was read at the tag. GCC and Clang also remove the test at -O2. The number of instructions counted is 1 with 0.4.28 and 0 with 0.5.0."
+  },
+  {
+   "id": "0.5.0-s13-e06",
+   "summary": "String literals of 64 KiB or more that the program does not use are released during compilation, which lowers the compiler's memory use.",
+   "kind": "speed",
+   "effect": "memory",
+   "area": "c/front-end",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0280"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/ast.h",
+     "function": "Program::large_strings",
+     "what": "New flag and threshold (65536); at the 0.5.0 tag parse_exprs.cpp sets it for a large literal and lower.cpp then frees the text of large strings that are not used."
+    }
+   ],
+   "tests": [],
+   "notes": "The slice holds only the declaration; the rest was read at the tag."
+  },
+  {
+   "id": "0.5.0-s13-e07",
+   "summary": "The compiler needs less memory for classes, functions, variables and statements.",
+   "kind": "speed",
+   "effect": "memory",
+   "area": "c/front-end",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0275",
+    "H0277",
+    "H0279"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/ast.h",
+     "function": "StructDef, Var, Func, Stmt",
+     "what": "Flags become bit-fields, lists become ThinVec (one pointer when empty), and rarely used members of Var and Func move to a separately allocated part; static assertions give 96 bytes for Var, 264 for Func and 48 for Stmt (56 before) on 64-bit hosts."
+    }
+   ],
+   "tests": [],
+   "notes": "No measurement was made. Func::Rare and Stmt also get fields that the constant evaluator uses as caches (ce_native, ce_credit, ce_skip, ce_backoff, ce_scope); that code is outside this slice."
+  },
+  {
+   "id": "0.5.0-s13-e08",
+   "summary": "Searching for included files makes fewer file system calls when there are many include folders: after 128 lookups in a folder its names are listed once, and names that are not there are no longer looked up one by one.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "preprocessor",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0286",
+    "H0288"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/include_expand.cpp",
+     "function": "IncludeFiles::absent, resolve_include",
+     "what": "New per-folder list of names (compared without regard to ASCII case), used with more than one include folder, for names in ASCII and when file tracking is off; before, each folder was asked with stat for each name."
+    },
+    {
+     "file": "src/front/include_expand.cpp",
+     "function": "file_id, IncludeFiles::size_of",
+     "what": "The file size found by the same stat call is kept for reading the file later."
+    }
+   ],
+   "tests": [],
+   "notes": ""
+  },
+  {
+   "id": "0.5.0-s13-e09",
+   "summary": "Reading and scanning source files takes fewer copies and passes: large files are read in parallel directly into the final text, the text buffer grows in larger steps, and scans skip to the lines of interest.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "preprocessor",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0281",
+    "H0282",
+    "H0287",
+    "H0292",
+    "H0293",
+    "H0294",
+    "H0296",
+    "H0297"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/include_expand.cpp",
+     "function": "read_file, read_blocks, read_whole, IncludePlan::build",
+     "what": "The main file is read behind the predefined macros into one buffer that build takes over; before, both were copied into a new text."
+    },
+    {
+     "file": "src/front/include_expand.cpp",
+     "function": "IncludePlan::next_define",
+     "what": "For an #include that names a macro, the definitions are looked up in a list made during the scan; before, the whole text was searched for each name."
+    },
+    {
+     "file": "src/front/diagnose.cpp",
+     "function": "Parser::scan_std_usings",
+     "what": "The loop goes directly to the next 'namespace' or 'using' token."
+    }
+   ],
+   "tests": [],
+   "notes": "Seems to continue in the rest of include_expand.cpp and in src/driver/main.cpp, outside this slice."
+  },
+  {
+   "id": "0.5.0-s13-e10",
+   "summary": "A regular source file larger than 2 GiB is refused from its size, before it is read.",
+   "kind": "stricter",
+   "effect": "compile-rejects",
+   "area": "preprocessor",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0287"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/include_expand.cpp",
+     "function": "read_file",
+     "what": "The size from fstat is compared with 2 GiB and the message \"'...' is larger than 2 GiB\" is given at once; before, that message was given only while reading an input whose size was not known or that ended early."
+    }
+   ],
+   "tests": [],
+   "notes": "Not run, because the test would need a file of more than 2 GiB. What 0.4.28 did with such a file after reading it was not determined."
+  },
+  {
+   "id": "0.5.0-s13-e11",
+   "summary": "Internal changes: other container types in function signatures, a constexpr hook_name, and an #if check whose first part moved to the caller.",
+   "kind": "internal",
+   "effect": "none-visible",
+   "area": "other",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0276",
+    "H0279",
+    "H0283",
+    "H0284",
+    "H0285",
+    "H0295"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/ast.h",
+     "function": "func, Stmt::try_cleanup",
+     "what": "func takes a ThinVec; the cleanup expression of a try statement is stored in another member of Stmt."
+    },
+    {
+     "file": "src/front/explain_overload.cpp",
+     "function": "Parser::first_false_atom",
+     "what": "The bindings are passed in another container type."
+    },
+    {
+     "file": "src/front/hooks.h",
+     "function": "hook_name",
+     "what": "inline becomes constexpr."
+    },
+    {
+     "file": "src/front/include_expand.cpp",
+     "function": "IncludePlan::known_if",
+     "what": "Takes the text of the condition; the caller now extracts it."
+    }
+   ],
+   "tests": [],
+   "notes": ""
+  }
+ ],
+ "not_explained": []
+}

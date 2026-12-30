@@ -1,0 +1,1 @@
+$FTLC -O2 -S a.cpp -o a.s && echo "average instructions (pavgb, pavgw): $(grep -qE "pavgb|pavgw" a.s && echo used || echo not used), byte max: $(grep -q pmaxub a.s && echo used || echo not used)"; $FTLC -O2 a.cpp -o p && ./p

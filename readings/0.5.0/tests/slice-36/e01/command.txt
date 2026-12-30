@@ -1,0 +1,1 @@
+$FTLC -O2 -fprofile-generate a.c -o p && ./p; FTLC_PGO_DEBUG=1 $FTLC -O2 -DCHANGED -fprofile-use a.c -o p 2> msg; ./p; echo ignored: $(grep -c ignored msg); grep -o "[0-9]* of [0-9]* functions changed.*" msg; cat msg >&2; true

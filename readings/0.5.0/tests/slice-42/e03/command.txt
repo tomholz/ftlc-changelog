@@ -1,0 +1,1 @@
+$FTLC -O2 -S a.cpp -o a.s && echo "multiply-add of 16-bit pairs (pmaddwd): $(grep -q pmaddwd a.s && echo used || echo not used)"; $FTLC -O2 a.cpp -o p && ./p

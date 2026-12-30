@@ -1,0 +1,1 @@
+$FTLC -O2 -march=x86-64-v3 -S e05.cpp -o e05.s && grep -c 'vpshufb' e05.s

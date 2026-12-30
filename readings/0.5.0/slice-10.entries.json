@@ -1,0 +1,643 @@
+{
+ "release": "0.5.0",
+ "previous": "0.4.28",
+ "slice": "slice-10",
+ "reader": "Claude Opus 5.6",
+ "entries": [
+  {
+   "id": "0.5.0-s10-e01",
+   "summary": "-pie (with -static-pie) now makes a position-independent executable on x64 Linux; before, the option had no effect and the program was linked at a fixed address.",
+   "kind": "new",
+   "effect": "output-format",
+   "area": "codegen-x64",
+   "targets": [
+    "x64-linux"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0104",
+    "H0105",
+    "H0107",
+    "H0112",
+    "H0113",
+    "H0114",
+    "H0115",
+    "H0117",
+    "H0118",
+    "H0119",
+    "H0120",
+    "H0121",
+    "H0122",
+    "H0124",
+    "H0129",
+    "H0131",
+    "H0133",
+    "H0134",
+    "H0141",
+    "H0142",
+    "H0143",
+    "H0144",
+    "H0148",
+    "H0149",
+    "H0153"
+   ],
+   "evidence": [
+    {
+     "file": "src/arch/x64/codegen.cpp",
+     "function": "FuncGen::with_pie_mem, load_base, dispatch, emit_jump_table",
+     "what": "With pie_ set, symbols, strings, jump tables and function-pointer tables are addressed relative to rip; before, only the absolute 32-bit forms existed for indexed symbols and tables."
+    },
+    {
+     "file": "src/arch/x64/codegen.cpp",
+     "function": "FuncGen::share_symbol_bases",
+     "what": "With optimization and -pie, addresses of globals used in loops are computed once in a less frequently run block and shared, through one common anchor when several globals are used."
+    },
+    {
+     "file": "src/driver/main.cpp",
+     "function": "(option parsing)",
+     "what": "Outside this slice: -pie sets the link option that reaches the code generator as opts_.pie; before, it printed that it had no effect."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-10/e01a.c",
+     "command": "$FTLC -fPIE -pie e01a.c -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "type 2 sum 49 three many\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "type 3 sum 49 three many\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "type 3 sum 49 three many\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "type 3 sum 49 three many\n"
+     },
+     "note": "Prints the type field of the program's own ELF header: 2 is a fixed address, 3 is position independent."
+    },
+    {
+     "path": "tests/slice-10/e01b",
+     "command": "$FTLC -O2 -fPIE -pie -S a.c -o a.s && grep -c \"(%rip)\\|\\[rip\" a.s",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "stdout": "0\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "2\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "3\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "6\n"
+     },
+     "note": "Counts the assembly lines with rip-relative addresses. The old release ignores -pie and has none; in the new release the loops use base registers set up before them. The difference is in the generated assembly only."
+    }
+   ],
+   "notes": "The change continues outside this slice (options, linker, arm64). H0129 also belongs to e02: the size limit for copying a jump-table dispatch is 56 instead of 48 bytes with -pie."
+  },
+  {
+   "id": "0.5.0-s10-e02",
+   "summary": "With -fprofile-use, the order of a function's blocks now follows the measured branch counts, and loops that start with a copied jump-table dispatch are no longer aligned.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "codegen-x64",
+   "targets": [
+    "x64-linux",
+    "x64-windows"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0103",
+    "H0123",
+    "H0127",
+    "H0128",
+    "H0129"
+   ],
+   "evidence": [
+    {
+     "file": "src/arch/x64/codegen.cpp",
+     "function": "FuncGen::order_by_profile",
+     "what": "New: blocks are chained along their most frequent edges and the chains placed by their highest count; before, functions with a profile used the same placement as others."
+    },
+    {
+     "file": "src/arch/x64/codegen.cpp",
+     "function": "FuncGen::record_block_code, duplicate_dispatch",
+     "what": "In functions with a profile, blocks that end in a copied dispatch are now recorded too, as the other blocks already were."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-10/e02",
+     "command": "$FTLC -O2 -fprofile-generate a.c -o p && ./p && $FTLC -O2 -fprofile-use=p.ftlprof -S a.c -o a.s && grep -oE \"0x3(e9|ea|eb|ec|ed|ee|ef)\\b\" a.s | tr \"\\n\" \" \"",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "510258062\n0x3ee 0x3ed 0x3eb 0x3e9 0x3ec 0x3ef 0x3ea "
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "510258062\n0x3ee 0x3ed 0x3eb 0x3e9 0x3ef 0x3ec 0x3ea "
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "510258062\n"
+     },
+     "clang": {
+      "rc": 1,
+      "stdout": "510258062\n",
+      "first_error": "clang: error: Error in reading profile p.ftlprof: No such file or directory"
+     },
+     "note": "Lists the constants of the switch cases in the order of the generated code; only the place of cases that never run differs here. The difference is in the generated assembly only. GCC and Clang are no reference: they do not read this profile file."
+    }
+   ],
+   "notes": "The whole assembly of the test also differs in the layout of its loop, but other changes of the release may contribute to that."
+  },
+  {
+   "id": "0.5.0-s10-e03",
+   "summary": "Storing the upper half of a 256-bit vector to memory can now be one vextracti128 instruction with a memory operand, instead of an extraction to a register and a store.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "codegen-x64",
+   "targets": [
+    "x64-linux",
+    "x64-windows"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0106",
+    "H0146"
+   ],
+   "evidence": [
+    {
+     "file": "src/arch/x64/codegen.cpp",
+     "function": "FuncGen::analyze, inst_body (Op::Store)",
+     "what": "A high-half extraction whose uses are all 128-bit stores is now folded into the stores; before, only the low-half extraction was."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-10/e04",
+     "command": "$FTLC -O2 -mavx2 -S a.c -o a.s && grep -A9 \"^f:\" a.s",
+     "shows_difference": false,
+     "old": {
+      "rc": 0,
+      "stdout": "f:\n\tsubq\t$0x38,%rsp\n\tleaq\t0x1f(%rsp),%r8\n\tandq\t$0xffffffffffffffe0,%r8\n\tvmovdqu\t(%rdx),%ymm0\n\tvpaddd\t(%rsi),%ymm0,%ymm0\n\tvmovdqu\t%ymm0,(%r8)\n\tvmovdqu\t0x10(%r8),%xmm0\n\tvmovdqu\t%xmm0,(%rdi)\n\tvzeroupper\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "f:\n\tsubq\t$0x38,%rsp\n\tleaq\t0x1f(%rsp),%r8\n\tandq\t$0xffffffffffffffe0,%r8\n\tvmovdqu\t(%rdx),%ymm0\n\tvpaddd\t(%rsi),%ymm0,%ymm0\n\tvmovdqu\t%ymm0,(%r8)\n\tvmovdqu\t0x10(%r8),%xmm0\n\tvmovdqu\t%xmm0,(%rdi)\n\tvzeroupper\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "f:\n.LFB7321:\n\t.cfi_startproc\n\tvmovdqa\t(%rsi), %ymm0\n\tvpaddd\t(%rdx), %ymm0, %ymm0\n\tvextracti128\t$0x1, %ymm0, (%rdi)\n\tvzeroupper\n\tret\n\t.cfi_endproc\n.LFE7321:\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "f:                                      # @f\n\t.cfi_startproc\n# %bb.0:\n\tvmovdqa\t16(%rdx), %xmm0\n\tvpaddd\t16(%rsi), %xmm0, %xmm0\n\tvmovdqa\t%xmm0, (%rdi)\n\tretq\n.Lfunc_end0:\n\t.size\tf, .Lfunc_end0-f\n\t.cfi_endproc\n"
+     },
+     "note": "Last of three forms tried; the first two (the intrinsic, and memcpy of the upper half) gave the same code in both releases too."
+    }
+   ],
+   "notes": "No test shows the difference: the code generator recognizes one internal form of the extraction, which the tests did not reach."
+  },
+  {
+   "id": "0.5.0-s10-e04",
+   "summary": "More AVX/AVX2 instructions now read a 256-bit or 128-bit operand directly from memory (among them shuffles, permutes, blends, inserts, absolute value and vptest), instead of loading it into a register first.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "codegen-x64",
+   "targets": [
+    "x64-linux",
+    "x64-windows"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0108",
+    "H0109",
+    "H0110",
+    "H0111"
+   ],
+   "evidence": [
+    {
+     "file": "src/arch/x64/codegen.cpp",
+     "function": "FuncGen::ymm_load_operand, shuffle_mem, vop_mem_operand",
+     "what": "New lists of encodings whose last operand may be a folded load; vptest and vtestps/vtestpd accept one as well."
+    },
+    {
+     "file": "src/arch/x64/codegen.cpp",
+     "function": "FuncGen::read_by_doubling_moves",
+     "what": "A 256-bit load whose uses are all vmovddup, vmovsldup or vmovshdup is now folded into each of them."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-10/e05",
+     "command": "$FTLC -O2 -mavx2 -S a.c -o a.s && grep -c \"vmovdqu\\|vmovup\" a.s",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "9\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "6\n"
+     },
+     "gcc": {
+      "rc": 1,
+      "stdout": "0\n"
+     },
+     "clang": {
+      "rc": 1,
+      "stdout": "0\n"
+     },
+     "note": "Counts the vector load and store instructions. vpshufd, vperm2i128 and vpabsd read from memory in the new release only. The difference is in the generated assembly only. GCC and Clang print 0 (exit code 1 of grep): they need no separate load here."
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "0.5.0-s10-e05",
+   "summary": "Loops in functions marked with __attribute__((cold)) are no longer padded for alignment.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "codegen-x64",
+   "targets": [
+    "x64-linux",
+    "x64-windows"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0123"
+   ],
+   "evidence": [
+    {
+     "file": "src/arch/x64/codegen.cpp",
+     "function": "FuncGen (loop alignment)",
+     "what": "Loop alignment is now skipped for functions with the cold attribute, as it already was when optimizing for size."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-10/e06",
+     "command": "$FTLC -O2 -S a.c -o a.s && grep -A25 \"^f:\" a.s",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "f:\n\tmovslq\t%esi,%rsi\n\ttestq\t%rsi,%rsi\n\tjg\t.L1\n\txorl\t%r9d,%r9d\n\tjmp\t.L5\n.L1:\n\tleaq\t-0x1(%rsi),%r8\n\tcmpq\t$0x2,%rsi\n\tjge\t.L2\n\txorl\t%r9d,%r9d\n\txorl\t%r10d,%r10d\n\tjmp\t.L4\n.L2:\n\txorl\t%r9d,%r9d\n\txorl\t%r10d,%r10d\n\tjmp\t.L3\n\tint3\n\tint3\n\tint3\n\tint3\n\tint3\n\tint3\n\tint3\n\tint3\n\tint3\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "f:\n\tmovslq\t%esi,%rsi\n\ttestq\t%rsi,%rsi\n\tjg\t.L1\n\txorl\t%r8d,%r8d\n\tjmp\t.L3\n.L1:\n\txorl\t%r8d,%r8d\n\txorl\t%r9d,%r9d\n.L2:\n\tmovq\t%r8,%r10\n\tsarl\t$0x3,%r10d\n\txorl\t(%rdi,%r9,4),%r10d\n\tmovl\t%r8d,%r11d\n\tshll\t$0x5,%r8d\n\tsubl\t%r11d,%r8d\n\taddl\t%r10d,%r8d\n\taddq\t$0x1,%r9\n\tcmpq\t%rsi,%r9\n\tjl\t.L2\n.L3:\n\tmovq\t%r8,%rax\n\tretq\n\t.size\tf, .-f\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "f:\n.LFB0:\n\t.cfi_startproc\n\txorl\t%eax, %eax\n\ttestl\t%esi, %esi\n\tjle\t.L1\n\txorl\t%edx, %edx\n.L3:\n\timull\t$31, %eax, %ecx\n\tsarl\t$3, %eax\n\txorl\t(%rdi,%rdx,4), %eax\n\tincq\t%rdx\n\taddl\t%ecx, %eax\n\tcmpl\t%edx, %esi\n\tjg\t.L3\n.L1:\n\tret\n\t.cfi_endproc\n.LFE0:\n\t.size\tf, .-f\n\t.ident\t\"GCC: (GNU) 16.2.1 20261029 (Red Hat 16.2.1-3)\"\n\t.section\t.note.GNU-stack,\"\",@progbits\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "f:                                      # @f\n\t.cfi_startproc\n# %bb.0:\n\ttestl\t%esi, %esi\n\tjle\t.LBB0_4\n# %bb.1:\n\tmovl\t%esi, %ecx\n\txorl\t%eax, %eax\n\txorl\t%edx, %edx\n.LBB0_2:                                # =>This Inner Loop Header: Depth=1\n\tmovl\t%eax, %esi\n\tshll\t$5, %esi\n\tsubl\t%eax, %esi\n\tsarl\t$3, %eax\n\txorl\t(%rdi,%rdx,4), %eax\n\taddl\t%esi, %eax\n\tincq\t%rdx\n\tcmpq\t%rdx, %rcx\n\tjne\t.LBB0_2\n# %bb.3:\n      "
+     },
+     "note": "Shows the assembly of a cold function: the int3 padding before the loop is gone. The difference is in the generated assembly only. The loop is also no longer unrolled, which this slice does not cause."
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "0.5.0-s10-e06",
+   "summary": "A switch compiled to a jump table no longer checks the range of the value when its default case is found to be unreachable at code generation.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "codegen-x64",
+   "targets": [
+    "x64-linux",
+    "x64-windows"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0130"
+   ],
+   "evidence": [
+    {
+     "file": "src/arch/x64/codegen.cpp",
+     "function": "FuncGen::find_jump_tables",
+     "what": "The range check is now also left out, with optimization, when the default block holds only an unreachable marker; before, only when the switch had been marked as in range earlier."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-10/e07",
+     "command": "$FTLC -O2 -S a.c -o a.s && grep -A5 \"^f:\" a.s",
+     "shows_difference": false,
+     "old": {
+      "rc": 0,
+      "stdout": "f:\n\tsubq\t$0x8,%rsp\n\tmovl\t%edi,%r11d\n\tcmpl\t$0x5,%r11d\n\tja\t.L8\n\tjmpq\t*.L1(,%r11,8)\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "f:\n\tsubq\t$0x8,%rsp\n\tmovl\t%edi,%r11d\n\tcmpl\t$0x5,%r11d\n\tja\t.L8\n\tjmpq\t*.L1(,%r11,8)\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "f:\n.LFB1:\n\t.cfi_startproc\n\tmovl\t%edi, %edi\n\tsubq\t$8, %rsp\n\t.cfi_def_cfa_offset 16\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "f:                                      # @f\n\t.cfi_startproc\n# %bb.0:\n\tpushq\t%rax\n\t.cfi_def_cfa_offset 16\n\tmovl\t%edi, %eax\n"
+     },
+     "note": "In an earlier form with __builtin_unreachable() directly in the default case, both releases already left the check out."
+    }
+   ],
+   "notes": "Two forms tried; neither shows a difference between the releases."
+  },
+  {
+   "id": "0.5.0-s10-e07",
+   "summary": "After x87 operations and conversions to long double, the six bytes of the 16-byte object that hold no part of the value are now zero; before, they kept what was in memory.",
+   "kind": "behaviour",
+   "effect": "wrong-code",
+   "area": "codegen-x64",
+   "targets": [
+    "x64-linux"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0126"
+   ],
+   "evidence": [
+    {
+     "file": "src/arch/x64/codegen.cpp",
+     "function": "FuncGen (AsmOp::X87)",
+     "what": "After every x87 operation whose result is a long double, the code now reads the 16-bit sign and exponent and writes it back as a zero-extended 64-bit word; before, only the 10 value bytes were written."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-10/e08.c",
+     "command": "$FTLC  e08.c -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "convert: padding zero 0\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "convert: padding zero 1\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "convert: padding zero 0\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "convert: padding zero 0\n"
+     },
+     "note": "fill() puts 0xFF bytes on the stack first, because the old result depends on what was there."
+    }
+   ],
+   "notes": "The value of these bytes is unspecified in C. GCC and Clang leave them unchanged in this test, so both differ from the new release. Seen only by programs that look at the bytes, for example with memcmp."
+  },
+  {
+   "id": "0.5.0-s10-e08",
+   "summary": "The _mm_testz/testc/testnzc_ps and _pd intrinsics and their _mm256 forms now compile to vtestps and vtestpd when AVX is available, instead of a comparison lane by lane.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "codegen-x64",
+   "targets": [
+    "x64-linux",
+    "x64-windows"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0139"
+   ],
+   "evidence": [
+    {
+     "file": "src/arch/x64/codegen.cpp",
+     "function": "FuncGen::is_ptest, emit_ptest",
+     "what": "The vector test now has forms for float and double lanes (vtestps, vtestpd) next to vptest, and can read its second operand from memory."
+    },
+    {
+     "file": "src/rt/prelude/intrinsics.hpp",
+     "function": "__FTL_VTEST",
+     "what": "Outside this slice: the intrinsics call the vector-test builtin; before, they copied both vectors to arrays and looped over the lanes."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-10/e09",
+     "command": "$FTLC -O2 -mavx2 -S a.c -o a.s && grep -c \"vtestp[sd]\" a.s",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "stdout": "0\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "2\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "2\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "2\n"
+     },
+     "note": "Counts the vtestps and vtestpd instructions. The difference is in the generated assembly only."
+    }
+   ],
+   "notes": "The change continues outside this slice (intrinsics header, lowering)."
+  },
+  {
+   "id": "0.5.0-s10-e09",
+   "summary": "__builtin_prefetch for writing now uses the prefetchw instruction only when the target has it (-mprfchw or a matching -march), and prefetcht0, prefetcht1, prefetcht2 or prefetchnta otherwise.",
+   "kind": "behaviour",
+   "effect": "speed",
+   "area": "codegen-x64",
+   "targets": [
+    "x64-linux",
+    "x64-windows"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0145"
+   ],
+   "evidence": [
+    {
+     "file": "src/arch/x64/codegen.cpp",
+     "function": "FuncGen::inst_body (Op::VMem)",
+     "what": "The write form is now chosen only if prefetchw_bit() finds the feature in the function's target; before, every prefetch for writing became prefetchw."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-10/e10",
+     "command": "$FTLC -O2 -S a.c -o a.s && grep -o \"prefetch[a-z0-9]*\" a.s; $FTLC -O2 -mprfchw -S a.c -o b.s && grep -o \"prefetch[a-z0-9]*\" b.s",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "prefetchw\nprefetchw\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "prefetcht0\nprefetchw\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "prefetcht0\nprefetchw\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "prefetcht0\nprefetchw\n"
+     },
+     "note": "Prints the prefetch instruction without and with -mprfchw. The new release agrees with GCC and Clang. The difference is in the generated assembly only."
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "0.5.0-s10-e10",
+   "summary": "Filling a 512-bit vector with one double no longer copies the value to another register first.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "codegen-x64",
+   "targets": [
+    "x64-linux",
+    "x64-windows"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0140"
+   ],
+   "evidence": [
+    {
+     "file": "src/arch/x64/codegen.cpp",
+     "function": "FuncGen (Op::Splat)",
+     "what": "vbroadcastsd now reads the register that holds the value; before, the value was moved to the destination register and broadcast from there."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-10/e11",
+     "command": "$FTLC -O2 -mavx512f -mprefer-vector-width=512 -S a.c -o a.s && grep -B1 \"vbroadcastsd\" a.s",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "\tvmovdqa64\t%zmm1,%zmm2\n\tvbroadcastsd\t%xmm2,%zmm2\n\tvmovdqa64\t%zmm0,%zmm3\n\tvbroadcastsd\t%xmm3,%zmm3\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "\tvmovsd\t%xmm0,(%rdi)\n\tvbroadcastsd\t%xmm1,%zmm2\n\tvbroadcastsd\t%xmm0,%zmm3\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "\t.cfi_startproc\n\tvbroadcastsd\t%xmm1, %zmm2\n--\n\txorl\t%eax, %eax\n\tvbroadcastsd\t%xmm0, %zmm1\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "\tvmovsd\t%xmm0, (%rdi)\n\tvbroadcastsd\t%xmm1, %zmm1\n\tvbroadcastsd\t%xmm0, %zmm0\n"
+     },
+     "note": "Shows the vbroadcastsd instructions and the line before each; the vmovdqa64 copies are gone. The difference is in the generated assembly only."
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "0.5.0-s10-e11",
+   "summary": "A vector or floating-point value that was just saved to the stack is now reused from its register in more cases, instead of being read back from memory.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "codegen-x64",
+   "targets": [
+    "x64-linux",
+    "x64-windows"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0116",
+    "H0135",
+    "H0136",
+    "H0138"
+   ],
+   "evidence": [
+    {
+     "file": "src/arch/x64/codegen.cpp",
+     "function": "FuncGen::KeepStored, xmm_load, vex_encoded_mem, vex_encoded",
+     "what": "What was stored last, and from which register, is now remembered across a following load or VEX instruction that does not write that register, and VEX instructions use the register in place of the memory operand; before, only a load directly after the store did."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-10/e12",
+     "command": "$FTLC -O2 -mavx2 -S a.c -o a.s && grep -c \"(%rsp)\" a.s",
+     "shows_difference": false,
+     "old": {
+      "rc": 0,
+      "stdout": "68\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "68\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "99\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "64\n"
+     },
+     "note": "Counts the assembly lines that use the stack, with 24 vector values alive at once; the count is the same in both releases."
+    }
+   ],
+   "notes": "Two forms tried; neither shows a difference between the releases."
+  },
+  {
+   "id": "0.5.0-s10-e12",
+   "summary": "Internal changes: byte tables of runtime functions laid out differently with the same bytes, a changed container type, and cases for operations that only arm64 generates.",
+   "kind": "internal",
+   "effect": "none-visible",
+   "area": "codegen-x64",
+   "targets": [
+    "x64-linux",
+    "x64-windows"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0125",
+    "H0132",
+    "H0137",
+    "H0147",
+    "H0150",
+    "H0151",
+    "H0152",
+    "H0154"
+   ],
+   "evidence": [
+    {
+     "file": "src/arch/x64/codegen.cpp",
+     "function": "generate, cpu_check_code",
+     "what": "The byte lists were compared by a script and are equal before and after."
+    },
+    {
+     "file": "src/arch/x64/codegen.cpp",
+     "function": "FuncGen (AsmOp::A64Word, AsmOp::ClearCache)",
+     "what": "Two new operations are listed among those that stop x64 code generation with an internal error; in 0.5.0 they are created for arm64."
+    }
+   ],
+   "tests": [],
+   "notes": ""
+  }
+ ],
+ "not_explained": []
+}

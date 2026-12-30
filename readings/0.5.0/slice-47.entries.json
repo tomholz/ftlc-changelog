@@ -1,0 +1,484 @@
+{
+ "release": "0.5.0",
+ "previous": "0.4.28",
+ "slice": "slice-47",
+ "reader": "Claude Opus 5.6",
+ "entries": [
+  {
+   "id": "0.5.0-s47-e01",
+   "summary": "The C++17 Bessel functions std::cyl_bessel_i, cyl_bessel_j, cyl_bessel_k, cyl_neumann, sph_bessel and sph_neumann, with their f and l forms and mixed-argument overloads, are now available in <cmath>.",
+   "kind": "new",
+   "effect": "missing-name",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H1577"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/cmath.hpp",
+     "function": "cyl_bessel_i, cyl_bessel_j, cyl_bessel_k, cyl_neumann, sph_bessel, sph_neumann",
+     "what": "The functions are defined here for double, float, long double and mixed arithmetic arguments; the previous release has no definition and its compiler reports the names as not supported."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-47/e01a.cpp",
+     "command": "$FTLC  e01a.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e01a.cpp:5:32: error: FTLC does not support the C++17 Bessel functions (std::cyl_bessel_i, cyl_bessel_j, cyl_bessel_k, cyl_neumann, sph_bessel, sph_neumann)"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "0.7651976866 1.0994731886\n0.4610685044 -0.1604003935\n0.2762836858 -0.1112058792\n0.57672 0.30117\n-0.137669896723 0.121749903429\n0.5767248078\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "0.7651976866 1.0994731886\n0.4610685044 -0.1604003935\n0.2762836858 -0.1112058792\n0.57672 0.30117\n-0.137669896723 0.121749903429\n0.5767248078\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "0.7651976866 1.0994731886\n0.4610685044 -0.1604003935\n0.2762836858 -0.1112058792\n0.57672 0.30117\n-0.137669896723 0.121749903429\n0.5767248078\n"
+     }
+    },
+    {
+     "path": "tests/slice-47/e01b.cpp",
+     "command": "$FTLC  e01b.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e01b.cpp:13:32: error: FTLC does not support the C++17 Bessel functions (std::cyl_bessel_i, cyl_bessel_j, cyl_bessel_k, cyl_neumann, sph_bessel, sph_neumann)"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "j(50,60) -0.137982731\nj(0.3,1000) 0.0242263988\ny(100,20) -8.20026481e+55\ni(20,50) 5.4420084e+18\nk(30,2) 4.27112575e+30\nk(0,0) inf\ny(1,0) -inf\nj(0,0) 1\ni(0,inf) inf\nj(1,-1) nan\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "j(50,60) -0.137982731\nj(0.3,1000) 0.0242263988\ny(100,20) -8.20026481e+55\ni(20,50) 5.4420084e+18\nk(30,2) 4.27112575e+30\nk(0,0) inf\ny(1,0) -inf\nj(0,0) 1\ni(0,inf) other exception\nj(1,-1) domain_error\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "j(50,60) -0.137982731\nj(0.3,1000) 0.0242263988\ny(100,20) -8.20026481e+55\ni(20,50) 5.4420084e+18\nk(30,2) 4.27112575e+30\nk(0,0) inf\ny(1,0) -inf\nj(0,0) 1\ni(0,inf) other exception\nj(1,-1) domain_error\n"
+     }
+    }
+   ],
+   "notes": "For a negative argument the new release returns NaN where libstdc++ (used here by both GCC and Clang) throws std::domain_error; for cyl_bessel_i(0, infinity) it returns infinity where libstdc++ throws another exception. All other printed values agree. The removal of the \"does not support\" message is outside this slice."
+  },
+  {
+   "id": "0.5.0-s47-e02",
+   "summary": "Dividing two std::complex<double> or std::complex<float> values at run time now uses a more accurate method, so for example (z * w) / w gives exactly z for small whole numbers.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H1578"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/cmath.hpp",
+     "function": "complex::operator/=",
+     "what": "For float and double outside constant evaluation the division now calls the runtime function __ftl_cdiv; before, it used a division written in the header, which scales by the ratio of the divisor's parts."
+    },
+    {
+     "file": "src/rt/runtime/math_complex.c",
+     "function": "__ftl_cdiv",
+     "what": "For operands of moderate size the runtime function computes each part as a sum of products with their rounding errors added back, divided by the squared size of the divisor."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-47/e02.cpp",
+     "command": "$FTLC  e02.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "double: 7792 inexact of 24336\nfloat: 16 inexact of 24336\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "double: 0 inexact of 24336\nfloat: 0 inexact of 24336\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "double: 7792 inexact of 24336\nfloat: 0 inexact of 24336\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "double: 7792 inexact of 24336\nfloat: 0 inexact of 24336\n"
+     }
+    }
+   ],
+   "notes": "The test counts inexact quotients among 24336. For double, GCC and Clang (one library) give 7792 inexact quotients, as the previous release did, and the new release gives none; for float the previous release gave 16, the new release and the references none. The runtime function is outside this slice. long double and constant evaluation keep the method in the header."
+  },
+  {
+   "id": "0.5.0-s47-e03",
+   "summary": "std::atomic<T>::load, exchange and similar operations now compile for a small class T that is not an integer, enumeration or pointer and has no default constructor.",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H1579"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/core.hpp",
+     "function": "__ftl_frombits",
+     "what": "The value is now made with __builtin_bit_cast; before, a T was default-constructed and then filled with memcpy."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-47/e03.cpp",
+     "command": "$FTLC  e03.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e03.cpp:11:35: error: no matching constructor for initialization of 'P' (none takes 0 arguments)"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "3 5\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "3 5\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "3 5\n"
+     }
+    }
+   ],
+   "notes": "Applies to types of 1, 2, 4 or 8 bytes, which take this path."
+  },
+  {
+   "id": "0.5.0-s47-e04",
+   "summary": "On arm64, atomic loads, exchanges, compare-exchanges and fetch operations now pass on the memory order that the program asks for; before, they always used the strongest form.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "c++-library",
+   "targets": [
+    "a64-linux",
+    "a64-macos"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H1579",
+    "H1580",
+    "H1581",
+    "H1582"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/core.hpp",
+     "function": "__ftl_aload, __ftl_axchg, __ftl_acas, __ftl_afetch and the __atomic_* functions",
+     "what": "With __aarch64__ defined, the order arguments (for compare-exchange also the failure order) are handed to the atomic operation; before, they were ignored, and only stores looked at the order."
+    },
+    {
+     "file": "src/arch/a64/codegen.cpp",
+     "function": "atomic instruction selection",
+     "what": "At the new tag the order selects plain or weaker instructions; at the previous tag loads use ldar and read-modify-write operations use the acquire-release forms."
+    }
+   ],
+   "tests": [],
+   "notes": "Not run: the arm64 compiler is not available here. The code generation that uses the order is outside this slice, as are the changes in std::atomic itself. On other targets the macro __FTL_ORDER is empty and nothing changes."
+  },
+  {
+   "id": "0.5.0-s47-e05",
+   "summary": "On arm64, an acquire or consume thread fence now uses the load-only barrier (dmb ishld), and a relaxed fence or a signal fence no longer emits an instruction.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "c++-library",
+   "targets": [
+    "a64-linux",
+    "a64-macos"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H1582"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/core.hpp",
+     "function": "__atomic_thread_fence",
+     "what": "Orders 1 and 2 now ask for the load-only barrier, the stronger ones for the full barrier, and relaxed for a compiler barrier only; before, only order 5 asked for the full barrier by name."
+    },
+    {
+     "file": "src/arch/a64/codegen.cpp",
+     "function": "AsmOp::Mfence, AsmOp::Barrier",
+     "what": "At the previous tag both kinds emit dmb ish; at the new tag Barrier emits nothing and Mfence emits dmb ishld or dmb ish."
+    }
+   ],
+   "tests": [],
+   "notes": "Not run: arm64 only. The code generation part is outside this slice."
+  },
+  {
+   "id": "0.5.0-s47-e06",
+   "summary": "When std::vector copies elements for an insertion or while growing, it now copies them as const objects, so a constructor that takes a non-const lvalue (such as a forwarding constructor template) is no longer chosen instead of the copy constructor.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H1583",
+    "H1584",
+    "H1585",
+    "H1586",
+    "H1587"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/exceptions.hpp",
+     "function": "__ftl_vec_insert_obs",
+     "what": "The inserted element keeps its const type, and existing elements are copied through const T&; before, both were non-const lvalues."
+    },
+    {
+     "file": "src/rt/prelude/exceptions.hpp",
+     "function": "__ftl_vec_reloc_copy",
+     "what": "push_back with growth in a program that uses exceptions copies old elements through const T&."
+    },
+    {
+     "file": "src/rt/prelude/exceptions.hpp",
+     "function": "__ftl_insert_k",
+     "what": "A range insertion that needs a new block copies the old elements through const E&."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-47/e04a.cpp",
+     "command": "$FTLC  e04a.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "spare capacity: template 1, first 9\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "spare capacity: template 0, first 9\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "spare capacity: template 0, first 9\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "spare capacity: template 0, first 9\n"
+     }
+    },
+    {
+     "path": "tests/slice-47/e04b.cpp",
+     "command": "$FTLC  e04b.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "insert with growth: template 4, copies 0\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "insert with growth: template 0, copies 4\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "insert with growth: template 0, copies 4\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "insert with growth: template 0, copies 4\n"
+     }
+    },
+    {
+     "path": "tests/slice-47/e04c.cpp",
+     "command": "$FTLC  e04c.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "push_back with growth: template 3, copies 1\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "push_back with growth: template 0, copies 4\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "push_back with growth: template 0, copies 4\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "push_back with growth: template 0, copies 4\n"
+     }
+    },
+    {
+     "path": "tests/slice-47/e04d.cpp",
+     "command": "$FTLC  e04d.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "range insert with growth: template 3, copies 2\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "range insert with growth: template 0, copies 5\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "range insert with growth: template 0, copies 5\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "range insert with growth: template 0, copies 5\n"
+     }
+    }
+   ],
+   "notes": "The tests cover insertion with spare capacity (e04a), insertion with growth (e04b), push_back with growth (e04c) and range insertion with growth (e04d). They concern element types that are copied and not moved on growth. For push_back the previous release showed the difference only in a program that uses exceptions. The callers in type_traits.hpp are outside this slice."
+  },
+  {
+   "id": "0.5.0-s47-e07",
+   "summary": "Inserting one element into a full std::vector of a type that is not trivially relocatable no longer clears the new memory block before the elements are constructed in it.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H1584"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/exceptions.hpp",
+     "function": "__ftl_vec_insert_obs",
+     "what": "The new block now comes from __ftl_alloc_raw, which returns memory as malloc gives it; before, it came from __ftl_alloc, which sets it to zero."
+    }
+   ],
+   "tests": [],
+   "notes": "Over-aligned types (more than 16 bytes) use another function and are unchanged here. The allocation functions are outside this slice and also differ between the two tags."
+  },
+  {
+   "id": "0.5.0-s47-e08",
+   "summary": "The tests _mm_testz_ps, _mm_testc_ps, _mm_testnzc_ps, their pd and 256-bit forms now compile to the vtestps and vtestpd instructions when AVX is enabled.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "headers-and-os-names",
+   "targets": [
+    "x64-linux",
+    "x64-windows"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H1590"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/intrinsics.hpp",
+     "function": "__FTL_VTEST",
+     "what": "With AVX in the target the functions use __builtin_ftl_vtest; before, they always copied the vectors to arrays and looped over the elements, which remains the way without AVX."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-47/e05",
+     "command": "$FTLC -O2 -mavx -S a.cpp -o a.s && grep -oE \"vtestp[sd]\" a.s | sort | uniq -c",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": ""
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "      2 vtestpd\n      1 vtestps\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "      2 vtestpd\n      1 vtestps\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "      2 vtestpd\n      1 vtestps\n"
+     },
+     "note": "The generated assembly differs: vtestps and vtestpd appear only with the new release, as with GCC and Clang."
+    },
+    {
+     "path": "tests/slice-47/e05b.cpp",
+     "command": "$FTLC -mavx e05b.cpp -o p && ./p",
+     "shows_difference": false,
+     "old": {
+      "rc": 0,
+      "stdout": "010 100 001\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "010 100 001\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "010 100 001\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "010 100 001\n"
+     },
+     "note": "The results are the same with both releases."
+    }
+   ],
+   "notes": "The support for the two instructions in the compiler is outside this slice."
+  },
+  {
+   "id": "0.5.0-s47-e09",
+   "summary": "The internal helpers for floating-point output of std::format and iostreams have new names with the prefix __ftl_od_, and the _Float128 case of std::format is now a function of its own.",
+   "kind": "internal",
+   "effect": "unknown",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H1588",
+    "H1589",
+    "H1591",
+    "H1592"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/format.hpp",
+     "function": "__ftl_od_fmt_run_f64, __ftl_od_fmt_run_f128",
+     "what": "Renamed, and the _Float128 code moved out of __ftl_fmt_one unchanged."
+    },
+    {
+     "file": "src/rt/prelude/iostream.hpp",
+     "function": "__ftl_od_g_short, __ftl_od_fmt_float",
+     "what": "Renamed; the calls are the same."
+    },
+    {
+     "file": "src/front/libimage.cpp",
+     "function": "reference collection",
+     "what": "At the new tag a name with this prefix in the C++ library part is not recorded as a dependency of the code that mentions it."
+    }
+   ],
+   "tests": [],
+   "notes": "The prefix seems to let the compiler leave the floating-point code out until a program needs it, which could affect compile time; this was not tested. libimage.cpp is outside this slice."
+  }
+ ],
+ "not_explained": []
+}

@@ -1,0 +1,1 @@
+$FTLC -O2 -fprofile-generate a.c -o p && ./p && $FTLC -O2 -fprofile-use=p.ftlprof -S a.c -o a.s && grep -oE "0x3(e9|ea|eb|ec|ed|ee|ef)\b" a.s | tr "\n" " "

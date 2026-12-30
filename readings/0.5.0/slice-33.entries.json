@@ -1,0 +1,238 @@
+{
+ "release": "0.5.0",
+ "previous": "0.4.28",
+ "slice": "slice-33",
+ "reader": "Claude Opus 5.6",
+ "entries": [
+  {
+   "id": "0.5.0-s33-e01",
+   "summary": "Loops that only move bytes between fixed-size groups (swapping or dropping colour channels, adding a constant alpha byte, interleaving separate planes, reversing the bytes of each integer) are now compiled to AVX2 code with byte shuffles.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "optimizer",
+   "targets": [
+    "x64-linux",
+    "x64-windows"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H1274"
+   ],
+   "evidence": [
+    {
+     "file": "src/ir/lane_shuffle.h",
+     "function": "ByteGather::plan_vector, ByteGather::price, ByteGather::assemble",
+     "what": "New: describes each 32-byte result as bytes from up to four memory windows, constants and one loop-invariant value, estimates the cost, and emits the loads, shuffles, blends and ORs."
+    },
+    {
+     "file": "src/ir/lane_shuffle.h",
+     "function": "LaneShuffler::permute, LaneShuffler::find_join",
+     "what": "New: picks a single instruction (dword shuffle, unpack, shufps, pack, blend) where the byte pattern allows it, otherwise vpshufb with a constant."
+    },
+    {
+     "file": "src/ir/vectorize_permute.cpp",
+     "function": "GroupVectorizer::choose, GroupVectorizer::transform",
+     "what": "The caller, a file that 0.4.28 does not have: compares several layouts by the cost estimate and builds the vector loop."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-33/e01",
+     "command": "$FTLC -O2 -march=x86-64-v3 a.c -o p && ./p && $FTLC -O2 -march=x86-64-v3 -S a.c -o a.s && awk '/^f_[a-z0-9_]*:/{f=$1} /^main:/{f=\"\"} f!=\"\"&&/ymm/{n[f]=1} /^f_[a-z0-9_]*:/{o[++k]=$1} END{for(i=1;i<=k;i++)print o[i], (n[o[i]]?\"ymm\":\"no ymm\")}' a.s",
+     "shows_difference": true,
+     "note": "The difference is in the generated assembly only.",
+     "old": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "3973480455\n3340016126\n3018855255\n1310784863\n2626116080\n3179330442\nf_rgb_swap: no ymm\nf_rgb_to_rgba: no ymm\nf_rgba_to_rgb: no ymm\nf_planes_to_rgba: no ymm\nf_bswap32: no ymm\n"
+     },
+     "new": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "3973480455\n3340016126\n3018855255\n1310784863\n2626116080\n3179330442\nf_rgb_swap: ymm\nf_rgb_to_rgba: ymm\nf_rgba_to_rgb: ymm\nf_planes_to_rgba: ymm\nf_bswap32: ymm\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "3973480455\n3340016126\n3018855255\n1310784863\n2626116080\n3179330442\nf_rgb_swap: ymm\nf_rgb_to_rgba: ymm\nf_rgba_to_rgb: no ymm\nf_planes_to_rgba: ymm\nf_bswap32: ymm\n"
+     },
+     "clang": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "3973480455\n3340016126\n3018855255\n1310784863\n2626116080\n3179330442\nf_rgb_swap: ymm\nf_rgb_to_rgba: ymm\nf_rgba_to_rgb: ymm\nf_planes_to_rgba: ymm\nf_bswap32: ymm\n"
+     }
+    }
+   ],
+   "notes": "At -O2 -march=x86-64-v3 all five functions of the test use 256-bit registers with 0.5.0 and no vector registers with 0.4.28. The references disagree on one function: GCC does not use 256-bit registers for f_rgba_to_rgb, Clang does. The test's command compiles to assembly and reports per function whether 256-bit registers are used; the computed results are the same with both releases, GCC and Clang. No time was measured. Needs AVX2; not done when optimizing for size. The passes that call this header are in files outside this slice (read at the tag 0.5.0)."
+  },
+  {
+   "id": "0.5.0-s33-e02",
+   "summary": "Loops that compute on the members of small records (for example three shorts or three bytes per element, with a different operation for each member) are now compiled to AVX2 code in more cases.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "optimizer",
+   "targets": [
+    "x64-linux",
+    "x64-windows"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H1274"
+   ],
+   "evidence": [
+    {
+     "file": "src/ir/lane_shuffle.h",
+     "function": "ByteGather::plan_vector, ByteGather::assemble, LaneShuffler::in_order",
+     "what": "New: collects one member of consecutive records into a vector, and puts the computed members back into record order for the store."
+    },
+    {
+     "file": "src/ir/vectorize_lanes.cpp",
+     "function": "LanesVectorizer::load_member, LanesVectorizer::store_group",
+     "what": "The caller, a file that 0.4.28 does not have: uses the two operations for grouped loads and stores with a stride of up to 32 bytes."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-33/e02",
+     "command": "$FTLC -O2 -march=x86-64-v3 a.c -o p && ./p && $FTLC -O2 -march=x86-64-v3 -S a.c -o a.s && awk '/^f_[a-z0-9_]*:/{f=$1} /^main:/{f=\"\"} f!=\"\"&&/ymm/{n[f]=1} /^f_[a-z0-9_]*:/{o[++k]=$1} END{for(i=1;i<=k;i++)print o[i], (n[o[i]]?\"ymm\":\"no ymm\")}' a.s",
+     "shows_difference": true,
+     "note": "The difference is in the generated assembly only.",
+     "old": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "3608281095\n1774609102\n2791121521\n1313471456\n3629920348\n1183035176\nf_short3: no ymm\nf_byte3: no ymm\nf_byte5: no ymm\nf_pack565: ymm\n"
+     },
+     "new": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "3608281095\n1774609102\n2791121521\n1313471456\n3629920348\n1183035176\nf_short3: ymm\nf_byte3: ymm\nf_byte5: no ymm\nf_pack565: ymm\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "3608281095\n1774609102\n2791121521\n1313471456\n3629920348\n1183035176\nf_short3: ymm\nf_byte3: ymm\nf_byte5: no ymm\nf_pack565: ymm\n"
+     },
+     "clang": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "3608281095\n1774609102\n2791121521\n1313471456\n3629920348\n1183035176\nf_short3: ymm\nf_byte3: ymm\nf_byte5: ymm\nf_pack565: ymm\n"
+     }
+    }
+   ],
+   "notes": "At -O2 -march=x86-64-v3 f_short3 and f_byte3 use 256-bit registers with 0.5.0 only; f_pack565 does with both releases, and f_byte5 (one byte result from a five-byte record) with neither release nor GCC, but with Clang. That the two functions go through this header is read from the source, not shown by the test. An earlier form of the test (weighted grey value, multiplication by alpha) showed no difference: 0.4.28 already used 256-bit registers there. The test's command compiles to assembly and reports per function whether 256-bit registers are used; the computed results are the same with both releases, GCC and Clang. No time was measured. Needs AVX2; not done when optimizing for size. The passes that call this header are in files outside this slice (read at the tag 0.5.0)."
+  },
+  {
+   "id": "0.5.0-s33-e03",
+   "summary": "Loops over groups of floating-point values with a different operation per group member, such as an array of complex products, are now compiled to AVX2 code that computes several groups at once.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "optimizer",
+   "targets": [
+    "x64-linux",
+    "x64-windows"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H1274"
+   ],
+   "evidence": [
+    {
+     "file": "src/ir/lane_shuffle.h",
+     "function": "ByteGather::doubled, ByteGather::plan_vector, ByteGather::price",
+     "what": "New: gathers the operands of a group into vectors, with a single duplicating load (movddup, movsldup, movshdup) where the pattern allows it, and gives the cost that is compared with the scalar loop."
+    },
+    {
+     "file": "src/ir/vectorize_permute.cpp",
+     "function": "GroupVectorizer::floats_known, GroupVectorizer::compute",
+     "what": "The caller, a file that 0.4.28 does not have: matches the arithmetic of the group members and uses addsub or a blend where additions and subtractions alternate."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-33/e03",
+     "command": "$FTLC -O2 -march=x86-64-v3 a.c -o p && ./p && $FTLC -O2 -march=x86-64-v3 -S a.c -o a.s && awk '/^f_[a-z0-9_]*:/{f=$1} /^main:/{f=\"\"} f!=\"\"&&/ymm/{n[f]=1} /^f_[a-z0-9_]*:/{o[++k]=$1} END{for(i=1;i<=k;i++)print o[i], (n[o[i]]?\"ymm\":\"no ymm\")}' a.s",
+     "shows_difference": true,
+     "note": "The difference is in the generated assembly only.",
+     "old": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "0 0\n146 -104\n1405 28\n14673 -5825\n1494 -21975\nf_cmul: no ymm\nf_mat2: ymm\n"
+     },
+     "new": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "0 0\n146 -104\n1405 28\n14673 -5825\n1494 -21975\nf_cmul: ymm\nf_mat2: ymm\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "0 0\n146 -104\n1405 28\n14673 -5825\n1494 -21975\nf_cmul: ymm\nf_mat2: ymm\n"
+     },
+     "clang": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "0 0\n146 -104\n1405 28\n14673 -5825\n1494 -21975\nf_cmul: ymm\nf_mat2: ymm\n"
+     }
+    }
+   ],
+   "notes": "At -O2 -march=x86-64-v3 the complex product f_cmul uses 256-bit registers with 0.5.0 only. f_mat2 (a 2x2 matrix times float vectors) uses them with both releases. The test's command compiles to assembly and reports per function whether 256-bit registers are used; the computed results are the same with both releases, GCC and Clang. No time was measured. Needs AVX2; not done when optimizing for size. The passes that call this header are in files outside this slice (read at the tag 0.5.0)."
+  },
+  {
+   "id": "0.5.0-s33-e04",
+   "summary": "Loops that expand a bitmap to one byte per bit, and loops that pack the comparisons of 8, 16 or 32 bytes into the bits of one integer, are now compiled to AVX2 code.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "optimizer",
+   "targets": [
+    "x64-linux",
+    "x64-windows"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H1274"
+   ],
+   "evidence": [
+    {
+     "file": "src/ir/lane_shuffle.h",
+     "function": "LaneShuffler::constant, LaneShuffler::permute, LaneShuffler::keep",
+     "what": "New: the shared 32-byte constants, byte shuffle and mask operations that both loop forms are built from."
+    },
+    {
+     "file": "src/ir/vectorize_permute.cpp",
+     "function": "BitExpander::transform, GroupVectorizer::store_masks",
+     "what": "The callers, in a file that 0.4.28 does not have: 32 bits become 32 bytes per step, and 64 compared bytes become 64 bits per step."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-33/e04",
+     "command": "$FTLC -O2 -march=x86-64-v3 a.c -o p && ./p && $FTLC -O2 -march=x86-64-v3 -S a.c -o a.s && awk '/^f_[a-z0-9_]*:/{f=$1} /^main:/{f=\"\"} f!=\"\"&&/ymm/{n[f]=1} /^f_[a-z0-9_]*:/{o[++k]=$1} END{for(i=1;i<=k;i++)print o[i], (n[o[i]]?\"ymm\":\"no ymm\")}' a.s",
+     "shows_difference": true,
+     "note": "The difference is in the generated assembly only.",
+     "old": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "365199367 365199367\n365199367 365199367\n1450534151 938989316\n2360902118 4011219137\n3966399846 1914446203\n3322504847 2307504759\nf_expand: no ymm\nf_mask: no ymm\n"
+     },
+     "new": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "365199367 365199367\n365199367 365199367\n1450534151 938989316\n2360902118 4011219137\n3966399846 1914446203\n3322504847 2307504759\nf_expand: ymm\nf_mask: ymm\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "365199367 365199367\n365199367 365199367\n1450534151 938989316\n2360902118 4011219137\n3966399846 1914446203\n3322504847 2307504759\nf_expand: no ymm\nf_mask: ymm\n"
+     },
+     "clang": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "365199367 365199367\n365199367 365199367\n1450534151 938989316\n2360902118 4011219137\n3966399846 1914446203\n3322504847 2307504759\nf_expand: ymm\nf_mask: ymm\n"
+     }
+    }
+   ],
+   "notes": "At -O2 -march=x86-64-v3 both functions of the test use 256-bit registers with 0.5.0 and no vector registers with 0.4.28. The test covers 8 comparisons per integer; 16 and 32 are read. The references disagree on f_expand: GCC does not use 256-bit registers there, Clang does. The test's command compiles to assembly and reports per function whether 256-bit registers are used; the computed results are the same with both releases, GCC and Clang. No time was measured. Needs AVX2; not done when optimizing for size. The passes that call this header are in files outside this slice (read at the tag 0.5.0)."
+  }
+ ],
+ "not_explained": []
+}

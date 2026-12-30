@@ -1,0 +1,327 @@
+{
+ "release": "0.5.0",
+ "previous": "0.4.28",
+ "slice": "slice-08",
+ "reader": "Claude Opus 5.6",
+ "entries": [
+  {
+   "id": "0.5.0-s08-e01",
+   "summary": "Programs built for arm64 Linux now choose at run time between LSE atomic instructions and exclusive load/store loops, so programs with atomic operations no longer need a CPU with LSE (ARMv8.1).",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "codegen-a64",
+   "targets": [
+    "a64-linux"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0079",
+    "H0080"
+   ],
+   "evidence": [
+    {
+     "file": "src/arch/a64/codegen.cpp",
+     "function": "Executable::begin",
+     "what": "Without a64_lse a 4-byte global __ftl_lse is added, and the start code fills it from bit 8 (atomics) of AT_HWCAP in the auxiliary vector before main; the call of a function named __ftl_cpu_gate at program start is gone."
+    },
+    {
+     "file": "src/arch/a64/codegen.cpp",
+     "function": "FuncGen (atomic operations)",
+     "what": "At the tag 0.5.0 the atomic operations test that flag and have a second path; at 0.4.28 swpal, ldadd-type, casal and caspal instructions were written unconditionally."
+    },
+    {
+     "file": "src/driver/main.cpp",
+     "function": "main",
+     "what": "At 0.4.28 the compiler itself had an arm64 __ftl_cpu_gate that stopped with 'this build needs an arm64 CPU with LSE atomics'; at 0.5.0 that function is no longer there."
+    }
+   ],
+   "tests": [],
+   "notes": "arm64 code: cannot be run on this machine. The slice holds the start code; the atomic operations and the options were read in the files at the tag. The test is left out when the options name LSE (for example -march=armv8.1-a or a +lse suffix)."
+  },
+  {
+   "id": "0.5.0-s08-e02",
+   "summary": "On arm64 Linux, -pie and -static-pie now produce a position-independent executable that relocates itself at start; before, FTLC reported that these options have no effect.",
+   "kind": "new",
+   "effect": "output-format",
+   "area": "codegen-a64",
+   "targets": [
+    "a64-linux"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0079",
+    "H0081",
+    "H0082"
+   ],
+   "evidence": [
+    {
+     "file": "src/arch/a64/codegen.cpp",
+     "function": "emit_relocate",
+     "what": "New start stub that applies the relative relocations, then makes the relocated read-only data read-only with mprotect."
+    },
+    {
+     "file": "src/arch/a64/codegen.cpp",
+     "function": "Executable::write",
+     "what": "With opts_.pie the stub is appended and becomes the entry point when there is something to relocate or data is aligned to more than 4096 bytes; link.pie is passed on to the ELF writer."
+    },
+    {
+     "file": "src/driver/main.cpp",
+     "function": "option parsing",
+     "what": "At 0.4.28 -pie and -static-pie only gave the note 'has no effect: FTLC's executables load at a fixed address'; at 0.5.0 they set link.pie on Linux targets."
+    }
+   ],
+   "tests": [],
+   "notes": "arm64 code: cannot be run on this machine. The option and the ELF writer are outside this slice, and the x64 generator at the tag 0.5.0 has a similar start stub. If data needs more than 4096-byte alignment and the program is loaded at an address without it, the stub prints 'this -pie program's data alignment needs Linux 6.10 or newer' and exits with 1."
+  },
+  {
+   "id": "0.5.0-s08-e03",
+   "summary": "On arm64 Linux, optimized functions that call other functions normally no longer set up a frame pointer unless -g or -fno-omit-frame-pointer is given.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "codegen-a64",
+   "targets": [
+    "a64-linux"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0081"
+   ],
+   "evidence": [
+    {
+     "file": "src/arch/a64/codegen.cpp",
+     "function": "Executable::take",
+     "what": "Passes a new keep_fp argument (macOS, debug or frame_pointer) to generate; before, the generator was not told about these options."
+    },
+    {
+     "file": "src/arch/a64/codegen.cpp",
+     "function": "FuncGen",
+     "what": "At the tag 0.5.0 optimized functions without keep_fp are 'bare': no frame record, and the frame pointer register is available for values."
+    }
+   ],
+   "tests": [],
+   "notes": "arm64 code: cannot be run on this machine. The register use itself is outside this slice; functions with stack data of variable size or of large alignment keep a frame pointer. A tool that walks frame pointers needs -fno-omit-frame-pointer, which had no effect in the arm64 generator before."
+  },
+  {
+   "id": "0.5.0-s08-e04",
+   "summary": "On arm64 Linux, thread-local variables are addressed with one or two subtract instructions when the program's thread-local data is under 16 MiB, instead of building the offset in a register first.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "codegen-a64",
+   "targets": [
+    "a64-linux"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0079"
+   ],
+   "evidence": [
+    {
+     "file": "src/arch/a64/codegen.cpp",
+     "function": "Executable::begin",
+     "what": "Computes tls_bound, an upper bound of the size of all thread-local data."
+    },
+    {
+     "file": "src/arch/a64/codegen.cpp",
+     "function": "FuncGen::remat",
+     "what": "At the tag 0.5.0, a bound below 1<<24 selects mrs plus one or two sub-immediate instructions; the longer sequence with a 32-bit constant remains for larger data."
+    }
+   ],
+   "tests": [],
+   "notes": "arm64 code: cannot be run on this machine. The instruction choice is outside this slice."
+  },
+  {
+   "id": "0.5.0-s08-e05",
+   "summary": "On arm64 Linux, switch jump tables in executables that are not position-independent now hold absolute addresses, which saves one addition per jump.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "codegen-a64",
+   "targets": [
+    "a64-linux"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0082"
+   ],
+   "evidence": [
+    {
+     "file": "src/arch/a64/codegen.cpp",
+     "function": "Executable::write",
+     "what": "The table entries collected in code_words become Abs32Code relocations."
+    },
+    {
+     "file": "src/arch/a64/codegen.cpp",
+     "function": "FuncGen::jump_table",
+     "what": "At the tag 0.5.0 the entry is loaded and jumped to directly; with -pie, on macOS and in 0.4.28 the entry is an offset that is added to the table address."
+    }
+   ],
+   "tests": [],
+   "notes": "arm64 code: cannot be run on this machine. The jump sequence is outside this slice."
+  },
+  {
+   "id": "0.5.0-s08-e06",
+   "summary": "On arm64, conversions from floating point to 64-bit and 32-bit unsigned integers use the unsigned conversion instruction instead of two signed conversions or an extra test for negative values, and optimized code keeps the range check as ordinary operations that can share constants.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "codegen-a64",
+   "targets": [
+    "a64-linux",
+    "a64-macos"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0083"
+   ],
+   "evidence": [
+    {
+     "file": "src/arch/a64/fp_to_int.h",
+     "function": "lower_fp_to_int",
+     "what": "New pass: the two-conversion form for unsigned 64-bit results becomes one saturating conversion (fcvtzu) with a range check, a separate selection of 0 for negative inputs is dropped, and signed conversions are split into conversion, comparison and selection when optimizing."
+    },
+    {
+     "file": "src/arch/a64/codegen.cpp",
+     "function": "FuncGen (Op::FToSI)",
+     "what": "At 0.4.28 every conversion was fcvtzs followed by building the limit, a comparison and a selection."
+    }
+   ],
+   "tests": [],
+   "notes": "arm64 code: cannot be run on this machine. Reading the code, the results for negative, too large and NaN inputs stay as they were (0 for negative inputs to unsigned types; the smallest signed value for other inputs that do not fit in 64 bits)."
+  },
+  {
+   "id": "0.5.0-s08-e07",
+   "summary": "On arm64, a multiplication or floating-point operation at the top of a loop that repeats one already computed in the previous iteration is now carried over instead of computed again.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "codegen-a64",
+   "targets": [
+    "a64-linux",
+    "a64-macos"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0084"
+   ],
+   "evidence": [
+    {
+     "file": "src/arch/a64/loopcarry.cpp",
+     "function": "carry_loop_values",
+     "what": "New pass: for scalar add, subtract, multiply, divide and square root of floating-point values and integer multiply in the loop header, it finds the same operation on the next iteration's values in the loop and carries its result, up to 4 per loop."
+    },
+    {
+     "file": "src/ir/pipeline.cpp",
+     "function": "optimization pipeline",
+     "what": "At the tag 0.5.0 the pass runs in optimized builds only where target_carries_loop_values is set, which is arm64."
+    }
+   ],
+   "tests": [],
+   "notes": "arm64 code: cannot be run on this machine. An example is a loop that tests x*x + y*y after having computed x*x and y*y for the new x and y. The pass is off with the rounding-math setting."
+  },
+  {
+   "id": "0.5.0-s08-e08",
+   "summary": "On arm64, 128-bit vector operations on integers (arithmetic, comparisons, shifts, shuffles, widening and narrowing) can now be compiled to NEON instructions; before, only floating-point vector arithmetic had a NEON form.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "codegen-a64",
+   "targets": [
+    "a64-linux",
+    "a64-macos"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0085"
+   ],
+   "evidence": [
+    {
+     "file": "src/arch/a64/neon_form.h",
+     "function": "neon_form",
+     "what": "New table that maps the compiler's internal vector operations to NEON instruction words or instruction groups."
+    },
+    {
+     "file": "src/arch/a64/codegen.cpp",
+     "function": "FuncGen::vector",
+     "what": "At 0.4.28 this function handled constants, copies, splats and floating-point add, subtract, multiply, divide and square root; any other vector operation ended in an internal error, and the integer vectorizers were limited to x64."
+    }
+   ],
+   "tests": [],
+   "notes": "arm64 code: cannot be run on this machine. The slice holds the table; the vectorizers and the front end that produce these operations are outside it, so which source programs gain is not shown here."
+  },
+  {
+   "id": "0.5.0-s08-e09",
+   "summary": "On arm64, vector shifts by a constant count that is the same in every lane now use the NEON shift-by-immediate instructions instead of a count held in a register.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "codegen-a64",
+   "targets": [
+    "a64-linux",
+    "a64-macos"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0086"
+   ],
+   "evidence": [
+    {
+     "file": "src/arch/a64/neon_shifts.h",
+     "function": "neon_shift_immediates",
+     "what": "New pass: a variable vector shift whose count vector is one constant between 1 and the lane width minus 1 becomes a shift with a constant count."
+    }
+   ],
+   "tests": [],
+   "notes": "arm64 code: cannot be run on this machine. The integer vector support it works on is new in the same release."
+  },
+  {
+   "id": "0.5.0-s08-e10",
+   "summary": "On arm64, inline assembly now accepts wfe, wfi, sev, sevl, csdb, all dmb and dsb forms with a named domain, reading ten system registers with mrs (among them cntvct_el0, cntfrq_el0, tpidr_el0, ctr_el0, fpcr), and writing fpcr and fpsr with msr.",
+   "kind": "new",
+   "effect": "compile-accepts",
+   "area": "codegen-a64",
+   "targets": [
+    "a64-linux",
+    "a64-macos"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0087"
+   ],
+   "evidence": [
+    {
+     "file": "src/arch/a64/parse_system.h",
+     "function": "Parser::a64_system_asm",
+     "what": "New function that recognizes these templates and encodes the instruction; 'isb' directly followed by mrs in one template is recognized too."
+    },
+    {
+     "file": "src/front/parse_stmts.cpp",
+     "function": "inline assembly parsing",
+     "what": "At 0.4.28 only brk, .inst 0xd4200000, nop, yield, isb, dmb ish and dmb sy were known; other non-empty templates ended with 'inline assembly for target ... is not supported by FTLC yet'."
+    }
+   ],
+   "tests": [],
+   "notes": "arm64 code: cannot be run on this machine. The registers are cntvct_el0, cntvctss_el0, cntpct_el0, cntfrq_el0, tpidr_el0, ctr_el0, dczid_el0, midr_el1, fpcr and fpsr. The operand must be one integer or pointer with the constraint \"=r\" (mrs) or \"r\" (msr)."
+  },
+  {
+   "id": "0.5.0-s08-e11",
+   "summary": "Internal: the arm64 generator holds machine code as 32-bit words instead of bytes.",
+   "kind": "internal",
+   "effect": "none-visible",
+   "area": "codegen-a64",
+   "targets": [
+    "a64-linux",
+    "a64-macos"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0081",
+    "H0082"
+   ],
+   "evidence": [
+    {
+     "file": "src/arch/a64/codegen.cpp",
+     "function": "Executable::write",
+     "what": "The text buffer is now a vector of 32-bit words, with positions multiplied by four; the emitted padding is the same."
+    }
+   ],
+   "tests": [],
+   "notes": ""
+  }
+ ],
+ "not_explained": []
+}

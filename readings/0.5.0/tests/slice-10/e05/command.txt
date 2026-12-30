@@ -1,0 +1,1 @@
+$FTLC -O2 -mavx2 -S a.c -o a.s && grep -c "vmovdqu\|vmovup" a.s

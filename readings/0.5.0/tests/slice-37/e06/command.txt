@@ -1,0 +1,1 @@
+$FTLC -O2 -S a.c -o a.s && echo "packed: $(grep -cE '[a-z]pd' a.s), scalar: $(grep -cE '[a-z]sd' a.s)"

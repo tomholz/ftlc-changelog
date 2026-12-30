@@ -1,0 +1,1 @@
+for i in 1 2 3 4; do cp a.cpp s$i.cpp; done; (FTLC_UNIT_JOBS=4 $FTLC -c s1.cpp s2.cpp s3.cpp s4.cpp; echo $? > status) & most=0; while [ ! -s status ]; do n=$(cat /proc/[0-9]*/comm 2> /dev/null | grep -c -x -e ftlc -e cc1plus -e clang++); [ $n -gt $most ] && most=$n; done; [ $most -ge 4 ] && echo several at once || echo one at a time; cat status; ls s*.o | wc -l

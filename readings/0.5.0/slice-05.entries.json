@@ -1,0 +1,375 @@
+{
+ "release": "0.5.0",
+ "previous": "0.4.28",
+ "slice": "slice-05",
+ "reader": "Claude Opus 5.6",
+ "entries": [
+  {
+   "id": "0.5.0-s05-e01",
+   "summary": "On arm64, functions that pass or return 128-bit vector values now compile; before, the compiler stopped with \"vector arguments and results are not supported on arm64\".",
+   "kind": "new",
+   "effect": "compile-accepts",
+   "area": "codegen-a64",
+   "targets": [
+    "a64-linux",
+    "a64-macos"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0039",
+    "H0042",
+    "H0045"
+   ],
+   "evidence": [
+    {
+     "file": "src/arch/a64/codegen.cpp",
+     "function": "analyze",
+     "what": "The fatal error for a call or return with a vector operand is removed."
+    },
+    {
+     "file": "src/arch/a64/codegen.cpp",
+     "function": "layout_frame",
+     "what": "Vector arguments are now counted as using the floating-point/vector registers (in_v instead of is_fp) when the outgoing argument area is sized."
+    },
+    {
+     "file": "src/arch/a64/codegen.cpp",
+     "function": "result_reg",
+     "what": "A vector result is now placed in a vector register, as floating-point results are."
+    }
+   ],
+   "tests": [],
+   "notes": "arm64 code generator; cannot be run here, so no test. The emission of the arguments and results themselves is outside this slice."
+  },
+  {
+   "id": "0.5.0-s05-e02",
+   "summary": "On arm64 Linux, optimized code no longer sets up a frame pointer and frame record (x29/x30) in functions that do not need one; it is kept with -g, with -fno-omit-frame-pointer, and in functions that read their frame or return address or hold over-aligned locals.",
+   "kind": "behaviour",
+   "effect": "speed",
+   "area": "codegen-a64",
+   "targets": [
+    "a64-linux"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0042",
+    "H0043",
+    "H0044"
+   ],
+   "evidence": [
+    {
+     "file": "src/arch/a64/codegen.cpp",
+     "function": "layout_frame",
+     "what": "A frame record is made only if the function is not 'bare'; before, every function with a call had one. In a bare function x29 and x30 are saved like other registers, in pairs."
+    },
+    {
+     "file": "src/arch/a64/codegen.cpp",
+     "function": "prologue / epilogue",
+     "what": "Without a frame record, registers are saved relative to sp, with the stack adjustment merged into the first store and last load where the offsets allow it."
+    }
+   ],
+   "tests": [],
+   "notes": "arm64 code generator; cannot be run here, so no test. The condition (macOS, -g or -fno-omit-frame-pointer keep the frame pointer) was read at the tag in Executable's call of generate() and in the constructor, outside this slice. Tools that walk the stack by frame pointers see fewer frames unless one of the options is given. In 0.4.28 the arm64 code generator did not read the frame_pointer option."
+  },
+  {
+   "id": "0.5.0-s05-e03",
+   "summary": "On arm64, neighbouring loads or stores are now combined into load-pair and store-pair instructions, and a pointer step directly before an access is merged into it (pre-index addressing).",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "codegen-a64",
+   "targets": [
+    "a64-linux",
+    "a64-macos"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0046"
+   ],
+   "evidence": [
+    {
+     "file": "src/arch/a64/codegen.cpp",
+     "function": "joins_last",
+     "what": "A load or store of the adjacent 4, 8 or 16 bytes right after a matching one rewrites the earlier instruction to ldp, stp or ldpsw."
+    },
+    {
+     "file": "src/arch/a64/codegen.cpp",
+     "function": "steps_base",
+     "what": "In optimized code an add or sub of up to 255 or 256 to the base register just before the access becomes a pre-indexed access."
+    }
+   ],
+   "tests": [],
+   "notes": "arm64 code generator; cannot be run here, so no test. Read at the tag, outside this slice: volatile scalar accesses reset the record of the last access and so are not combined. A pass that moves such accesses together (gather_pairs) is also outside this slice."
+  },
+  {
+   "id": "0.5.0-s05-e04",
+   "summary": "On arm64, optimized code needs fewer compare instructions: a comparison is dropped when an earlier compare, add, subtract or and already gives the condition, more constants fit into the compare, and chains of && and || with floating-point comparisons use conditional compares.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "codegen-a64",
+   "targets": [
+    "a64-linux",
+    "a64-macos"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0037",
+    "H0038",
+    "H0051",
+    "H0052",
+    "H0053",
+    "H0054"
+   ],
+   "evidence": [
+    {
+     "file": "src/arch/a64/codegen.cpp",
+     "function": "same_flags / flags_from_def",
+     "what": "The code generator now remembers which operands the flags describe, also across a block with one predecessor, and can turn an earlier add, sub or and into its flag-setting form; before, only a decrement compared with -1 was handled."
+    },
+    {
+     "file": "src/arch/a64/codegen.cpp",
+     "function": "compare_bound",
+     "what": "A constant that does not fit the instruction is changed by one together with the condition, for example x > c to x >= c + 1."
+    },
+    {
+     "file": "src/arch/a64/codegen.cpp",
+     "function": "chain / chain_flags",
+     "what": "A floating-point comparison may now be any link of a conditional-compare chain (fccmp); before, only the first."
+    }
+   ],
+   "tests": [],
+   "notes": "arm64 code generator; cannot be run here, so no test."
+  },
+  {
+   "id": "0.5.0-s05-e05",
+   "summary": "On arm64, a jump to a short block sequence that ends in a jump table now gets its own copy of that sequence (at most 64 bytes) instead of a branch to it, as in interpreter loops around a switch.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "codegen-a64",
+   "targets": [
+    "a64-linux",
+    "a64-macos"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0051"
+   ],
+   "evidence": [
+    {
+     "file": "src/arch/a64/codegen.cpp",
+     "function": "record_code / dispatch_cost / copy_dispatch / jump",
+     "what": "Blocks without calls that lead to a switch are recorded as they are emitted, and later jumps to them copy their code and relocations; before, jump always emitted a branch."
+    }
+   ],
+   "tests": [],
+   "notes": "arm64 code generator; cannot be run here, so no test."
+  },
+  {
+   "id": "0.5.0-s05-e06",
+   "summary": "On arm64 Linux, the address of a thread-local variable is now computed with the thread pointer and one or two subtract instructions when the program's thread-local data is below 16 MiB.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "codegen-a64",
+   "targets": [
+    "a64-linux"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0048"
+   ],
+   "evidence": [
+    {
+     "file": "src/arch/a64/codegen.cpp",
+     "function": "remat",
+     "what": "If the bound on the thread-local data is under 2^24, mrs and sub with the new relocation A64TpSub12 replace the longer sequence that built a 32-bit offset, sign-extended it and added it."
+    }
+   ],
+   "tests": [],
+   "notes": "arm64 code generator; cannot be run here, so no test. Continues in the linker (src/os/linux/elf.cpp handles the new relocation), outside this slice."
+  },
+  {
+   "id": "0.5.0-s05-e07",
+   "summary": "On arm64, optimized integer code uses more combined instructions: shifts, extensions, multiplications and bit-field extractions are merged into the add, subtract, compare, logic, multiply or select that uses them, and rotations and 16-bit byte swaps written with shifts become single instructions.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "codegen-a64",
+   "targets": [
+    "a64-linux",
+    "a64-macos"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0037",
+    "H0038",
+    "H0039",
+    "H0040",
+    "H0041"
+   ],
+   "evidence": [
+    {
+     "file": "src/arch/a64/codegen.cpp",
+     "function": "analyze",
+     "what": "New folds: bit-field moves, two-register extracts (extr), rev16-style byte swaps, a negated product or shift, extended or shifted compare operands, shared scaled indices, rotated logic operands, and widening multiplications of sign-extended operands."
+    },
+    {
+     "file": "src/arch/a64/codegen.cpp",
+     "function": "imm_use / derived_arm",
+     "what": "Selects between constants that differ by one, are each other's negation or complement, or are 1, -1 or 0, no longer need every constant in a register."
+    },
+    {
+     "file": "src/arch/a64/codegen.cpp",
+     "function": "analyze (low_reader, value_reader)",
+     "what": "More users can read the low half of a 64-bit register or a zero-extended 32-bit value directly, so the separate conversion is left out."
+    }
+   ],
+   "tests": [],
+   "notes": "arm64 code generator; cannot be run here, so no test. The instructions themselves are emitted by functions outside this slice, some of which were read at the tag."
+  },
+  {
+   "id": "0.5.0-s05-e08",
+   "summary": "On arm64, optimized vector code merges widening, lane broadcast, lane insertion and multiply, absolute-difference or bit-count steps into the instruction that uses them.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "codegen-a64",
+   "targets": [
+    "a64-linux",
+    "a64-macos"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0038",
+    "H0041"
+   ],
+   "evidence": [
+    {
+     "file": "src/arch/a64/codegen.cpp",
+     "function": "analyze",
+     "what": "A splat used only by lane multiplications, a splat used by a lane insertion, extensions used by a vector add, subtract or multiply, and a VOp or VSad used by a vector add are marked as folded into their user; reading the lowest lane for scalar floating-point arithmetic needs no move."
+    },
+    {
+     "file": "src/arch/a64/codegen.cpp",
+     "function": "imm_use",
+     "what": "A constant that a vector-immediate instruction can hold is no longer put into a general register first."
+    }
+   ],
+   "tests": [],
+   "notes": "arm64 code generator; cannot be run here, so no test. The forms that are emitted lie outside this slice."
+  },
+  {
+   "id": "0.5.0-s05-e09",
+   "summary": "On arm64, floating-point constants are loaded with shorter code where an immediate form exists, and a negated product, the absolute value of a difference and a negated fused multiply-add become single instructions.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "codegen-a64",
+   "targets": [
+    "a64-linux",
+    "a64-macos"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0041",
+    "H0049",
+    "H0050"
+   ],
+   "evidence": [
+    {
+     "file": "src/arch/a64/codegen.cpp",
+     "function": "F / move",
+     "what": "Floating-point constants now go through fp_const, which (read at the tag) uses fmov with an immediate where possible; before, the bits were always built in a general register."
+    },
+    {
+     "file": "src/arch/a64/codegen.cpp",
+     "function": "analyze",
+     "what": "FMul under FNeg, FSub under FAbs and FNeg under FFma are folded into the user when they have no other use."
+    }
+   ],
+   "tests": [],
+   "notes": "arm64 code generator; cannot be run here, so no test."
+  },
+  {
+   "id": "0.5.0-s05-e10",
+   "summary": "On arm64, repeated accesses to a global variable reuse its page address, and volatile accesses can fold their address computation into the load or store as ordinary accesses do.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "codegen-a64",
+   "targets": [
+    "a64-linux",
+    "a64-macos"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0038",
+    "H0040",
+    "H0047"
+   ],
+   "evidence": [
+    {
+     "file": "src/arch/a64/codegen.cpp",
+     "function": "analyze / remat",
+     "what": "If all uses of a global's address are loads and stores no wider than its alignment, only the page address (adrp) is computed and kept; the low part goes into each access."
+    },
+    {
+     "file": "src/arch/a64/codegen.cpp",
+     "function": "mem_user / plain_access",
+     "what": "Atomic load and store operations marked as plain accesses, which on arm64 include volatile accesses, now count as memory users for address folding."
+    }
+   ],
+   "tests": [],
+   "notes": "arm64 code generator; cannot be run here, so no test. Read at the tag, outside this slice: relaxed atomic loads and stores are now also marked as plain accesses."
+  },
+  {
+   "id": "0.5.0-s05-e11",
+   "summary": "On arm64, a vector value that has no assigned location is now set to zero when it is moved between blocks; before, the code read it from a stack address computed from the 'no location' marker.",
+   "kind": "fix",
+   "effect": "unknown",
+   "area": "codegen-a64",
+   "targets": [
+    "a64-linux",
+    "a64-macos"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0050"
+   ],
+   "evidence": [
+    {
+     "file": "src/arch/a64/codegen.cpp",
+     "function": "move",
+     "what": "For a vector source equal to no_loc the code now emits a zeroing movi; before, no_loc (a negative number) was treated as a spill slot."
+    }
+   ],
+   "tests": [],
+   "notes": "arm64 code generator; cannot be run here, so no test. Which source programs reach this case was not determined; it looks like the case of a vector variable that is undefined on one path."
+  },
+  {
+   "id": "0.5.0-s05-e12",
+   "summary": "Internal changes in the arm64 code generator: block frequencies are read through freq_of, and per-function analysis tables are set up for the new folds.",
+   "kind": "internal",
+   "effect": "none-visible",
+   "area": "codegen-a64",
+   "targets": [
+    "a64-linux",
+    "a64-macos"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0036",
+    "H0038",
+    "H0039"
+   ],
+   "evidence": [
+    {
+     "file": "src/arch/a64/codegen.cpp",
+     "function": "place_constants",
+     "what": "Block frequencies come from a side table (freq_of) instead of a field of the block."
+    },
+    {
+     "file": "src/arch/a64/codegen.cpp",
+     "function": "analyze",
+     "what": "New tables are initialised, vector comparisons are excluded from flag folding, and the cached cross-block information is dropped when a folded value is read in another block."
+    }
+   ],
+   "tests": [],
+   "notes": "arm64 code generator; cannot be run here, so no test."
+  }
+ ],
+ "not_explained": []
+}

@@ -1,0 +1,1 @@
+$FTLC -O2 -fprofile-generate=x.prof a.c -o p && ./p && $FTLC -O2 -fprofile-use=x.prof b.c -o q 2> msg && ./q; grep -c "functions changed since the profile was recorded" msg

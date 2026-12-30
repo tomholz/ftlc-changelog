@@ -1,0 +1,1 @@
+(echo 'int main(void) { return 0; }'; i=0; while [ $i -lt 20000 ]; do echo "int f$i(int x) { int s = 0; for (int i = 0; i < x; ++i) s += i * $i; return s; }"; i=$((i+1)); done) > a.c; echo 'int b;' > b.c; FTLC_UNIT_JOBS=2 $FTLC -c a.c b.c && if [ a.o -nt b.o ]; then echo "b.o was finished before a.o"; else echo "a.o was finished before b.o"; fi

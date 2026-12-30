@@ -1,0 +1,1738 @@
+{
+ "release": "0.5.0",
+ "previous": "0.4.28",
+ "slice": "slice-48",
+ "reader": "Claude Opus 5.6",
+ "entries": [
+  {
+   "id": "0.5.0-s48-e01",
+   "summary": "Programs that include iostream or locale headers no longer pull the floating-point parsing and formatting code in through the library templates that mention it; it is brought in when it is used.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H1593",
+    "H1594",
+    "H1595",
+    "H1596"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/iostream.hpp",
+     "function": "__ftl_od_dec_parse, __ftl_od_strto",
+     "what": "Reading a floating-point value goes through new wrapper functions whose names start with __ftl_od_; before, the parser and strtof, strtod and strtold were named directly."
+    },
+    {
+     "file": "src/rt/prelude/locale.hpp",
+     "function": "__ftl_put_flt",
+     "what": "The formatting call now goes to __ftl_od_fmt_float instead of __ftl_fmt_float."
+    }
+   ],
+   "tests": [],
+   "notes": "The meaning of the prefix comes from src/front/libimage.cpp at the new tag (outside the slice), where names starting with __ftl_od_ are left out when the pieces of the library needed by a function are collected. Not tested. The wrapper __ftl_od_fmt_float and other users of the prefix are outside this slice."
+  },
+  {
+   "id": "0.5.0-s48-e02",
+   "summary": "Inserting into map, set and the unordered containers no longer clears the memory of a new node first, unless the mapped type is a class with a non-trivial default constructor.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H1597",
+    "H1598",
+    "H1599"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/map_set.hpp",
+     "function": "__ftl_node_make",
+     "what": "Nodes come from __ftl_node_take, which returns a recycled block as it is; before, all nodes came from __ftl_node_alloc, which returns cleared memory."
+    },
+    {
+     "file": "src/rt/prelude/map_set.hpp",
+     "function": "__ftl_tree::attach, __ftl_tree::clone",
+     "what": "The link fields are now set explicitly for every node."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-48/e02.cpp",
+     "command": "$FTLC  e02.cpp -o p && ./p",
+     "shows_difference": false,
+     "old": {
+      "rc": 0,
+      "stdout": "0 0 0 0\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "0 0 0 0\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "0 0 0 0\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "0 0 0 0\n"
+     }
+    }
+   ],
+   "notes": "The test checks that values created by operator[] are still zero; both releases print the same."
+  },
+  {
+   "id": "0.5.0-s48-e03",
+   "summary": "Inserting a copy of a key that cannot be copied, or moving a key that cannot be moved, into a map or an unordered map is now a compile-time error with a message that says so; before it compiled and the program stopped when it reached the insertion.",
+   "kind": "stricter",
+   "effect": "compile-rejects",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H1597",
+    "H1675"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/map_set.hpp",
+     "function": "__ftl_node_key",
+     "what": "A static_assert requires a copyable key when a copy is inserted; before, that branch was __builtin_unreachable."
+    },
+    {
+     "file": "src/rt/prelude/unordered.hpp",
+     "function": "__ftl_otable::newKey",
+     "what": "A static_assert requires a movable key when the key is moved in."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-48/e03a.cpp",
+     "command": "$FTLC  e03a.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 132,
+      "stdout": ""
+     },
+     "new": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e03a.cpp:3:48: error: static assertion failed: this inserts a copy of the key, and the key type cannot be copied"
+     },
+     "gcc": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "/usr/include/c++/16/tuple:2944:9: error: use of deleted function ‘K::K(const K&)’"
+     },
+     "clang": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "/usr/bin/../lib/gcc/x86_64-redhat-linux/16/../../../../include/c++/16/tuple:2944:9: error: call to deleted constructor of 'const K'"
+     }
+    },
+    {
+     "path": "tests/slice-48/e03b.cpp",
+     "command": "$FTLC  e03b.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 132,
+      "stdout": ""
+     },
+     "new": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e03b.cpp:4:47: error: static assertion failed: this moves the key into the container, and the key type cannot be moved"
+     },
+     "gcc": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "/usr/include/c++/16/tuple:2944:9: error: use of deleted function ‘K::K(const K&)’"
+     },
+     "clang": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "/usr/bin/../lib/gcc/x86_64-redhat-linux/16/../../../../include/c++/16/tuple:2944:9: error: call to deleted constructor of 'const K'"
+     }
+    }
+   ],
+   "notes": "GCC and Clang (with libstdc++) also reject both programs."
+  },
+  {
+   "id": "0.5.0-s48-e04",
+   "summary": "emplace on map and unordered_map now accepts an argument that converts to pair<const Key, T> but not to pair<Key, T>.",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H1600",
+    "H1602",
+    "H1675"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/map_set.hpp",
+     "function": "__ftl_kv_of, __ftl_new_node, __ftl_assoc::__put_conv",
+     "what": "For a single argument from which pair<K, V> cannot be constructed, pair<const K, V> is constructed; before it was always pair<K, V>."
+    },
+    {
+     "file": "src/rt/prelude/unordered.hpp",
+     "function": "__ftl_otable::make_node",
+     "what": "Uses the same choice of pair type."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-48/e04.cpp",
+     "command": "$FTLC  e04.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e04.cpp:7:60: error: no matching member function for call to 'emplace(Src)'"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "10 20 30 40\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "10 20 30 40\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "10 20 30 40\n"
+     }
+    }
+   ],
+   "notes": "The old release reports the emplace call on map first; insert of the same argument is in the test as well."
+  },
+  {
+   "id": "0.5.0-s48-e05",
+   "summary": "The node handle and insert-return types of the associative containers, and the members of the unordered table, are now instantiated only when they are needed.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H1600",
+    "H1601",
+    "H1671"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/map_set.hpp",
+     "function": "__ftl_node_nh, __ftl_insert_return",
+     "what": "The classes carry the marker __ftl_lazy_class; before, the node handle had __ftl_lazy_members and the insert-return type had no marker."
+    },
+    {
+     "file": "src/rt/prelude/unordered.hpp",
+     "function": "__ftl_otable",
+     "what": "The table class now carries the marker __ftl_lazy_members."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-48/e05.cpp",
+     "command": "$FTLC  e05.cpp -o p && ./p",
+     "shows_difference": false,
+     "old": {
+      "rc": 0,
+      "stdout": "5 1\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "5 1\n"
+     },
+     "gcc": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "/usr/include/c++/16/bits/stl_pair.h:312:11: error: ‘std::pair<_T1, _T2>::second’ has incomplete type"
+     },
+     "clang": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "/usr/bin/../lib/gcc/x86_64-redhat-linux/16/../../../../include/c++/16/bits/stl_pair.h:312:11: error: field has incomplete type 'S'"
+     }
+    }
+   ],
+   "notes": "The markers are read by Parser::lazy_mark in src/front/sema_templates.cpp (outside the slice): a class with __ftl_lazy_class that is named while another class is being defined is completed on demand. The change seems to continue there. The test (node handles of an incomplete type as members) gives the same result with both releases; GCC and Clang (libstdc++) reject it because the type is incomplete."
+  },
+  {
+   "id": "0.5.0-s48-e06",
+   "summary": "unordered_set and unordered_map now reserve buckets in insert_range, and a counted range insertion reserves room for the existing elements plus the new ones, limited for the unique containers to the larger of 16384 and the present size; bucket_count() after such calls differs.",
+   "kind": "behaviour",
+   "effect": "wrong-code",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H1601",
+    "H1603"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/map_set.hpp",
+     "function": "__ftl_range_room, __ftl_assoc::__put_range",
+     "what": "reserve is called with __ftl_range_room(size, length, multi); before it was called with the length of the range alone."
+    },
+    {
+     "file": "src/rt/prelude/map_set.hpp",
+     "function": "__ftl_assoc::insert_range",
+     "what": "Passes true for the reservation argument; before false."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-48/e06.cpp",
+     "command": "$FTLC  e06.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "sizes 1 1; insert_range: more than 1000 buckets 0; constructor: more than 100000 buckets 1\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "sizes 1 1; insert_range: more than 1000 buckets 1; constructor: more than 100000 buckets 0\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "sizes 1 1; insert_range: more than 1000 buckets 0; constructor: more than 100000 buckets 0\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "sizes 1 1; insert_range: more than 1000 buckets 0; constructor: more than 100000 buckets 0\n"
+     }
+    }
+   ],
+   "notes": "With 1000000 equal elements the constructor now ends with fewer buckets and insert_range with more. The bucket count is not specified by the standard; libstdc++ (used by both GCC and Clang here) has few buckets in both cases."
+  },
+  {
+   "id": "0.5.0-s48-e07",
+   "summary": "Inserting a range into set or unordered_set now works when the key type is neither copyable nor movable and is constructed from the range element; before, the program compiled and stopped at the insertion.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H1603"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/map_set.hpp",
+     "function": "__ftl_assoc::__put_range",
+     "what": "When a temporary element cannot be constructed or moved, the element is constructed in its node with __emplace_node; before, a temporary was always made and then moved."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-48/e07.cpp",
+     "command": "$FTLC  e07.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 132,
+      "stdout": ""
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "3 3\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "3 3\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "3 3\n"
+     }
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "0.5.0-s48-e08",
+   "summary": "Copy assignment of the unordered containers now reuses the nodes the target already has.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H1604"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/map_set.hpp",
+     "function": "__ftl_assoc::operator=",
+     "what": "Calls assign_reusing for unordered containers; before it called assign, which frees all nodes and allocates new ones."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-48/e08a.cpp",
+     "command": "$FTLC  e08a.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "first element's node kept in place: 0, equal: 1\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "first element's node kept in place: 1, equal: 1\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "first element's node kept in place: 1, equal: 1\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "first element's node kept in place: 1, equal: 1\n"
+     }
+    },
+    {
+     "path": "tests/slice-48/e08b.cpp",
+     "command": "$FTLC  e08b.cpp -o p && ./p",
+     "shows_difference": false,
+     "old": {
+      "rc": 0,
+      "stdout": "extra objects alive during the copy: 0, equal 1\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "extra objects alive during the copy: 0, equal 1\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "extra objects alive during the copy: 0, equal 1\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "extra objects alive during the copy: 0, equal 1\n"
+     }
+    }
+   ],
+   "notes": "The function assign_reusing is in another slice (read at the tag). The first test shows that the first element stays in the same node; the second shows that the number of objects alive at once is unchanged. libstdc++ (GCC and Clang here) also reuses nodes."
+  },
+  {
+   "id": "0.5.0-s48-e09",
+   "summary": "std::erase_if on map, set and the unordered containers makes one copy of the predicate fewer.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H1605"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/map_set.hpp",
+     "function": "__ftl_assoc::__erase_if",
+     "what": "The predicate is taken by reference; before by value."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-48/e09.cpp",
+     "command": "$FTLC  e09.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "left 1 1, predicate copies 2 2\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "left 1 1, predicate copies 1 1\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "left 1 1, predicate copies 2 2\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "left 1 1, predicate copies 2 2\n"
+     }
+    }
+   ],
+   "notes": "The new release makes one copy where libstdc++ (GCC and Clang here) makes two."
+  },
+  {
+   "id": "0.5.0-s48-e10",
+   "summary": "merge on unordered containers calls the hash function less often: not at all for a source of the same type with a stateless hasher, and once per element for a source with another hasher.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H1606"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/map_set.hpp",
+     "function": "__ftl_assoc::merge",
+     "what": "The stored hash code is used when the hasher types are the same, and the code computed for the lookup is passed to insertNodeAt; before, the hash was computed once or twice per element. The table is also grown before the element is taken out of the source."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-48/e10.cpp",
+     "command": "$FTLC  e10.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "size 30, hash calls: same type 10, other hasher 20\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "size 30, hash calls: same type 0, other hasher 10\n"
+     },
+     "gcc": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "/usr/include/c++/16/bits/hashtable.h:1372:25: error: static assertion failed: Node types are compatible"
+     },
+     "clang": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "/usr/bin/../lib/gcc/x86_64-redhat-linux/16/../../../../include/c++/16/bits/hashtable.h:1372:18: error: static assertion failed due to requirement 'is_same_v<std::_Node_handle<int, int, std::allocator<"
+     }
+    }
+   ],
+   "notes": "libstdc++ rejects the second merge of the test (std::hash<int> and a hasher of the user) with a static assertion about node types, so GCC and Clang give no reference for it."
+  },
+  {
+   "id": "0.5.0-s48-e11",
+   "summary": "Comparing two unordered_multimap or unordered_multiset objects with == needs fewer element comparisons when many elements have equal keys or repeated values.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H1607"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/map_set.hpp",
+     "function": "__ftl_assoc::__eq",
+     "what": "The common start of both groups is skipped first, and each distinct value is counted once; before, every element was counted against the whole group."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-48/e11.cpp",
+     "command": "$FTLC  e11.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "equal 1, fewer than 5000 comparisons: 0\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "equal 1, fewer than 5000 comparisons: 1\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "equal 1, fewer than 5000 comparisons: 1\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "equal 1, fewer than 5000 comparisons: 1\n"
+     }
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "0.5.0-s48-e12",
+   "summary": "On arm64, std::atomic, atomic_ref and atomic_flag operations and atomic_thread_fence now pass the requested memory order to the generated operation.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "c++-library",
+   "targets": [
+    "a64-linux",
+    "a64-macos"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H1650",
+    "H1651",
+    "H1652",
+    "H1653"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/threads.hpp",
+     "function": "atomic, atomic_ref, atomic_flag",
+     "what": "load, exchange, compare_exchange and the fetch operations hand their memory_order arguments on through __FTL_ORDER, which is empty except on arm64; before, the arguments were unused."
+    },
+    {
+     "file": "src/rt/prelude/threads.hpp",
+     "function": "atomic_thread_fence",
+     "what": "On arm64 calls __atomic_thread_fence with the given order; before, only seq_cst was told apart from the others."
+    }
+   ],
+   "tests": [],
+   "notes": "Cannot be run here. The matching change of the basic operations is in core.hpp and, presumably, the arm64 code generator, both outside this slice. It is not shown here which instructions were used before."
+  },
+  {
+   "id": "0.5.0-s48-e13",
+   "summary": "On arm64, the reference counts of shared_ptr, weak_ptr, stop_token and the future types now use relaxed increments and acquire-release decrements.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "c++-library",
+   "targets": [
+    "a64-linux",
+    "a64-macos"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H1608",
+    "H1609",
+    "H1610",
+    "H1611",
+    "H1612",
+    "H1654",
+    "H1655",
+    "H1656",
+    "H1657",
+    "H1658",
+    "H1659",
+    "H1660"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/memory.hpp",
+     "function": "__ftl_cb_inc, __ftl_cb_inc_nz, __ftl_cb_weak_release, __ftl_cb_release, shared_ptr::use_count",
+     "what": "An order (0 for relaxed, 4 for acquire-release) is given to the atomic operation on arm64; before none was given."
+    },
+    {
+     "file": "src/rt/prelude/threads.hpp",
+     "function": "__ftl_stop_ref, __ftl_stop_drop, __ftl_fstate_drop, shared_future",
+     "what": "The same for the counts of stop states and future states."
+    }
+   ],
+   "tests": [],
+   "notes": "Cannot be run here. Continues in core.hpp and, presumably, the arm64 code generator, outside this slice."
+  },
+  {
+   "id": "0.5.0-s48-e14",
+   "summary": "discard(n) of the linear congruential engines now takes a number of steps that grows with the logarithm of n, and discard of the Mersenne Twister engines no longer computes the skipped outputs.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H1613",
+    "H1614"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/random.hpp",
+     "function": "linear_congruential_engine::discard",
+     "what": "Combines multiplier and offset by repeated squaring; before it called the engine n times."
+    },
+    {
+     "file": "src/rt/prelude/random.hpp",
+     "function": "mersenne_twister_engine::discard",
+     "what": "Advances the position and regenerates the state block by block; before it called the engine n times."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-48/e13.cpp",
+     "command": "$FTLC  e13.cpp -o p && ./p",
+     "shows_difference": false,
+     "old": {
+      "rc": 0,
+      "stdout": "0 0 0 0 0 0 0 \n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "0 0 0 0 0 0 0 \n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "0 0 0 0 0 0 0 \n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "0 0 0 0 0 0 0 \n"
+     }
+    }
+   ],
+   "notes": "The test checks for seven engines that discard(n) equals n calls; both releases agree."
+  },
+  {
+   "id": "0.5.0-s48-e15",
+   "summary": "generate_canonical<double> with a 32-bit or 64-bit generator, and the subtract_with_carry engines (ranlux) with a word size below 63, have shorter code paths with the same results.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H1615",
+    "H1617"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/random.hpp",
+     "function": "__ftl_canonical_lib",
+     "what": "A separate path for double and generators with a range of exactly 32 or 64 bits."
+    },
+    {
+     "file": "src/rt/prelude/random.hpp",
+     "function": "subtract_with_carry_engine::operator()",
+     "what": "For W < 63 the value and the carry come from one 64-bit subtraction; before by a comparison and a branch."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-48/e14.cpp",
+     "command": "$FTLC  e14.cpp -o p && ./p",
+     "shows_difference": false,
+     "old": {
+      "rc": 0,
+      "stdout": "0x1.f51451bf39d51p+8 0x1.f5b3571bf5349p+8 b5c998938ed8616d\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "0x1.f51451bf39d51p+8 0x1.f5b3571bf5349p+8 b5c998938ed8616d\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "0x1.f51451bf39d51p+8 0x1.f5b3571bf5349p+8 b5c998938ed8616d\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "0x1.f51451bf39d51p+8 0x1.f5b3571bf5349p+8 b5c998938ed8616d\n"
+     }
+    }
+   ],
+   "notes": "The test sums 1000 values of five engines; the results are the same in both releases, GCC and Clang."
+  },
+  {
+   "id": "0.5.0-s48-e16",
+   "summary": "Range views that remember their first element (filter, drop_while, drop, reverse, chunk_by) now give an iterator into the copy after they were copied or moved; before, with a random-access source that holds its elements inside itself (such as std::array), begin() of the copy pointed into the original object.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H1619",
+    "H1630",
+    "H1631",
+    "H1632",
+    "H1634",
+    "H1637"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/ranges.hpp",
+     "function": "__ftl_np_cache",
+     "what": "Copying carries over the distance from the start of the source, and hit() rebuilds the iterator from it; before, the stored iterator itself was copied."
+    },
+    {
+     "file": "src/rt/prelude/ranges.hpp",
+     "function": "begin() of the views",
+     "what": "Each view passes the start of its source to the cache."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-48/e16a.cpp",
+     "command": "$FTLC  e16a.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "5 0\n5 1\n2 1\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "5 1\n5 1\n2 1\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "5 1\n5 1\n2 1\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "5 1\n5 1\n2 1\n"
+     }
+    },
+    {
+     "path": "tests/slice-48/e16b.cpp",
+     "command": "$FTLC  e16b.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "0 0 \n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "1 1 \n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "1 1 \n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "1 1 \n"
+     }
+    }
+   ],
+   "notes": "Shown for filter and drop_while; for drop, reverse and chunk_by it is read from the code (the chunk_by line in the first test gives the same result in both releases). split_view uses the same cache."
+  },
+  {
+   "id": "0.5.0-s48-e17",
+   "summary": "The checks of the constrained range algorithms and of the iterator and object concepts take shorter paths for pointers, for the default projection and for common reference types.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H1618",
+    "H1635",
+    "H1636",
+    "H1639",
+    "H1640",
+    "H1641",
+    "H1642",
+    "H1643",
+    "H1644",
+    "H1661",
+    "H1662",
+    "H1663",
+    "H1664",
+    "H1665"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/ranges.hpp",
+     "function": "__ftl_projected, __ftl_pj, __ftl_it_t, __ftl_se_t",
+     "what": "Specialisations for std::identity replace the general projected type, a pointer with the identity projection is used directly, and repeated decltype expressions became aliases. identity was moved to the front of the file for this."
+    },
+    {
+     "file": "src/rt/prelude/type_traits.hpp",
+     "function": "__ftl_crw_v, __ftl_copy_ctor_rest_v, __ftl_ind_read_v, __ftl_ind_write_v, __ftl_ref_res",
+     "what": "Variable templates with direct answers for pointers and for T& with const T&; a nested conditional_t became partial specialisations."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-48/e17a.cpp",
+     "command": "$FTLC  e17a.cpp -o p && ./p",
+     "shows_difference": false,
+     "old": {
+      "rc": 0,
+      "stdout": "1110\n11\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "1110\n11\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "0110\n11\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "0110\n11\n"
+     }
+    },
+    {
+     "path": "tests/slice-48/e17b.cpp",
+     "command": "$FTLC  e17b.cpp -o p && ./p",
+     "shows_difference": false,
+     "old": {
+      "rc": 0,
+      "stdout": "1111\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "1111\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "1111\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "1111\n"
+     }
+    }
+   ],
+   "notes": "Presumably for compile time; not measured. The tests look at some results of the concepts and of invoke_result, which are the same in both releases. For indirectly_readable<volatile X*> with a class X both releases say true, where GCC and Clang (libstdc++) say false."
+  },
+  {
+   "id": "0.5.0-s48-e18",
+   "summary": "Comparing two iterators of a random-access zip view now compares only the iterators of the first range.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H1620",
+    "H1638"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/ranges.hpp",
+     "function": "__zip_it::operator==",
+     "what": "For random-access ranges only element 0 is compared; before, the elements were compared in turn until one was equal."
+    },
+    {
+     "file": "src/rt/prelude/ranges.hpp",
+     "function": "__ftl_zip_it::operator==",
+     "what": "For bidirectional ranges only element 0 is compared; before, the whole tuples."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-48/e18a.cpp",
+     "command": "$FTLC  e18a.cpp -o p && ./p",
+     "shows_difference": false,
+     "old": {
+      "rc": 0,
+      "stdout": "1a 2b 3c 0a 1b 2c 1-7 2-8 7-1 8-2 \n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "1a 2b 3c 0a 1b 2c 1-7 2-8 7-1 8-2 \n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "1a 2b 3c 0a 1b 2c 1-7 2-8 7-1 8-2 \n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "1a 2b 3c 0a 1b 2c 1-7 2-8 7-1 8-2 \n"
+     }
+    },
+    {
+     "path": "tests/slice-48/e18b.cpp",
+     "command": "$FTLC  e18b.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "100 elements, iterator comparisons 103\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "100 elements, iterator comparisons 101\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "100 elements, iterator comparisons 103\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "100 elements, iterator comparisons 103\n"
+     }
+    }
+   ],
+   "notes": "The difference is visible only as a smaller number of iterator comparisons (101 instead of 103 for a loop over three ranges of 100 elements; GCC and Clang with libstdc++ make 103)."
+  },
+  {
+   "id": "0.5.0-s48-e19",
+   "summary": "begin() of views::slide over a random-access range no longer steps through the first window, and dereferencing its iterator no longer advances an iterator.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H1623",
+    "H1624"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/ranges.hpp",
+     "function": "__slide_view::begin",
+     "what": "For random-access ranges the end of the window is computed as b + (n - 1); before it was reached by n - 1 increments."
+    },
+    {
+     "file": "src/rt/prelude/ranges.hpp",
+     "function": "__slide_it::operator*",
+     "what": "The end of the window is cur + n; before, a copy of the last iterator was incremented."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-48/e19b.cpp",
+     "command": "$FTLC  e19b.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "size 50; iterator steps: begin 10 or more, dereference 1\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "size 50; iterator steps: begin below 10, dereference 0\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "size 50; iterator steps: begin below 10, dereference 0\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "size 50; iterator steps: begin below 10, dereference 0\n"
+     }
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "0.5.0-s48-e20",
+   "summary": "The iterators of views::adjacent advance, step back and are set up without loops over their stored iterators.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H1621",
+    "H1622"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/ranges.hpp",
+     "function": "__adjacent_it, __adjacent_view",
+     "what": "The loops over the N iterators became fold expressions over an index sequence."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-48/e19a.cpp",
+     "command": "$FTLC  e19a.cpp -o p && ./p",
+     "shows_difference": false,
+     "old": {
+      "rc": 0,
+      "stdout": "123 234 345 12,23,34,45,0;678 789 67,78,89,0;0;\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "123 234 345 12,23,34,45,0;678 789 67,78,89,0;0;\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "123 234 345 12,23,34,45,0;678 789 67,78,89,0;0;\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "123 234 345 12,23,34,45,0;678 789 67,78,89,0;0;\n"
+     }
+    }
+   ],
+   "notes": "The test prints the elements of adjacent and slide views; the same in both releases."
+  },
+  {
+   "id": "0.5.0-s48-e21",
+   "summary": "views::split with a single element as delimiter searches for it with a plain loop.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H1625",
+    "H1626",
+    "H1627"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/ranges.hpp",
+     "function": "__split_it::__find, __split_it::operator++",
+     "what": "A delimiter of type __ftl_one_pat is compared directly; before it went through the general pattern match."
+    },
+    {
+     "file": "src/rt/prelude/ranges.hpp",
+     "function": "__split_it::operator==",
+     "what": "The position of the next delimiter is no longer part of the comparison."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-48/e20.cpp",
+     "command": "$FTLC  e20.cpp -o p && ./p",
+     "shows_difference": false,
+     "old": {
+      "rc": 0,
+      "stdout": "0 [][]2 [a][b]2 [a][b][]3 [][][x]3 \n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "0 [][]2 [a][b]2 [a][b][]3 [][][x]3 \n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "0 [][]2 [a][b]2 [a][b][]3 [][][x]3 \n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "0 [][]2 [a][b]2 [a][b][]3 [][][x]3 \n"
+     }
+    }
+   ],
+   "notes": "The test splits five strings, among them the empty string; the same in both releases."
+  },
+  {
+   "id": "0.5.0-s48-e22",
+   "summary": "ranges::distance on a join view whose inner ranges are random-access now adds up the sizes of the inner ranges and no longer steps through every element.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H1628"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/ranges.hpp",
+     "function": "__ranges_distance(__join_it, __join_it)",
+     "what": "New overload."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-48/e21a.cpp",
+     "command": "$FTLC  e21a.cpp -o p && ./p",
+     "shows_difference": false,
+     "old": {
+      "rc": 0,
+      "stdout": "3 5\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "3 5\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "3 5\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "3 5\n"
+     }
+    },
+    {
+     "path": "tests/slice-48/e21b.cpp",
+     "command": "$FTLC  e21b.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "distance 400, inner steps below 10: 0\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "distance 400, inner steps below 10: 1\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "distance 400, inner steps below 10: 0\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "distance 400, inner steps below 10: 0\n"
+     }
+    }
+   ],
+   "notes": "GCC and Clang (libstdc++) step through the elements. The first test covers empty inner ranges and inner ranges made by a transform; the same in both releases."
+  },
+  {
+   "id": "0.5.0-s48-e23",
+   "summary": "size() and end() of views::stride and views::chunk over a named container that knows its size but is not random-access (such as std::list) no longer walk through the container.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H1629"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/ranges.hpp",
+     "function": "__ftl_live::end, __ftl_live::size",
+     "what": "The count and the remainder of the last step are computed from size() of the container; before, from the distance between its iterators."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-48/e22a.cpp",
+     "command": "$FTLC  e22a.cpp -o p && ./p",
+     "shows_difference": false,
+     "old": {
+      "rc": 0,
+      "stdout": "3 3 2 7 4 1 7 4 1 3 1 \n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "3 3 2 7 4 1 7 4 1 3 1 \n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "3 3 2 7 4 1 7 4 1 3 1 \n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "3 3 2 7 4 1 7 4 1 3 1 \n"
+     }
+    },
+    {
+     "path": "tests/slice-48/e22b.cpp",
+     "command": "$FTLC  e22b.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "sizes 15 15; iterator steps: size 200, end 200\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "sizes 15 15; iterator steps: size 0, end 0\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "sizes 15 15; iterator steps: size 0, end 0\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "sizes 15 15; iterator steps: size 0, end 0\n"
+     }
+    }
+   ],
+   "notes": "The second test counts iterator steps: 200 before and 0 now for a container of 100 elements. The first test checks sizes and reversed traversal, the same in both releases."
+  },
+  {
+   "id": "0.5.0-s48-e24",
+   "summary": "views::filter applied to a std::span now gives a std::ranges::filter_view with the members base() and pred().",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H1633"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/ranges.hpp",
+     "function": "operator|(R&&, __filter_ad)",
+     "what": "A span is now handled like the other standard sources and gives __ranges_filter_view; before it gave the internal __filter_view."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-48/e23.cpp",
+     "command": "$FTLC  e23.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e23.cpp:8:50: error: no member function named 'base' in '__filter_view<int*, (lambda)>'"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "1 3\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "1 3\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "1 3\n"
+     }
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "0.5.0-s48-e25",
+   "summary": "Filling and inserting ranges into a deque of simple element types makes room at the front in blocks and copies in bulk.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H1645",
+    "H1646",
+    "H1647",
+    "H1648",
+    "H1649"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/sequences.hpp",
+     "function": "deque::__grow_front, deque::insert, deque::insert_range, deque::prepend_range",
+     "what": "Room at the front is made block by block and then filled; before, elements were pushed one at a time and, for the range functions, reversed afterwards."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-48/e24.cpp",
+     "command": "$FTLC  e24.cpp -o p && ./p",
+     "shows_difference": false,
+     "old": {
+      "rc": 0,
+      "stdout": "11205 8e2415373c492d61\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "11205 8e2415373c492d61\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "11205 8e2415373c492d61\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "11205 8e2415373c492d61\n"
+     }
+    }
+   ],
+   "notes": "The test compares the contents after five such insertions; the same in both releases, GCC and Clang."
+  },
+  {
+   "id": "0.5.0-s48-e26",
+   "summary": "std::swappable has an additional rule that accepts a pair when both of its members can be swapped.",
+   "kind": "unknown",
+   "effect": "unknown",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H1662"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/type_traits.hpp",
+     "function": "__ftl_pair_swap, __ftl_swappable_v",
+     "what": "A type marked as the library pair is swappable when both member types are; before, the pair had to have a swap of its own or be movable. __ftl_std_swappable now checks __ftl_swappable_v before it looks for a swap function."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-48/e25a.cpp",
+     "command": "$FTLC  e25a.cpp -o p && ./p",
+     "shows_difference": false,
+     "old": {
+      "rc": 0,
+      "stdout": "1 1\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "1 1\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "1 1\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "1 1\n"
+     }
+    },
+    {
+     "path": "tests/slice-48/e25b.cpp",
+     "command": "$FTLC  e25b.cpp -o p && ./p",
+     "shows_difference": false,
+     "old": {
+      "rc": 0,
+      "stdout": "1111 110\n3 2\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "1111 110\n3 2\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "1111 110\n3 2\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "1111 110\n3 2\n"
+     }
+    }
+   ],
+   "notes": "Two tests with pairs of types that can be swapped but not moved give the same answers in both releases. It may belong to a change of pair outside this slice."
+  },
+  {
+   "id": "0.5.0-s48-e27",
+   "summary": "Inserting a const object into a std::vector, and moving elements to a larger block by copying, now call the copy constructor with a const argument; before, a constructor taking T& was chosen when the class has one.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H1667",
+    "H1668"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/type_traits.hpp",
+     "function": "__ftl_vec_members::insert",
+     "what": "The address of the const argument is passed on as it is; before, const was cast away."
+    },
+    {
+     "file": "src/rt/prelude/type_traits.hpp",
+     "function": "__ftl_vec_members::insert of several elements",
+     "what": "Existing elements are copied through const T&; before through T&."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-48/e27.cpp",
+     "command": "$FTLC  e27.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "copies made through T(T&): 2 5 5\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "copies made through T(T&): 0 0 0\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "copies made through T(T&): 0 0 0\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "copies made through T(T&): 0 0 0\n"
+     }
+    }
+   ],
+   "notes": "Applies to element types that are not trivially relocatable. The function __ftl_vec_insert_obs is in exceptions.hpp, in another slice."
+  },
+  {
+   "id": "0.5.0-s48-e28",
+   "summary": "Assigning a range to a std::vector whose element type cannot be moved frees the old block before it allocates the larger one.",
+   "kind": "speed",
+   "effect": "memory",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H1666"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/type_traits.hpp",
+     "function": "__ftl_vec_members::__fresh",
+     "what": "New function that frees the storage and then allocates a new block."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-48/e28a.cpp",
+     "command": "$FTLC  e28a.cpp -o p && ./p",
+     "shows_difference": false,
+     "old": {
+      "rc": 0,
+      "stdout": "3 3\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "3 3\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "3 3\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "3 3\n"
+     }
+    },
+    {
+     "path": "tests/slice-48/e28b.cpp",
+     "command": "$FTLC  e28b.cpp -o p && ./p",
+     "shows_difference": false,
+     "old": {
+      "rc": 0,
+      "stdout": "9 9\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "9 9\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "9 9\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "9 9\n"
+     }
+    }
+   ],
+   "notes": "The caller is in array_optional.hpp, outside this slice (read at the tag); it uses the function when the element type is not move constructible. The tests construct and assign a vector of std::atomic<int>; the same in both releases."
+  },
+  {
+   "id": "0.5.0-s48-e29",
+   "summary": "The unordered containers place elements in other buckets than before: the constant by which hash values are multiplied has changed. The order of iteration is unchanged in the test.",
+   "kind": "behaviour",
+   "effect": "wrong-code",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H1670",
+    "H1672",
+    "H1673",
+    "H1674"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/unordered.hpp",
+     "function": "__ftl_hash_mul, __ftl_otable::code, findT, findChars",
+     "what": "The multiplier is 0x9d0c6a52c20bd06f; before 0x9e3779b97f4a7c15."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-48/e29.cpp",
+     "command": "$FTLC  e29.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "0 9 3 13 7 1 11 5 15 8 2 12 \n0 1 2 3 4 5 6 7 8 9 10 11 \n16\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "0 9 3 13 7 1 10 4 14 8 2 11 \n0 1 2 3 4 5 6 7 8 9 10 11 \n16\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "0 1 2 3 4 5 6 7 8 9 10 11 \n11 10 9 8 7 6 5 4 3 2 1 0 \n13\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "0 1 2 3 4 5 6 7 8 9 10 11 \n11 10 9 8 7 6 5 4 3 2 1 0 \n13\n"
+     }
+    }
+   ],
+   "notes": "Visible through bucket(), bucket_size() and local iterators, whose results the standard leaves open. libstdc++ (GCC and Clang here) uses another scheme, so its values and its iteration order differ from both releases."
+  },
+  {
+   "id": "0.5.0-s48-e30",
+   "summary": "An unordered container with an enumeration or pointer key now stores the hash value when the hash function of the key may throw, so rehash() does not call a user-written std::hash again.",
+   "kind": "behaviour",
+   "effect": "wrong-code",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H1670"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/unordered.hpp",
+     "function": "__ftl_hcache",
+     "what": "For enumerations and pointers with std::hash the hash is left out of the node only if calling it is noexcept; before, always."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-48/e30.cpp",
+     "command": "$FTLC  e30.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "hash calls in rehash: 10\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "hash calls in rehash: 0\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "hash calls in rehash: 0\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "hash calls in rehash: 0\n"
+     }
+    }
+   ],
+   "notes": "The number of hash calls in the test is now the same as with libstdc++ (GCC and Clang here)."
+  },
+  {
+   "id": "0.5.0-s48-e31",
+   "summary": "When the key comparison of an unordered_multimap or unordered_multiset throws during an insertion, the container stays as it was; before, its size and its elements could disagree afterwards.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H1606",
+    "H1675",
+    "H1676"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/unordered.hpp",
+     "function": "__ftl_otable::__near, insert, insertNode",
+     "what": "The comparison with the hint is made before the table grows and the node is linked; before, attach made it while linking."
+    },
+    {
+     "file": "src/rt/prelude/unordered.hpp",
+     "function": "__ftl_otable::linkBefore",
+     "what": "Whether the previous node has the same key is passed in; before it was compared again after the node was linked."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-48/e31.cpp",
+     "command": "$FTLC  e31.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "inconsistent after a throw: 1; comparisons for one insertion: 1\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "inconsistent after a throw: 0; comparisons for one insertion: 1\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "inconsistent after a throw: 0; comparisons for one insertion: 1\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "inconsistent after a throw: 0; comparisons for one insertion: 1\n"
+     }
+    }
+   ],
+   "notes": "The function merge uses the same order of steps now (H1606)."
+  },
+  {
+   "id": "0.5.0-s48-e32",
+   "summary": "erase(key) on the unordered containers with unique keys finds and unlinks the element in one walk through its bucket.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H1676"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/unordered.hpp",
+     "function": "__ftl_otable::erase",
+     "what": "The walk keeps the address of the link and removes the node directly; before, the element was looked up first and its bucket was walked again to unlink it."
+    }
+   ],
+   "tests": [],
+   "notes": ""
+  },
+  {
+   "id": "0.5.0-s48-e33",
+   "summary": "Internal changes: a spelling in variable names, and the layout of a list of macro uses.",
+   "kind": "internal",
+   "effect": "none-visible",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H1616",
+    "H1669"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/random.hpp",
+     "function": "poisson_distribution",
+     "what": "centred was renamed to centered."
+    },
+    {
+     "file": "src/rt/prelude/type_traits.hpp",
+     "function": "__FTL_MEMBER_TYPE",
+     "what": "The uses of the macro stand two on a line."
+    }
+   ],
+   "tests": [],
+   "notes": ""
+  }
+ ],
+ "not_explained": []
+}

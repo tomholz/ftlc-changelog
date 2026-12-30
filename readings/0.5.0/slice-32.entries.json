@@ -1,0 +1,187 @@
+{
+ "release": "0.5.0",
+ "previous": "0.4.28",
+ "slice": "slice-32",
+ "reader": "Claude Opus 5.6",
+ "entries": [
+  {
+   "id": "0.5.0-s32-e01",
+   "summary": "The compiler's internal records for blocks and functions take less memory, which lowers the memory needed to compile a program.",
+   "kind": "speed",
+   "effect": "memory",
+   "area": "optimizer",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H1252",
+    "H1253",
+    "H1254",
+    "H1255",
+    "H1256",
+    "H1257",
+    "H1258",
+    "H1259",
+    "H1260"
+   ],
+   "evidence": [
+    {
+     "file": "src/ir/ir.h",
+     "function": "EdgeListT",
+     "what": "Holds up to two successor or predecessor blocks inside the record and allocates only for more; before it was a general vector type."
+    },
+    {
+     "file": "src/ir/ir.h",
+     "function": "Block",
+     "what": "Block frequencies and the lists of dominated blocks move to tables of the function, and a block is now asserted to be 128 bytes on 64-bit hosts."
+    },
+    {
+     "file": "src/ir/ir.h",
+     "function": "Function",
+     "what": "Many seldom-filled lists use the smaller type ThinVec (defined outside the slice), the size is asserted, and the per-instruction edit stamps exist in checked builds only."
+    }
+   ],
+   "tests": [],
+   "notes": "No amount was measured. Some fields added here (likely_case, lane_rest, wide_insts, calls) serve changes in other slices."
+  },
+  {
+   "id": "0.5.0-s32-e02",
+   "summary": "The step that finds functions which never return does less repeated work on programs with many functions, so such programs can compile faster.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "optimizer",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H1263",
+    "H1264"
+   ],
+   "evidence": [
+    {
+     "file": "src/ir/jumpthread.cpp",
+     "function": "infer_noreturn",
+     "what": "After the first rounds it builds a map from callee to callers and looks again only at the callers of functions just found not to return; before, every round went over all functions. The functions found look the same."
+    }
+   ],
+   "tests": [],
+   "notes": "Compile time was not measured, as the instructions ask."
+  },
+  {
+   "id": "0.5.0-s32-e03",
+   "summary": "With -fprofile-use, the recorded execution counts and branch shares are kept up to date when the optimizer threads jumps or copies join blocks, so that later steps work with better counts.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "optimizer",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H1265",
+    "H1266",
+    "H1270",
+    "H1271",
+    "H1272"
+   ],
+   "evidence": [
+    {
+     "file": "src/ir/jumpthread.cpp",
+     "function": "copy_joins_into_deciding_preds",
+     "what": "Divides the count of a copied block between copy and original and adjusts the taken share of the remaining branch; before, the copies got no count."
+    },
+    {
+     "file": "src/ir/jumpthread.cpp",
+     "function": "thread_decided_branches",
+     "what": "Takes the count of a redirected edge off the block that is bypassed, and copies the taken share with a copied branch."
+    }
+   ],
+   "tests": [],
+   "notes": "Seen only with -fprofile-use. Not tested by itself: other parts of the profile support also change between the two releases, so a difference in the generated code could not be ascribed to these hunks. The same work continues in slice-38 (entry e10) and seems to continue in other slices."
+  },
+  {
+   "id": "0.5.0-s32-e04",
+   "summary": "A dense switch whose default is __builtin_unreachable() jumps through its table without a range check first.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "optimizer",
+   "targets": [
+    "x64-linux",
+    "x64-windows",
+    "a64-linux",
+    "a64-macos"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H1261"
+   ],
+   "evidence": [
+    {
+     "file": "src/ir/ir.h",
+     "function": "never_reached",
+     "what": "New helper: true for a block that holds only the unreachable marker. At the new tag the x64 and a64 code generators use it (outside the slice) to leave out the range check of a jump table when optimizing."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-32/e04",
+     "command": "$FTLC -O2 -S t.c -o t.s && grep -c cmp t.s; true",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "1\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "0\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "0\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "0\n"
+     },
+     "note": "The difference is in the generated assembly only; the command counts matching lines in it. It counts compare instructions: 1 before, 0 now."
+    }
+   ],
+   "notes": "The slice holds only the helper; its use is in src/arch/x64/codegen.cpp and src/arch/a64/codegen.cpp. GCC and Clang also emit no compare here."
+  },
+  {
+   "id": "0.5.0-s32-e05",
+   "summary": "Internal: new module flags for profile use and switch hints, and the lists of dominated blocks are reached through new functions.",
+   "kind": "internal",
+   "effect": "none-visible",
+   "area": "optimizer",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H1262",
+    "H1267",
+    "H1268",
+    "H1269",
+    "H1273"
+   ],
+   "evidence": [
+    {
+     "file": "src/ir/ir.h",
+     "function": "Module",
+     "what": "Adds the flags profiled and switch_hints; what switch_hints does for a user is in slice-38, entry e03."
+    },
+    {
+     "file": "src/ir/jumpthread.cpp",
+     "function": "thread_decided_branches",
+     "what": "Uses add_dom_child() and dom_children() in place of a list held in each block."
+    }
+   ],
+   "tests": [],
+   "notes": ""
+  }
+ ],
+ "not_explained": []
+}

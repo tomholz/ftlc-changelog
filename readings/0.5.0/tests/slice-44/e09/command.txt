@@ -1,0 +1,1 @@
+$FTLC -O3 -mavx2 -S t.c -o t.s && $FTLC -O3 -mavx2 t.c -o p && ./p && awk '/^f_[a-z0-9_]+:/{f=$1;n[f]=0;o[++k]=f} /^main:/{f=""} /ymm/{if(f!="")n[f]=1} END{for(i=1;i<=k;i++)printf "%s%s ",o[i],n[o[i]]?"ymm":"scalar"; print ""}' t.s

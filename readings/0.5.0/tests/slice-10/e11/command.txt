@@ -1,0 +1,1 @@
+$FTLC -O2 -mavx512f -mprefer-vector-width=512 -S a.c -o a.s && grep -B1 "vbroadcastsd" a.s

@@ -1,0 +1,1 @@
+$FTLC -O2 -march=x86-64-v3 -S e04.cpp -o e04.s && grep -c 'vpmaddwd' e04.s

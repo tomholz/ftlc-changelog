@@ -1,0 +1,1 @@
+$FTLC -O2 -S -c a.cpp -o a.s && sed -n '/^_*[a-z0-9_]*walk[a-z]*:/,/ret/p' a.s | grep -c 'call.*mix'; true

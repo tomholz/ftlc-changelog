@@ -1,0 +1,1 @@
+$FTLC -O2 -S a.c -o a.s; for k in 1 2 3 4; do echo bad$k: $(grep -cE "(call|jmp).*bad$k" a.s); done; echo compares: $(grep -cE "^[[:space:]]*(cmp|test)" a.s)

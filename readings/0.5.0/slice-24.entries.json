@@ -1,0 +1,640 @@
+{
+ "release": "0.5.0",
+ "previous": "0.4.28",
+ "slice": "slice-24",
+ "reader": "Claude Opus 5.6",
+ "entries": [
+  {
+   "id": "0.5.0-s24-e01",
+   "summary": "Within a constant evaluation that has already run for 16,384 steps, the results of calls to functions with at most four arithmetic parameters and an arithmetic result are remembered and reused, so that a deeply recursive constexpr function such as a naive Fibonacci of 45 now stays within the step limit.",
+   "kind": "speed",
+   "effect": "compile-accepts",
+   "area": "c++/constant-evaluation",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0834",
+    "H0843",
+    "H0845",
+    "H0852",
+    "H0854",
+    "H0856",
+    "H0857",
+    "H0859",
+    "H0860"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/sema_consteval.cpp",
+     "function": "ConstEval::memo_find, memo_store, call",
+     "what": "A call with the same function and argument values returns the stored value and counts as one step; calls that depended on something other than their arguments (counted in 'taint', or live allocations) are not stored. Before, every call was evaluated again."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-24/e01.cpp",
+     "command": "$FTLC  e01.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "first_error": "e01.cpp:3:16: error: constexpr variable 'value' must be initialized by a constant expression",
+      "stdout": ""
+     },
+     "new": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "1134903170\n"
+     },
+     "gcc": {
+      "rc": 1,
+      "first_error": "e01.cpp:2:44: error: ‘constexpr’ evaluation operation count exceeds limit of 33554432 (use ‘-fconstexpr-ops-limit=’ to increase the limit)",
+      "stdout": ""
+     },
+     "clang": {
+      "rc": 1,
+      "first_error": "e01.cpp:3:16: error: constexpr variable 'value' must be initialized by a constant expression",
+      "stdout": ""
+     }
+    }
+   ],
+   "notes": "GCC and Clang also stop at their own limits for this program, with default options. The table itself is declared outside this slice."
+  },
+  {
+   "id": "0.5.0-s24-e02",
+   "summary": "Constant evaluation of a long loop whose calls store the address of one of their local variables in an object of the caller no longer ends with the limit '1,000,000 live objects': the storage of the finished calls is reused and ended objects no longer count.",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "c++/constant-evaluation",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0834",
+    "H0846",
+    "H0851",
+    "H0853",
+    "H0855"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/sema_consteval.cpp",
+     "function": "ConstEval::reclaim, reclaim_some",
+     "what": "After a call, blocks to which no surviving object may point are dropped and the frame's storage is reused; before, one stored pointer kept all blocks and all storage of the call until the end of the evaluation."
+    },
+    {
+     "file": "src/front/sema_consteval.cpp",
+     "function": "ConstEval::room_for",
+     "what": "The limit counts the objects that are still alive (code outside this slice)."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-24/e02.cpp",
+     "command": "$FTLC  e02.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "first_error": "e02.cpp:15:15: error: constexpr variable 'value' must be initialized by a constant expression",
+      "stdout": ""
+     },
+     "new": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "3850000\n"
+     },
+     "gcc": {
+      "rc": 1,
+      "first_error": "e02.cpp:12:5: error: ‘constexpr’ loop iteration count exceeds limit of 262144 (use ‘-fconstexpr-loop-limit=’ to increase the limit)",
+      "stdout": ""
+     },
+     "clang": {
+      "rc": 1,
+      "first_error": "e02.cpp:15:15: error: constexpr variable 'value' must be initialized by a constant expression",
+      "stdout": ""
+     }
+    }
+   ],
+   "notes": "The new count of live objects and the storage arena are outside this slice. GCC and Clang stop at their own loop or step limits for this program, with default options."
+  },
+  {
+   "id": "0.5.0-s24-e03",
+   "summary": "In constant expressions, a 128-bit integer operation is now computed directly instead of by evaluating the run-time support function for it, so it takes far fewer steps and longer computations stay within the step limit.",
+   "kind": "speed",
+   "effect": "compile-accepts",
+   "area": "c++/constant-evaluation",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0846"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/sema_consteval.cpp",
+     "function": "ConstEval::native_u128",
+     "what": "Addition, subtraction, multiplication, division, remainder, bitwise operations, shifts, comparisons and conversion to floating point on __int128 are done natively; before, the bodies of the __ftl_u128_* functions were interpreted statement by statement."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-24/e03.cpp",
+     "command": "$FTLC  e03.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "first_error": "e03.cpp:8:25: error: constexpr variable 'value' must be initialized by a constant expression",
+      "stdout": ""
+     },
+     "new": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "6746058279189180581 1\n"
+     },
+     "gcc": {
+      "rc": 1,
+      "first_error": "e03.cpp:5:5: error: ‘constexpr’ loop iteration count exceeds limit of 262144 (use ‘-fconstexpr-loop-limit=’ to increase the limit)",
+      "stdout": ""
+     },
+     "clang": {
+      "rc": 1,
+      "first_error": "e03.cpp:8:25: error: constexpr variable 'value' must be initialized by a constant expression",
+      "stdout": ""
+     }
+    }
+   ],
+   "notes": "The program also prints whether the constant equals the value computed at run time (1: equal). GCC and Clang stop at their own loop or step limits, with default options."
+  },
+  {
+   "id": "0.5.0-s24-e04",
+   "summary": "A shift of an __int128 by a negative count or by 128 or more is now rejected in a constant expression, with the reason in the message.",
+   "kind": "stricter",
+   "effect": "compile-rejects",
+   "area": "c++/constant-evaluation",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0858"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/sema_consteval.cpp",
+     "function": "ConstEval::s128_fits",
+     "what": "For the 128-bit shift functions the count is checked against the width 128; before, only the results of arithmetic were checked and the count was reduced modulo 128."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-24/e04.cpp",
+     "command": "$FTLC  e04.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "first_error": "",
+      "stdout": ""
+     },
+     "new": {
+      "rc": 1,
+      "first_error": "e04.cpp:2:16: error: constexpr variable 'big' must be initialized by a constant expression",
+      "stdout": ""
+     },
+     "gcc": {
+      "rc": 1,
+      "first_error": "e04.cpp:1:56: error: right operand of shift expression ‘(1 << 128)’ is greater than or equal to the precision 128 of the left operand [-fpermissive]",
+      "stdout": ""
+     },
+     "clang": {
+      "rc": 1,
+      "first_error": "e04.cpp:2:16: error: constexpr variable 'big' must be initialized by a constant expression",
+      "stdout": ""
+     }
+    }
+   ],
+   "notes": "The program returns 1 when it is built, so only the presence of the error distinguishes the releases. The marking of shift calls for this check is in sema_arith_ext.cpp, outside this slice. GCC and Clang also reject the program."
+  },
+  {
+   "id": "0.5.0-s24-e05",
+   "summary": "Negating the smallest __int128 value is now rejected in a constant expression as a signed overflow.",
+   "kind": "stricter",
+   "effect": "compile-rejects",
+   "area": "c++/constant-evaluation",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0858"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/sema_consteval.cpp",
+     "function": "ConstEval::s128_fits",
+     "what": "A check for the negation of the smallest value was added beside those for addition, subtraction, multiplication and division."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-24/e05.cpp",
+     "command": "$FTLC  e05.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "first_error": "",
+      "stdout": ""
+     },
+     "new": {
+      "rc": 1,
+      "first_error": "e05.cpp:3:16: error: constexpr variable 'negative' must be initialized by a constant expression",
+      "stdout": ""
+     },
+     "gcc": {
+      "rc": 1,
+      "first_error": "e05.cpp:1:49: error: overflow in constant expression [-fpermissive]",
+      "stdout": ""
+     },
+     "clang": {
+      "rc": 1,
+      "first_error": "e05.cpp:3:16: error: constexpr variable 'negative' must be initialized by a constant expression",
+      "stdout": ""
+     }
+    }
+   ],
+   "notes": "The program returns 1 when it is built, so only the presence of the error distinguishes the releases. The marking of negation calls is in parse_exprs.cpp, outside this slice. GCC and Clang also reject the program."
+  },
+  {
+   "id": "0.5.0-s24-e06",
+   "summary": "A reinterpret_cast between pointers to different types that is evaluated inside a constexpr function is now rejected in a constant expression.",
+   "kind": "stricter",
+   "effect": "compile-rejects",
+   "area": "c++/constant-evaluation",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0843"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/sema_consteval.cpp",
+     "function": "ConstEval::convert",
+     "what": "A cast marked as a reinterpret_cast stops the evaluation when the current function is constexpr or consteval; before, it was evaluated like any other pointer conversion."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-24/e06.cpp",
+     "command": "$FTLC  e06.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": ""
+     },
+     "new": {
+      "rc": 1,
+      "first_error": "e06.cpp:5:15: error: constexpr variable 'value' must be initialized by a constant expression",
+      "stdout": ""
+     },
+     "gcc": {
+      "rc": 1,
+      "first_error": "e06.cpp:5:27: error: ‘constexpr int peek(const A*)’ called in a constant expression",
+      "stdout": ""
+     },
+     "clang": {
+      "rc": 1,
+      "first_error": "e06.cpp:5:15: error: constexpr variable 'value' must be initialized by a constant expression",
+      "stdout": ""
+     }
+    }
+   ],
+   "notes": "The marking of the cast is in parse_exprs.cpp, outside this slice. GCC and Clang also reject the program."
+  },
+  {
+   "id": "0.5.0-s24-e07",
+   "summary": "A constexpr variable whose initializer calls a pure virtual function, for example from a base class constructor, is now rejected with the message 'call to pure virtual function'; before, the program compiled and ended with 'pure virtual method called' at run time.",
+   "kind": "stricter",
+   "effect": "compile-rejects",
+   "area": "c++/constant-evaluation",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0854",
+    "H0855"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/sema_consteval.cpp",
+     "function": "ConstEval::pure_call, devirtualize",
+     "what": "When the function found for a virtual call is pure, the evaluation now ends with a definite error; before, it only gave up, which left the initialization to run time."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-24/e07.cpp",
+     "command": "$FTLC  e07.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 134,
+      "first_error": "",
+      "stdout": ""
+     },
+     "new": {
+      "rc": 1,
+      "first_error": "e07.cpp:11:15: error: constexpr variable 'value' must be initialized by a constant expression",
+      "stdout": ""
+     },
+     "gcc": {
+      "rc": 1,
+      "first_error": "e07.cpp:4:37: error: call to non-‘constexpr’ function ‘void __cxa_pure_virtual()’",
+      "stdout": ""
+     },
+     "clang": {
+      "rc": 1,
+      "first_error": "e07.cpp:11:15: error: constexpr variable 'value' must be initialized by a constant expression",
+      "stdout": ""
+     }
+    }
+   ],
+   "notes": "GCC and Clang also reject the program."
+  },
+  {
+   "id": "0.5.0-s24-e08",
+   "summary": "A constexpr variable whose initializer calls through a null function pointer is now rejected with the message 'call through a null function pointer'.",
+   "kind": "stricter",
+   "effect": "compile-rejects",
+   "area": "c++/constant-evaluation",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0858"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/sema_consteval.cpp",
+     "function": "ConstEval::fnptr_target",
+     "what": "A null function pointer now ends the evaluation with a definite error; before, the evaluation only gave up."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-24/e08.cpp",
+     "command": "$FTLC  e08.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": ""
+     },
+     "new": {
+      "rc": 1,
+      "first_error": "e08.cpp:2:15: error: constexpr variable 'value' must be initialized by a constant expression",
+      "stdout": ""
+     },
+     "gcc": {
+      "rc": 1,
+      "first_error": "e08.cpp:1:53: error: expression ‘0’ does not designate a ‘constexpr’ function",
+      "stdout": ""
+     },
+     "clang": {
+      "rc": 1,
+      "first_error": "e08.cpp:2:15: error: constexpr variable 'value' must be initialized by a constant expression",
+      "stdout": ""
+     }
+    }
+   ],
+   "notes": "GCC and Clang also reject the program."
+  },
+  {
+   "id": "0.5.0-s24-e09",
+   "summary": "Reading, in a constant expression, a local variable of a call that has returned is now also rejected when the pointer was copied inside an object whose size is not a multiple of the pointer size (a packed struct); before, the value of another variable could be read.",
+   "kind": "fix",
+   "effect": "compile-rejects",
+   "area": "c++/constant-evaluation",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0834",
+    "H0855"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/sema_consteval.cpp",
+     "function": "ConstEval::copy, reclaim, pointer_step",
+     "what": "For such sizes the search for pointers to locals now looks at every byte offset; before, it looked only at multiples of the pointer size."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-24/e09.cpp",
+     "command": "$FTLC  e09.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "8\n"
+     },
+     "new": {
+      "rc": 1,
+      "first_error": "e09.cpp:15:15: error: constexpr variable 'value' must be initialized by a constant expression",
+      "stdout": ""
+     },
+     "gcc": {
+      "rc": 1,
+      "first_error": "e09.cpp:13:12: error: accessing ‘x’ outside its lifetime",
+      "stdout": ""
+     },
+     "clang": {
+      "rc": 134,
+      "first_error": "e09.cpp:15:15: error: constexpr variable 'value' must be initialized by a constant expression",
+      "stdout": ""
+     }
+    }
+   ],
+   "notes": "With 0.4.28 the program prints 8, the value of an unrelated variable. GCC rejects it; Clang prints the error that the initializer is not constant and then stops abnormally itself, so its result is only partly a reference."
+  },
+  {
+   "id": "0.5.0-s24-e10",
+   "summary": "In C with optimization, the branch of an 'if (__builtin_constant_p(x))' in an inline function is no longer dropped while parsing, so it is taken when x turns out to be constant after inlining.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c/front-end",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0842"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/sema_consteval.cpp",
+     "function": "ConstEval::eval, case Syscall",
+     "what": "While deciding whether an 'if' condition is always false, an open __builtin_constant_p now counts as undecided; before, it counted as 0 and the branch was removed."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-24/e10.c",
+     "command": "$FTLC -O2 e10.c -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "2 2\n"
+     },
+     "new": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "1 2\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "1 2\n"
+     },
+     "clang": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "1 2\n"
+     }
+    }
+   ],
+   "notes": "Either value of __builtin_constant_p is permitted; GCC and Clang take the branch as 0.5.0 does. The mode that asks for this is set in parse_init.cpp, outside this slice. Two earlier forms of the test were C++, where __builtin_constant_p is decided while parsing: both releases gave 2 there, GCC and Clang 1."
+  },
+  {
+   "id": "0.5.0-s24-e11",
+   "summary": "Constant evaluation reads constant tables and string literals of 128 bytes or more in place and copies them only when they are written to, which saves time and memory where many evaluations use a large table.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "c++/constant-evaluation",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0834",
+    "H0835",
+    "H0836",
+    "H0838",
+    "H0839",
+    "H0840",
+    "H0844",
+    "H0851"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/sema_consteval.cpp",
+     "function": "ConstEval::var_addr, str_addr, lend, own_copy",
+     "what": "The evaluator refers to the stored bytes of the variable or literal and fills in pointers when they are read; before, every evaluation that touched such an object first copied all of it."
+    },
+    {
+     "file": "src/front/sema_consteval.cpp",
+     "function": "ConstEval::string_hash",
+     "what": "The hash of a string of 1024 bytes or more is kept between evaluations."
+    }
+   ],
+   "tests": [],
+   "notes": "No time was measured and no test was made. Seems to continue outside this slice."
+  },
+  {
+   "id": "0.5.0-s24-e12",
+   "summary": "In constant expressions, the built-in memory and string functions (strlen, memchr, memcmp and the library's own search helpers) work on whole ranges instead of byte by byte, and are recognized by a stored number instead of repeated name comparisons.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "c++/constant-evaluation",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0846",
+    "H0847",
+    "H0848",
+    "H0849",
+    "H0850",
+    "H0851",
+    "H0857",
+    "H0858"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/sema_consteval.cpp",
+     "function": "ConstEval::native, native_id, peek",
+     "what": "The kind of a function is looked up once and stored; ranges that are fully readable are searched or compared in one operation, with the earlier byte loop kept for all other cases."
+    }
+   ],
+   "tests": [],
+   "notes": "No time was measured and no test was made."
+  },
+  {
+   "id": "0.5.0-s24-e13",
+   "summary": "Repeated virtual calls in a constant expression find their final function faster.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "c++/constant-evaluation",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0854",
+    "H0855"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/sema_consteval.cpp",
+     "function": "ConstEval::devirtualize",
+     "what": "The function found for a virtual function and dynamic class is kept in a small table for the rest of the evaluation; before, it was searched for at every call."
+    }
+   ],
+   "tests": [],
+   "notes": "No time was measured and no test was made."
+  },
+  {
+   "id": "0.5.0-s24-e14",
+   "summary": "Internal changes of the constant evaluator without a visible effect of their own: string initializers of array members are copied in one step, objects are reached through a direct pointer, accessor functions replace data members, and a rounding mode for round() is evaluated.",
+   "kind": "internal",
+   "effect": "none-visible",
+   "area": "c++/constant-evaluation",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0834",
+    "H0836",
+    "H0837",
+    "H0841",
+    "H0859",
+    "H0860"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/sema_consteval.cpp",
+     "function": "ConstEval::init_list, put_text",
+     "what": "The characters of a string literal are copied together instead of one store each."
+    },
+    {
+     "file": "src/front/sema_consteval.cpp",
+     "function": "ConstEval::eval, case FRound",
+     "what": "Mode bit 16 is evaluated as round(); in 0.5.0 only the arm64 branch of round() uses it."
+    }
+   ],
+   "tests": [],
+   "notes": "The use of rounding mode 16 is in src/rt/runtime/math.c, outside this slice."
+  }
+ ],
+ "not_explained": []
+}

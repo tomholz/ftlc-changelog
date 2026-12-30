@@ -1,0 +1,523 @@
+{
+ "release": "0.5.0",
+ "previous": "0.4.28",
+ "slice": "slice-52",
+ "reader": "Claude Opus 5.6",
+ "entries": [
+  {
+   "id": "0.5.0-s52-e01",
+   "summary": "On Linux, -pie now makes a position-independent executable; before, FTLC warned that the option has no effect and wrote an executable with a fixed address.",
+   "kind": "new",
+   "effect": "output-format",
+   "area": "driver-and-options",
+   "targets": [
+    "x64-linux",
+    "a64-linux"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H1794"
+   ],
+   "evidence": [
+    {
+     "file": "src/targets.h",
+     "function": "target_can_pie",
+     "what": "New constant, true for Linux targets."
+    },
+    {
+     "file": "src/driver/main.cpp",
+     "function": "",
+     "what": "At the tag, -pie, -static-pie and -no-pie, also through -Wl, and -Xlinker, set or clear the option where the constant is true."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-52/e01",
+     "command": "$FTLC -fPIE -pie t.c -o t && ./t",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "fixed address\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "position-independent\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "position-independent\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "position-independent\n"
+     }
+    }
+   ],
+   "notes": "The slice holds only the constant; the option handling and the writing of the executable are outside it and were read at the tag. The test reads the type field of the program's own ELF header."
+  },
+  {
+   "id": "0.5.0-s52-e02",
+   "summary": "On arm64 Linux, atomic operations now also work on processors without the LSE atomic instructions (ARMv8.0): the program checks for them at start and otherwise uses load/store-exclusive instructions. -march=armv8.1-a and later, or +lse, leaves the check out.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "codegen-a64",
+   "targets": [
+    "a64-linux"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H1794"
+   ],
+   "evidence": [
+    {
+     "file": "src/targets.h",
+     "function": "a64_lse",
+     "what": "New variable, true from the start on macOS only."
+    },
+    {
+     "file": "src/arch/a64/codegen.cpp",
+     "function": "",
+     "what": "At the tag, each atomic operation tests a flag set at start-up unless a64_lse is set; in 0.4.28 swpal, casal and the other LSE instructions were emitted unconditionally."
+    },
+    {
+     "file": "src/driver/main.cpp",
+     "function": "",
+     "what": "At the tag, -march and -mcpu values with +lse, armv8.1 or later, or armv9 set the variable; +nolse clears it on Linux."
+    }
+   ],
+   "tests": [],
+   "notes": "Rests on code outside the slice, which holds only the variable. arm64 cannot be run here."
+  },
+  {
+   "id": "0.5.0-s52-e03",
+   "summary": "On arm64, conversions from floating point to integers are lowered in a separate step that uses the instructions' saturating behaviour, also for unsigned 64-bit results.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "codegen-a64",
+   "targets": [
+    "a64-linux",
+    "a64-macos"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H1794"
+   ],
+   "evidence": [
+    {
+     "file": "src/targets.h",
+     "function": "target_fp_to_int_saturates",
+     "what": "New constant, true for arm64."
+    },
+    {
+     "file": "src/ir/target_ops.cpp",
+     "function": "lower_target_ops",
+     "what": "At the tag, recognises the two-step conversion to unsigned 64-bit and replaces it by one conversion with a range check."
+    }
+   ],
+   "tests": [],
+   "notes": "The slice holds only the constant. Whether results for out-of-range values change was not established. arm64 cannot be run here."
+  },
+  {
+   "id": "0.5.0-s52-e04",
+   "summary": "On arm64, a struct of two to four floats is passed between the program's own functions with each float in a register of its own (two floats for a returned struct).",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "codegen-a64",
+   "targets": [
+    "a64-linux",
+    "a64-macos"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H1794"
+   ],
+   "evidence": [
+    {
+     "file": "src/targets.h",
+     "function": "target_floats_in_own_registers",
+     "what": "New constant, true for arm64."
+    },
+    {
+     "file": "src/ir/register_args.cpp",
+     "function": "word_bytes",
+     "what": "At the tag, such a struct is split into 4-byte pieces instead of 8-byte words."
+    }
+   ],
+   "tests": [],
+   "notes": "The slice holds only the constant. arm64 cannot be run here."
+  },
+  {
+   "id": "0.5.0-s52-e05",
+   "summary": "On arm64, straight-line code is now vectorized for 128-bit registers (floats and integers), and further vector steps that were limited to x64 apply.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "optimizer",
+   "targets": [
+    "a64-linux",
+    "a64-macos"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H1794"
+   ],
+   "evidence": [
+    {
+     "file": "src/targets.h",
+     "function": "target_has_neon, target_has_vec128_int",
+     "what": "New constants: the first true for arm64, the second for x64 and arm64."
+    },
+    {
+     "file": "src/ir/pipeline.cpp",
+     "function": "",
+     "what": "At the tag, the slp_vectorize passes are guarded by target_has_vec128_int; in 0.4.28 by target_has_x86_vector_ops."
+    }
+   ],
+   "tests": [],
+   "notes": "The slice holds only the constants; their uses are outside it. arm64 cannot be run here."
+  },
+  {
+   "id": "0.5.0-s52-e06",
+   "summary": "At -O3, a loop around a switch on a state variable now jumps straight from one state to the next where the next state is known, instead of going back through the switch.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "optimizer",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H1796"
+   ],
+   "evidence": [
+    {
+     "file": "src/unity.cpp",
+     "function": "",
+     "what": "Includes the new file src/ir/state_threads.cpp."
+    },
+    {
+     "file": "src/ir/state_threads.cpp",
+     "function": "thread_state_machines",
+     "what": "At the tag, copies the loop's end and head for each arm that sets a constant next state; called at level 3."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-52/e06",
+     "command": "$FTLC -O3 -S t.c -o t.s && grep -cE \"[[:space:]]cmp[a-z]*[[:space:]]\" t.s",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "1\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "7\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "5\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "5\n"
+     },
+     "note": "Counts the compare instructions: the loop test is copied into each state. The assembly of 0.5.0 shows direct jumps between the states."
+    }
+   ],
+   "notes": "Shown in the assembly only (-S), so the entry stays read. The pass itself is outside this slice."
+  },
+  {
+   "id": "0.5.0-s52-e07",
+   "summary": "A switch whose arms only choose constants can now become a load from a table of values instead of a jump through a table.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "optimizer",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H1796"
+   ],
+   "evidence": [
+    {
+     "file": "src/unity.cpp",
+     "function": "",
+     "what": "Includes the new file src/ir/value_tables.cpp."
+    },
+    {
+     "file": "src/ir/value_tables.cpp",
+     "function": "form_switch_tables",
+     "what": "At the tag, evaluates the switch for each value in range and stores the results in a constant table."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-52/e07",
+     "command": "$FTLC -O2 -S t.c -o t.s && grep -cE \"jmp[a-z]*[[:space:]]+\\*\" t.s",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "1\n"
+     },
+     "new": {
+      "rc": 1,
+      "stdout": "0\n"
+     },
+     "gcc": {
+      "rc": 1,
+      "stdout": "0\n"
+     },
+     "clang": {
+      "rc": 1,
+      "stdout": "0\n"
+     },
+     "note": "Counts the indirect jumps."
+    }
+   ],
+   "notes": "Shown in the assembly only (-S), so the entry stays read. The pass itself is outside this slice. 0.4.28 already had form_value_tables, which starts from comparisons."
+  },
+  {
+   "id": "0.5.0-s52-e08",
+   "summary": "With AVX2, loops that rearrange bytes within groups, such as swapping the red and blue bytes of pixels, are now vectorized with byte shuffles.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "optimizer",
+   "targets": [
+    "x64-linux",
+    "x64-windows"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H1797"
+   ],
+   "evidence": [
+    {
+     "file": "src/unity.cpp",
+     "function": "",
+     "what": "Includes the new file src/ir/vectorize_permute.cpp."
+    },
+    {
+     "file": "src/ir/vectorize_permute.cpp",
+     "function": "GroupVectorizer",
+     "what": "At the tag, follows each stored byte back to the byte it was loaded from and builds shuffles; groups of floats and bit masks are handled too."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-52/e08",
+     "command": "$FTLC -O3 -mavx2 -S t.c -o t.s && grep -c \"pshufb\" t.s",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "stdout": "0\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "2\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "36\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "13\n"
+     },
+     "note": "Counts the pshufb instructions."
+    }
+   ],
+   "notes": "Shown in the assembly only (-S), so the entry stays read. The pass itself is outside this slice."
+  },
+  {
+   "id": "0.5.0-s52-e09",
+   "summary": "With AVX2, more loops over integers and floating-point numbers are vectorized by a new pass, for example the rounded average of two byte arrays.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "optimizer",
+   "targets": [
+    "x64-linux",
+    "x64-windows"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H1797"
+   ],
+   "evidence": [
+    {
+     "file": "src/unity.cpp",
+     "function": "",
+     "what": "Includes the new file src/ir/vectorize_lanes.cpp."
+    },
+    {
+     "file": "src/ir/vectorize_lanes.cpp",
+     "function": "LanesVectorizer",
+     "what": "At the tag, its operations include saturating addition, averages, absolute differences, high products, table lookups, gathers and conversions."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-52/e09",
+     "command": "$FTLC -O3 -mavx2 -S t.c -o t.s && grep -c \"pavgb\" t.s",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "stdout": "0\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "1\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "3\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "2\n"
+     },
+     "note": "Counts the pavgb instructions."
+    }
+   ],
+   "notes": "Shown in the assembly only (-S), so the entry stays read. The pass itself is outside this slice."
+  },
+  {
+   "id": "0.5.0-s52-e10",
+   "summary": "On arm64, a loop that computes the same floating-point or multiplication result twice, at the end of one round and the start of the next, now keeps the value instead.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "optimizer",
+   "targets": [
+    "a64-linux",
+    "a64-macos"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H1794",
+    "H1796"
+   ],
+   "evidence": [
+    {
+     "file": "src/unity.cpp",
+     "function": "",
+     "what": "Includes the new file src/arch/a64/loopcarry.cpp for arm64."
+    },
+    {
+     "file": "src/targets.h",
+     "function": "target_carries_loop_values",
+     "what": "New constant, true for arm64."
+    },
+    {
+     "file": "src/arch/a64/loopcarry.cpp",
+     "function": "carry_loop_values",
+     "what": "At the tag, replaces the repeated operation by a value carried around the loop, up to four per loop."
+    }
+   ],
+   "tests": [],
+   "notes": "The pass itself is outside this slice. arm64 cannot be run here."
+  },
+  {
+   "id": "0.5.0-s52-e11",
+   "summary": "When several C files are compiled in one command, their preprocessing can now run on several threads.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "several-files",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H1792"
+   ],
+   "evidence": [
+    {
+     "file": "src/support/support.cpp",
+     "function": "Interner::add_trial",
+     "what": "Gives each thread its own range for new names; when the range is full the attempt for that file ends."
+    },
+    {
+     "file": "src/front/preprocess.cpp",
+     "function": "run_units_apart",
+     "what": "At the tag, preprocesses the files in parallel for C and repeats a file in order when its attempt ended early."
+    }
+   ],
+   "tests": [],
+   "notes": "The slice holds the name handling; the rest is outside it and was read at the tag. Speed was not measured."
+  },
+  {
+   "id": "0.5.0-s52-e12",
+   "summary": "The compiler prepares large buffers in blocks of 2 MB instead of 1 MB, and on Linux asks for small pages for the buffer of a small program's library tokens.",
+   "kind": "speed",
+   "effect": "memory",
+   "area": "other",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H1791"
+   ],
+   "evidence": [
+    {
+     "file": "src/support/support.cpp",
+     "function": "prefault",
+     "what": "The blocks are now aligned to 2 MB, so that two threads do not touch the same large page."
+    },
+    {
+     "file": "src/support/support.cpp",
+     "function": "SmallPages",
+     "what": "New: turns transparent huge pages off for the process while the buffer is reserved, and for the buffer itself."
+    },
+    {
+     "file": "src/front/libimage.cpp",
+     "function": "",
+     "what": "At the tag, used when the tokens take less than 320 KB."
+    }
+   ],
+   "tests": [],
+   "notes": "Concerns the compiler's own time and memory. Neither was measured. The use of SmallPages is outside this slice."
+  },
+  {
+   "id": "0.5.0-s52-e13",
+   "summary": "Internal changes: the version number, a helper split out of the record of files read, and a check while FTLC itself is built that the generated library image matches the sources.",
+   "kind": "internal",
+   "effect": "none-visible",
+   "area": "build-and-release",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H1793",
+    "H1795",
+    "H1798",
+    "H1799"
+   ],
+   "evidence": [
+    {
+     "file": "src/tools/mkimage.cpp",
+     "function": "main",
+     "what": "Also writes the layout hash of the library image into the generated source."
+    },
+    {
+     "file": "src/unity.cpp",
+     "function": "",
+     "what": "A static_assert compares that hash, so a build of FTLC with an outdated image stops."
+    },
+    {
+     "file": "src/support/track.h",
+     "function": "read_value",
+     "what": "The value that read() recorded is now computed by a function of its own."
+    },
+    {
+     "file": "src/version.h",
+     "function": "",
+     "what": "0.4.28 becomes 0.5.0."
+    }
+   ],
+   "tests": [],
+   "notes": ""
+  }
+ ],
+ "not_explained": []
+}

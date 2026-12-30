@@ -1,0 +1,431 @@
+{
+ "release": "0.5.0",
+ "previous": "0.4.28",
+ "slice": "slice-37",
+ "reader": "Claude Opus 5.6",
+ "entries": [
+  {
+   "id": "0.5.0-s37-e01",
+   "summary": "With optimization, the square root of a value that is found to be constant only after inlining is computed at compile time; before, the square-root instruction stayed in the program.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "optimizer",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H1378"
+   ],
+   "evidence": [
+    {
+     "file": "src/ir/simplify.cpp",
+     "function": "simplify",
+     "what": "FSqrt of a finite, non-negative constant is now replaced by its value; there was no such case before. When the rounding mode must be respected, this is done only if the result is exact."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-37/e01",
+     "command": "$FTLC -O2 -S a.c -o a.s && echo \"sqrt instructions: $(grep -c 'sqrts[ds]' a.s)\"",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "sqrt instructions: 1\n"
+     },
+     "new": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "sqrt instructions: 0\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "sqrt instructions: 0\n"
+     },
+     "clang": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "sqrt instructions: 0\n"
+     },
+     "note": "Counts the square-root instructions in the assembly."
+    }
+   ],
+   "notes": "The only difference shown is in the generated assembly, so the entry stays read. Square roots of negative numbers, infinities and NaN are left to run time."
+  },
+  {
+   "id": "0.5.0-s37-e02",
+   "summary": "On arm64, round() of a constant is computed at compile time in the new form in which that release implements round(), a single rounding instruction.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "optimizer",
+   "targets": [
+    "a64-linux",
+    "a64-macos"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H1378"
+   ],
+   "evidence": [
+    {
+     "file": "src/ir/simplify.cpp",
+     "function": "simplify",
+     "what": "FRound with flag 16 (round half away from zero) is now folded with std::round; the flag did not occur before."
+    }
+   ],
+   "tests": [],
+   "notes": "The flag comes from round() in src/rt/runtime/math.c at the tag, under __aarch64__, outside this slice. The hunk holds only the folding of constants; the rest seems to continue elsewhere. Cannot be run here."
+  },
+  {
+   "id": "0.5.0-s37-e03",
+   "summary": "Four 64-bit integer stores that go through two pointers in pairs are no longer combined into vector stores in an order that gives a wrong result when the two pairs overlap.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "optimizer",
+   "targets": [
+    "x64-linux",
+    "x64-windows"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H1383",
+    "H1394"
+   ],
+   "evidence": [
+    {
+     "file": "src/ir/slp.cpp",
+     "function": "Pass::clash",
+     "what": "Stores of the group itself are now compared with each other when combining them would change their order; before, members of the group were skipped, and the last one was not looked at."
+    },
+    {
+     "file": "src/ir/slp.cpp",
+     "function": "Pass::block",
+     "what": "The two pairs of a group are now put in the order of their stores in the program; before, they stood in the order of their addresses' terms."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-37/e03b.c",
+     "command": "$FTLC -O2 e03b.c -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "336 436 | 108 336 436\n"
+     },
+     "new": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "336 436 | 108 220 436\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "336 436 | 108 220 436\n"
+     },
+     "clang": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "336 436 | 108 220 436\n"
+     },
+     "note": "The stores of the two pairs are interleaved."
+    },
+    {
+     "path": "tests/slice-37/e03.c",
+     "command": "$FTLC -O2 e03.c -o p && ./p",
+     "shows_difference": false,
+     "old": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "336 436 | 108 336 436\n"
+     },
+     "new": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "336 436 | 108 336 436\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "336 436 | 108 336 436\n"
+     },
+     "clang": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "336 436 | 108 336 436\n"
+     },
+     "note": "The pairs are stored one after the other; no difference."
+    }
+   ],
+   "notes": "Seen at -O2 with the default target, which includes AVX2: combining 64-bit integer stores needs AVX2."
+  },
+  {
+   "id": "0.5.0-s37-e04",
+   "summary": "At -O3, a loop around a switch on a state variable jumps straight from one state to the next where the next state is a known constant, instead of going through the switch again.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "optimizer",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H1397"
+   ],
+   "evidence": [
+    {
+     "file": "src/ir/state_threads.cpp",
+     "function": "thread_state_machines, StateThreads::run",
+     "what": "New file: for a loop whose header is a short switch on a loop-carried state, the end of the loop and the header are copied for each arm that sets a known next state, and the copy branches directly to that state's arm. At least two arms and half of all must have a known next state, and the copied code is limited."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-37/e04",
+     "command": "$FTLC -O3 -S a.c -o a.s && echo \"loads of an input byte: $(grep -c 'movzbl\\|movzx' a.s), compares: $(grep -c '^[[:space:]]*cmp' a.s), indirect jumps: $(grep -cE 'jmp[a-z]*[[:space:]]+(\\*|r|q)' a.s)\" && $FTLC -O3 -DRUN a.c -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "loads of an input byte: 1, compares: 1, indirect jumps: 1\n1255\n"
+     },
+     "new": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "loads of an input byte: 7, compares: 8, indirect jumps: 1\n1255\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "loads of an input byte: 7, compares: 6, indirect jumps: 0\n1255\n"
+     },
+     "clang": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "loads of an input byte: 6, compares: 6, indirect jumps: 0\n1255\n"
+     },
+     "note": "Counts, in the assembly, the loads of the input byte (one per copied loop header) and the compares; the program's result is the same."
+    }
+   ],
+   "notes": "The only difference shown is in the generated assembly, so the entry stays read. That it runs from -O3 on is in src/ir/pipeline.cpp at the tag, outside this slice. In this test GCC and Clang also have several copies of the load."
+  },
+  {
+   "id": "0.5.0-s37-e05",
+   "summary": "With -fprofile-use, a switch that is compiled to comparisons tests a value first if the profile shows it taken in more than half of the remaining executions, and the resulting branches carry the measured frequencies.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "optimizer",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H1398",
+    "H1399",
+    "H1400"
+   ],
+   "evidence": [
+    {
+     "file": "src/ir/switch.cpp",
+     "function": "SwitchLowering::dispatch",
+     "what": "If one single-value case has more than half of the hits, it is now compared first and the others are dispatched afterwards; before, the order depended only on the case values."
+    },
+    {
+     "file": "src/ir/switch.cpp",
+     "function": "SwitchLowering::share",
+     "what": "New: sets on each branch the share of executions that take it, and on each new block its count."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-37/e05",
+     "command": "$FTLC -O2 -fprofile-generate a.c -o p && ./p && cp p.ftlprof a.s.ftlprof; $FTLC -O2 -fprofile-use -S a.c -o a.s && sed -n '/^f:/,/ret/p' a.s | grep -m3 cmp",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "1000 2000 3000 22000 7500\n\tcmpl\t$0x7530,%edi\n\tcmpl\t$0x61a80,%edi\n\tcmpl\t$0x4c4b40,%edi\n"
+     },
+     "new": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "1000 2000 3000 22000 7500\n\tcmpl\t$0x61a80,%edi\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "1000 2000 3000 22000 7500\n\tcmpl\t$30000, %edi\n\tcmpl\t$400000, %edi\n\tcmpl\t$5000000, %edi\n"
+     },
+     "clang": {
+      "rc": 1,
+      "first_error": "clang: error: Error in reading profile default.profdata: No such file or directory",
+      "stdout": "1000 2000 3000 22000 7500\n"
+     },
+     "note": "Prints the first compares in the function up to its first return. In GCC and Clang the profile is stored elsewhere, so their output is no reference."
+    }
+   ],
+   "notes": "The only difference shown is in the generated assembly, so the entry stays read. The hit counts are supplied by lower_switch and case_hits, and a related step for cases with at least 60% of the hits (peel_hot_cases) stands in the same file; they are outside this slice. The test uses a case with 55%."
+  },
+  {
+   "id": "0.5.0-s37-e06",
+   "summary": "On arm64, groups of neighbouring stores of 32-bit integers, floats and doubles computed in the same way are combined into vector instructions, which was done only on x86-64 before.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "optimizer",
+   "targets": [
+    "a64-linux",
+    "a64-macos"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H1381",
+    "H1382",
+    "H1384",
+    "H1387",
+    "H1388",
+    "H1389",
+    "H1393",
+    "H1395",
+    "H1396"
+   ],
+   "evidence": [
+    {
+     "file": "src/ir/slp.cpp",
+     "function": "slp_vectorize_int",
+     "what": "Now also runs for a target with NEON, not only for one with AVX2; groups of four 64-bit integers remain limited to x86-64."
+    },
+    {
+     "file": "src/ir/slp.cpp",
+     "function": "Pass::may_touch, Pass::restrict_apart",
+     "what": "On NEON, accesses through a restrict parameter are taken as separate from those based on another parameter."
+    },
+    {
+     "file": "src/ir/slp.cpp",
+     "function": "Pass::tree, Pass::block, Pass::depth, Pass::plan_extracts",
+     "what": "The estimates of cost and gain have values of their own for NEON."
+    }
+   ],
+   "tests": [],
+   "notes": "Cannot be run here. The three passes are called for arm64 in src/ir/pipeline.cpp at the tag, outside this slice; 0.4.28 called them only for x86-64. Code generation for them seems to continue elsewhere."
+  },
+  {
+   "id": "0.5.0-s37-e07",
+   "summary": "On arm64, pairs of doubles in which one is a sum and the other a difference, as in complex multiplication, and pairs read in swapped order are combined into vector instructions.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "optimizer",
+   "targets": [
+    "a64-linux",
+    "a64-macos"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H1380",
+    "H1384",
+    "H1385",
+    "H1386",
+    "H1392",
+    "H1391"
+   ],
+   "evidence": [
+    {
+     "file": "src/ir/slp.cpp",
+     "function": "Pass::complex_node",
+     "what": "New: recognizes an addition beside a subtraction, products whose factors are crossed, and two adjacent loads in reverse order; used only for pairs on NEON."
+    },
+    {
+     "file": "src/ir/slp.cpp",
+     "function": "Pass::emit",
+     "what": "New node kind Alternate: computes the vector sum and difference and takes one lane of each."
+    }
+   ],
+   "tests": [],
+   "notes": "Cannot be run here; x86-64 does not use this path."
+  },
+  {
+   "id": "0.5.0-s37-e08",
+   "summary": "When pairs of doubles are combined into vector instructions, a value loaded twice can be recognized as the same although a store to an object that cannot overlap it lies in between.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "optimizer",
+   "targets": [
+    "x64-linux",
+    "x64-windows",
+    "a64-linux",
+    "a64-macos"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H1390"
+   ],
+   "evidence": [
+    {
+     "file": "src/ir/slp.cpp",
+     "function": "Pass::forward",
+     "what": "The check for stores between the two loads now receives the load's address, so that the alias analysis is asked; before, any store with a different address expression stopped the search."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-37/e06",
+     "command": "$FTLC -O2 -S a.c -o a.s && echo \"packed: $(grep -cE '[a-z]pd' a.s), scalar: $(grep -cE '[a-z]sd' a.s)\"",
+     "shows_difference": false,
+     "old": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "packed: 13, scalar: 4\n"
+     },
+     "new": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "packed: 13, scalar: 4\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "packed: 13, scalar: 0\n"
+     },
+     "clang": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "packed: 16, scalar: 7\n"
+     },
+     "note": "Counts packed and scalar double instructions; no difference."
+    }
+   ],
+   "notes": "The test shows no difference between the releases."
+  },
+  {
+   "id": "0.5.0-s37-e09",
+   "summary": "No visible change: dead code is found in one backward pass over the function instead of with a work list, and the folding of a constant converted to an integer is limited to the forms of the conversion that existed before.",
+   "kind": "internal",
+   "effect": "none-visible",
+   "area": "optimizer",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H1378",
+    "H1379"
+   ],
+   "evidence": [
+    {
+     "file": "src/ir/simplify.cpp",
+     "function": "dead_code",
+     "what": "Marks live instructions while walking the blocks backwards and goes back only to operands already passed; the instructions removed are the same by reading. This may affect compile time."
+    },
+    {
+     "file": "src/ir/simplify.cpp",
+     "function": "simplify",
+     "what": "FToSI is folded only for form 0 or 1; the new saturating forms 2 and 3, which src/arch/a64/fp_to_int.h uses at the tag, are left alone."
+    }
+   ],
+   "tests": [],
+   "notes": ""
+  }
+ ],
+ "not_explained": []
+}

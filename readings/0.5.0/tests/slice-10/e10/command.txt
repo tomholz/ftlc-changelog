@@ -1,0 +1,1 @@
+$FTLC -O2 -S a.c -o a.s && grep -o "prefetch[a-z0-9]*" a.s; $FTLC -O2 -mprfchw -S a.c -o b.s && grep -o "prefetch[a-z0-9]*" b.s

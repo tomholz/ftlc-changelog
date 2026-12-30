@@ -1,0 +1,1 @@
+$FTLC -O2 -fprofile-generate a.cpp -o p && ./p > /dev/null && $FTLC -O2 -fprofile-use a.cpp -o p && ./p

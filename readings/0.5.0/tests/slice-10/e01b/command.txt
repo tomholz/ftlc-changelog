@@ -1,0 +1,1 @@
+$FTLC -O2 -fPIE -pie -S a.c -o a.s && grep -c "(%rip)\|\[rip" a.s

@@ -1,0 +1,183 @@
+{
+ "release": "0.5.0",
+ "previous": "0.4.28",
+ "slice": "slice-04",
+ "reader": "Claude Opus 5.6",
+ "entries": [
+  {
+   "id": "0.5.0-s04-e01",
+   "summary": "On arm64 with optimization on, innermost loops without calls that index arrays now step a pointer through memory instead of computing each address from the index, where an estimate of the saved work favours it.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "codegen-a64",
+   "targets": [
+    "a64-linux",
+    "a64-macos"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0034"
+   ],
+   "evidence": [
+    {
+     "file": "src/arch/a64/codegen.cpp",
+     "function": "walk_pointers, walk_loop_pointers",
+     "what": "New pass: addresses in the loop that are a linear function of a counter with a constant or loop-invariant step (also counter times a loop-invariant stride) are replaced by an added pointer that advances once per iteration; a counter left without other uses is removed. The previous release's prepare() had no such step in the arm64 generator."
+    }
+   ],
+   "tests": [],
+   "notes": "Cannot be run here: the arm64 generator is only in the arm64 compilers, so no test was written. The pass covers loops with one entry and one back edge, and at most six such pointers per loop."
+  },
+  {
+   "id": "0.5.0-s04-e02",
+   "summary": "On arm64 with optimization on, loads or stores of neighbouring memory locations that are a few instructions apart are now moved next to each other, so that more of them can become one load-pair or store-pair instruction.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "codegen-a64",
+   "targets": [
+    "a64-linux",
+    "a64-macos"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0034"
+   ],
+   "evidence": [
+    {
+     "file": "src/arch/a64/codegen.cpp",
+     "function": "gather_pairs",
+     "what": "New pass: looks up to 12 instructions ahead in the same block for an access of the same width (4, 8 or 16 bytes) at the adjacent offset, and moves the two together if no access in between can overlap. Before, this generator paired only accesses that already followed each other in the emitted code."
+    }
+   ],
+   "tests": [],
+   "notes": "Cannot be run here: the arm64 generator is only in the arm64 compilers, so no test was written. The code that writes the pair instructions is outside this slice (joins_last at the 0.5.0 tag, pair at the 0.4.28 tag)."
+  },
+  {
+   "id": "0.5.0-s04-e03",
+   "summary": "On arm64 with optimization on, an integer calculation made inside a loop whose result is needed only after the loop is now done on the way out instead of in every iteration.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "codegen-a64",
+   "targets": [
+    "a64-linux",
+    "a64-macos"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0034"
+   ],
+   "evidence": [
+    {
+     "file": "src/arch/a64/codegen.cpp",
+     "function": "sink_to_exits",
+     "what": "New pass: a one-operand or operand-and-constant integer operation in a loop whose uses are in blocks of lower loop depth (uses inside the loop are allowed only as a constant address offset) is copied to at most four such blocks, and the original is removed when nothing uses it any more."
+    }
+   ],
+   "tests": [],
+   "notes": "Cannot be run here: the arm64 generator is only in the arm64 compilers, so no test was written. "
+  },
+  {
+   "id": "0.5.0-s04-e04",
+   "summary": "On arm64 with optimization on, loops that advance a pointer by a constant now address memory relative to the advanced pointer after the step and place the step directly before the access that uses it, so that the old and new pointer values need not both be kept and the two instructions can be combined.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "codegen-a64",
+   "targets": [
+    "a64-linux",
+    "a64-macos"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0034"
+   ],
+   "evidence": [
+    {
+     "file": "src/arch/a64/codegen.cpp",
+     "function": "rebase_steps",
+     "what": "New pass: accesses after the step that used the old pointer value now use the new value with an adjusted offset, if the old value is not needed later."
+    },
+    {
+     "file": "src/arch/a64/codegen.cpp",
+     "function": "sink_steps",
+     "what": "New pass: an addition of a constant from -256 to 255 is moved down to directly before the first instruction that uses it, up to 12 instructions away, if that is a memory access through it."
+    }
+   ],
+   "tests": [],
+   "notes": "Cannot be run here: the arm64 generator is only in the arm64 compilers, so no test was written. The combination into one instruction with address update is outside this slice (steps_base at the 0.5.0 tag)."
+  },
+  {
+   "id": "0.5.0-s04-e05",
+   "summary": "On arm64 with optimization on, some integer additions, negations and absolute-value selections are now rewritten to reuse a value that is already computed or to need fewer instructions.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "codegen-a64",
+   "targets": [
+    "a64-linux",
+    "a64-macos"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0034"
+   ],
+   "evidence": [
+    {
+     "file": "src/arch/a64/codegen.cpp",
+     "function": "simplify_steps",
+     "what": "New pass: 0 - x becomes a negation; a selection of -x or x that tested -x > 0 now tests x < 0; (a + b) + c reuses an existing a + c or b + c; and p + c2 is computed from an existing p + c1 where p is a loop or merge value."
+    }
+   ],
+   "tests": [],
+   "notes": "Cannot be run here: the arm64 generator is only in the arm64 compilers, so no test was written. "
+  },
+  {
+   "id": "0.5.0-s04-e06",
+   "summary": "On arm64 with optimization on, an 8- or 16-bit integer that is widened, compared for a branch and otherwise used only in later blocks is now widened separately at each place of use, so that the comparison can include the widening.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "codegen-a64",
+   "targets": [
+    "a64-linux",
+    "a64-macos"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0034"
+   ],
+   "evidence": [
+    {
+     "file": "src/arch/a64/codegen.cpp",
+     "function": "sink_compared_extensions",
+     "what": "New pass: such a sign or zero extension from 8 or 16 bits, with two to five uses, is copied to directly before the comparison and to the start of at most three later blocks that use it; the original is removed."
+    }
+   ],
+   "tests": [],
+   "notes": "Cannot be run here: the arm64 generator is only in the arm64 compilers, so no test was written. That the comparison absorbs the extension is inferred from the pass's name and from its placement next to the comparison; the code that emits the comparison is outside this slice."
+  },
+  {
+   "id": "0.5.0-s04-e07",
+   "summary": "No visible change: the list of blocks a block dominates is read through a function, and the table of uses is rebuilt only when it is out of date.",
+   "kind": "internal",
+   "effect": "none-visible",
+   "area": "codegen-a64",
+   "targets": [
+    "a64-linux",
+    "a64-macos"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0034",
+    "H0035"
+   ],
+   "evidence": [
+    {
+     "file": "src/arch/a64/codegen.cpp",
+     "function": "place_constants",
+     "what": "Calls refresh_uses() instead of always rebuilding the table, and dom_children() instead of reading a member of that name."
+    }
+   ],
+   "tests": [],
+   "notes": "The change of dom_children seems to continue outside this slice."
+  }
+ ],
+ "not_explained": []
+}

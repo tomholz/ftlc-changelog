@@ -1,0 +1,1065 @@
+{
+ "release": "0.5.0",
+ "previous": "0.4.28",
+ "slice": "slice-35",
+ "reader": "Claude Opus 5.6",
+ "entries": [
+  {
+   "id": "0.5.0-s35-e01",
+   "summary": "A switch on `__builtin_expect(x, k)` now tests for the expected case first, and `__builtin_expect_with_probability` is now also taken into account in a switch.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "optimizer",
+   "targets": [
+    "x64-linux",
+    "x64-windows"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H1295",
+    "H1336"
+   ],
+   "evidence": [
+    {
+     "file": "src/ir/lower.cpp",
+     "function": "expected_key",
+     "what": "Reads the expected value and, for __builtin_expect_with_probability, whether it is likely (0.9 or more) or rare (0.1 or less); before, only __builtin_expect was read, and only to mark the other cases as cold."
+    },
+    {
+     "file": "src/ir/switch.cpp",
+     "function": "peel_hot_cases",
+     "what": "Puts a compare for the likely case ahead of the switch; called from the x64 code generator (outside this slice)."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-35/e01",
+     "command": "$FTLC -O2 -S a.c -o a.s && echo \"first compare or jump:\" && grep -E -m1 \"^[[:space:]]*(cmp|j|sub|test)\" a.s",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "first compare or jump:\n\tcmpq\t$0x7,%rdi\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "first compare or jump:\n\tcmpq\t$0x6,%rdi\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "first compare or jump:\n\tcmpl\t$7, %edi\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "first compare or jump:\n\tcmpl\t$6, %edi\n"
+     },
+     "note": "The difference is in the generated assembly only. The first compare of the function is with 7 (range check) before and with 6 (the expected value) now."
+    }
+   ],
+   "notes": "The use of expected_key in switch_stmt and the body of peel_hot_cases are outside this slice; read at the tag. passes.h also declares tighten_switches, which the x64 code generator runs for functions with a profile."
+  },
+  {
+   "id": "0.5.0-s35-e02",
+   "summary": "With `-fsanitize=undefined`, a shift count of a 64-bit type is now checked and reported with its full value; before, it was cut to 32 bits first, so a count such as 1LL << 32 was not reported.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "optimizer",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H1296",
+    "H1298",
+    "H1299",
+    "H1300"
+   ],
+   "evidence": [
+    {
+     "file": "src/ir/lower.cpp",
+     "function": "ub_operand",
+     "what": "New: gives the shift count before its conversion to int, and ub_binary checks that value and its type."
+    },
+    {
+     "file": "src/ir/lower.cpp",
+     "function": "ub_report",
+     "what": "The count of a shift is widened by the signedness of its own type, no longer by that of the shifted value."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-35/e02a.c",
+     "command": "$FTLC -fsanitize=undefined e02a.c -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "done\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "done\n",
+      "first_error": "e02a.c:5:15: runtime error: shift exponent 4294967296 is too large for 32-bit type 'int'"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "done\n",
+      "first_error": "e02a.c:5:15: runtime error: shift exponent 4294967296 is too large for 32-bit type 'int'"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "done\n",
+      "first_error": "e02a.c:5:15: runtime error: shift exponent 4294967296 is too large for 32-bit type 'int'"
+     }
+    },
+    {
+     "path": "tests/slice-35/e02b.cpp",
+     "command": "$FTLC -fsanitize=undefined e02b.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "done\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "done\n",
+      "first_error": "e02b.cpp:6:20: runtime error: shift exponent 4294967299 is too large for 32-bit type 'unsigned int'"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "done\n",
+      "first_error": "e02b.cpp:6:20: runtime error: shift exponent 4294967299 is too large for 32-bit type 'unsigned int'"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "done\n",
+      "first_error": "e02b.cpp:6:20: runtime error: shift exponent 4294967299 is too large for 32-bit type 'unsigned int'"
+     }
+    }
+   ],
+   "notes": "The report is a run-time message of the built program; its exit code is the same unless recovery is turned off."
+  },
+  {
+   "id": "0.5.0-s35-e03",
+   "summary": "With `-fsanitize=undefined`, `__attribute__((nonnull(N)))` on a member function now counts `this` as parameter 1, so the check looks at the parameter that the attribute names.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "optimizer",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H1297"
+   ],
+   "evidence": [
+    {
+     "file": "src/ir/lower.cpp",
+     "function": "ub_nonnull_args",
+     "what": "Parameters are numbered from first_numbered(), which leaves out only a hidden result pointer; before, `this` was left out too."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-35/e03.cpp",
+     "command": "$FTLC -fsanitize=undefined e03.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "second is null: done\nfirst is null: done\n",
+      "first_error": "e03.cpp:10:4: runtime error: null pointer passed as argument 2, which is declared to never be null"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "second is null: done\nfirst is null: done\n",
+      "first_error": "e03.cpp:13:4: runtime error: null pointer passed as argument 2, which is declared to never be null"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "second is null: done\nfirst is null: done\n",
+      "first_error": "e03.cpp:13:8: runtime error: null pointer passed as argument 2, which is declared to never be null"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "second is null: done\nfirst is null: done\n",
+      "first_error": "e03.cpp:13:9: runtime error: null pointer passed as argument 1, which is declared to never be null"
+     },
+     "message_only": true,
+     "note": "The null argument reported is the one in line 13 now, the one in line 10 before."
+    }
+   ],
+   "notes": "GCC and Clang report the same line as the new release. Clang numbers the argument 1 in its message, GCC and FTLC number it 2."
+  },
+  {
+   "id": "0.5.0-s35-e04",
+   "summary": "On arm64, assigning to an `_Atomic` structure of up to 8 bytes now uses a store instead of an exchange.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "codegen-a64",
+   "targets": [
+    "a64-linux",
+    "a64-macos"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H1301"
+   ],
+   "evidence": [
+    {
+     "file": "src/ir/lower.cpp",
+     "function": "value (ExprKind::Assign)",
+     "what": "Uses atomic_store_op, which is AtomicStore on arm64 and AtomicXchg elsewhere; before, AtomicXchg on every target."
+    }
+   ],
+   "tests": [],
+   "notes": "The constant atomic_store_op is defined outside this slice, where it is also used for other atomic types."
+  },
+  {
+   "id": "0.5.0-s35-e05",
+   "summary": "A call through a `std::function` now reads the function to call after the arguments are evaluated, so `f((f = g, 1))` calls the new target.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H1302"
+   ],
+   "evidence": [
+    {
+     "file": "src/ir/lower.cpp",
+     "function": "value (ExprKind::Call)",
+     "what": "For calls marked wrapper_dispatch the arguments are evaluated before the stored function id is loaded; before, the id was loaded first."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-35/e05a.cpp",
+     "command": "$FTLC  e05a.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "101\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "201\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "201\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "201\n"
+     }
+    },
+    {
+     "path": "tests/slice-35/e05b.cpp",
+     "command": "$FTLC  e05b.cpp -o p && ./p",
+     "shows_difference": false,
+     "old": {
+      "rc": 0,
+      "stdout": "callee\narg 2\narg 1\n12\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "callee\narg 2\narg 1\n12\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "callee\narg 2\narg 1\n12\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "callee\narg 1\narg 2\n12\n"
+     },
+     "note": "The order of the arguments among themselves is the same as before."
+    }
+   ],
+   "notes": "GCC and Clang use the same C++ library here. The flag wrapper_dispatch is set in src/front/sema_funcptr.cpp, outside this slice. In e05b Clang evaluates the arguments left to right, GCC and FTLC right to left; both orders are allowed."
+  },
+  {
+   "id": "0.5.0-s35-e06",
+   "summary": "The operands of an overloaded non-member `<<`, `>>`, `,`, `&&`, `||` or `->*` written as an operator are now evaluated left to right on x64.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c++/overload-and-lookup",
+   "targets": [
+    "x64-linux",
+    "x64-windows",
+    "wasm"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H1303",
+    "H1305"
+   ],
+   "evidence": [
+    {
+     "file": "src/ir/lower.cpp",
+     "function": "is_left_first_op",
+     "what": "New: names the operators whose left operand comes first; calls of them are left out of the right-to-left evaluation of arguments."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-35/e06.cpp",
+     "command": "$FTLC  e06.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "operand 2\noperand 1\noperand 4\noperand 3\noperand 6\noperand 5\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "operand 1\noperand 2\noperand 3\noperand 4\noperand 5\noperand 6\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "operand 1\noperand 2\noperand 3\noperand 4\noperand 5\noperand 6\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "operand 1\noperand 2\noperand 3\noperand 4\noperand 5\noperand 6\n"
+     }
+    }
+   ],
+   "notes": "The code goes by the function's name, so an explicit call `operator<<(a, b)` is evaluated left to right as well. Arguments are evaluated right to left on x64 and WebAssembly only; arm64 is not affected."
+  },
+  {
+   "id": "0.5.0-s35-e07",
+   "summary": "A loop that reads a byte and combines it with a second value from memory no longer reuses the sum of the previous iteration after that second value was changed.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "optimizer",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H1331"
+   ],
+   "evidence": [
+    {
+     "file": "src/ir/memory.cpp",
+     "function": "ReloadTree::alike",
+     "what": "Two expressions count as equal only if they consist of integer arithmetic; before, two loads from the same address counted as equal even with a store between them."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-35/e07.c",
+     "command": "$FTLC -O2 e07.c -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "13026\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "20676\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "20676\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "20676\n"
+     }
+    }
+   ],
+   "notes": "Seen at -O2."
+  },
+  {
+   "id": "0.5.0-s35-e08",
+   "summary": "At -O2 and above, a parameter declared as an array with `static N` (`int a[static 4]`) is now taken to point to at least N elements, so that reads through it can be moved out of a condition.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "optimizer",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H1307"
+   ],
+   "evidence": [
+    {
+     "file": "src/ir/lower.h",
+     "function": "LowerOptions",
+     "what": "New field nonnull; with it, lower.cpp records the declared extent as the number of bytes that can be read (Function::deref_params)."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-35/e08",
+     "command": "$FTLC -O2 -S a.c -o a.s && echo \"reads of a[2]: $(grep -cE \"8\\(%rdi\\)\" a.s), packed adds: $(grep -c vpaddd a.s), jumps: $(grep -cE \"^[[:space:]]*j\" a.s)\"",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "reads of a[2]: 5, packed adds: 0, jumps: 13\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "reads of a[2]: 1, packed adds: 0, jumps: 8\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "reads of a[2]: 1, packed adds: 0, jumps: 3\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "reads of a[2]: 1, packed adds: 0, jumps: 6\n"
+     },
+     "note": "The difference is in the generated assembly only. It has one read of a[2] now and five before."
+    }
+   ],
+   "notes": "The slice holds only the option; its use in lower.cpp and its setting in driver/main.cpp (off with a sanitizer or -fno-delete-null-pointer-checks) were read at the tag."
+  },
+  {
+   "id": "0.5.0-s35-e09",
+   "summary": "The second of two equal calls of a `pure` function is now removed also when an `if`/`else` that writes no memory lies between them.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "optimizer",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H1309",
+    "H1313",
+    "H1319"
+   ],
+   "evidence": [
+    {
+     "file": "src/ir/lvn.cpp",
+     "function": "local_value_numbering",
+     "what": "join_writes reports region_clean when no path to a join writes memory, and the join then keeps the state of the memory for calls; before, every join started a new state."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-35/e09",
+     "command": "$FTLC -O2 -S a.c -o a.s && echo \"calls: $(grep -cE \"^[[:space:]]*call\" a.s)\"",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "calls: 2\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "calls: 1\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "calls: 1\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "calls: 1\n"
+     },
+     "note": "The difference is in the generated assembly only. It has one call now and two before."
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "0.5.0-s35-e10",
+   "summary": "On arm64, integer code is now vectorized with NEON: several passes that ran for x64 only (combining of neighbouring operations, vector copies, vector lanes in memory) now run for arm64 too, and more floating-point operations can be vectorized in loops.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "codegen-a64",
+   "targets": [
+    "a64-linux",
+    "a64-macos"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H1317",
+    "H1329",
+    "H1330",
+    "H1332",
+    "H1333",
+    "H1334",
+    "H1338",
+    "H1348",
+    "H1350",
+    "H1351"
+   ],
+   "evidence": [
+    {
+     "file": "src/ir/pipeline.cpp",
+     "function": "optimize_function",
+     "what": "The tests for target_has_x86_vector_ops became target_has_vec128_int, which is true for x64 and arm64; neon_shift_immediates is new."
+    },
+    {
+     "file": "src/ir/neon_vops.h",
+     "function": "neon_vop",
+     "what": "New file: the encodings of NEON operations in the intermediate code."
+    },
+    {
+     "file": "src/ir/passes.h",
+     "function": "(vector operation test of the vectorizer)",
+     "what": "With NEON also accepts FNeg, FAbs, FMin, FMax and FFma."
+    }
+   ],
+   "tests": [],
+   "notes": "Seems to continue in the vectorizer and the arm64 code generator, outside this slice."
+  },
+  {
+   "id": "0.5.0-s35-e11",
+   "summary": "Functions with `__attribute__((cold))` no longer have their loops unrolled at -O3 and are vectorized as for size, which makes them smaller.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "optimizer",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H1348",
+    "H1349"
+   ],
+   "evidence": [
+    {
+     "file": "src/ir/pipeline.cpp",
+     "function": "optimize_function",
+     "what": "vectorize_loops gets its size argument for a cold function too, and unroll_loops is skipped when a function with loops is cold; before, only optimizing for size counted."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-35/e11",
+     "command": "$FTLC -O3 -S a.c -o a.s && echo \"packed instructions: $(grep -cE \"[a-z0-9]+ps[[:space:]]\" a.s), lines: $(wc -l < a.s)\"",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "packed instructions: 2, lines: 120\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "packed instructions: 2, lines: 52\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "packed instructions: 0, lines: 30\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "packed instructions: 0, lines: 35\n"
+     },
+     "note": "The difference is in the generated assembly only. The listing has 52 lines now and 120 before."
+    }
+   ],
+   "notes": "GCC and Clang do not vectorize the loop of the test."
+  },
+  {
+   "id": "0.5.0-s35-e12",
+   "summary": "`-fprofile-use` now still uses a recorded profile after some functions changed, and its warning says how many changed; before, any mismatch made it ignore the whole profile. Separate messages now name a damaged file, a profile of an older format and one of another program.",
+   "kind": "new",
+   "effect": "speed",
+   "area": "driver-and-options",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H1335"
+   ],
+   "evidence": [
+    {
+     "file": "src/ir/passes.h",
+     "function": "attach_profile",
+     "what": "Returns a ProfileUse with a state and counts of exact, close, lost and fresh functions; the digest of the source and the compiler is no longer passed. Before, it returned one number."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-35/e12a",
+     "command": "$FTLC -O2 -fprofile-generate=./a.prof a.c -o p && ./p && $FTLC -O2 -DCHANGED -fprofile-use=./a.prof a.c -o q 2>&1 && ./q",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "488074\nftlc: warning: -fprofile-use: ./a.prof: the profile does not match this program (its source or the compiler changed since it was recorded): ignored; record it again with -fprofile-generate\n488074\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "488074\nftlc: warning: -fprofile-use: ./a.prof: 1 of 28 functions changed since the profile was recorded: 1 use it approximately, 0 not at all; record it again with -fprofile-generate\n488074\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "(warning -Wmissing-profile left out) 488074\n"
+     },
+     "clang": {
+      "rc": 1,
+      "stdout": "488074\nclang: error: Error in reading profile ./a.prof/default.profdata: No such file or directory\n"
+     },
+     "note": "One function was changed after recording. The warning is sent to standard output."
+    },
+    {
+     "path": "tests/slice-35/e12b",
+     "command": "echo \"not a profile\" > a.prof && $FTLC -O2 -fprofile-use=./a.prof a.c -o q 2>&1 && ./q",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "ftlc: warning: -fprofile-use: ./a.prof: the profile does not match this program (its source or the compiler changed since it was recorded): ignored; record it again with -fprofile-generate\n10\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "ftlc: warning: -fprofile-use: ./a.prof: not a profile this compiler can read (damaged): ignored; record it again with -fprofile-generate\n10\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "(warning -Wmissing-profile left out) 10\n"
+     },
+     "clang": {
+      "rc": 1,
+      "stdout": "clang: error: Error in reading profile ./a.prof: invalid instrumentation profile data (bad magic)\n"
+     },
+     "note": "The profile is a text file. The warning is sent to standard output."
+    }
+   ],
+   "notes": "The test shows the messages; the effect on the generated code was not looked at. The matching (ir/profile.cpp) and the messages (driver/main.cpp) are outside this slice; read at the tag. The profile formats of GCC and Clang differ, so they are no reference for these tests."
+  },
+  {
+   "id": "0.5.0-s35-e13",
+   "summary": "A loop that counts the set bits of an integer (`while (x) { x &= x - 1; n++; }`) now becomes a `popcnt` instruction where the target has it.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "optimizer",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H1337",
+    "H1346"
+   ],
+   "evidence": [
+    {
+     "file": "src/ir/bitloop.cpp",
+     "function": "try_drain_loop",
+     "what": "With the new argument popcnt it also recognizes loops that clear the lowest set bit or add the lowest bit; optimize_function passes whether the function may use popcnt."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-35/e13",
+     "command": "$FTLC -O2 -mpopcnt -S a.c -o a.s && echo \"popcnt: $(grep -c popcnt a.s)\"",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "popcnt: 0\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "popcnt: 1\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "popcnt: 1\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "popcnt: 1\n"
+     },
+     "note": "The difference is in the generated assembly only."
+    }
+   ],
+   "notes": "The body of the function is outside this slice; read at the tag."
+  },
+  {
+   "id": "0.5.0-s35-e14",
+   "summary": "At -O2 and above, a `switch` whose cases only choose values is now turned into a table lookup in more cases, without a jump table.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "optimizer",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H1341",
+    "H1345"
+   ],
+   "evidence": [
+    {
+     "file": "src/ir/pipeline.cpp",
+     "function": "optimize_function",
+     "what": "New step form_switch_tables, run early at level 2 and above."
+    },
+    {
+     "file": "src/ir/value_tables.cpp",
+     "function": "table_candidate",
+     "what": "Accepts a switch with at least three outcomes whose cases have no side effects and meet in one place or return."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-35/e14",
+     "command": "$FTLC -O2 -S a.c -o a.s && echo \"indirect jumps: $(grep -cE \"jmp.*[*]\" a.s), other jumps: $(grep -E \"^[[:space:]]*j\" a.s | grep -vc \"[*]\")\"",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "indirect jumps: 2, other jumps: 2\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "indirect jumps: 1, other jumps: 1\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "indirect jumps: 1, other jumps: 2\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "indirect jumps: 1, other jumps: 7\n"
+     },
+     "note": "The difference is in the generated assembly only. One indirect jump now, two before."
+    }
+   ],
+   "notes": "form_switch_tables is outside this slice; read at the tag."
+  },
+  {
+   "id": "0.5.0-s35-e15",
+   "summary": "At -O3, a loop around a `switch` on a state variable now jumps from one case directly to the next where the next state is known.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "optimizer",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H1341",
+    "H1347"
+   ],
+   "evidence": [
+    {
+     "file": "src/ir/pipeline.cpp",
+     "function": "optimize_function",
+     "what": "New step thread_state_machines at level 3 and above."
+    },
+    {
+     "file": "src/ir/state_threads.cpp",
+     "function": "thread_state_machines",
+     "what": "Copies the loop's end and head for each case that sets the state, and joins the copy to the case that follows."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-35/e15",
+     "command": "$FTLC -O3 -S a.c -o a.s && echo \"jumps: $(grep -cE \"^[[:space:]]*j\" a.s)\"",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "jumps: 10\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "jumps: 15\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "jumps: 8\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "jumps: 6\n"
+     },
+     "note": "The difference is in the generated assembly only. It has more jumps, because the end of the loop is copied into the cases."
+    }
+   ],
+   "notes": "ir/state_threads.cpp is outside this slice; read at the tag."
+  },
+  {
+   "id": "0.5.0-s35-e16",
+   "summary": "In functions with loops, a store of the value just read from the same place is now removed earlier, and equality tests that no longer decide anything are removed with it.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "optimizer",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H1337",
+    "H1351"
+   ],
+   "evidence": [
+    {
+     "file": "src/ir/pipeline.cpp",
+     "function": "optimize_function",
+     "what": "Runs drop_stores_of_loaded_values and the new drop_implied_tests after dead stores are removed; before, the first ran only near the end."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-35/e16",
+     "command": "$FTLC -O2 -S a.c -o a.s && echo \"compares: $(grep -cE \"^[[:space:]]*cmp\" a.s), jumps: $(grep -cE \"^[[:space:]]*j\" a.s)\"",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "compares: 3, jumps: 4\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "compares: 2, jumps: 3\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "compares: 0, jumps: 0\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "compares: 0, jumps: 0\n"
+     },
+     "note": "The difference is in the generated assembly only. Two compares and three jumps now, three and four before."
+    }
+   ],
+   "notes": "GCC and Clang reduce the function of the test to nothing."
+  },
+  {
+   "id": "0.5.0-s35-e17",
+   "summary": "On x64 with AVX2, groups of neighbouring elements that are rearranged or computed alike can now be vectorized, also after a loop was unrolled completely.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "optimizer",
+   "targets": [
+    "x64-linux",
+    "x64-windows"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H1338",
+    "H1350"
+   ],
+   "evidence": [
+    {
+     "file": "src/ir/pipeline.cpp",
+     "function": "optimize_function",
+     "what": "After complete unrolling, runs vectorize_permutations and vectorize_lanes, both new, unless optimizing for size."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-35/e17",
+     "command": "$FTLC -O3 -S a.c -o a.s && echo \"shuffles: $(grep -cE \"(pshuf|punpck|perm|shufp|pblend)\" a.s), lines: $(wc -l < a.s)\"",
+     "shows_difference": false,
+     "old": {
+      "rc": 0,
+      "stdout": "shuffles: 0, lines: 26\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "shuffles: 0, lines: 26\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "shuffles: 1, lines: 30\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "shuffles: 5, lines: 68\n"
+     },
+     "note": "No shuffle instruction with either release for this loop."
+    }
+   ],
+   "notes": "The two passes are outside this slice and seem to belong to other changes there; three test programs showed no difference."
+  },
+  {
+   "id": "0.5.0-s35-e18",
+   "summary": "A check inside a loop that repeats the loop's own bound (`if (i >= n)` in `for (i = 0; i < n; i++)`) is now removed before the loop is split by conditions that do not change, so more such loops are vectorized.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "optimizer",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H1346",
+    "H1347"
+   ],
+   "evidence": [
+    {
+     "file": "src/ir/pipeline.cpp",
+     "function": "optimize_function",
+     "what": "fold_loop_bound_compares runs before unswitch_loops; before, it ran after if-conversion."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-35/e18",
+     "command": "$FTLC -O2 -S a.c -o a.s && echo \"jumps: $(grep -cE \"^[[:space:]]*j\" a.s), packed: $(grep -cE \"vpaddd|vpxor\" a.s), lines: $(wc -l < a.s)\"",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "jumps: 7, packed: 0, lines: 43\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "jumps: 16, packed: 7, lines: 104\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "jumps: 5, packed: 0, lines: 52\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "jumps: 6, packed: 0, lines: 82\n"
+     },
+     "note": "The difference is in the generated assembly only. It has packed additions and exclusive-ors now, none before."
+    }
+   ],
+   "notes": "GCC and Clang do not vectorize the loop of the test."
+  },
+  {
+   "id": "0.5.0-s35-e19",
+   "summary": "On arm64, conversions from floating point to integer now have their range check as separate operations that the optimizer can simplify or move.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "codegen-a64",
+   "targets": [
+    "a64-linux",
+    "a64-macos"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H1340",
+    "H1344",
+    "H1355"
+   ],
+   "evidence": [
+    {
+     "file": "src/ir/pipeline.cpp",
+     "function": "lowers_target_ops",
+     "what": "Also true where the conversion instruction saturates (arm64)."
+    },
+    {
+     "file": "src/arch/a64/fp_to_int.h",
+     "function": "lower_fp_to_int",
+     "what": "Splits the conversion into the instruction and a select on the range; without optimization, only the conversion to unsigned 64-bit is split."
+    }
+   ],
+   "tests": [],
+   "notes": "arch/a64/fp_to_int.h is outside this slice; read at the tag. Whether a result changes was not determined."
+  },
+  {
+   "id": "0.5.0-s35-e20",
+   "summary": "On arm64, a floating-point result or integer product computed in one iteration of a loop can now be kept in a register for the next one instead of being computed again.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "codegen-a64",
+   "targets": [
+    "a64-linux",
+    "a64-macos"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H1340",
+    "H1352"
+   ],
+   "evidence": [
+    {
+     "file": "src/ir/pipeline.cpp",
+     "function": "optimize_function",
+     "what": "New step carry_loop_values, for arm64 only."
+    }
+   ],
+   "tests": [],
+   "notes": "The step itself (arch/a64/loopcarry.cpp) is outside this slice; its first part was read at the tag."
+  },
+  {
+   "id": "0.5.0-s35-e21",
+   "summary": "The search for functions with identical code now computes its keys in parallel, to shorten compile time in large programs.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "optimizer",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H1353"
+   ],
+   "evidence": [
+    {
+     "file": "src/ir/pipeline.cpp",
+     "function": "identical_functions",
+     "what": "The keys are computed with parallel_runs in three rounds, each on the functions that still share a key; before, one after the other."
+    }
+   ],
+   "tests": [],
+   "notes": "Not measured."
+  },
+  {
+   "id": "0.5.0-s35-e22",
+   "summary": "Changes inside the optimizer without a visible effect of their own: data kept together or in reused buffers, a new storage of the dominator tree, lists of calls kept between passes, declarations and an additional internal check.",
+   "kind": "internal",
+   "effect": "none-visible",
+   "area": "optimizer",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H1304",
+    "H1306",
+    "H1308",
+    "H1310",
+    "H1311",
+    "H1312",
+    "H1314",
+    "H1315",
+    "H1316",
+    "H1318",
+    "H1320",
+    "H1321",
+    "H1322",
+    "H1323",
+    "H1324",
+    "H1325",
+    "H1326",
+    "H1327",
+    "H1328",
+    "H1339",
+    "H1342",
+    "H1343",
+    "H1354",
+    "H1356",
+    "H1357",
+    "H1358",
+    "H1359"
+   ],
+   "evidence": [
+    {
+     "file": "src/ir/lvn.cpp",
+     "function": "local_value_numbering",
+     "what": "Seven arrays with one entry per memory class became one array of ClassVersions."
+    },
+    {
+     "file": "src/ir/mem2reg.cpp",
+     "function": "promote_allocas_impl",
+     "what": "Work arrays are taken from reused buffers (Scratch)."
+    },
+    {
+     "file": "src/ir/lower.cpp",
+     "function": "value (ExprKind::Syscall)",
+     "what": "The string that holds the bytes of an asm statement is marked as used; 0.5.0 frees large unused strings, which 0.4.28 did not do."
+    },
+    {
+     "file": "src/ir/print.cpp",
+     "function": "verify",
+     "what": "A select of vectors is reported as an internal error."
+    }
+   ],
+   "tests": [],
+   "notes": "Probably meant to use less compile time and memory; not measured."
+  }
+ ],
+ "not_explained": []
+}

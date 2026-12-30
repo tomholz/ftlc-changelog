@@ -1,0 +1,1 @@
+$FTLC -O2 -march=x86-64-v3 -S e03.cpp -o e03.s && grep -c 'vpcmpgtq.*xmm' e03.s

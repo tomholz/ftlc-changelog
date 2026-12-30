@@ -1,0 +1,682 @@
+{
+ "release": "0.5.0",
+ "previous": "0.4.28",
+ "slice": "slice-36",
+ "reader": "Claude Opus 5.6",
+ "entries": [
+  {
+   "id": "0.5.0-s36-e01",
+   "summary": "With -fprofile-use, a profile recorded before a source change is still used: functions that did not change use it as recorded, a changed function uses it approximately where enough of it can be matched, and only the rest go without.",
+   "kind": "new",
+   "effect": "speed",
+   "area": "optimizer",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H1360",
+    "H1361"
+   ],
+   "evidence": [
+    {
+     "file": "src/ir/profile.cpp",
+     "function": "attach_profile",
+     "what": "Looks up each function in the profile by name and compares a hash of its block structure; before, the whole file had to equal a description of the whole program, or it was ignored."
+    },
+    {
+     "file": "src/ir/profile.cpp",
+     "function": "align",
+     "what": "Matches the blocks of a changed function with the recorded ones by content, and uses the profile when at least half of the function's blocks match."
+    },
+    {
+     "file": "src/ir/profile.cpp",
+     "function": "describe",
+     "what": "The profile no longer holds a digest of the compiler's own source, so a profile written by another release with the same format (FTLPROF3) is not refused for that reason; read from the code, not tested."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-36/e01",
+     "command": "$FTLC -O2 -fprofile-generate a.c -o p && ./p; FTLC_PGO_DEBUG=1 $FTLC -O2 -DCHANGED -fprofile-use a.c -o p 2> msg; ./p; echo ignored: $(grep -c ignored msg); grep -o \"[0-9]* of [0-9]* functions changed.*\" msg; cat msg >&2; true",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "167499\n167499\nignored: 2\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "167499\n167499\nignored: 0\n1 of 28 functions changed since the profile was recorded: 0 use it approximately, 1 not at all; record it again with -fprofile-generate\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "167499\n167499\nignored: 0\n",
+      "first_error": "a.c:8:31: error: number of counters in profile data for function ‘extra’ does not match its profile data (counter ‘arcs’, expected 1 and have 2) [-Werror=coverage-mismatch]"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "167499\n167499\nignored: 0\n",
+      "first_error": "clang: error: Error in reading profile default.profdata: No such file or directory"
+     }
+    },
+    {
+     "path": "tests/slice-36/e01b",
+     "command": "$FTLC -O2 -fprofile-generate a.c -o p && ./p; $FTLC -O2 -DCHANGED -fprofile-use a.c -o p 2> msg; ./p; grep -o \"[0-9]* of [0-9]* functions changed.*\" msg; cat msg >&2; true",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "1199\nnine hundred\n1199\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "1199\nnine hundred\n1199\n1 of 28 functions changed since the profile was recorded: 1 use it approximately, 0 not at all; record it again with -fprofile-generate\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "1199\n1199\n",
+      "first_error": "a.c:3:31: error: number of counters in profile data for function ‘work’ does not match its profile data (counter ‘arcs’, expected 6 and have 8) [-Werror=coverage-mismatch]"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "1199\n1199\n",
+      "first_error": "clang: error: Error in reading profile default.profdata: No such file or directory"
+     }
+    }
+   ],
+   "notes": "The tests show the use through the compiler's messages, not through run time. In e01 one function is changed too much to be matched, in e01b one is used approximately. GCC stops with the error coverage-mismatch for the changed function. Clang needs its raw profile converted by llvm-profdata, which the test does not do, so Clang is no reference here."
+  },
+  {
+   "id": "0.5.0-s36-e02",
+   "summary": "The warnings of -fprofile-use now tell apart a missing profile, a damaged file, a profile in an older compiler's format, another program's profile, and a profile of which some functions changed (with their number); the line printed with FTLC_PGO_DEBUG=1 now has counts of functions.",
+   "kind": "behaviour",
+   "effect": "diagnostic",
+   "area": "diagnostics",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H1360",
+    "H1361"
+   ],
+   "evidence": [
+    {
+     "file": "src/ir/profile.cpp",
+     "function": "attach_profile",
+     "what": "Returns one of five states and the numbers of unchanged, approximately matched, lost and new functions; before, only used, absent or not matching."
+    },
+    {
+     "file": "src/ir/profile.cpp",
+     "function": "parse",
+     "what": "Checks the header and all sizes in the file; a file that fails is reported as older format if it starts with FTLPROF, otherwise as damaged."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-36/e02",
+     "command": "printf 'this is not a profile, only some text\\n' > p.ftlprof; $FTLC -O2 -fprofile-use a.c -o p 2> msg; ./p; echo damaged: $(grep -c damaged msg); echo other: $(grep -c 'does not match this program' msg); cat msg >&2; true",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "ran\ndamaged: 0\nother: 1\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "ran\ndamaged: 1\nother: 0\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "ran\ndamaged: 0\nother: 0\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "damaged: 0\nother: 0\n",
+      "first_error": "clang: error: Error in reading profile default.profdata: No such file or directory"
+     }
+    }
+   ],
+   "notes": "The test covers the damaged file; e01 and e01b show the message with the number of changed functions. The message texts are in src/driver/main.cpp, outside this slice (read at the tag). Functions that are new since the recording are counted only in the FTLC_PGO_DEBUG line. In the test Clang fails for lack of its own profile file."
+  },
+  {
+   "id": "0.5.0-s36-e03",
+   "summary": "A program built with -fprofile-generate now also writes its profile when it ends through _exit, _Exit or quick_exit, and before execve or fexecve replaces it.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "optimizer",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H1361"
+   ],
+   "evidence": [
+    {
+     "file": "src/ir/profile.cpp",
+     "function": "instrument_profile",
+     "what": "Inserts the call that writes the profile before the system calls of quick_exit, _exit, _Exit, execve and fexecve as well as of the normal exit; before, only of the normal exit."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-36/e03",
+     "command": "$FTLC -O2 -fprofile-generate a.c -o p; for w in return _exit quick exec; do rm -f *.ftlprof *.gcda *.profraw; ./p $w; cat *.ftlprof *.gcda *.profraw 2>/dev/null | grep -q . && echo $w: written || echo $w: not written; done",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "return: written\n_exit: not written\nquick: not written\nexec: not written\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "return: written\n_exit: written\nquick: written\nexec: written\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "return: written\n_exit: not written\nquick: not written\nexec: written\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "return: written\n_exit: not written\nquick: not written\nexec: not written\n"
+     }
+    }
+   ],
+   "notes": "The difference is whether the instrumented program writes a profile file. Differs from both references for _exit and quick_exit: neither GCC nor Clang writes a profile there. Before execve GCC writes one, Clang does not. _Exit and fexecve are read, not tested. The writing function itself (src/rt/runtime/stdio_out.c) is outside this slice."
+  },
+  {
+   "id": "0.5.0-s36-e04",
+   "summary": "In a program built with -fprofile-generate that calls fork, what ran before the fork is now counted once; before, a child that ended normally added its copy of the parent's counts to the profile again.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "optimizer",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H1361"
+   ],
+   "evidence": [
+    {
+     "file": "src/ir/profile.cpp",
+     "function": "instrument_profile",
+     "what": "Inserts a call of __ftl_prof_fork into the runtime's after-fork function; that function sets the counters to zero in the child."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-36/e04",
+     "command": "$FTLC -O2 -fprofile-generate a.c -o p; ./p; od -An -v -t u8 -w8 p.ftlprof | tr -d ' ' > n; echo counted once: $(grep -cx 12345 n | sed 's/^[1-9].*/yes/;s/^0$/no/'); echo counted twice: $(grep -cx 24690 n | sed 's/^[1-9].*/yes/;s/^0$/no/')",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "12345\ncounted once: no\ncounted twice: yes\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "12345\ncounted once: yes\ncounted twice: no\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "12345\ncounted once: no\ncounted twice: no\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "12345\ncounted once: no\ncounted twice: no\n"
+     }
+    }
+   ],
+   "notes": "The test looks for the known number of calls, and for twice that number, in the profile file. GCC and Clang write profiles under other names and in other formats, so they are no reference here. __ftl_prof_fork is in src/rt/runtime/stdio_out.c, outside this slice (read at the tag)."
+  },
+  {
+   "id": "0.5.0-s36-e05",
+   "summary": "Programs built with -fprofile-generate carry fewer counters: only as many blocks and branches are counted as are needed to work out the other counts.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "optimizer",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H1360",
+    "H1361"
+   ],
+   "evidence": [
+    {
+     "file": "src/ir/profile.cpp",
+     "function": "plan_counters",
+     "what": "Chooses the branches to count from a spanning tree that leaves the most deeply nested ones uncounted where possible; before, every block had a counter."
+    },
+    {
+     "file": "src/ir/profile.cpp",
+     "function": "solve",
+     "what": "Works out the remaining block and branch counts when the profile is used."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-36/e05",
+     "command": "$FTLC -O2 -S -fprofile-generate a.c -o p.s; echo counters in work: $(awk '/^[a-zA-Z_.]*:/{if($1!~/^\\./)f=$1} f==\"work:\"' p.s | grep -oE '(__ftl_prof_counts|__gcov0.work|__profc_work)[+0-9a-fx]*' | sort -u | wc -l)",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "counters in work: 7\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "counters in work: 3\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "counters in work: 3\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "counters in work: 3\n"
+     }
+    }
+   ],
+   "notes": "The test counts the distinct counters of one function in the generated assembly: 7 before, 3 now, as with GCC and Clang."
+  },
+  {
+   "id": "0.5.0-s36-e06",
+   "summary": "Profiles now also cover functions of the C and C++ library that are compiled into the program (such as qsort or std::map::operator[]), so that -fprofile-use can optimize them for the recorded run.",
+   "kind": "new",
+   "effect": "speed",
+   "area": "optimizer",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H1360",
+    "H1361"
+   ],
+   "evidence": [
+    {
+     "file": "src/ir/profile.cpp",
+     "function": "counted",
+     "what": "Accepts library functions, except constant and single-block C library functions and those with certain parts in their names (exit, thread, lock, init and others); before, all functions of the runtime were left out."
+    },
+    {
+     "file": "src/ir/profile.cpp",
+     "function": "attach_profile",
+     "what": "A C library function whose recorded work is under 1/256 of the program's is treated as if it had no profile."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-36/e06",
+     "command": "$FTLC -O2 -fprofile-generate a.cpp -o p; ./p; for n in qsort operator; do echo $n: $(grep -a -c $n p.ftlprof | sed 's/^[1-9].*/yes/;s/^0$/no/'); done; strings -n 60 p.ftlprof | cut -c1-2000 >&2",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "500 1\nqsort: no\noperator: no\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "500 1\nqsort: yes\noperator: yes\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "500 1\nqsort:\noperator:\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "500 1\nqsort:\noperator:\n"
+     }
+    }
+   ],
+   "notes": "The test shows that the names of library functions are now in the profile file; the effect on speed is not measured. GCC and Clang use other file names and are no reference here."
+  },
+  {
+   "id": "0.5.0-s36-e07",
+   "summary": "With -fprofile-generate, code that runs while a thread ends, such as destructors of thread_local objects, is now counted in the profile.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "optimizer",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H1361"
+   ],
+   "evidence": [
+    {
+     "file": "src/ir/profile.cpp",
+     "function": "instrument_profile",
+     "what": "A thread's counters are added to the total just before the thread gives up its memory, near the end of __ftl_thread_exit; before, at the start of that function, ahead of the thread's destructors."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-36/e07",
+     "command": "$FTLC -O2 -pthread -fprofile-generate a.cpp -o p; ./p; od -An -v -t u8 -w8 p.ftlprof | tr -d ' ' > n; echo counted: $(grep -cx 12345 n | sed 's/^[1-9].*/yes/;s/^0$/no/')",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "12345\ncounted: no\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "12345\ncounted: yes\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "12345\ncounted: no\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "12345\ncounted: no\n"
+     }
+    }
+   ],
+   "notes": "The test looks for the known number of calls in the profile file. GCC and Clang use other file names and formats and are no reference here."
+  },
+  {
+   "id": "0.5.0-s36-e08",
+   "summary": "The square root of a floating-point value that only becomes known during optimization is now computed at compile time.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "optimizer",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H1375",
+    "H1376"
+   ],
+   "evidence": [
+    {
+     "file": "src/ir/simplify.cpp",
+     "function": "no_simplify_rule / fp_rule_op",
+     "what": "FSqrt moves from the operations without a simplification rule to those with floating-point rules; the rule replaces the root of a finite constant that is not negative, and with -frounding-math only if the result is exact."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-36/e08",
+     "command": "$FTLC -O2 -S a.c -o a.s; echo square roots: $(grep -c sqrtsd a.s)",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "square roots: 1\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "square roots: 0\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "square roots: 0\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "square roots: 0\n"
+     }
+    }
+   ],
+   "notes": "The test counts sqrtsd instructions in the assembly: 1 before, 0 now, as with GCC and Clang. The rule itself is in simplify.cpp outside this slice (read at the tag)."
+  },
+  {
+   "id": "0.5.0-s36-e09",
+   "summary": "Two tests of one value for equality or a range, whose bounds differ by a power of two, are now merged into one comparison, for example c == 'a' || c == 'A' or a test for ASCII letters.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "optimizer",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H1377"
+   ],
+   "evidence": [
+    {
+     "file": "src/ir/simplify.cpp",
+     "function": "merge_range_tests",
+     "what": "Two separate ranges of equal length at a distance that is a power of two are joined by clearing that bit; before, only ranges that touch or overlap were merged."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-36/e09",
+     "command": "$FTLC -O2 -S a.c -o a.s; echo compares: $(grep -cE '^[[:space:]]*(cmp|test)' a.s); cat a.s >&2",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "compares: 3\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "compares: 2\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "compares: 2\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "compares: 2\n"
+     }
+    }
+   ],
+   "notes": "The test counts comparisons in the assembly of two functions: 3 before, 2 now, as with GCC and Clang."
+  },
+  {
+   "id": "0.5.0-s36-e10",
+   "summary": "In loops that count up by one, comparisons of the counter plus one with the loop's bound, and of the counter minus a constant with a constant, are now recognised as always true or always false in more cases and removed.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "optimizer",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H1363"
+   ],
+   "evidence": [
+    {
+     "file": "src/ir/ranges.cpp",
+     "function": "fold_loop_bound_compares",
+     "what": "Also handles i + 1 (against the bound or a constant) and i - k (when the start value is a constant); before, only comparisons of the counter itself."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-36/e10",
+     "command": "$FTLC -O2 -S a.c -o a.s; for k in 1 2 3 4; do echo bad$k: $(grep -cE \"(call|jmp).*bad$k\" a.s); done; echo compares: $(grep -cE \"^[[:space:]]*(cmp|test)\" a.s)",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "bad1: 0\nbad2: 0\nbad3: 0\nbad4: 0\ncompares: 19\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "bad1: 0\nbad2: 0\nbad3: 0\nbad4: 0\ncompares: 18\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "bad1: 0\nbad2: 0\nbad3: 0\nbad4: 0\ncompares: 6\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "bad1: 0\nbad2: 0\nbad3: 0\nbad4: 0\ncompares: 4\n"
+     }
+    }
+   ],
+   "notes": "The unreachable calls in the test are already removed by the old release; the new one emits one comparison fewer (18 instead of 19) in the same file. That this comes from this change is not established."
+  },
+  {
+   "id": "0.5.0-s36-e11",
+   "summary": "With -fprofile-use, the recorded proportion of each two-way branch is now given to the optimizer, and a block the profile shows to be frequent is no longer treated as unlikely because of a hint in the source.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "optimizer",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H1360",
+    "H1361"
+   ],
+   "evidence": [
+    {
+     "file": "src/ir/profile.cpp",
+     "function": "set_shares",
+     "what": "Sets the taken share of a conditional branch from the counts of its two directions; before, only block counts were read from the profile."
+    },
+    {
+     "file": "src/ir/profile.cpp",
+     "function": "attach_profile",
+     "what": "Clears the cold marks of a block whose count is more than an eighth of its most frequent predecessor's."
+    }
+   ],
+   "tests": [],
+   "notes": "How the shares are used is in other files of the optimizer. Not tested, since it concerns only speed."
+  },
+  {
+   "id": "0.5.0-s36-e12",
+   "summary": "With -fprofile-generate for WebAssembly, the call that writes the profile is now inserted at the program's exit; before, the exit was not recognised there.",
+   "kind": "fix",
+   "effect": "unknown",
+   "area": "codegen-wasm",
+   "targets": [
+    "wasm"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H1361"
+   ],
+   "evidence": [
+    {
+     "file": "src/ir/profile.cpp",
+     "function": "instrument_profile",
+     "what": "Also recognises calls of __ftl_syscall and __ftl_wasi_exit as the exit, and gives constants the type of the called function's parameter; before, it looked only for a system-call instruction or a call of __FTL_NR_exit_group, and constants were always 64 bits wide."
+    }
+   ],
+   "tests": [],
+   "notes": "Rests partly on src/rt/os/wasi_sys.h and wasi.c, outside this slice (read at the tags): system calls are calls of __ftl_syscall on this target. Cannot be run here."
+  },
+  {
+   "id": "0.5.0-s36-e13",
+   "summary": "On arm64, small structures made only of float members (two to four as arguments, two as return values) are passed between the program's functions with each member in a floating-point register of its own instead of two packed into one.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "codegen-a64",
+   "targets": [
+    "a64-linux",
+    "a64-macos"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H1364",
+    "H1365",
+    "H1366",
+    "H1367",
+    "H1368",
+    "H1369",
+    "H1371",
+    "H1372",
+    "H1373"
+   ],
+   "evidence": [
+    {
+     "file": "src/ir/register_args.cpp",
+     "function": "word_bytes",
+     "what": "New: returns 4 bytes per register for such structures where target_floats_in_own_registers holds, otherwise 8."
+    },
+    {
+     "file": "src/ir/register_args.cpp",
+     "function": "reg_words / pack_words / unpack_words",
+     "what": "Divide the structure into registers by that size; before, always by 8 bytes."
+    }
+   ],
+   "tests": [],
+   "notes": "target_floats_in_own_registers is true only for arm64 (src/targets.h, outside this slice). Cannot be run here."
+  },
+  {
+   "id": "0.5.0-s36-e14",
+   "summary": "The passes that move structure arguments and return values into registers now skip functions that contain no call they could change, which saves compile time.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "optimizer",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H1370",
+    "H1372",
+    "H1373"
+   ],
+   "evidence": [
+    {
+     "file": "src/ir/register_args.cpp",
+     "function": "pass_in_registers / return_in_registers",
+     "what": "Check the function's list of calls first and return early; before, all instructions of every function were scanned."
+    }
+   ],
+   "tests": [],
+   "notes": "The new parameter calls_listed says whether the list of calls can be relied on. Not measured."
+  },
+  {
+   "id": "0.5.0-s36-e15",
+   "summary": "On arm64, the pass that keeps memory values in registers during loops now first gives each loop with a single entry a block of its own before it.",
+   "kind": "speed",
+   "effect": "unknown",
+   "area": "optimizer",
+   "targets": [
+    "a64-linux",
+    "a64-macos"
+   ],
+   "confidence": "guess",
+   "hunks": [
+    "H1362"
+   ],
+   "evidence": [
+    {
+     "file": "src/ir/promote.cpp",
+     "function": "Promoter",
+     "what": "For arm64 only, a first round over all loops calls dedicated_preheader; before, this was done for each loop only when its turn came."
+    }
+   ],
+   "tests": [],
+   "notes": "What the code does is read; that it is meant for speed is a guess. Cannot be run here."
+  },
+  {
+   "id": "0.5.0-s36-e16",
+   "summary": "Internal changes: a vector-test operation may carry extra lane bits, which the value-range function masks out, and parameter lists are copied instead of moved.",
+   "kind": "internal",
+   "effect": "none-visible",
+   "area": "optimizer",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H1369",
+    "H1374"
+   ],
+   "evidence": [
+    {
+     "file": "src/ir/simplify.cpp",
+     "function": "known_umax",
+     "what": "Masks vtest_lane_mask out of the operation kind before the switch; the bits are new in this release."
+    },
+    {
+     "file": "src/ir/register_args.cpp",
+     "function": "pass_in_registers",
+     "what": "Assigns the new parameter lists by copy instead of std::move."
+    }
+   ],
+   "tests": [],
+   "notes": "The lane bits are used in src/arch/x64/codegen.cpp, outside this slice."
+  }
+ ],
+ "not_explained": []
+}

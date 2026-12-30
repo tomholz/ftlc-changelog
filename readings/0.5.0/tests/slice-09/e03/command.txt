@@ -1,0 +1,1 @@
+$FTLC -O2 -fprofile-generate a.cpp -o p && ./p && $FTLC -O2 -g -fprofile-use=p.ftlprof a.cpp -o q && ./q && nm -n q | grep -oE '(cold|hot)[1-4]' | tr '\n' ' ' && echo && echo never-run functions not at a multiple of 16: $(nm q | grep cold | grep -vcE '^[0-9a-f]*0 ')

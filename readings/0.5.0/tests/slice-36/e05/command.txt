@@ -1,0 +1,1 @@
+$FTLC -O2 -S -fprofile-generate a.c -o p.s; echo counters in work: $(awk '/^[a-zA-Z_.]*:/{if($1!~/^\./)f=$1} f=="work:"' p.s | grep -oE '(__ftl_prof_counts|__gcov0.work|__profc_work)[+0-9a-fx]*' | sort -u | wc -l)

@@ -1,0 +1,469 @@
+{
+ "release": "0.5.0",
+ "previous": "0.4.28",
+ "slice": "slice-51",
+ "reader": "Claude Opus 5.6",
+ "entries": [
+  {
+   "id": "0.5.0-s51-e01",
+   "summary": "Formatting a double with %e or %g, or with cout, takes the short integer path for nearly all finite values and up to 18 digits, and %f does so for more combinations of value and precision; the text printed is the same.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "c-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H1749",
+    "H1750",
+    "H1751",
+    "H1752",
+    "H1753"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/runtime/stdio_out.c",
+     "function": "__ftl_fast_digits",
+     "what": "Scales the value with a table of powers of ten and 64x128-bit multiplications for every finite non-zero double and 1 to 18 digits; before, it handled only values from 1e-5 to 9.2e18 and up to 17 digits, and the rest went through the big-number expansion."
+    },
+    {
+     "file": "src/rt/runtime/stdio_out.c",
+     "function": "__ftl_put_fmt_f64",
+     "what": "%e without width or flags now also uses the short path (__ftl_od_g_short, formerly __ftl_fmt_g_short); before, only %g and %f had one."
+    },
+    {
+     "file": "src/rt/runtime/stdio_out.c",
+     "function": "__ftl_gen_exact",
+     "what": "Fixed notation with 1 to 19 decimals for values with a fractional part of up to 52 bits is computed with one 128-bit product when the digits do not fit in 64 bits; before, it used the big-number expansion."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-51/e01.c",
+     "command": "$FTLC  e01.c -o p && ./p",
+     "shows_difference": false,
+     "old": {
+      "rc": 0,
+      "stdout": "290473 e0ace3eb62850d2b\n2e+00 0.5 2.5e-01 1.00000000000000006e-01 4.9406564584124654e-324 1e+06\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "290473 e0ace3eb62850d2b\n2e+00 0.5 2.5e-01 1.00000000000000006e-01 4.9406564584124654e-324 1e+06\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "290473 e0ace3eb62850d2b\n2e+00 0.5 2.5e-01 1.00000000000000006e-01 4.9406564584124654e-324 1e+06\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "290473 e0ace3eb62850d2b\n2e+00 0.5 2.5e-01 1.00000000000000006e-01 4.9406564584124654e-324 1e+06\n"
+     }
+    }
+   ],
+   "notes": "The test hashes 290473 formatted values (%e %g %E %G %f, 0 to 19 digits): all four compilers give the same text, so it shows that the output is unchanged; the speed was not measured. Exact ties that the table cannot decide still use the old path."
+  },
+  {
+   "id": "0.5.0-s51-e02",
+   "summary": "The runtime has a new table-based scaling by powers of ten for 80-bit long double, which the shortest-digits conversion and strtold use before falling back to exact arithmetic.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "c-library",
+   "targets": [
+    "x64-linux"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H1750"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/runtime/stdio_out.c",
+     "function": "__ftl_ld_pow10, __ftl_ld_scale, __ftl_mulhi_128",
+     "what": "New functions that give a 128-bit approximation of a power of ten and the scaled digits of a long double; nothing of the kind was there before."
+    },
+    {
+     "file": "src/rt/runtime/charconv.c",
+     "function": "__ftl_ld_shortest",
+     "what": "Read at the new tag, outside the slice: calls __ftl_ld_scale and returns 0 (exact path) when the approximation cannot decide."
+    }
+   ],
+   "tests": [],
+   "notes": "The slice holds only the helpers; their callers in charconv.c and math.c were read at the tag, and the change seems to continue there. Whether any converted value differs was not looked at."
+  },
+  {
+   "id": "0.5.0-s51-e03",
+   "summary": "wcsncat finds the end of the destination and copies longer source strings with wcslen, wcsnlen and wmemcpy; the result is the same.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "c-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H1756"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/runtime/wchar.c",
+     "function": "wcsncat",
+     "what": "Short strings are handled one character at a time and longer ones with the block functions; before, every copy was one character at a time."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-51/e03.c",
+     "command": "$FTLC  e03.c -o p && ./p",
+     "shows_difference": false,
+     "old": {
+      "rc": 0,
+      "stdout": "24000 94e08bb72672e525 xyz\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "24000 94e08bb72672e525 xyz\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "24000 94e08bb72672e525 xyz\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "24000 94e08bb72672e525 xyz\n"
+     }
+    }
+   ],
+   "notes": "The test compares 24000 combinations of lengths and shows that the result is unchanged; the speed was not measured. GCC and Clang use the same C library (glibc) here."
+  },
+  {
+   "id": "0.5.0-s51-e04",
+   "summary": "__builtin_clzg, __builtin_ctzg, __builtin_popcountg and the related bit functions that work through the 128-bit runtime helper use word-sized bit instructions instead of a loop over every bit; the result is the same.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "c-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H1758"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/runtime/x87_bits.c",
+     "function": "__ftl_bi_bitg",
+     "what": "Works on the two 64-bit halves with count-leading-zeros, count-trailing-zeros and population count; before, it looped over the bits one by one."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-51/e04.c",
+     "command": "$FTLC  e04.c -o p && ./p",
+     "shows_difference": false,
+     "old": {
+      "rc": 0,
+      "stdout": "18bb51cd889f47ec -7 -9 0\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "18bb51cd889f47ec -7 -9 0\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "18bb51cd889f47ec -7 -9 0\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "18bb51cd889f47ec -7 -9 0\n"
+     }
+    }
+   ],
+   "notes": "The test hashes the results for 2560 values of unsigned __int128 and shows that they are unchanged; the speed was not measured. The function now always reads two words; the caller in parse_exprs.cpp, outside the slice, passes a 128-bit value at the new tag."
+  },
+  {
+   "id": "0.5.0-s51-e05",
+   "summary": "When a single allocation of more than 2 MB in the compiler's own memory pool fails, the compiler stops with the error \"out of memory\" instead of continuing with a null pointer.",
+   "kind": "fix",
+   "effect": "crash",
+   "area": "diagnostics",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H1762",
+    "H1763",
+    "H1788"
+   ],
+   "evidence": [
+    {
+     "file": "src/support/common.h",
+     "function": "Arena::alloc",
+     "what": "Large chunks come from new_arena_chunk(size); before, the result of std::malloc was used without a check."
+    },
+    {
+     "file": "src/support/support.cpp",
+     "function": "new_arena_chunk",
+     "what": "Takes a size and reports \"out of memory\" when malloc returns null for a size other than the standard chunk."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-51/e05",
+     "command": "{ printf 'int '; head -c 20000000 /dev/zero | tr '\\0' 'a'; printf ' = 0; int main(void) { return 0; }\\n'; } > big.c; echo 'int main(void) { return 0; }' > small.c; lo=0; hi=7900; while [ $((hi - lo)) -gt 20 ]; do m=$(((lo + hi) / 2)); if ( ulimit -v ${m}000; $FTLC -c small.c -o s.o ) > /dev/null 2>&1; then hi=$m; else lo=$m; fi; done; m=$hi; k=0; crash=0; oom=0; while [ $k -lt 80 ]; do ( ulimit -v ${m}000; $FTLC -c big.c -o big.o ) > log 2>&1; r=$?; [ $r = 0 ] && break; if grep -qi 'out of memory' log; then oom=1; else crash=1; [ -f first ] || head -c 200 log > first; fi; m=$((m + 15)); k=$((k + 1)); done; echo \"out-of-memory message seen: $oom, stopped without it: $crash\"; echo \"floor $hi end $m last rc $r\" >&2; cat first >&2",
+     "shows_difference": false,
+     "old": {
+      "rc": 1,
+      "stdout": "out-of-memory message seen: 1, stopped without it: 0\n"
+     },
+     "new": {
+      "rc": 1,
+      "stdout": "out-of-memory message seen: 1, stopped without it: 0\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "out-of-memory message seen: 1, stopped without it: 1\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "out-of-memory message seen: 1, stopped without it: 1\n"
+     },
+     "note": "The exit code 1 comes from the last command, which prints a file that exists only when a run stopped without the message."
+    }
+   ],
+   "notes": "Three attempts (a 20 MB or 60 MB identifier compiled under rising address-space limits) did not reach the failing allocation in the old release: both releases always reported \"out of memory\", from another place. That the old release stopped abnormally is therefore read from the code only."
+  },
+  {
+   "id": "0.5.0-s51-e06",
+   "summary": "On arm64, locking and unlocking a mutex in the runtime library uses acquire and release ordering instead of full ordering with a barrier.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "codegen-a64",
+   "targets": [
+    "a64-linux",
+    "a64-macos"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H1754"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/runtime/threads.c",
+     "function": "__ftl_mutex_lock, __ftl_mutex_trylock, __ftl_mutex_unlock",
+     "what": "Use __FTL_LOCK4 and __FTL_UNLOCK4, which on arm64 pass a weaker memory order to the atomic operation; before, they used the fully ordered compare-and-swap and exchange."
+    }
+   ],
+   "tests": [],
+   "notes": "The two macros are in core.c and the handling of the order in the arm64 code generator, both outside the slice and read at the new tag. On the other targets the macros expand to the same operations as before."
+  },
+  {
+   "id": "0.5.0-s51-e07",
+   "summary": "On arm64 the runtime library defines __clear_cache on Linux, and inline assembly accepts more single system instructions (wfe, wfi, sev, sevl, csdb, dmb and dsb with a domain, mrs and msr of some registers).",
+   "kind": "new",
+   "effect": "compile-accepts",
+   "area": "codegen-a64",
+   "targets": [
+    "a64-linux",
+    "a64-macos"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H1760",
+    "H1761"
+   ],
+   "evidence": [
+    {
+     "file": "src/support/common.h",
+     "function": "AsmOp",
+     "what": "Adds the internal operations A64Word and ClearCache; before, neither was there."
+    },
+    {
+     "file": "src/rt/arch/a64.c",
+     "function": "__clear_cache",
+     "what": "Read at the new tag, outside the slice: a function that uses the operation 34 (ClearCache), inside #if defined(__linux__)."
+    },
+    {
+     "file": "src/arch/a64/parse_system.h",
+     "function": "Parser::a64_system_asm",
+     "what": "Read at the new tag, outside the slice: turns the listed instructions into A64Word."
+    }
+   ],
+   "tests": [],
+   "notes": "The slice holds only the two new names of operations; the change continues in the arm64 code generator, the parser and the runtime. __builtin___clear_cache itself is still reported as not supported on arm64 at the new tag."
+  },
+  {
+   "id": "0.5.0-s51-e08",
+   "summary": "When a C program is built from several source files in one command, their preprocessing can run on several threads, each file on its own; a file that cannot be handled this way is done again in the usual order.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "several-files",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H1764",
+    "H1765",
+    "H1766",
+    "H1767",
+    "H1768",
+    "H1769",
+    "H1773",
+    "H1774",
+    "H1775",
+    "H1776",
+    "H1777",
+    "H1778",
+    "H1779",
+    "H1780",
+    "H1782",
+    "H1790"
+   ],
+   "evidence": [
+    {
+     "file": "src/support/common.h",
+     "function": "end_trial, TrialNames, Interner::add_trial",
+     "what": "New support for a trial run of one source file: new names are kept apart per thread, and a trial that cannot go on is left with longjmp."
+    },
+    {
+     "file": "src/support/diag.cpp",
+     "function": "diag_report, error_text, warning_text, fatal_text",
+     "what": "During a trial, warnings raised through diag_report are kept for later and an error ends the trial, so that the messages come from the ordinary run."
+    },
+    {
+     "file": "src/support/support.cpp",
+     "function": "parallel_team_erased",
+     "what": "New function that runs one job on a team of threads."
+    }
+   ],
+   "tests": [],
+   "notes": "The preprocessor code that uses this (run_units_apart in preprocess.cpp) is outside the slice and was read at the new tag; it leaves C++ programs to the usual order. parallel_team is also used by the lexer. Speed was not measured."
+  },
+  {
+   "id": "0.5.0-s51-e09",
+   "summary": "Lists in the compiler's syntax tree can use a new vector type that takes one pointer when empty, so that types and functions with many mostly empty lists need less memory.",
+   "kind": "speed",
+   "effect": "memory",
+   "area": "other",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H1770",
+    "H1771",
+    "H1772"
+   ],
+   "evidence": [
+    {
+     "file": "src/support/containers.h",
+     "function": "ThinVec, ListRef, PlainPair",
+     "what": "New container whose size and capacity are stored with the elements; before, only Vec and SmallVec were there. SmallVec also gains front and append."
+    }
+   ],
+   "tests": [],
+   "notes": "The uses (for example in src/front/ast.h) are outside the slice and were read at the new tag. Memory use was not measured."
+  },
+  {
+   "id": "0.5.0-s51-e10",
+   "summary": "When the compiler loads its prepared library and the program needs only a small token list, it asks Linux not to use huge pages for that list.",
+   "kind": "speed",
+   "effect": "memory",
+   "area": "other",
+   "targets": [
+    "x64-linux",
+    "a64-linux"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H1781",
+    "H1787"
+   ],
+   "evidence": [
+    {
+     "file": "src/support/parallel.h",
+     "function": "SmallPages",
+     "what": "New class; its functions in support.cpp switch transparent huge pages off for the process while the list is allocated and mark the list's memory the same way."
+    },
+    {
+     "file": "src/support/support.cpp",
+     "function": "(includes)",
+     "what": "Includes sys/prctl.h on Linux for this."
+    }
+   ],
+   "tests": [],
+   "notes": "The function bodies and the use in libimage.cpp are outside the slice and were read at the new tag. The effect on memory or time was not measured."
+  },
+  {
+   "id": "0.5.0-s51-e11",
+   "summary": "When FTLC itself runs on a processor other than x86-64, it counts characters such as line ends in a source file eight bytes at a time.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "other",
+   "targets": [
+    "a64-linux",
+    "a64-macos"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H1783",
+    "H1784",
+    "H1785",
+    "H1786"
+   ],
+   "evidence": [
+    {
+     "file": "src/support/scan.h",
+     "function": "count_byte, ScanDetail::equal_bytes",
+     "what": "Counts matching bytes in 64-bit words; before, std::count was used there. A build with FTL_LEX_SWAR uses the same code on x86-64."
+    }
+   ],
+   "tests": [],
+   "notes": "This depends on the machine the compiler runs on, not on the target. On x86-64 the released compiler keeps the SSE2 code."
+  },
+  {
+   "id": "0.5.0-s51-e12",
+   "summary": "Internal changes: reformatted tables and case lists, and the number of threads is worked out again after it is set.",
+   "kind": "internal",
+   "effect": "none-visible",
+   "area": "other",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H1755",
+    "H1757",
+    "H1759",
+    "H1789"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/runtime/wchar.c",
+     "function": "iswctype",
+     "what": "Same cases, laid out in fewer lines."
+    },
+    {
+     "file": "src/rt/runtime/x87_bits.c",
+     "function": "__ftl_stdc",
+     "what": "Same cases, laid out in fewer lines."
+    },
+    {
+     "file": "src/support/common.h",
+     "function": "(using declarations)",
+     "what": "Same declarations, laid out in fewer lines."
+    },
+    {
+     "file": "src/support/support.cpp",
+     "function": "set_jobs",
+     "what": "Also clears the cached thread count, so that a later call takes effect; before, a count already worked out was kept."
+    }
+   ],
+   "tests": [],
+   "notes": "At the new tag the driver calls set_jobs a second time in child processes that compile several files, to share the threads among them; that code is outside the slice."
+  }
+ ],
+ "not_explained": []
+}

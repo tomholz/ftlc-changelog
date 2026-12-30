@@ -1,0 +1,1 @@
+$FTLC -O2 -frounding-math t.c -o t -lm && ./t

@@ -1,0 +1,390 @@
+{
+ "release": "0.5.0",
+ "previous": "0.4.28",
+ "slice": "slice-30",
+ "reader": "Claude Opus 5.6",
+ "entries": [
+  {
+   "id": "0.5.0-s30-e01",
+   "summary": "Calls of single-precision math functions with constant arguments, such as sinf(0.75f) or atan2f(1.0f, 3.0f), are now computed at compile time in many cases.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "optimizer",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H1184",
+    "H1186"
+   ],
+   "evidence": [
+    {
+     "file": "src/ir/builtins.cpp",
+     "function": "fold_float_math_call",
+     "what": "New: a call of one of 20 functions (sinf, cosf, tanf, asinf, acosf, atanf, sinhf, coshf, tanhf, expf, exp2f, expm1f, log10f, log1pf, cbrtf, logf, log2f, powf, atan2f, hypotf) whose arguments are constant is evaluated in double precision and replaced by the rounded result."
+    },
+    {
+     "file": "src/ir/builtins.cpp",
+     "function": "lower_builtin_calls",
+     "what": "Now tries that folding for each call that returns a float; before, no such step was there."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-30/e01",
+     "command": "$FTLC -O2 -S a.c -o a.s; grep -cE \"^[[:space:]]+(call|jmp)\" a.s; grep -cE \"^[[:space:]]+v?mul|^[[:space:]]+v?fmadd\" a.s; true",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "3\n4\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "0\n0\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "0\n0\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "0\n0\n"
+     },
+     "note": "The first number counts call and jmp instructions, the second multiplications, in the assembly of four functions that each return one math call with constant arguments."
+    }
+   ],
+   "notes": "The call is kept with -frounding-math, when the program defines the function itself, when the result is not finite or is subnormal, and when the double result lies too near the middle between two floats (more than 0.35 of the distance to the next float, 0.08 for logf, log2f and powf). So sinf(0.5f) is still computed at run time. The difference is shown in the generated assembly only, so the entry stays read."
+  },
+  {
+   "id": "0.5.0-s30-e02",
+   "summary": "A loop that only adds up its own counter, such as `for (i = 0; i < n; i++) s += i;`, is now replaced by a formula.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "optimizer",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H1210",
+    "H1211",
+    "H1212"
+   ],
+   "evidence": [
+    {
+     "file": "src/ir/constants.cpp",
+     "function": "fold_counting_loops",
+     "what": "The amount added per round may now be the loop counter or the counter plus one step, also widened from 32 to 64 bits; the sum is computed as a product. Before, the amount had to be the same in every round."
+    },
+    {
+     "file": "src/ir/constants.cpp",
+     "function": "fold_counting_loops",
+     "what": "When a test before the loop already shows that it runs at least once, the number of rounds is now the plain difference of bound and start, without a compare and select."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-30/e02",
+     "command": "$FTLC -O2 a.c -o p && ./p && $FTLC -O2 -S b.c -o b.s && awk \"/^sum:/{on=1} on&&/^[.A-Za-z_][^ ]*:/{lab[substr(\\$1,1,length(\\$1)-1)]=1} on&&\\$1 ~ /^j/&&(\\$2 in lab){back=1} END{print (back?\\\"loop\\\":\\\"no loop\\\")}\" b.s",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "loop\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "no loop\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "loop\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "no loop\n"
+     },
+     "note": "The command runs a program that checks three sums (0, 1 and 1000 rounds), then reports whether the assembly of the function has a jump to a label of its own (after the function's start)."
+    }
+   ],
+   "notes": "The difference is shown in the generated assembly only, so the entry stays read. Clang also removes the loop in this test; GCC keeps it."
+  },
+  {
+   "id": "0.5.0-s30-e03",
+   "summary": "With -fprofile-use, the optimizer now carries the recorded execution counts and branch shares through more of its transformations, and block frequencies are taken from these counts instead of being estimated.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "optimizer",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H1185",
+    "H1194",
+    "H1197",
+    "H1198",
+    "H1199",
+    "H1201"
+   ],
+   "evidence": [
+    {
+     "file": "src/ir/cfg.cpp",
+     "function": "compute_block_freq",
+     "what": "For a function with a profile, the frequency of each block is now its count divided by the count of the entry block; before, it was estimated from loop depth and branch weights, with measured shares for some branches."
+    },
+    {
+     "file": "src/ir/cfg.cpp",
+     "function": "profile_share",
+     "what": "The share of a branch is now read from the value stored on the branch itself when there is one, and can also be derived for a target with several predecessors."
+    },
+    {
+     "file": "src/ir/cfg.cpp",
+     "function": "solve_edge_counts, repair_counts, split_critical_edges, split_edge",
+     "what": "New: missing block counts are filled in and edge counts balanced; blocks put on an edge receive the count of that edge rather than the smaller of the two block counts."
+    },
+    {
+     "file": "src/ir/cfg.cpp",
+     "function": "profile_leave_count, move_count, profile_split_loop_count",
+     "what": "New helpers that adjust counts when a path leaves a block, a block is divided or a loop is split into a wide loop and a rest loop."
+    },
+    {
+     "file": "src/ir/condchain.cpp",
+     "function": "fold_branch_conditions",
+     "what": "When two branches are merged, the merged branch receives the combined share."
+    },
+    {
+     "file": "src/ir/builtins.cpp",
+     "function": "lower_literal_strcmp",
+     "what": "The block split off after a string comparison now keeps the count of the original block."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-30/e04",
+     "command": "$FTLC -O2 -fprofile-generate a.c -o p && ./p && $FTLC -O2 -fprofile-use a.c -o p && ./p",
+     "shows_difference": false,
+     "old": {
+      "rc": 0,
+      "stdout": "8983350\n8983350\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "8983350\n8983350\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "8983350\n8983350\n"
+     },
+     "clang": {
+      "rc": 1,
+      "stdout": "8983350\n",
+      "first_error": "clang: error: Error in reading profile default.profdata: No such file or directory"
+     },
+     "note": "A program built with a recorded profile prints the same result with both releases. Clang needs a separate profile merge step, so its second build fails here."
+    }
+   ],
+   "notes": "Only the choice of code should differ, not results; the speed was not measured. The callers of the new helpers (recording of shares, jump threading, unrolling, switches, inlining, block order) are outside this slice, so the change continues elsewhere."
+  },
+  {
+   "id": "0.5.0-s30-e04",
+   "summary": "In some functions with loops, an equality test is now left out when the tests after it lead to the same place anyway.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "optimizer",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H1200"
+   ],
+   "evidence": [
+    {
+     "file": "src/ir/condchain.cpp",
+     "function": "drop_implied_tests",
+     "what": "New: for a chain of tests of one value against different constants, the first test is removed when its target is also where the chain ends if no later test matches, and the target receives equal values from both."
+    },
+    {
+     "file": "src/ir/pipeline.cpp",
+     "function": "(caller, outside the slice)",
+     "what": "The step runs only in functions with loops, after a store of a just-loaded value was removed."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-30/e03",
+     "command": "$FTLC -O2 -S a.c -o a.s && grep -cE \"[$]?\\b(11|0xb)\\b\" a.s || true",
+     "shows_difference": false,
+     "old": {
+      "rc": 0,
+      "stdout": "1\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "1\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "0\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "0\n"
+     },
+     "note": "Counts the assembly lines with the constant 11, whose test makes no difference; it is still tested by both releases. Third form of the test."
+    }
+   ],
+   "notes": "The three programs tried did not bring about the state in which the step runs. The call is in another slice."
+  },
+  {
+   "id": "0.5.0-s30-e05",
+   "summary": "On arm64, operations on 128-bit integer vectors whose operands are all constant are now computed at compile time, as on x86-64.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "codegen-a64",
+   "targets": [
+    "a64-linux",
+    "a64-macos"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H1202",
+    "H1203",
+    "H1204"
+   ],
+   "evidence": [
+    {
+     "file": "src/ir/constants.cpp",
+     "function": "fold_vector_constants",
+     "what": "The folding of vector operations with constant operands and of constant shift counts now applies to every target with 128-bit integer vectors (x86-64 and arm64); before, it was limited to x86-64."
+    }
+   ],
+   "tests": [],
+   "notes": "Not run: arm64 only. The value target_has_vec128_int is defined in src/targets.h, outside this slice. It seems to be part of wider arm64 vector support in other slices."
+  },
+  {
+   "id": "0.5.0-s30-e06",
+   "summary": "On arm64, strlen of an entry of a constant table of string literals, such as strlen(names[i]), is now read from a table of lengths made at compile time.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "codegen-a64",
+   "targets": [
+    "a64-linux",
+    "a64-macos"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H1209"
+   ],
+   "evidence": [
+    {
+     "file": "src/ir/constants.cpp",
+     "function": "fold_unwritten_globals",
+     "what": "Now calls tabulate_string_lengths in the arm64 compiler."
+    },
+    {
+     "file": "src/arch/a64/string_lengths.h",
+     "function": "tabulate_string_lengths",
+     "what": "For a never-written array of 2 to 256 pointers to string literals, makes a read-only array of their lengths and replaces the strlen call by a load from it (file read at the tag; it is outside this slice)."
+    }
+   ],
+   "tests": [],
+   "notes": "Not run: arm64 only."
+  },
+  {
+   "id": "0.5.0-s30-e07",
+   "summary": "On arm64, a loop that counts down and moves elements up within one array, such as `for (i = n; i > 0; i--) a[i] = a[i-1];`, is now rewritten with a counter that counts up, like other counting-down loops.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "codegen-a64",
+   "targets": [
+    "a64-linux",
+    "a64-macos"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H1213",
+    "H1214",
+    "H1215",
+    "H1216"
+   ],
+   "evidence": [
+    {
+     "file": "src/ir/constants.cpp",
+     "function": "count_up_loops",
+     "what": "A loop that loads and stores at different offsets of the same array was always left alone; on arm64 it is now rewritten when each load comes before the store, has the same type and a lower address."
+    },
+    {
+     "file": "src/ir/constants.cpp",
+     "function": "same_address",
+     "what": "New: compares two address computations by structure, used for that check."
+    },
+    {
+     "file": "src/ir/constants.cpp",
+     "function": "count_up_loops",
+     "what": "In these loops, equal start addresses are now computed once, and constant offsets are moved out of the loop."
+    }
+   ],
+   "tests": [],
+   "notes": "Not run: arm64 only. The order in which the elements are visited stays the same. What later steps gain from the new form is not visible in this slice."
+  },
+  {
+   "id": "0.5.0-s30-e08",
+   "summary": "Internal changes to the control-flow analyses and to the search for uses of global variables, without a visible effect.",
+   "kind": "internal",
+   "effect": "none-visible",
+   "area": "optimizer",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H1187",
+    "H1188",
+    "H1189",
+    "H1190",
+    "H1191",
+    "H1192",
+    "H1193",
+    "H1195",
+    "H1196",
+    "H1197",
+    "H1205",
+    "H1206",
+    "H1207",
+    "H1208"
+   ],
+   "evidence": [
+    {
+     "file": "src/ir/cfg.cpp",
+     "function": "compute_dominators_now, number_dominators, release_body",
+     "what": "The children of each block in the dominator tree are now kept in one array per function instead of one list per block."
+    },
+    {
+     "file": "src/ir/cfg.cpp",
+     "function": "compute_rpo_now, compute_block_freq",
+     "what": "Temporary arrays are now reused between calls, and block frequencies are kept in an array of the function instead of in the blocks."
+    },
+    {
+     "file": "src/ir/cfg.cpp",
+     "function": "compute_loop_depth_now",
+     "what": "The loop depth, now stored in 16 bits, stops at 32767."
+    },
+    {
+     "file": "src/ir/cfg.cpp",
+     "function": "compact_ids",
+     "what": "The renumbering of edit stamps, done only in checked builds before too, now stands in the block for checked builds."
+    },
+    {
+     "file": "src/ir/constants.cpp",
+     "function": "scan_global_uses, finish_global_uses",
+     "what": "The second half of the scan is now a function of its own, so that another pass can use it."
+    }
+   ],
+   "tests": [],
+   "notes": "The smaller data structures may save memory or compile time; this was not measured."
+  }
+ ],
+ "not_explained": []
+}

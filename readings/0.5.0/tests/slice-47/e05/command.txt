@@ -1,0 +1,1 @@
+$FTLC -O2 -mavx -S a.cpp -o a.s && grep -oE "vtestp[sd]" a.s | sort | uniq -c

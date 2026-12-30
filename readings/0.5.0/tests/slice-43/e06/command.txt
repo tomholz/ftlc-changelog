@@ -1,0 +1,1 @@
+$FTLC -O2 -march=x86-64-v3 -S e06.cpp -o e06.s && grep -c 'vpackssdw' e06.s

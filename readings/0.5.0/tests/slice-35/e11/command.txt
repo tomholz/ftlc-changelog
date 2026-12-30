@@ -1,0 +1,1 @@
+$FTLC -O3 -S a.c -o a.s && echo "packed instructions: $(grep -cE "[a-z0-9]+ps[[:space:]]" a.s), lines: $(wc -l < a.s)"

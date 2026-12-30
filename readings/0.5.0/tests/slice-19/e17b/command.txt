@@ -1,0 +1,1 @@
+$FTLC -fprofile-generate prog.c -o prog && FTLC_PROFILE=$PWD/prof ./prog; $FTLC scan.c -o scan && ./scan

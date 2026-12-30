@@ -1,0 +1,386 @@
+{
+ "release": "0.5.0",
+ "previous": "0.4.28",
+ "slice": "slice-06",
+ "reader": "claude-opus-5-6",
+ "entries": [
+  {
+   "id": "0.5.0-s06-e01",
+   "summary": "On arm64 Linux, programs with atomic exchange, fetch-and-modify and compare-and-swap operations (also 16 bytes wide) now run on processors without the ARMv8.1 LSE atomic instructions.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "codegen-a64",
+   "targets": [
+    "a64-linux"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0063",
+    "H0065",
+    "H0067"
+   ],
+   "evidence": [
+    {
+     "file": "src/arch/a64/codegen.cpp",
+     "function": "in_place, lse_test, slow_atomic",
+     "what": "When LSE is not assumed, the code tests a flag and branches to a ldaxr/stlxr loop if the processor has no LSE; before, swpal, ldaddal, casal and similar were emitted without a test."
+    },
+    {
+     "file": "src/arch/a64/codegen.cpp",
+     "function": "asm_op (AtomicCas16)",
+     "what": "The 16-byte compare-and-swap has an ldaxp/stlxp path next to caspal; before, only caspal was emitted."
+    }
+   ],
+   "tests": [],
+   "notes": "arm64 only, so not run here. From code outside the slice, read at the tag: the start-up code sets the flag from the kernel's hardware capabilities, and the driver assumes LSE (no test) with -march=armv8.1-a or later or +lse; on macOS LSE is always assumed. That earlier programs stop with an illegal instruction on such a processor follows from the instructions and was not observed. The change continues in other parts of the file."
+  },
+  {
+   "id": "0.5.0-s06-e02",
+   "summary": "On arm64, atomic operations with a memory order weaker than sequentially consistent now use the weaker instruction forms (for example ldr for a relaxed load, ldadd or ldadda in place of ldaddal).",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "codegen-a64",
+   "targets": [
+    "a64-linux",
+    "a64-macos"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0063"
+   ],
+   "evidence": [
+    {
+     "file": "src/arch/a64/codegen.cpp",
+     "function": "in_place",
+     "what": "The acquire and release bits of the instruction are cleared when the requested order does not need them; before, exchange, fetch-and-modify and compare-and-swap always used the acquire-release form, and loads and stores of atomic types ldar and stlr."
+    }
+   ],
+   "tests": [],
+   "notes": "arm64 only, so not run here. The order reaches the code generator through code outside the slice (strip_atomic, and the order operand in src/front/sema_library.cpp), read at the tag."
+  },
+  {
+   "id": "0.5.0-s06-e03",
+   "summary": "On arm64, a compiler-only barrier (asm volatile(\"\" ::: \"memory\"), atomic_signal_fence, a relaxed atomic_thread_fence) no longer emits a dmb instruction, and an acquire fence emits dmb ishld in place of dmb ish.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "codegen-a64",
+   "targets": [
+    "a64-linux",
+    "a64-macos"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0063",
+    "H0064"
+   ],
+   "evidence": [
+    {
+     "file": "src/arch/a64/codegen.cpp",
+     "function": "in_place",
+     "what": "AsmOp::Barrier returns without an instruction and Mfence selects dmb ishld when its argument is set; before, asm_op emitted dmb ish for both."
+    }
+   ],
+   "tests": [],
+   "notes": "arm64 only, so not run here. Which fences map to Barrier or to the acquire form is decided in src/front/sema_library.cpp and parse_stmts.cpp, outside the slice, read at the tag."
+  },
+  {
+   "id": "0.5.0-s06-e04",
+   "summary": "On arm64, atomic operations, fences and the yield, isb and nop instructions no longer force values out of registers as a function call does.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "codegen-a64",
+   "targets": [
+    "a64-linux",
+    "a64-macos"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0063",
+    "H0064",
+    "H0068"
+   ],
+   "evidence": [
+    {
+     "file": "src/arch/a64/codegen.cpp",
+     "function": "inst, in_place",
+     "what": "These operations are now emitted in place on whatever registers hold their operands; before, their operands were moved to fixed registers and live registers were saved and restored around them."
+    }
+   ],
+   "tests": [],
+   "notes": "arm64 only, so not run here. The list of these operations (in_place_asm) is outside the slice."
+  },
+  {
+   "id": "0.5.0-s06-e05",
+   "summary": "On arm64 Linux, the function __clear_cache is now provided; it cleans the data cache and invalidates the instruction cache for an address range.",
+   "kind": "new",
+   "effect": "missing-name",
+   "area": "codegen-a64",
+   "targets": [
+    "a64-linux"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0063",
+    "H0064"
+   ],
+   "evidence": [
+    {
+     "file": "src/arch/a64/codegen.cpp",
+     "function": "clear_cache",
+     "what": "New code that emits dc cvau and ic ivau loops with dsb ish and isb, using the line sizes in ctr_el0; before, there was no such operation."
+    }
+   ],
+   "tests": [],
+   "notes": "arm64 only, so not run here. The function itself is in src/rt/arch/a64.c, outside the slice, read at the tag; the name does not occur there in 0.4.28. The builtin form __builtin___clear_cache is still rejected on arm64 in 0.5.0 (src/front/parse_exprs.cpp)."
+  },
+  {
+   "id": "0.5.0-s06-e06",
+   "summary": "On arm64, inline assembly statements with single system instructions such as wfe, sev, dsb sy, or mrs and msr of a few system registers (for example cntvct_el0, fpcr) are now accepted.",
+   "kind": "new",
+   "effect": "compile-accepts",
+   "area": "codegen-a64",
+   "targets": [
+    "a64-linux",
+    "a64-macos"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0064"
+   ],
+   "evidence": [
+    {
+     "file": "src/arch/a64/codegen.cpp",
+     "function": "asm_op",
+     "what": "A new operation A64Word emits one given instruction word; before, there was no such operation."
+    }
+   ],
+   "tests": [],
+   "notes": "arm64 only, so not run here. The hunk holds only the emission. The list of accepted instructions is in the new file src/arch/a64/parse_system.h, outside the slice, read at the tag; in 0.4.28 the parser accepted a short fixed list (brk, nop, yield, isb, dmb ish, dmb sy) and rejected other arm64 templates."
+  },
+  {
+   "id": "0.5.0-s06-e07",
+   "summary": "On arm64, integer arithmetic uses fewer instructions in several cases: bit-field extracts and inserts, funnel shifts, 32x32 to 64-bit multiplies, operands that are extended or rotated, and multiplication by 2^n+1 or 1-2^n.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "codegen-a64",
+   "targets": [
+    "a64-linux",
+    "a64-macos"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0058",
+    "H0059"
+   ],
+   "evidence": [
+    {
+     "file": "src/arch/a64/codegen.cpp",
+     "function": "int_binary, move_bits, insert_bits, multiply, add_sub_operand",
+     "what": "Now emits ubfm/sbfm for shift, mask and extend pairs, extr, smull/umull forms, add/sub with 8-, 16- and 32-bit extended operands, logic with a rotated operand, and add or sub with a shifted operand for some constant multiplies; before, only a shift followed by a mask, 32-bit extends, shifted operands and plain mul/madd/msub were combined."
+    }
+   ],
+   "tests": [],
+   "notes": "arm64 only, so not run here. Which pairs are combined is decided in analyze(), outside the slice."
+  },
+  {
+   "id": "0.5.0-s06-e08",
+   "summary": "On arm64, conditional expressions use fewer instructions when one arm is 1, -1, or the other arm's increment, negation or complement, and when a sign test selects between a value and 0.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "codegen-a64",
+   "targets": [
+    "a64-linux",
+    "a64-macos"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0066",
+    "H0067"
+   ],
+   "evidence": [
+    {
+     "file": "src/arch/a64/codegen.cpp",
+     "function": "select, select_on",
+     "what": "Now emits csinc, csinv or csneg for these arms, and bic with an arithmetic shift for the sign test against 0; before, csinc was used only for two constants that differ by 1, and csel otherwise."
+    }
+   ],
+   "tests": [],
+   "notes": "arm64 only, so not run here."
+  },
+  {
+   "id": "0.5.0-s06-e09",
+   "summary": "On arm64, conditional branches use fewer instructions: register moves at the end of a loop are placed before the branch where possible, and short bit-test branches are chosen by distance and not by function size.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "codegen-a64",
+   "targets": [
+    "a64-linux",
+    "a64-macos"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0055",
+    "H0056",
+    "H0068"
+   ],
+   "evidence": [
+    {
+     "file": "src/arch/a64/codegen.cpp",
+     "function": "cond_branch, hoist_latch_moves",
+     "what": "Moves on a loop's back edge are emitted before the conditional branch, so that the branch can go directly to the loop head; before, they stood in a block of their own."
+    },
+    {
+     "file": "src/arch/a64/codegen.cpp",
+     "function": "test_reaches",
+     "what": "tbz/tbnz are used when the estimated distance to the target is in range; before, only in functions of at most 3072 intermediate instructions."
+    },
+    {
+     "file": "src/arch/a64/codegen.cpp",
+     "function": "inst, leave_flags",
+     "what": "The state of the flags and the last subtraction are recorded for later comparisons; before, they were not."
+    }
+   ],
+   "tests": [],
+   "notes": "arm64 only, so not run here. The reuse of recorded flags by comparisons is outside the slice."
+  },
+  {
+   "id": "0.5.0-s06-e10",
+   "summary": "On arm64, a switch compiled to a jump table takes one instruction less in non-PIE output, and has no range check when its default is known not to be reached.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "codegen-a64",
+   "targets": [
+    "a64-linux",
+    "a64-macos"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0055"
+   ],
+   "evidence": [
+    {
+     "file": "src/arch/a64/codegen.cpp",
+     "function": "jump_table",
+     "what": "Without PIE the table entry is loaded and branched to directly, and the range check is left out if never_reached holds for the default block; before, the entry was always added to the table address, and the check was left out only for switches marked in_range."
+    }
+   ],
+   "tests": [],
+   "notes": "arm64 only, so not run here. The non-PIE part concerns Linux only, as macOS output is always PIE. The content of the non-PIE table entries is written elsewhere in the file."
+  },
+  {
+   "id": "0.5.0-s06-e11",
+   "summary": "On arm64, more loads and stores combine with the address calculation: post-increment addressing also applies when a pointer has several uses, and the low part of a global's address can be folded into each access.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "codegen-a64",
+   "targets": [
+    "a64-linux",
+    "a64-macos"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0057",
+    "H0060",
+    "H0061"
+   ],
+   "evidence": [
+    {
+     "file": "src/arch/a64/codegen.cpp",
+     "function": "post_add, address",
+     "what": "Post-increment is chosen for the last access through a pointer with up to 16 uses, and a global's page address in a register is combined with the low 12 bits in the access; before, post-increment needed exactly two uses."
+    }
+   ],
+   "tests": [],
+   "notes": "arm64 only, so not run here. The choice of globals (page_only_) is outside the slice."
+  },
+  {
+   "id": "0.5.0-s06-e12",
+   "summary": "On arm64, copies of 128 to 191 bytes are now emitted without a loop, and larger fixed-size copies no longer save and restore registers as a call does.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "codegen-a64",
+   "targets": [
+    "a64-linux",
+    "a64-macos"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0061",
+    "H0068"
+   ],
+   "evidence": [
+    {
+     "file": "src/arch/a64/codegen.cpp",
+     "function": "mem_copy, inst",
+     "what": "The loop form starts at 192 bytes and uses only the code generator's own scratch registers; before, it started at 128 bytes, used other registers, and values in registers were saved around it."
+    }
+   ],
+   "tests": [],
+   "notes": "arm64 only, so not run here."
+  },
+  {
+   "id": "0.5.0-s06-e13",
+   "summary": "On arm64, 16-byte vector values can now be passed to and returned from functions in vector registers.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "codegen-a64",
+   "targets": [
+    "a64-linux",
+    "a64-macos"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0062",
+    "H0067"
+   ],
+   "evidence": [
+    {
+     "file": "src/arch/a64/codegen.cpp",
+     "function": "call, inst",
+     "what": "Vector arguments of a call are placed in vector registers, and vector-typed parameters and call results are handled like other ones; before, only floating-point arguments used these registers."
+    }
+   ],
+   "tests": [],
+   "notes": "arm64 only, so not run here. Which functions get such parameters is decided outside the slice, so the source forms that benefit are not known from these hunks."
+  },
+  {
+   "id": "0.5.0-s06-e14",
+   "summary": "Internal changes in the arm64 code generator without a visible effect.",
+   "kind": "internal",
+   "effect": "none-visible",
+   "area": "codegen-a64",
+   "targets": [
+    "a64-linux",
+    "a64-macos"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0058",
+    "H0060",
+    "H0061",
+    "H0064",
+    "H0067"
+   ],
+   "evidence": [
+    {
+     "file": "src/arch/a64/codegen.cpp",
+     "function": "int_binary",
+     "what": "A constant of INT64_MIN is tested before it is negated; before, after it. The code emitted is the same."
+    },
+    {
+     "file": "src/arch/a64/codegen.cpp",
+     "function": "address, load, store",
+     "what": "address() now takes the load or store and not the address operand."
+    },
+    {
+     "file": "src/arch/a64/codegen.cpp",
+     "function": "select_on",
+     "what": "csel uses the width of the value; before, always 64 bits."
+    }
+   ],
+   "tests": [],
+   "notes": ""
+  }
+ ],
+ "not_explained": []
+}

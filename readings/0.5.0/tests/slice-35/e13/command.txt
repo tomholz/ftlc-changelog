@@ -1,0 +1,1 @@
+$FTLC -O2 -mpopcnt -S a.c -o a.s && echo "popcnt: $(grep -c popcnt a.s)"

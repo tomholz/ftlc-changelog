@@ -1,0 +1,1 @@
+mkdir d && $FTLC -O2 -fprofile-generate=d a.c -o p && ./p && ls d | grep -c 'prof\|gcda'; $FTLC -O2 -fprofile-use=d a.c -o p 2> msg && ./p; wc -l < msg

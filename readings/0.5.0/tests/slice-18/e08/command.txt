@@ -1,0 +1,1 @@
+$FTLC -O2 -S a.c -o a.s && grep -E "^[[:space:]]+[a-z]" a.s

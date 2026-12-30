@@ -1,0 +1,1 @@
+$FTLC -O2 -S -c a.cpp -o a.s && sed -n '/^_*[a-zA-Z0-9_]*run[a-zA-Z0-9_]*:/,/size/p' a.s | grep -c 'call.*step'; true

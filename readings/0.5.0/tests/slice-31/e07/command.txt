@@ -1,0 +1,1 @@
+$FTLC -O2 -fprofile-generate a.cpp -o p && ./p 2>out1 && $FTLC -O2 -fprofile-use a.cpp -o p && ./p 2>out2 && cmp out1 out2 && $FTLC -O2 -fprofile-use=p.ftlprof -S a.cpp -o a.s && grep 'call.*\(first\|second\|third\)' a.s | sed 's,.*call[a-z]*[^a-z0-9_]*,,' | sort | uniq -c; true

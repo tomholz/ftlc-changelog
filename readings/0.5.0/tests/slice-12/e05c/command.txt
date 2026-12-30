@@ -1,0 +1,1 @@
+$FTLC -fwrapv -ftrapv a.c -o p && ./p; test $? -ne 0 && echo stopped

@@ -3,9 +3,9 @@
 An unofficial, evidence-based record of what changes between releases of the
 [FTLC](https://github.com/rysana-os/ftlc) C and C++ compiler.
 
-**Status: first version, 2026-12-30.** It covers the 15 releases from 0.4.22 to 0.5.7 on x86-64 Linux. The
-source difference of one release, 0.5.0, has not been read yet; its page says so. How far each kind of
-statement can be trusted is measured and described in [METHODS.md](METHODS.md).
+**Status: first version, 2026-12-30.** It covers the 15 releases from 0.4.22 to 0.5.7 on x86-64 Linux; the
+source difference of every release after the first has been read. How far each kind of statement can be
+trusted is measured and described in [METHODS.md](METHODS.md).
 
 This project is not affiliated with Rysana, Inc. FTLC is their work and their trademark; upstream's own notes
 are in [`docs/changes.md`](https://github.com/rysana-os/ftlc/blob/master/docs/changes.md) of the FTLC source.

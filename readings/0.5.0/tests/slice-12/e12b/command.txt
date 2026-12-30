@@ -1,0 +1,1 @@
+mkdir -p deep/real && echo '#define V 1' > deep/h.h && echo '#define V 2' > h.h && ln -s deep/real link && $FTLC -Ilink/.. -c a.c -o a.o && $FTLC a.o -o p && ./p

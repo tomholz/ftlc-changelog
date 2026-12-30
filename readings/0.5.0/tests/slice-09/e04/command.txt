@@ -1,0 +1,1 @@
+$FTLC -O2 -S a.cpp -o a.s && echo comparisons with 5: $(grep -cE 'cmp[lq]?[[:space:]].*\$?5\b' a.s)

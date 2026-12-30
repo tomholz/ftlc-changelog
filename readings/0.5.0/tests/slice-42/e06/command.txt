@@ -1,0 +1,1 @@
+$FTLC -O2 -S a.cpp -o a.s && echo "vpcmpgtq: $(grep -c pcmpgtq a.s), vpxor ymm: $(grep pxor a.s | grep -c ymm)"; $FTLC -O2 a.cpp -o p && ./p

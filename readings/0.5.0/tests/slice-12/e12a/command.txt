@@ -1,0 +1,1 @@
+mkdir real && echo 'static const char* where(void) { return __FILE__; }' > real/h.h && ln -s real link && $FTLC -Ilink -c a.c -o a.o && $FTLC a.o -o p && ./p

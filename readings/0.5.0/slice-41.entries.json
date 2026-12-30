@@ -1,0 +1,662 @@
+{
+ "release": "0.5.0",
+ "previous": "0.4.28",
+ "slice": "slice-41",
+ "reader": "Claude Opus 5.6",
+ "entries": [
+  {
+   "id": "0.5.0-s41-e01",
+   "summary": "At -O2, a vectorized loop over float or double elements that steps a byte offset and ends on `!=` no longer runs past its end when the offset passes 2^63 between the start and the end value.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "optimizer",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H1436"
+   ],
+   "evidence": [
+    {
+     "file": "src/ir/vectorize.cpp",
+     "function": "FloatVectorizer::transform",
+     "what": "The guard before the vector loop of a `!=` loop now also goes through guard_walk, which requires start < end as signed values unless the loop's counter is itself the address; before, only the number of steps was checked, while the vector loop ends on a signed comparison."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-41/e01.c",
+     "command": "$FTLC -O2 e01.c -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 139,
+      "first_error": "",
+      "stdout": ""
+     },
+     "new": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "18 written, neighbours 0 0\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "18 written, neighbours 0 0\n"
+     },
+     "clang": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "18 written, neighbours 0 0\n"
+     },
+     "note": "0.4.28: the program ends with a segmentation fault (139)."
+    }
+   ],
+   "notes": "The test uses unsigned 64-bit offsets, whose wrap-around is defined. The test shows double; float takes the same path. guard_walk is defined outside this slice and is also called by the integer vectorizer there. Shown on x64-linux only; the float vectorizer is shared by all targets."
+  },
+  {
+   "id": "0.5.0-s41-e02",
+   "summary": "With AVX2, loops that reduce 8- or 16-bit elements to an int (sum, sum of products, minimum, maximum, and, or, xor, count of matches) are now computed in 8- or 16-bit lanes instead of being widened to 32-bit lanes first.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "optimizer",
+   "targets": [
+    "x64-linux",
+    "x64-windows"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H1443",
+    "H1444",
+    "H1446",
+    "H1452",
+    "H1456",
+    "H1457",
+    "H1459",
+    "H1461",
+    "H1463",
+    "H1465",
+    "H1466",
+    "H1468"
+   ],
+   "evidence": [
+    {
+     "file": "src/ir/vectorize.cpp",
+     "function": "IntVectorizer::match_narrow_reduction, narrow_reduction, sum_terms",
+     "what": "New: a loop without stores whose loads are all 8- or 16-bit is first tried with 8-bit, then 16-bit lanes; before, a value carried across iterations was refused with such lanes."
+    },
+    {
+     "file": "src/ir/vectorize.cpp",
+     "function": "IntVectorizer::narrow_minmax",
+     "what": "New: chooses the 8- or 16-bit minimum and maximum instructions."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-41/e02",
+     "command": "$FTLC -O2 -S t.c -o t.s && for i in psadbw pmaddwd pmaxub pcmpeqb pmovzxbd pmovsxwd pmovzxbw pmulld; do echo \"$i $(grep -cwi \"v\\?$i\" t.s)\"; done",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "psadbw 1\npmaddwd 0\npmaxub 0\npcmpeqb 0\npmovzxbd 4\npmovsxwd 4\npmovzxbw 0\npmulld 2\n"
+     },
+     "new": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "psadbw 2\npmaddwd 9\npmaxub 6\npcmpeqb 1\npmovzxbd 0\npmovsxwd 0\npmovzxbw 3\npmulld 0\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "psadbw 0\npmaddwd 4\npmaxub 0\npcmpeqb 1\npmovzxbd 0\npmovsxwd 0\npmovzxbw 0\npmulld 0\n"
+     },
+     "clang": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "psadbw 0\npmaddwd 4\npmaxub 0\npcmpeqb 2\npmovzxbd 0\npmovsxwd 0\npmovzxbw 0\npmulld 0\n"
+     },
+     "note": "vpmaddwd, vpmaxub and vpcmpeqb appear in 0.5.0; the widening vpmovzxbd and vpmovsxwd and the vpmulld of 0.4.28 are gone. The one vpsadbw of 0.4.28 is the plain byte sum, which it already did that way."
+    },
+    {
+     "path": "tests/slice-41/e02b.c",
+     "command": "$FTLC -O2 e02b.c -o p && ./p",
+     "shows_difference": false,
+     "old": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "0 differences\n"
+     },
+     "new": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "0 differences\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "0 differences\n"
+     },
+     "clang": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "0 differences\n"
+     },
+     "note": "Checks results, not speed."
+    }
+   ],
+   "notes": "Only the generated assembly differs: the command counts instructions (-S, x64-linux, the default AVX2 target). tests/slice-41/e02b.c compares the results with element-by-element loops for lengths 0 to 299 and finds no difference in either release. Not done when optimizing for size. The code that emits the lanes continues outside this slice."
+  },
+  {
+   "id": "0.5.0-s41-e03",
+   "summary": "Vectorized loops over 8- and 16-bit elements that compare and select now do so in 8- or 16-bit lanes in more cases, including unsigned comparisons of 16-bit values.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "optimizer",
+   "targets": [
+    "x64-linux",
+    "x64-windows"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H1450",
+    "H1460",
+    "H1463",
+    "H1466",
+    "H1468"
+   ],
+   "evidence": [
+    {
+     "file": "src/ir/vectorize.cpp",
+     "function": "IntVectorizer::narrow_compare",
+     "what": "New: turns ==, !=, <, <=, > and >= on values known to fit the lane, signed or unsigned, into an equality, a signed greater-than, or a minimum or maximum followed by an equality."
+    },
+    {
+     "file": "src/ir/vectorize.cpp",
+     "function": "IntVectorizer::match_lanes_widened",
+     "what": "Before, a comparison used as a condition was taken in narrow lanes only for bytes widened to 16 bits, and an unsigned comparison was refused there."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-41/e03",
+     "command": "$FTLC -O2 -S t.c -o t.s && for i in pmaxub pmaxuw pminub pminuw pcmpgtb pcmpgtw pcmpgtd pcmpeqb pcmpeqw pblendvb pmovzxbw pmovzxbd; do echo \"$i $(grep -cwi \"v\\?$i\" t.s)\"; done",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "pmaxub 0\npmaxuw 0\npminub 0\npminuw 0\npcmpgtb 0\npcmpgtw 1\npcmpgtd 0\npcmpeqb 0\npcmpeqw 0\npblendvb 1\npmovzxbw 2\npmovzxbd 0\n"
+     },
+     "new": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "pmaxub 0\npmaxuw 1\npminub 1\npminuw 0\npcmpgtb 0\npcmpgtw 1\npcmpgtd 0\npcmpeqb 1\npcmpeqw 1\npblendvb 3\npmovzxbw 2\npmovzxbd 0\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "pmaxub 0\npmaxuw 0\npminub 0\npminuw 0\npcmpgtb 0\npcmpgtw 0\npcmpgtd 0\npcmpeqb 2\npcmpeqw 2\npblendvb 0\npmovzxbw 0\npmovzxbd 0\n"
+     },
+     "clang": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "pmaxub 0\npmaxuw 0\npminub 3\npminuw 0\npcmpgtb 0\npcmpgtw 3\npcmpgtd 0\npcmpeqb 3\npcmpeqw 0\npblendvb 0\npmovzxbw 0\npmovzxbd 0\n"
+     },
+     "note": "0.5.0 has the byte and word forms (vpminub, vpmaxuw, vpcmpeqb, vpcmpeqw); 0.4.28 has one 16-bit comparison for the byte loop."
+    }
+   ],
+   "notes": "Only the generated assembly differs: the command counts instructions (-S, x64-linux, the default AVX2 target). tests/slice-41/e02b.c compares the results with element-by-element loops for lengths 0 to 299 and finds no difference in either release. The new form requires 32-byte vectors and is not used for loops flattened from branches."
+  },
+  {
+   "id": "0.5.0-s41-e04",
+   "summary": "Vectorized loops computing the rounded average `(a + b + 1) >> 1` of unsigned 8- or 16-bit elements now use the processor's averaging instruction.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "optimizer",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H1450",
+    "H1461"
+   ],
+   "evidence": [
+    {
+     "file": "src/ir/vectorize.cpp",
+     "function": "IntVectorizer::round_average",
+     "what": "New: recognizes x + y + 1 shifted right by 1, with the 1 in any of the three places, when both values fit the unsigned lane."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-41/e04",
+     "command": "$FTLC -O2 -S t.c -o t.s && for i in pavgb pavgw pmovzxbw pmovzxbd packuswb; do echo \"$i $(grep -cwi \"v\\?$i\" t.s)\"; done",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "pavgb 0\npavgw 0\npmovzxbw 2\npmovzxbd 0\npackuswb 1\n"
+     },
+     "new": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "pavgb 1\npavgw 1\npmovzxbw 2\npmovzxbd 0\npackuswb 1\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "pavgb 1\npavgw 0\npmovzxbw 0\npmovzxbd 0\npackuswb 0\n"
+     },
+     "clang": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "pavgb 3\npavgw 0\npmovzxbw 0\npmovzxbd 0\npackuswb 0\n"
+     },
+     "note": "vpavgb and vpavgw: 0 in 0.4.28, 1 each in 0.5.0."
+    }
+   ],
+   "notes": "Only the generated assembly differs: the command counts instructions (-S, x64-linux, the default AVX2 target). tests/slice-41/e02b.c compares the results with element-by-element loops for lengths 0 to 299 and finds no difference in either release. On arm64 this is part of the new integer vectorization (e11) and was only read."
+  },
+  {
+   "id": "0.5.0-s41-e05",
+   "summary": "Vectorized loops that shift 8-bit elements by a constant or multiply them can now work in 8-bit lanes.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "optimizer",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H1461",
+    "H1462",
+    "H1468"
+   ],
+   "evidence": [
+    {
+     "file": "src/ir/vectorize.cpp",
+     "function": "IntVectorizer::byte_shift, byte_lanes_shift",
+     "what": "New: a shift by 0 to 7 in byte lanes is made from a 16-bit shift and a mask."
+    },
+    {
+     "file": "src/ir/vectorize.cpp",
+     "function": "IntVectorizer::match_lanes_widened",
+     "what": "A multiplication is now taken in 8-bit lanes; before, of the narrow lanes, only in 16-bit ones."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-41/e05",
+     "command": "$FTLC -O2 -S t.c -o t.s && for i in psrlw psrld pmovzxbw pmovzxbd packuswb; do echo \"$i $(grep -cwi \"v\\?$i\" t.s)\"; done",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "psrlw 0\npsrld 0\npmovzxbw 1\npmovzxbd 0\npackuswb 1\n"
+     },
+     "new": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "psrlw 2\npsrld 0\npmovzxbw 1\npmovzxbd 0\npackuswb 1\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "psrlw 1\npsrld 0\npmovzxbw 0\npmovzxbd 0\npackuswb 0\n"
+     },
+     "clang": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "psrlw 3\npsrld 0\npmovzxbw 0\npmovzxbd 0\npackuswb 0\n"
+     },
+     "note": "0.4.28 widens the bytes to 16 bits and shifts with vpsraw (not among the counted names); 0.5.0 shifts 32 bytes at a time with vpsrlw and a mask, and widens only in the loop for the remaining elements."
+    }
+   ],
+   "notes": "Only the generated assembly differs: the command counts instructions (-S, x64-linux, the default AVX2 target). tests/slice-41/e02b.c compares the results with element-by-element loops for lengths 0 to 299 and finds no difference in either release. The test shows the shift; the multiplication was only read."
+  },
+  {
+   "id": "0.5.0-s41-e06",
+   "summary": "With AVX2, loops that store bytes computed as a product shifted right, such as `d[i] = (a[i] * b[i]) >> 8`, are now computed in 16-bit lanes instead of 32-bit lanes.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "optimizer",
+   "targets": [
+    "x64-linux",
+    "x64-windows"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H1445",
+    "H1447",
+    "H1461"
+   ],
+   "evidence": [
+    {
+     "file": "src/ir/vectorize.cpp",
+     "function": "IntVectorizer::word_shift",
+     "what": "Now also applies to bytes widened to 16 bits, so the shifted value may use the full unsigned 16-bit range; before, it had to lie within the signed range (fits16, now removed)."
+    },
+    {
+     "file": "src/ir/vectorize.cpp",
+     "function": "IntVectorizer::word_ranges",
+     "what": "Value ranges are now also derived for left shift, or and xor, so more expressions are known to fit 16 bits."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-41/e06",
+     "command": "$FTLC -O2 -S t.c -o t.s && for i in pmullw pmulld psrlw psrld pmovzxbw pmovzxbd packuswb; do echo \"$i $(grep -cwi \"v\\?$i\" t.s)\"; done",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "pmullw 0\npmulld 1\npsrlw 0\npsrld 0\npmovzxbw 0\npmovzxbd 2\npackuswb 0\n"
+     },
+     "new": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "pmullw 3\npmulld 0\npsrlw 4\npsrld 0\npmovzxbw 2\npmovzxbd 0\npackuswb 1\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "pmullw 2\npmulld 0\npsrlw 3\npsrld 0\npmovzxbw 0\npmovzxbd 0\npackuswb 1\n"
+     },
+     "clang": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "pmullw 5\npmulld 0\npsrlw 5\npsrld 0\npmovzxbw 0\npmovzxbd 0\npackuswb 3\n"
+     },
+     "note": "0.4.28 multiplies with vpmulld, 0.5.0 with vpmullw."
+    }
+   ],
+   "notes": "Only the generated assembly differs: the command counts instructions (-S, x64-linux, the default AVX2 target). tests/slice-41/e02b.c compares the results with element-by-element loops for lengths 0 to 299 and finds no difference in either release."
+  },
+  {
+   "id": "0.5.0-s41-e07",
+   "summary": "With AVX2, 64-bit sums of 16-bit elements or of their products are now accumulated in 32-bit lanes over a bounded number of steps and widened afterwards, instead of widening every element to 64 bits.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "optimizer",
+   "targets": [
+    "x64-linux",
+    "x64-windows"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H1443",
+    "H1444",
+    "H1452"
+   ],
+   "evidence": [
+    {
+     "file": "src/ir/vectorize.cpp",
+     "function": "IntVectorizer::run_wide_sums, wide_sum_block",
+     "what": "New: finds loops without stores that add 8- or 16-bit loads to a 64-bit sum."
+    },
+    {
+     "file": "src/ir/vectorize.cpp",
+     "function": "IntVectorizer::sum_terms, narrow_reduction",
+     "what": "New: splits the added value into terms and bounds their size, from which the kind of accumulator follows."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-41/e07",
+     "command": "$FTLC -O2 -S t.c -o t.s && for i in pmaddwd pmovsxwd pmovsxdq pmovsxwq pmulld pmuldq; do echo \"$i $(grep -cwi \"v\\?$i\" t.s)\"; done; echo \"pmaddwd on 16 bytes $(grep -i pmaddwd t.s | grep -vc ymm)\"",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "pmaddwd 0\npmovsxwd 0\npmovsxdq 0\npmovsxwq 6\npmulld 0\npmuldq 0\npmaddwd on 16 bytes 0\n"
+     },
+     "new": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "pmaddwd 7\npmovsxwd 0\npmovsxdq 2\npmovsxwq 0\npmulld 0\npmuldq 0\npmaddwd on 16 bytes 0\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "pmaddwd 0\npmovsxwd 0\npmovsxdq 0\npmovsxwq 0\npmulld 0\npmuldq 0\npmaddwd on 16 bytes 0\n"
+     },
+     "clang": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "pmaddwd 0\npmovsxwd 0\npmovsxdq 0\npmovsxwq 0\npmulld 0\npmuldq 0\npmaddwd on 16 bytes 0\n"
+     },
+     "note": "0.4.28 has vpmovsxwq, 0.5.0 has vpmaddwd."
+    }
+   ],
+   "notes": "Only the generated assembly differs: the command counts instructions (-S, x64-linux, the default AVX2 target). tests/slice-41/e02b.c compares the results with element-by-element loops for lengths 0 to 299 and finds no difference in either release. The step limit (bounded_sums) and the final widening lie outside this slice and were read at the tag. Not done when optimizing for size."
+  },
+  {
+   "id": "0.5.0-s41-e08",
+   "summary": "With AVX2, the elements left over after a vectorized reduction of 8- or 16-bit data are now processed by a second vector loop with a smaller step before the element-by-element loop.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "optimizer",
+   "targets": [
+    "x64-linux",
+    "x64-windows"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H1444",
+    "H1452",
+    "H1453"
+   ],
+   "evidence": [
+    {
+     "file": "src/ir/vectorize.cpp",
+     "function": "IntVectorizer::run_reduction_rests",
+     "what": "New: finds the remainder loops of vector loops that step by 32 elements or more and vectorizes them again with half_step."
+    },
+    {
+     "file": "src/ir/vectorize.cpp",
+     "function": "IntVectorizer::match",
+     "what": "In that half step, 8-bit lanes and the other lane choices are skipped."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-41/e08",
+     "command": "$FTLC -O2 -S t.c -o t.s && echo \"loops $(grep -c \"^\tj[a-z]*\t.*L\" t.s)\"; echo \"16-byte loads $(grep -c \"(%r.*xmm\" t.s)\"; echo \"32-byte loads $(grep -c \"(%r.*ymm\" t.s)\"",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "loops 27\n16-byte loads 0\n32-byte loads 6\n"
+     },
+     "new": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "loops 35\n16-byte loads 0\n32-byte loads 12\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "loops 12\n16-byte loads 3\n32-byte loads 0\n"
+     },
+     "clang": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "loops 12\n16-byte loads 2\n32-byte loads 0\n"
+     },
+     "note": "More loop jumps and 32-byte loads in 0.5.0; part of the increase comes from the larger main loop (e07)."
+    }
+   ],
+   "notes": "Only the generated assembly differs: the command counts instructions (-S, x64-linux, the default AVX2 target). In the assembly of 0.5.0 each sum has a main loop of four 32-byte steps, then a loop of one 32-byte step, then the scalar loop. The calls and half_step lie outside this slice."
+  },
+  {
+   "id": "0.5.0-s41-e09",
+   "summary": "On arm64, more loops over float and double are vectorized: those with fused multiply-add, absolute value, negation, elements visited in descending order, and in-order sums that include a division, square root or integer conversion.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "optimizer",
+   "targets": [
+    "a64-linux",
+    "a64-macos"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H1435",
+    "H1436",
+    "H1440",
+    "H1441",
+    "H1442"
+   ],
+   "evidence": [
+    {
+     "file": "src/ir/vectorize.cpp",
+     "function": "FloatVectorizer::transform",
+     "what": "New NEON forms for FFma, FAbs and FNeg, and single lanes are read directly for in-order sums; remaining elements can get a vector loop of their own (rest_)."
+    },
+    {
+     "file": "src/ir/vectorize.cpp",
+     "function": "FloatVectorizer::widens_unroll, stores_once",
+     "what": "New: loops of up to 18 instructions whose accesses are independent use four vectors per step, with neighbouring loads and stores placed together."
+    }
+   ],
+   "tests": [],
+   "notes": "Cannot be run here. The conditions that accept these loops (match_offsets) lie outside this slice and were read at the tag. Sums keep their order, so results do not change."
+  },
+  {
+   "id": "0.5.0-s41-e10",
+   "summary": "On arm64, loops that convert integers to float or double are now vectorized, including 8- and 16-bit elements converted to float and int arithmetic on the loop counter converted to double.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "optimizer",
+   "targets": [
+    "a64-linux",
+    "a64-macos"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H1435",
+    "H1436",
+    "H1437",
+    "H1438",
+    "H1439"
+   ],
+   "evidence": [
+    {
+     "file": "src/ir/vectorize.cpp",
+     "function": "FloatVectorizer::transform",
+     "what": "New: 8- and 16-bit loads are widened to 32-bit lanes and converted; int operations and the truncated counter get 32-bit lanes of their own that are widened and converted to double. A check that the small source does not overlap the stored array is added."
+    }
+   ],
+   "tests": [],
+   "notes": "Cannot be run here. The accepting conditions lie partly outside this slice and were read at the tag."
+  },
+  {
+   "id": "0.5.0-s41-e11",
+   "summary": "On arm64, loops over integers are now vectorized with NEON (arithmetic, comparisons and selects, sums, minimum and maximum, counts, widening and narrowing); before, only loops over float and double were.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "optimizer",
+   "targets": [
+    "a64-linux",
+    "a64-macos"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H1443",
+    "H1445",
+    "H1448",
+    "H1450",
+    "H1452",
+    "H1454",
+    "H1455",
+    "H1457",
+    "H1458",
+    "H1459",
+    "H1461",
+    "H1462",
+    "H1463",
+    "H1464",
+    "H1465",
+    "H1467"
+   ],
+   "evidence": [
+    {
+     "file": "src/ir/vectorize.cpp",
+     "function": "IntVectorizer",
+     "what": "Conditions that required 32-byte vectors now test full_, which is also true for NEON's 16-byte vectors; NEON comparisons are made by neon_compare."
+    },
+    {
+     "file": "src/ir/vectorize.cpp",
+     "function": "IntVectorizer::fills_small_local",
+     "what": "New, arm64 only: a loop of at most 16 iterations over a local object of at most 128 bytes is left as it is."
+    }
+   ],
+   "tests": [],
+   "notes": "Cannot be run here. The driver vectorize_loops, outside this slice, returned after the float loops on arm64 in 0.4.28 and now goes on to the integer loops, except in functions marked as C runtime (read at both tags). The change continues in other slices."
+  },
+  {
+   "id": "0.5.0-s41-e12",
+   "summary": "On arm64, the new integer vectorization also covers byte swaps, bit counts, rotations by a constant, the upper half of a 32-bit by constant multiplication, and minimum, maximum and absolute value of 8- and 16-bit elements.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "optimizer",
+   "targets": [
+    "a64-linux",
+    "a64-macos"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H1445",
+    "H1449",
+    "H1451",
+    "H1455",
+    "H1460",
+    "H1461"
+   ],
+   "evidence": [
+    {
+     "file": "src/ir/vectorize.cpp",
+     "function": "IntVectorizer::find_high_products",
+     "what": "New, arm64 only: recognizes a 64-bit product of a widened int and a constant, shifted right by 32 to 63 and truncated."
+    },
+    {
+     "file": "src/ir/vectorize.cpp",
+     "function": "IntVectorizer::sat_op",
+     "what": "New, arm64 only: selects that form a minimum, maximum or absolute value are taken in narrow lanes."
+    },
+    {
+     "file": "src/ir/vectorize.cpp",
+     "function": "IntVectorizer::match_lanes_widened",
+     "what": "New cases for Bswap, Popcnt and Rotl, arm64 only."
+    }
+   ],
+   "tests": [],
+   "notes": "Cannot be run here."
+  },
+  {
+   "id": "0.5.0-s41-e13",
+   "summary": "Internal: select_minmax is now public so that other vectorizers can use it, and the test for 32-byte vectors is replaced by a flag (full_) without effect on x64.",
+   "kind": "internal",
+   "effect": "none-visible",
+   "area": "optimizer",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H1443",
+    "H1468"
+   ],
+   "evidence": [
+    {
+     "file": "src/ir/vectorize.cpp",
+     "function": "IntVectorizer",
+     "what": "Access and member changes only."
+    }
+   ],
+   "tests": [],
+   "notes": ""
+  }
+ ],
+ "not_explained": []
+}

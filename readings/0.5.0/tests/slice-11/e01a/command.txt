@@ -1,0 +1,1 @@
+$FTLC -fPIE -pie a.cpp -o p && od -An -tx1 -j16 -N1 p && ./p > r1 && ./p > r2 && ./p > r3 && { cmp -s r1 r2 && cmp -s r2 r3 && echo same address every run || echo address varies; }

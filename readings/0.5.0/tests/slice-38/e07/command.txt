@@ -1,0 +1,1 @@
+$FTLC -O2 -S t.c -o t.s && grep -cE "cmpl.*(0x4d|.77)," t.s; true

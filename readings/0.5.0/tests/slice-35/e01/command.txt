@@ -1,0 +1,1 @@
+$FTLC -O2 -S a.c -o a.s && echo "first compare or jump:" && grep -E -m1 "^[[:space:]]*(cmp|j|sub|test)" a.s

@@ -1,0 +1,1 @@
+$FTLC -O2 -fprofile-generate t.c -o t && ./t && $FTLC -O2 -fprofile-use=t.ftlprof -S t.c -o t.s; awk "/^pick:/{p=1} /size.*pick/{p=0} p" t.s | head -8 | grep -c "cmp.*0x7,"

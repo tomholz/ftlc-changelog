@@ -1,0 +1,413 @@
+{
+ "release": "0.5.0",
+ "previous": "0.4.28",
+ "slice": "slice-09",
+ "reader": "Claude Opus 5.6",
+ "entries": [
+  {
+   "id": "0.5.0-s09-e01",
+   "summary": "On x64 Linux, -pie now produces a position-independent executable that is loaded at a random address; before, the option was accepted with a warning that it has no effect.",
+   "kind": "new",
+   "effect": "output-format",
+   "area": "codegen-x64",
+   "targets": [
+    "x64-linux"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0094",
+    "H0097",
+    "H0098",
+    "H0099",
+    "H0100",
+    "H0101"
+   ],
+   "evidence": [
+    {
+     "file": "src/arch/x64/codegen.cpp",
+     "function": "Image::add_call, Image::append_table",
+     "what": "With link.pie set, tables of function pointers and calls through them get the relocation kinds FuncTable64 and TableRel32 instead of the absolute FuncAbs32 and TableAbs32."
+    },
+    {
+     "file": "src/arch/x64/codegen.cpp",
+     "function": "Image::append, Image::add_abs, Image::add_image",
+     "what": "A reference to code in the same function can be written relative to the instruction (r.code with r.rel), and the new image references (ImageMark, ImageOff32) go to the linker step."
+    },
+    {
+     "file": "src/arch/x64/codegen.cpp",
+     "function": "FuncGen",
+     "what": "The code generator takes the option as pie_ and has a new fold kind Anchored and a MemRef field for addresses formed from a shared symbol base."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-09/e01",
+     "command": "$FTLC -O2 -fPIE -pie a.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "one 11\ntwo 20\nthree 7\n962162 20\nabove 4 GB: 0\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "one 11\ntwo 20\nthree 7\n962162 20\nabove 4 GB: 1\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "one 11\ntwo 20\nthree 7\n962162 20\nabove 4 GB: 1\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "one 11\ntwo 20\nthree 7\n962162 20\nabove 4 GB: 1\n"
+     }
+    }
+   ],
+   "notes": "The new release matches GCC and Clang in the test. The old release printed a warning for -pie and for -fPIE and loaded the program below 4 GB. The slice holds only part of the change: the option, the start-up relocation code, the ELF writer and the arm64 code generator are outside it (seen at the tag)."
+  },
+  {
+   "id": "0.5.0-s09-e02",
+   "summary": "On x64, __builtin_prefetch for writing (and _m_prefetchw) now gives the prefetchw instruction only where PRFCHW is enabled, by -mprfchw, a CPU option or a target attribute; otherwise it gives the read prefetch of the requested locality.",
+   "kind": "behaviour",
+   "effect": "unknown",
+   "area": "codegen-x64",
+   "targets": [
+    "x64-linux",
+    "x64-windows"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0099"
+   ],
+   "evidence": [
+    {
+     "file": "src/arch/x64/codegen.cpp",
+     "function": "prefetchw_bit",
+     "what": "New function that reads the PRFCHW bit of the function or program; the prefetch case (outside the slice, read at the tag) uses it, where the old one used prefetchw for every write prefetch."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-09/e02",
+     "command": "$FTLC -O2 -S a.c -o a.s && echo prefetchw $(grep -c prefetchw a.s) prefetcht0 $(grep -c prefetcht0 a.s) && $FTLC -O2 -mprfchw -S a.c -o b.s && echo with -mprfchw: prefetchw $(grep -c prefetchw b.s) prefetcht0 $(grep -c prefetcht0 b.s)",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "prefetchw 2 prefetcht0 1\nwith -mprfchw: prefetchw 2 prefetcht0 1\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "prefetchw 1 prefetcht0 2\nwith -mprfchw: prefetchw 2 prefetcht0 1\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "prefetchw 1 prefetcht0 2\nwith -mprfchw: prefetchw 2 prefetcht0 1\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "prefetchw 1 prefetcht0 2\nwith -mprfchw: prefetchw 2 prefetcht0 1\n"
+     },
+     "note": "the difference is in the generated assembly"
+    },
+    {
+     "path": "tests/slice-09/e02b",
+     "command": "$FTLC -O2 -S a.c -o a.s && echo prefetchw $(grep -cE '^[[:space:]]*prefetchw' a.s) prefetcht0 $(grep -cE '^[[:space:]]*prefetcht0' a.s)",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "prefetchw 1 prefetcht0 0\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "prefetchw 0 prefetcht0 1\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "prefetchw 0 prefetcht0 1\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "prefetchw 0 prefetcht0 1\n"
+     },
+     "note": "the difference is in the generated assembly"
+    }
+   ],
+   "notes": "The new release gives the same instructions as GCC and Clang in both tests. Only the generated assembly was compared. The use of prefetchw_bit is outside the slice."
+  },
+  {
+   "id": "0.5.0-s09-e03",
+   "summary": "On x64, a switch with one case expected by [[likely]] or __builtin_expect now tests for that case first, before the jump table or the search.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "optimizer",
+   "targets": [
+    "x64-linux",
+    "x64-windows"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0102"
+   ],
+   "evidence": [
+    {
+     "file": "src/arch/x64/codegen.cpp",
+     "function": "FuncGen",
+     "what": "Optimized builds now call peel_hot_cases for functions of a module with switch hints; the function (src/ir/switch.cpp, read at the tag) puts a compare and branch for the hinted case in front of the switch."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-09/e04",
+     "command": "$FTLC -O2 -S a.cpp -o a.s && echo comparisons with 5: $(grep -cE 'cmp[lq]?[[:space:]].*\\$?5\\b' a.s)",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "comparisons with 5: 0\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "comparisons with 5: 1\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "comparisons with 5: 0\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "comparisons with 5: 0\n"
+     },
+     "note": "the difference is in the generated assembly"
+    }
+   ],
+   "notes": "peel_hot_cases and the code that records the hint are outside the slice. GCC and Clang keep the jump table in this test. Only the [[likely]] form was tested."
+  },
+  {
+   "id": "0.5.0-s09-e04",
+   "summary": "On x64, with -fprofile-use, a switch case that takes at least 60% of the recorded runs is now tested first, and a switch on a small range or on values from a constant table can become a jump table without a range check.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "optimizer",
+   "targets": [
+    "x64-linux",
+    "x64-windows"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0102"
+   ],
+   "evidence": [
+    {
+     "file": "src/arch/x64/codegen.cpp",
+     "function": "FuncGen",
+     "what": "For profiled functions, code generation now calls tighten_switches and peel_hot_cases before the switches are lowered, and repair_counts to make the block counts consistent afterwards."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-09/e05",
+     "command": "$FTLC -O2 -fprofile-generate a.cpp -o p && ./p && $FTLC -O2 -fprofile-use a.cpp -o p && ./p && $FTLC -O2 -fprofile-use=p.ftlprof -S a.cpp -o a.s; echo compares with 5: $(grep -cE 'cmp[lq]?[[:space:]].*\\$?5\\b' a.s)",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "853607656\n853607656\ncompares with 5: 0\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "853607656\n853607656\ncompares with 5: 1\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "853607656\n853607656\ncompares with 5: 0\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "853607656\ncompares with 5:\n",
+      "first_error": "clang++: error: Error in reading profile default.profdata: No such file or directory"
+     },
+     "note": "the difference is in the generated assembly; Clang keeps its profile in another form, so its part of the command fails"
+    }
+   ],
+   "notes": "The three functions are in src/ir (read at the tag, outside the slice). The test shows only the case tested first; the removed range check comes from reading."
+  },
+  {
+   "id": "0.5.0-s09-e05",
+   "summary": "On x64, with -fprofile-use, functions that the training run never called are no longer padded to a 16-byte boundary, so the program can be smaller, and functions that ran are placed ahead of the others.",
+   "kind": "speed",
+   "effect": "unknown",
+   "area": "codegen-x64",
+   "targets": [
+    "x64-linux",
+    "x64-windows"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0095",
+    "H0096"
+   ],
+   "evidence": [
+    {
+     "file": "src/arch/x64/codegen.cpp",
+     "function": "Image::append",
+     "what": "The start alignment is now 1 instead of 16 for a function marked never; functions with aligned loops keep 64 and an explicit alignment attribute still applies."
+    },
+    {
+     "file": "src/arch/x64/codegen.cpp",
+     "function": "FuncCode",
+     "what": "New fields ran and never record whether the profile counted a call; Executable::take sets them and Executable::write (both outside the slice, read at the tag) places functions that ran first."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-09/e03",
+     "command": "$FTLC -O2 -fprofile-generate a.cpp -o p && ./p && $FTLC -O2 -g -fprofile-use=p.ftlprof a.cpp -o q && ./q && nm -n q | grep -oE '(cold|hot)[1-4]' | tr '\\n' ' ' && echo && echo never-run functions not at a multiple of 16: $(nm q | grep cold | grep -vcE '^[0-9a-f]*0 ')",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "hot1 hot2 cold1 cold2 cold3 cold4 \nnever-run functions not at a multiple of 16: 0\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "hot1 hot2 cold1 cold2 cold3 cold4 \nnever-run functions not at a multiple of 16: 4\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "cold1 cold2 cold3 cold4 hot1 hot2 \nnever-run functions not at a multiple of 16: 0\n"
+     },
+     "clang": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "clang++: error: Error in reading profile p.ftlprof: No such file or directory"
+     },
+     "note": "the difference is in the addresses that nm lists; Clang keeps its profile in another form, so its part of the command fails"
+    }
+   ],
+   "notes": "The test shows the alignment. It does not show the placement: both releases put the called functions first in it."
+  },
+  {
+   "id": "0.5.0-s09-e06",
+   "summary": "On arm64, arithmetic, bitwise, shift and comparison operators on GNU vector types of 16 to 64 bytes now use NEON instructions instead of one operation per element.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "codegen-a64",
+   "targets": [
+    "a64-linux",
+    "a64-macos"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0088"
+   ],
+   "evidence": [
+    {
+     "file": "src/arch/a64/sema_neon.h",
+     "function": "Parser::vec_neon",
+     "what": "New function that maps + - * / & | ^ << >> and the comparisons to one NEON operation per 16 bytes; vec_sse (outside the slice) calls it on arm64, where it returned nothing before and the operator was expanded per element."
+    }
+   ],
+   "tests": [],
+   "notes": "Still done per element: %, integer division, multiplication of 64-bit integers, and element types other than integers, float and double. The calls are in src/front/sema_exprs.cpp, outside the slice."
+  },
+  {
+   "id": "0.5.0-s09-e07",
+   "summary": "On arm64, __builtin_shufflevector on 16-byte vectors (with a result of the same size), and __builtin_convertvector between many element types, now use NEON instructions instead of one move per element.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "codegen-a64",
+   "targets": [
+    "a64-linux",
+    "a64-macos"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0088"
+   ],
+   "evidence": [
+    {
+     "file": "src/arch/a64/sema_neon.h",
+     "function": "Parser::neon_shuffle",
+     "what": "New function that looks for a single permute, lane copy, reversal or byte extraction that matches the indices, and otherwise uses table lookups."
+    },
+    {
+     "file": "src/arch/a64/sema_neon.h",
+     "function": "Parser::neon_convert",
+     "what": "New function for conversions between integers of the same size, 32- and 64-bit integers to float or double of the same size, float to int, and integers to twice or half their size; for others it returns nothing and the conversion stays per element."
+    }
+   ],
+   "tests": [],
+   "notes": "The calls are in src/front/sema_exprs.cpp, outside the slice (read at the tag); __builtin_shuffle does not use the new function."
+  },
+  {
+   "id": "0.5.0-s09-e08",
+   "summary": "On arm64, strlen of an element of a constant table of string literals is now read from a table of lengths made at compile time instead of being computed at run time.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "optimizer",
+   "targets": [
+    "a64-linux",
+    "a64-macos"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0089"
+   ],
+   "evidence": [
+    {
+     "file": "src/arch/a64/string_lengths.h",
+     "function": "tabulate_string_lengths",
+     "what": "New pass that, for a never-written global of 2 to 256 pointers that all point to string literals, adds a read-only table of the lengths and turns strlen(table[i]) into a load from it."
+    }
+   ],
+   "tests": [],
+   "notes": "Called at the end of fold_unwritten_globals in src/ir/constants.cpp (outside the slice), on arm64 only. A program that defines its own strlen is left alone."
+  },
+  {
+   "id": "0.5.0-s09-e09",
+   "summary": "On arm64, loops over arrays of 8-bit or 16-bit integers that count elements meeting a condition, or find the smallest or largest element, are now vectorized with NEON.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "optimizer",
+   "targets": [
+    "a64-linux",
+    "a64-macos"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0090"
+   ],
+   "evidence": [
+    {
+     "file": "src/arch/a64/vectorize_bytes.h",
+     "function": "ByteReducer",
+     "what": "New pass for counted loops without stores: conditions may combine comparisons with && and ||, several counts and extremes may share one loop, and the loop handles 32 bytes per step, with the remaining elements done one by one or 16 bytes at a time."
+    }
+   ],
+   "tests": [],
+   "notes": "Called from src/ir/vectorize.cpp, outside the slice. A loop with a known count below 32 is left as it is."
+  },
+  {
+   "id": "0.5.0-s09-e10",
+   "summary": "The WebAssembly code generator has reformatted case lists and passes a new argument that does not change its result.",
+   "kind": "internal",
+   "effect": "none-visible",
+   "area": "codegen-wasm",
+   "targets": [
+    "wasm"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0091",
+    "H0092",
+    "H0093"
+   ],
+   "evidence": [
+    {
+     "file": "src/arch/wasm/codegen.cpp",
+     "function": "FuncGen, sig_of",
+     "what": "The case lists hold the same operations as before; reg_words gets the limit most_ret_words, which it uses only on arm64 (src/ir/register_args.cpp, read at the tag)."
+    }
+   ],
+   "tests": [],
+   "notes": ""
+  }
+ ],
+ "not_explained": []
+}

@@ -1,0 +1,1 @@
+$FTLC -fPIE -pie t.c -o t && ./t

@@ -1,0 +1,1089 @@
+{
+ "release": "0.5.0",
+ "previous": "0.4.28",
+ "slice": "slice-23",
+ "reader": "Claude Opus 5.6",
+ "entries": [
+  {
+   "id": "0.5.0-s23-e01",
+   "summary": "Results of repeated calls of a constexpr function with the same arithmetic arguments are reused during constant evaluation, so a deep plain recursion such as fib(40) no longer reaches the limit of 2^27 steps.",
+   "kind": "looser",
+   "effect": "compile-accepts",
+   "area": "c++/constant-evaluation",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0819",
+    "H0822",
+    "H0824",
+    "H0825",
+    "H0827"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/sema_consteval.cpp",
+     "function": "ConstEval::memo_find, memo_store",
+     "what": "After 2^14 steps, calls of functions with at most 4 parameters whose parameter and result types are arithmetic are looked up in a table of earlier results; before, every call was evaluated again."
+    },
+    {
+     "file": "src/front/sema_consteval.cpp",
+     "function": "ConstEval::step_limit, limit, no_leak",
+     "what": "Mark the stored results as not reusable when the evaluation ends at a limit or with a leak."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-23/e01.cpp",
+     "command": "$FTLC  e01.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "first_error": "e01.cpp:3:18: error: non-constant condition for static assertion",
+      "stdout": ""
+     },
+     "new": {
+      "rc": 0,
+      "stdout": ""
+     },
+     "gcc": {
+      "rc": 1,
+      "first_error": "e01.cpp:3:23: error: non-constant condition for static assertion",
+      "stdout": ""
+     },
+     "clang": {
+      "rc": 1,
+      "first_error": "e01.cpp:3:15: error: static assertion expression is not an integral constant expression",
+      "stdout": ""
+     }
+    }
+   ],
+   "notes": "GCC and Clang reject the test with their default evaluation limits. The slice holds the constants and the points where stored results are dropped; the table itself (memo_find, memo_store, their caller) was read at the tag and lies in another slice."
+  },
+  {
+   "id": "0.5.0-s23-e02",
+   "summary": "A shift of an __int128 by a negative count or by 128 or more is no longer accepted in a C++ constant expression; the message names the shift count.",
+   "kind": "stricter",
+   "effect": "compile-rejects",
+   "area": "c++/constant-evaluation",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0736",
+    "H0737"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/sema_arith_ext.cpp",
+     "function": "Parser::i128_binary",
+     "what": "In C++, the runtime call made for a 128-bit << or >> is now marked for the range check, as was already done for the arithmetic operators."
+    },
+    {
+     "file": "src/front/sema_consteval.cpp",
+     "function": "ConstEval::s128_fits",
+     "what": "Reports 'shift count N is negative' or 'shift count N is not less than the width 128' for marked shift calls."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-23/e02.cpp",
+     "command": "$FTLC  e02.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": ""
+     },
+     "new": {
+      "rc": 1,
+      "first_error": "e02.cpp:3:29: error: constexpr variable 'x' must be initialized by a constant expression",
+      "stdout": ""
+     },
+     "gcc": {
+      "rc": 1,
+      "first_error": "e02.cpp:2:72: error: right operand of shift expression ‘(1 << 128)’ is greater than or equal to the precision 128 of the left operand [-fpermissive]",
+      "stdout": ""
+     },
+     "clang": {
+      "rc": 1,
+      "first_error": "e02.cpp:3:29: error: constexpr variable 'x' must be initialized by a constant expression",
+      "stdout": ""
+     }
+    }
+   ],
+   "notes": "The check in s128_fits was read at the tag; it is outside this slice."
+  },
+  {
+   "id": "0.5.0-s23-e03",
+   "summary": "Writing to a const scalar object through a const_cast during constant evaluation is no longer accepted; the message is \"write to 'x', a constant\".",
+   "kind": "stricter",
+   "effect": "compile-rejects",
+   "area": "c++/constant-evaluation",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0821",
+    "H0829"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/sema_consteval.cpp",
+     "function": "ConstEval::seal",
+     "what": "New: the storage of a const-qualified, non-temporary scalar local (or array of scalars) is marked read-only once it is initialized."
+    },
+    {
+     "file": "src/front/sema_consteval.cpp",
+     "function": "ConstEval::at_slow",
+     "what": "A write to read-only storage inside a called function now ends the evaluation with a message; before, a write to such storage only made the evaluation give up, and const locals were not marked."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-23/e03.cpp",
+     "command": "$FTLC  e03.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": ""
+     },
+     "new": {
+      "rc": 1,
+      "first_error": "e03.cpp:7:15: error: constexpr variable 'v' must be initialized by a constant expression",
+      "stdout": ""
+     },
+     "gcc": {
+      "rc": 1,
+      "first_error": "e03.cpp:4:25: error: modifying a const object ‘(int&)(& x)’ is not allowed in a constant expression",
+      "stdout": ""
+     },
+     "clang": {
+      "rc": 1,
+      "first_error": "e03.cpp:7:15: error: constexpr variable 'v' must be initialized by a constant expression",
+      "stdout": ""
+     }
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "0.5.0-s23-e04",
+   "summary": "A static or namespace-scope reference to a class that its initializer is converted to (by a conversion function, a converting constructor, or a pointer to characters for std::string) now refers to the converted object; before, it referred to the bytes of the initializer itself.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c++/classes",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0806"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/sema_classes.cpp",
+     "function": "Parser::static_ref_init",
+     "what": "When ref_binds_converted says the initializer needs a conversion, the address of the initializer is no longer used and a converted temporary is made; before, the address was taken for every lvalue initializer."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-23/e04c.cpp",
+     "command": "$FTLC  e04c.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "7 7 7 7\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "42 7 42 7\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "42 7 42 7\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "42 7 42 7\n"
+     }
+    },
+    {
+     "path": "tests/slice-23/e04e.cpp",
+     "command": "$FTLC  e04e.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": " \n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "text text\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "text text\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "text text\n"
+     }
+    }
+   ],
+   "notes": "The function also serves the definition of static reference data members (read, not tested)."
+  },
+  {
+   "id": "0.5.0-s23-e05",
+   "summary": "A constructor-inheriting using-declaration that names the base through an alias template (using Alias<int>::Alias) now also inherits the constructors when the alias reaches the base class indirectly, for example through a typename member of another template.",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "c++/classes",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0764"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/sema_classes.cpp",
+     "function": "Parser::class_body",
+     "what": "If no direct base has the name found from the alias template's text, the alias template is now instantiated with the given arguments and the resulting class is compared with the bases; before, only names were compared."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-23/e05.cpp",
+     "command": "$FTLC  e05.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "first_error": "e05.cpp:7:16: error: no matching constructor for initialization of 'Base<int>' (none takes 1 argument)",
+      "stdout": ""
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "3\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "3\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "3\n"
+     }
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "0.5.0-s23-e06",
+   "summary": "std::visit on a variant that lost its value because the constructor of a trivially copyable type larger than 256 bytes threw now throws std::bad_variant_access; before, a visitor arm was called.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0817"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/sema_classes.cpp",
+     "function": "Parser::variant_visit",
+     "what": "The test for a variant without a value is now generated when an alternative is larger than 256 bytes, is not trivially copyable, or is a class that is not nothrow move constructible; before, only for alternatives that are not trivially copyable."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-23/e06.cpp",
+     "command": "$FTLC  e06.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "1\nvisited\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "1\nbad_variant_access\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "1\nbad_variant_access\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "1\nbad_variant_access\n"
+     }
+    }
+   ],
+   "notes": "GCC and Clang use the same C++ library here, so they are one reference."
+  },
+  {
+   "id": "0.5.0-s23-e07",
+   "summary": "Temporaries created in the initializer of a standard-library base class (such as std::string) in a constructor's initializer list are now destroyed at the end of that initializer; before, their destructors were not run.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c++/classes",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0797",
+    "H0798"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/sema_classes.cpp",
+     "function": "Parser::method_body",
+     "what": "The saved temporaries of such a base are now recorded under the same field name (S___base) and class as the initializer they belong to, so that restore_temps finds them; before, they were recorded under another key."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-23/e07.cpp",
+     "command": "$FTLC  e07.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "+base +member -member body base\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "+base -base +member -member body base\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "+base -base +member -member body base\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "+base -base +member -member body base\n"
+     }
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "0.5.0-s23-e08",
+   "summary": "A program that uses a static data member which is declared but never defined is now rejected with \"'S::x' is declared but never defined\"; before, it was built.",
+   "kind": "stricter",
+   "effect": "compile-rejects",
+   "area": "c++/classes",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0769"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/sema_classes.cpp",
+     "function": "Parser::class_body",
+     "what": "A static data member of a program's class without inline, constexpr or an initializer is now marked as undefined until a definition is seen; the lowering step already reports used variables with this mark."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-23/e08.cpp",
+     "command": "$FTLC  e08.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": ""
+     },
+     "new": {
+      "rc": 1,
+      "first_error": "e08.cpp:2:23: error: 'S::x' is declared but never defined",
+      "stdout": ""
+     },
+     "gcc": {
+      "rc": 1,
+      "first_error": "collect2: error: ld returned 1 exit status",
+      "stdout": ""
+     },
+     "clang": {
+      "rc": 1,
+      "first_error": "clang++: error: linker command failed with exit code 1 (use -v to see invocation)",
+      "stdout": ""
+     }
+    }
+   ],
+   "notes": "GCC and Clang report the same program at link time as an undefined reference."
+  },
+  {
+   "id": "0.5.0-s23-e09",
+   "summary": "Memory that a constant evaluation allocates with new and frees with delete is now given back and reused, so the 4 GiB limit applies to storage held at one time and the compiler needs less memory.",
+   "kind": "fix",
+   "effect": "memory",
+   "area": "c++/constant-evaluation",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0820",
+    "H0825",
+    "H0826"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/sema_consteval.cpp",
+     "function": "ConstEval::kept_storage, release_storage, free_block",
+     "what": "Storage from new is now a separate allocation that delete releases or puts on a free list; before, all objects lay in one growing buffer and freed storage stayed in it."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-23/e09",
+     "command": "(ulimit -v 3000000; $FTLC a.cpp -o p) && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 4,
+      "first_error": "ftlc: internal compiler error (signal 6) while compiling a.cpp",
+      "stdout": ""
+     },
+     "new": {
+      "rc": 0,
+      "stdout": ""
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": ""
+     },
+     "clang": {
+      "rc": 1,
+      "first_error": "a.cpp:7:15: error: static assertion expression is not an integral constant expression",
+      "stdout": ""
+     }
+    }
+   ],
+   "notes": "The test limits the compiler's address space to about 3 GB with ulimit so that the difference shows without using the memory; the old release then stops with bad_alloc. Clang rejects the test because of its limit on the size of an array in a constant expression."
+  },
+  {
+   "id": "0.5.0-s23-e10",
+   "summary": "In the output of -E, a name written ::std::x keeps its leading '::'; before, it was printed as std::x.",
+   "kind": "fix",
+   "effect": "output-format",
+   "area": "preprocessor",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0728"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/preprocessed_text.cpp",
+     "function": "PreprocessedText::first_col, blank_before",
+     "what": "The column used for the indentation and for the space before a token now takes the leading '::' of a ::std name into account."
+    },
+    {
+     "file": "src/front/preprocessed_text.cpp",
+     "function": "PreprocessedText::write",
+     "what": "Puts global_std_text(t) ('::' or ':: ') in front of the token."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-23/e11",
+     "command": "$FTLC -E a.cpp | grep std",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "int y=std::abs(1);\nint f(){return std::abs(2)+std::abs(3)<std::abs(4);}\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "int y=::std::abs(1);\nint f(){return ::std::abs(2)+::std::abs(3)< ::std::abs(4);}\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "# 1 \"/usr/include/stdc-predef.h\" 1 3\nint y=::std::abs(1);\nint f(){return ::std::abs(2)+::std::abs(3)<::std::abs(4);}\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "int y=::std::abs(1);\nint f(){return ::std::abs(2)+::std::abs(3)<::std::abs(4);}\n"
+     }
+    }
+   ],
+   "notes": "The hunk here holds the column computation; the line that prints the '::' is in the same file at the tag but outside this slice. FTLC prints a space in '3)< ::std' where GCC and Clang print none."
+  },
+  {
+   "id": "0.5.0-s23-e11",
+   "summary": "A constant evaluation in which more than 1,000,000 calls have each left behind the address of a local object no longer reaches the limit of 1,000,000 live objects.",
+   "kind": "looser",
+   "effect": "compile-accepts",
+   "area": "c++/constant-evaluation",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0825",
+    "H0833"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/sema_consteval.cpp",
+     "function": "ConstEval::room_for",
+     "what": "The limit now counts the objects that are not dead; before, it compared the number of all object records, less the freed heap ones."
+    },
+    {
+     "file": "src/front/sema_consteval.cpp",
+     "function": "ConstEval::note_holder",
+     "what": "Records for each object the oldest object that holds a pointer to it, so that finished calls can drop their other objects; before, one escaped address kept all of them."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-23/e12.cpp",
+     "command": "$FTLC  e12.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "first_error": "e12.cpp:10:15: error: constexpr variable 'v' must be initialized by a constant expression",
+      "stdout": ""
+     },
+     "new": {
+      "rc": 0,
+      "stdout": ""
+     },
+     "gcc": {
+      "rc": 1,
+      "first_error": "e12.cpp:2:59: error: ‘constexpr’ evaluation operation count exceeds limit of 33554432 (use ‘-fconstexpr-ops-limit=’ to increase the limit)",
+      "stdout": ""
+     },
+     "clang": {
+      "rc": 1,
+      "first_error": "e12.cpp:10:15: error: constexpr variable 'v' must be initialized by a constant expression",
+      "stdout": ""
+     }
+    }
+   ],
+   "notes": "GCC and Clang reject the test because of their own evaluation limits."
+  },
+  {
+   "id": "0.5.0-s23-e12",
+   "summary": "With several source files that include a header with a static object of class type, each file's object is now destroyed once at exit; before, the destructor ran twice on one object and not on the other.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "several-files",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0815"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/sema_classes.cpp",
+     "function": "Parser::wrap_main_for_statics",
+     "what": "Sets no_static_pick_ before the code that destroys static objects is made, so that a reference to one file's object is no longer redirected to that of another file (header_static_pick)."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-23/e15",
+     "command": "$FTLC a.cpp b.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "+1 +2 main 0 -2 -2 "
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "+1 +2 main 1 -2 -1 "
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "+1 +2 main 1 -2 -1 "
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "+1 +2 main 1 -2 -1 "
+     }
+    }
+   ],
+   "notes": "The same test prints 'main 0' with the old release, that is, both files read the same object; the cause of that part was not looked for and may be in another slice."
+  },
+  {
+   "id": "0.5.0-s23-e13",
+   "summary": "A static or namespace-scope reference to a pointer type that only adds const at an inner level (const int* const& r = p, with int* p) now refers to the pointer itself; before, it referred to a copy.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c++/classes",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0806"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/sema_classes.cpp",
+     "function": "Parser::static_ref_init",
+     "what": "A scalar initializer of a similar type that converts by adding qualifiers is now bound directly; before, any difference of the types led to a temporary."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-23/e04b.cpp",
+     "command": "$FTLC  e04b.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "1 1\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "2 2\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "2 2\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "2 2\n"
+     }
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "0.5.0-s23-e14",
+   "summary": "A static or namespace-scope std::string& that refers to an object of a class with std::string as a base that is not its first one now refers to that base; before, it referred to the start of the object.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c++/classes",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0806"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/sema_classes.cpp",
+     "function": "Parser::static_ref_init",
+     "what": "The address is now converted to the base also when the base is a type of FTLC's built-in library (lib_base_of); before, only for ordinary classes."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-23/e04d.cpp",
+     "command": "$FTLC  e04d.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "\u0001 \u0001 0\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "text text 1\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "text text 1\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "text text 1\n"
+     }
+    },
+    {
+     "path": "tests/slice-23/e04a.cpp",
+     "command": "$FTLC  e04a.cpp -o p && ./p",
+     "shows_difference": false,
+     "old": {
+      "rc": 0,
+      "stdout": "123\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "123\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "123\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "123\n"
+     }
+    }
+   ],
+   "notes": "The second test, with std::ostream& and std::ostringstream, behaves the same with both releases."
+  },
+  {
+   "id": "0.5.0-s23-e15",
+   "summary": "Constant evaluation does less copying: its objects lie in reusable blocks of memory that are kept between evaluations, the contents of existing constants are read in place, and blocks without declarations need no work at their end.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "c++/constant-evaluation",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0819",
+    "H0820",
+    "H0823",
+    "H0825",
+    "H0827",
+    "H0828",
+    "H0829",
+    "H0830",
+    "H0831",
+    "H0832"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/sema_consteval.cpp",
+     "function": "EvalArena, ConstEval::adopt",
+     "what": "New allocator with chunks that the next evaluation takes over; before, each evaluation grew one vector of bytes."
+    },
+    {
+     "file": "src/front/sema_consteval.cpp",
+     "function": "ConstEval::end_scope, declares",
+     "what": "Whether a block declares anything is computed once per block, and other blocks are skipped."
+    },
+    {
+     "file": "src/front/sema_consteval.cpp",
+     "function": "ConstEval::no_leak",
+     "what": "A counter of live heap objects replaces the search through all objects."
+    }
+   ],
+   "tests": [],
+   "notes": "The lending of a constant's bytes (borrowed, lent_copy) seems to continue in other slices."
+  },
+  {
+   "id": "0.5.0-s23-e16",
+   "summary": "The initializer of a non-constexpr static local variable that clearly depends on a value known only at run time is no longer tried as a constant expression first.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "c++/constant-evaluation",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0811",
+    "H0812",
+    "H0814"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/sema_classes.cpp",
+     "function": "Parser::static_local",
+     "what": "The attempts for integers, floating-point values and classes are skipped if never_constant finds a read of such a variable; before, the evaluation was always tried."
+    }
+   ],
+   "tests": [],
+   "notes": "never_constant is outside this slice; it was read at the tag."
+  },
+  {
+   "id": "0.5.0-s23-e17",
+   "summary": "Classes with many members and class hierarchies take less compile-time work: member names, overriders and contained classes are found through indexes or skipped early.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "c++/classes",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0748",
+    "H0749",
+    "H0753",
+    "H0756",
+    "H0762",
+    "H0776",
+    "H0777",
+    "H0778",
+    "H0780",
+    "H0782",
+    "H0791"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/sema_classes.cpp",
+     "function": "Parser::own_field",
+     "what": "The index of field names is extended by the new fields; before, it was built anew whenever the number of fields had changed."
+    },
+    {
+     "file": "src/front/sema_classes.cpp",
+     "function": "Parser::class_body",
+     "what": "The check for a repeated member name uses an index of names; before, it searched all fields for each new one."
+    },
+    {
+     "file": "src/front/sema_classes.cpp",
+     "function": "Parser::may_declare_method, final_overrider",
+     "what": "A set of name bits per class tells whether a class can have an overrider before its methods are compared."
+    },
+    {
+     "file": "src/front/sema_classes.cpp",
+     "function": "Parser::plain_name",
+     "what": "The result is now stored per name."
+    },
+    {
+     "file": "src/front/sema_classes.cpp",
+     "function": "Parser::class_body (contains)",
+     "what": "Complete classes laid out before are no longer searched for the class being defined."
+    }
+   ],
+   "tests": [],
+   "notes": ""
+  },
+  {
+   "id": "0.5.0-s23-e18",
+   "summary": "The code made for std::visit now reads the variant's index once and compares the copy; before, it read the index again for each alternative.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0816",
+    "H0817"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/sema_classes.cpp",
+     "function": "Parser::variant_visit",
+     "what": "The index is copied to a temporary that all comparisons use; before, each comparison read it from the variant."
+    }
+   ],
+   "tests": [],
+   "notes": "The changed condition for the test is described in 0.5.0-s23-e06."
+  },
+  {
+   "id": "0.5.0-s23-e19",
+   "summary": "Whether __builtin_constant_p of a value not yet known is taken as false no longer decides early which branch of a condition is kept.",
+   "kind": "behaviour",
+   "effect": "unknown",
+   "area": "c++/constant-evaluation",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0822"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/sema_consteval.cpp",
+     "function": "ConstEval::eval, Parser::const_value",
+     "what": "A new flag open_bcp, set when a condition is evaluated to choose a branch (ConstVal::Arm), makes an undecided __builtin_constant_p end the evaluation; before, it gave 0."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-23/e17",
+     "command": "$FTLC -O2 a.cpp -o p && ./p",
+     "shows_difference": false,
+     "old": {
+      "rc": 0,
+      "stdout": "2 2 2 2\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "2 2 2 2\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "1 1 1 1\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "1 1 1 1\n"
+     }
+    }
+   ],
+   "notes": "The slice holds only the declaration of the flag; its use was read at the tag, and the change seems to continue in other slices. The test prints 2 2 2 2 with both releases and 1 1 1 1 with GCC and Clang at -O2, so inline functions called with a constant still take the other branch in FTLC."
+  },
+  {
+   "id": "0.5.0-s23-e20",
+   "summary": "While a class template of the library is instantiated, the types named by its member typedefs and alias-declarations are now handled in the deferred way already used for the program's own templates.",
+   "kind": "speed",
+   "effect": "unknown",
+   "area": "c++/templates",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0765",
+    "H0766"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/sema_classes.cpp",
+     "function": "Parser::class_body",
+     "what": "decl_types_lazy_ is now set for member aliases and typedefs in library code too; before, it was limited to code outside the library."
+    }
+   ],
+   "tests": [],
+   "notes": "That this is meant to save compile time is an inference; no effect on a program was looked for with a test."
+  },
+  {
+   "id": "0.5.0-s23-e21",
+   "summary": "Supports a stored result of overload resolution: completing a class or adding a default argument in an out-of-class definition makes earlier results invalid.",
+   "kind": "internal",
+   "effect": "none-visible",
+   "area": "c++/overload-and-lookup",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0779",
+    "H0799"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/sema_classes.cpp",
+     "function": "Parser::class_body, out_of_class_body",
+     "what": "Raise overload_revision_ and defaults_changed_, which pick_overload compares with the revision of a stored result."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-23/e13.cpp",
+     "command": "$FTLC  e13.cpp -o p && ./p",
+     "shows_difference": false,
+     "old": {
+      "rc": 0,
+      "stdout": "9 7\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "9 7\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "9 7\n"
+     },
+     "clang": {
+      "rc": 1,
+      "first_error": "e13.cpp:6:10: error: addition of default argument on redeclaration makes this constructor a default constructor",
+      "stdout": ""
+     }
+    }
+   ],
+   "notes": "The stored results themselves are new in this release and are in another slice; they save compile time. Clang rejects the test, because the added default argument makes the constructor a default constructor; GCC accepts it."
+  },
+  {
+   "id": "0.5.0-s23-e22",
+   "summary": "Changes without a visible effect: more compact data structures (accessors for rarely used members, ThinVec and PlainPair in place of Vec and Pair), renamed members of the saved parser state, and rearranged code.",
+   "kind": "internal",
+   "effect": "none-visible",
+   "area": "other",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0729",
+    "H0730",
+    "H0731",
+    "H0732",
+    "H0733",
+    "H0734",
+    "H0735",
+    "H0738",
+    "H0739",
+    "H0740",
+    "H0741",
+    "H0742",
+    "H0743",
+    "H0744",
+    "H0745",
+    "H0746",
+    "H0747",
+    "H0750",
+    "H0751",
+    "H0752",
+    "H0754",
+    "H0755",
+    "H0757",
+    "H0758",
+    "H0759",
+    "H0760",
+    "H0761",
+    "H0763",
+    "H0767",
+    "H0768",
+    "H0770",
+    "H0771",
+    "H0772",
+    "H0773",
+    "H0774",
+    "H0775",
+    "H0781",
+    "H0783",
+    "H0784",
+    "H0785",
+    "H0786",
+    "H0787",
+    "H0788",
+    "H0789",
+    "H0790",
+    "H0792",
+    "H0793",
+    "H0794",
+    "H0795",
+    "H0796",
+    "H0800",
+    "H0801",
+    "H0802",
+    "H0803",
+    "H0804",
+    "H0805",
+    "H0807",
+    "H0808",
+    "H0809",
+    "H0810",
+    "H0813",
+    "H0818"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/sema_classes.cpp",
+     "function": "several",
+     "what": "Uses data(), cdata(), relocs(), friend_of(), pack_syms(), fn(), obj() and tt() where members were accessed directly before."
+    },
+    {
+     "file": "src/front/recover.cpp",
+     "function": "Parser::guarded_statement, guarded_top_level",
+     "what": "The members of SavedState now have a trailing underscore."
+    },
+    {
+     "file": "src/front/sema_arith_ext.cpp",
+     "function": "Parser::convert_arg",
+     "what": "An integer argument that already has the parameter's type takes a short path through cast."
+    }
+   ],
+   "tests": [],
+   "notes": "The smaller data structures may lower the compiler's memory use; the slice itself does not show how much."
+  }
+ ],
+ "not_explained": []
+}

@@ -1,0 +1,1 @@
+$FTLC -O2 -S t.cpp -o t.s && grep -A4 -E "^(pick|attr):" t.s | grep -c jne; true

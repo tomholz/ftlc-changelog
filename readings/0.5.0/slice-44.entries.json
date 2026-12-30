@@ -1,0 +1,621 @@
+{
+ "release": "0.5.0",
+ "previous": "0.4.28",
+ "slice": "slice-44",
+ "reader": "Claude Opus 5.6",
+ "entries": [
+  {
+   "id": "0.5.0-s44-e01",
+   "summary": "With AVX2, more loops whose arrays have different element sizes (1, 2, 4 and 8 bytes) are vectorized, for example a loop that stores both a byte and a 32-bit result per iteration.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "optimizer",
+   "targets": [
+    "x64-linux",
+    "x64-windows"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H1508"
+   ],
+   "evidence": [
+    {
+     "file": "src/ir/vectorize_lanes.cpp",
+     "function": "LanesVectorizer::match / choose_width",
+     "what": "A new pass computes value ranges and needed bits for each value in a counted loop, picks a lane width of 1, 2, 4 or 8 bytes per value and widens or narrows between them; loops of up to 160 instructions and 12 direct array accesses are considered, and a cost estimate decides."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-44/e01",
+     "command": "$FTLC -O3 -mavx2 -S t.c -o t.s && $FTLC -O3 -mavx2 t.c -o p && ./p && awk '/^f_[a-z0-9_]+:/{f=$1;n[f]=0;o[++k]=f} /^main:/{f=\"\"} /ymm/{if(f!=\"\")n[f]=1} END{for(i=1;i<=k;i++)printf \"%s%s \",o[i],n[o[i]]?\"ymm\":\"scalar\"; print \"\"}' t.s",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "fcd2645c b2a8f362 64e49796 4b48159b e562a585 \nf_three:ymm f_both:scalar f_wide:ymm f_pick:scalar \n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "fcd2645c b2a8f362 64e49796 4b48159b e562a585 \nf_three:ymm f_both:ymm f_wide:ymm f_pick:scalar \n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "fcd2645c b2a8f362 64e49796 4b48159b e562a585 \nf_three:ymm f_both:ymm f_wide:ymm f_pick:scalar \n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "fcd2645c b2a8f362 64e49796 4b48159b e562a585 \nf_three:ymm f_both:ymm f_wide:ymm f_pick:scalar \n"
+     },
+     "note": "Only the generated assembly differs; the results are the same."
+    }
+   ],
+   "notes": "The program prints checksums, which are the same with all four compilers; the difference is in the assembly, where the command reports for each function whether it uses 32-byte (ymm) registers. f_both is scalar before and vectorized now. f_three and f_wide were vectorized before as well, by another pass; f_pick stays scalar in every compiler. This entry is the general facility; e02 to e12 name what it covers. Not applied when optimizing for size. The calls into the pass are in src/ir/vectorize.cpp and src/ir/pipeline.cpp, outside this slice."
+  },
+  {
+   "id": "0.5.0-s44-e02",
+   "summary": "With AVX2, loops over arrays of records or interleaved channels (stride up to 32 bytes per iteration) are now vectorized in more cases, both reading some fields and writing complete records.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "optimizer",
+   "targets": [
+    "x64-linux",
+    "x64-windows"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H1508"
+   ],
+   "evidence": [
+    {
+     "file": "src/ir/vectorize_lanes.cpp",
+     "function": "take_access / join_group / load_member / store_group",
+     "what": "Accesses with the same base and stride form a group, which is loaded or stored with byte shuffles. Stored records must have no holes and equal member sizes; the group's span is at most 128 bytes."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-44/e02",
+     "command": "$FTLC -O3 -mavx2 -S t.c -o t.s && $FTLC -O3 -mavx2 t.c -o p && ./p && awk '/^f_[a-z0-9_]+:/{f=$1;n[f]=0;o[++k]=f} /^main:/{f=\"\"} /ymm/{if(f!=\"\")n[f]=1} END{for(i=1;i<=k;i++)printf \"%s%s \",o[i],n[o[i]]?\"ymm\":\"scalar\"; print \"\"}' t.s",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "f625b035 2b2c5632 5dad0be1 12119517 \nf_gray:ymm f_mix:scalar f_split:scalar f_field:scalar \n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "f625b035 2b2c5632 5dad0be1 12119517 \nf_gray:ymm f_mix:ymm f_split:ymm f_field:ymm \n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "f625b035 2b2c5632 5dad0be1 12119517 \nf_gray:ymm f_mix:ymm f_split:ymm f_field:ymm \n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "f625b035 2b2c5632 5dad0be1 12119517 \nf_gray:ymm f_mix:ymm f_split:ymm f_field:ymm \n"
+     },
+     "note": "Only the generated assembly differs; the results are the same."
+    }
+   ],
+   "notes": "The program prints checksums, which are the same with all four compilers; the difference is in the assembly, where the command reports for each function whether it uses 32-byte (ymm) registers. f_mix, f_split and f_field are scalar before and vectorized now; f_gray was vectorized before too. The shuffles are planned in src/ir/lane_shuffle.h, outside this slice."
+  },
+  {
+   "id": "0.5.0-s44-e03",
+   "summary": "With AVX2, loops with 16-bit signed saturating addition and with rounded 16-bit fixed-point multiplication are now vectorized.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "optimizer",
+   "targets": [
+    "x64-linux",
+    "x64-windows"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H1508"
+   ],
+   "evidence": [
+    {
+     "file": "src/ir/vectorize_lanes.cpp",
+     "function": "extreme / select / shift / emit_int",
+     "what": "Clamps, compares and shifts written in plain C are recognized as saturating add and subtract, average, absolute difference, high product and rounded high product, and become the matching vector instructions."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-44/e03",
+     "command": "$FTLC -O3 -mavx2 -S t.c -o t.s && $FTLC -O3 -mavx2 t.c -o p && ./p && awk '/^f_[a-z0-9_]+:/{f=$1;n[f]=0;o[++k]=f} /^main:/{f=\"\"} /ymm/{if(f!=\"\")n[f]=1} END{for(i=1;i<=k;i++)printf \"%s%s \",o[i],n[o[i]]?\"ymm\":\"scalar\"; print \"\"}' t.s",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "b03f7dfd f12d21ed cb1268dc befdf835 1bea2b31 791deb06 \nf_adds:ymm f_subs:ymm f_adds16:scalar f_avg:ymm f_diff:ymm f_mulr:scalar \n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "b03f7dfd f12d21ed cb1268dc befdf835 1bea2b31 791deb06 \nf_adds:ymm f_subs:ymm f_adds16:ymm f_avg:ymm f_diff:ymm f_mulr:ymm \n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "b03f7dfd f12d21ed cb1268dc befdf835 1bea2b31 791deb06 \nf_adds:ymm f_subs:ymm f_adds16:ymm f_avg:ymm f_diff:ymm f_mulr:ymm \n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "b03f7dfd f12d21ed cb1268dc befdf835 1bea2b31 791deb06 \nf_adds:ymm f_subs:ymm f_adds16:ymm f_avg:ymm f_diff:ymm f_mulr:ymm \n"
+     },
+     "note": "Only the generated assembly differs; the results are the same."
+    }
+   ],
+   "notes": "The program prints checksums, which are the same with all four compilers; the difference is in the assembly, where the command reports for each function whether it uses 32-byte (ymm) registers. f_adds16 and f_mulr are scalar before and vectorized now. The unsigned byte forms (saturating add and subtract, average, absolute difference) were already vectorized by another pass."
+  },
+  {
+   "id": "0.5.0-s44-e04",
+   "summary": "With AVX2, loops that divide 8-, 16- or 32-bit integers by a constant, take the remainder, or keep the upper half of a 32x32-bit product are now vectorized.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "optimizer",
+   "targets": [
+    "x64-linux",
+    "x64-windows"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H1508"
+   ],
+   "evidence": [
+    {
+     "file": "src/ir/vectorize_lanes.cpp",
+     "function": "quotient / signed_quotient / quotient_of / high_product",
+     "what": "The multiply-and-shift form of a division by a constant is turned back into a division node and emitted with 16- or 32-bit high products; signed division is covered for values that fit 16 bits."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-44/e04",
+     "command": "$FTLC -O3 -mavx2 -S t.c -o t.s && $FTLC -O3 -mavx2 t.c -o p && ./p && awk '/^f_[a-z0-9_]+:/{f=$1;n[f]=0;o[++k]=f} /^main:/{f=\"\"} /ymm/{if(f!=\"\")n[f]=1} END{for(i=1;i<=k;i++)printf \"%s%s \",o[i],n[o[i]]?\"ymm\":\"scalar\"; print \"\"}' t.s",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "53b9cccc 46c5026e 0c7b1d4f 96cf2e26 fd94cd0c f41f8c3f \nf_u8div:scalar f_u16div:scalar f_s16div:scalar f_u32div:scalar f_u32mod:scalar f_mulh:scalar \n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "53b9cccc 46c5026e 0c7b1d4f 96cf2e26 fd94cd0c f41f8c3f \nf_u8div:ymm f_u16div:ymm f_s16div:ymm f_u32div:ymm f_u32mod:ymm f_mulh:ymm \n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "53b9cccc 46c5026e 0c7b1d4f 96cf2e26 fd94cd0c f41f8c3f \nf_u8div:ymm f_u16div:ymm f_s16div:ymm f_u32div:ymm f_u32mod:ymm f_mulh:ymm \n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "53b9cccc 46c5026e 0c7b1d4f 96cf2e26 fd94cd0c f41f8c3f \nf_u8div:ymm f_u16div:ymm f_s16div:ymm f_u32div:ymm f_u32mod:ymm f_mulh:ymm \n"
+     },
+     "note": "Only the generated assembly differs; the results are the same."
+    }
+   ],
+   "notes": "The program prints checksums, which are the same with all four compilers; the difference is in the assembly, where the command reports for each function whether it uses 32-byte (ymm) registers. All six functions are scalar before and vectorized now."
+  },
+  {
+   "id": "0.5.0-s44-e05",
+   "summary": "With AVX2, loops with population count, count of leading zeros, byte swap or rotation by a variable count are now vectorized.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "optimizer",
+   "targets": [
+    "x64-linux",
+    "x64-windows"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H1508"
+   ],
+   "evidence": [
+    {
+     "file": "src/ir/vectorize_lanes.cpp",
+     "function": "build / reversal_step / emit_int",
+     "what": "Popcnt, Clz, Ctz, Bswap, bit reversal, variable shifts and variable rotation have vector forms, built from byte shuffles, float conversion and per-lane shifts."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-44/e05",
+     "command": "$FTLC -O3 -mavx2 -S t.c -o t.s && $FTLC -O3 -mavx2 t.c -o p && ./p && awk '/^f_[a-z0-9_]+:/{f=$1;n[f]=0;o[++k]=f} /^main:/{f=\"\"} /ymm/{if(f!=\"\")n[f]=1} END{for(i=1;i<=k;i++)printf \"%s%s \",o[i],n[o[i]]?\"ymm\":\"scalar\"; print \"\"}' t.s",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "3aab2603 5780c00c 4c9ef03e 2efd2ed2 665d52e3 f3d22b25 8068e57d aa1a732b \nf_pop8:scalar f_pop32:scalar f_clz:scalar f_ctz:scalar f_rev8:ymm f_swap32:scalar f_shift:ymm f_rot:scalar \n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "3aab2603 5780c00c 4c9ef03e 2efd2ed2 665d52e3 f3d22b25 8068e57d aa1a732b \nf_pop8:ymm f_pop32:ymm f_clz:ymm f_ctz:scalar f_rev8:ymm f_swap32:ymm f_shift:ymm f_rot:ymm \n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "3aab2603 5780c00c 4c9ef03e 2efd2ed2 665d52e3 f3d22b25 8068e57d aa1a732b \nf_pop8:scalar f_pop32:scalar f_clz:scalar f_ctz:scalar f_rev8:ymm f_swap32:ymm f_shift:ymm f_rot:ymm \n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "3aab2603 5780c00c 4c9ef03e 2efd2ed2 665d52e3 f3d22b25 8068e57d aa1a732b \nf_pop8:ymm f_pop32:ymm f_clz:ymm f_ctz:ymm f_rev8:ymm f_swap32:ymm f_shift:ymm f_rot:ymm \n"
+     },
+     "note": "Only the generated assembly differs; the results are the same."
+    }
+   ],
+   "notes": "The program prints checksums, which are the same with all four compilers; the difference is in the assembly, where the command reports for each function whether it uses 32-byte (ymm) registers. f_pop8, f_pop32, f_clz, f_swap32 and f_rot are scalar before and vectorized now. f_rev8 and f_shift were vectorized before too. The code also has a form for counting trailing zeros, but f_ctz in the test stays scalar; Clang vectorizes it, GCC does not. GCC leaves f_pop8, f_pop32 and f_clz scalar."
+  },
+  {
+   "id": "0.5.0-s44-e06",
+   "summary": "With AVX2, loops that look up bytes in a constant table by a 4-bit index, or 32-bit values in a table amid other arithmetic, are now vectorized.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "optimizer",
+   "targets": [
+    "x64-linux",
+    "x64-windows"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H1508"
+   ],
+   "evidence": [
+    {
+     "file": "src/ir/vectorize_lanes.cpp",
+     "function": "lookup / holds_table / unwritten / gather",
+     "what": "A byte load from a table of at least 16 known bytes with an index of 0 to 15 becomes a byte shuffle; a 4-byte load by a computed index becomes a gather, if nothing in the loop may write the table and there is enough other work per gather."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-44/e06",
+     "command": "$FTLC -O3 -mavx2 -S t.c -o t.s && $FTLC -O3 -mavx2 t.c -o p && ./p && awk '/^f_[a-z0-9_]+:/{f=$1;n[f]=0;o[++k]=f} /^main:/{f=\"\"} /ymm/{if(f!=\"\")n[f]=1} END{for(i=1;i<=k;i++)printf \"%s%s \",o[i],n[o[i]]?\"ymm\":\"scalar\"; print \"\"}' t.s",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "db7edbd0 a4bdb1c9 \nf_hex:scalar f_gather:scalar \n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "db7edbd0 a4bdb1c9 \nf_hex:ymm f_gather:ymm \n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "db7edbd0 a4bdb1c9 \nf_hex:scalar f_gather:scalar \n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "db7edbd0 a4bdb1c9 \nf_hex:scalar f_gather:ymm \n"
+     },
+     "note": "Only the generated assembly differs; the results are the same."
+    }
+   ],
+   "notes": "The program prints checksums, which are the same with all four compilers; the difference is in the assembly, where the command reports for each function whether it uses 32-byte (ymm) registers. Both functions are scalar before and vectorized now. GCC leaves both scalar; Clang vectorizes only f_gather."
+  },
+  {
+   "id": "0.5.0-s44-e07",
+   "summary": "With AVX2, loops that convert between integers and floating point, mix float and double, or read a float's bits are now vectorized, including 64-bit integers to double.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "optimizer",
+   "targets": [
+    "x64-linux",
+    "x64-windows"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H1508"
+   ],
+   "evidence": [
+    {
+     "file": "src/ir/vectorize_lanes.cpp",
+     "function": "int_to_float / fnode / long_to_double / emit_float",
+     "what": "Conversions from integers of 8 to 64 bits, to 32-bit integers, between float and double, bit casts, rounding, min, max, comparison and selection have vector forms. With -frounding-math the 64-bit and unsigned 32-bit conversions are left scalar."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-44/e07",
+     "command": "$FTLC -O3 -mavx2 -S t.c -o t.s && $FTLC -O3 -mavx2 t.c -o p && ./p && awk '/^f_[a-z0-9_]+:/{f=$1;n[f]=0;o[++k]=f} /^main:/{f=\"\"} /ymm/{if(f!=\"\")n[f]=1} END{for(i=1;i<=k;i++)printf \"%s%s \",o[i],n[o[i]]?\"ymm\":\"scalar\"; print \"\"}' t.s",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "10a5acc0 f1a63e1a 3d846482 4674384e 05d777f9 147b4a9a 89053b3e \nf_s16tof:scalar f_u32tof:scalar f_s64tod:scalar f_u64tod:scalar f_ftou8:scalar f_dtof:scalar f_bits:scalar \n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "10a5acc0 f1a63e1a 3d846482 4674384e 05d777f9 147b4a9a 89053b3e \nf_s16tof:ymm f_u32tof:ymm f_s64tod:ymm f_u64tod:ymm f_ftou8:ymm f_dtof:ymm f_bits:ymm \n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "10a5acc0 f1a63e1a 3d846482 4674384e 05d777f9 147b4a9a 89053b3e \nf_s16tof:ymm f_u32tof:ymm f_s64tod:scalar f_u64tod:scalar f_ftou8:scalar f_dtof:ymm f_bits:ymm \n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "10a5acc0 f1a63e1a 3d846482 4674384e 05d777f9 147b4a9a 89053b3e \nf_s16tof:ymm f_u32tof:ymm f_s64tod:scalar f_u64tod:ymm f_ftou8:ymm f_dtof:ymm f_bits:ymm \n"
+     },
+     "note": "Only the generated assembly differs; the results are the same."
+    }
+   ],
+   "notes": "The program prints checksums, which are the same with all four compilers; the difference is in the assembly, where the command reports for each function whether it uses 32-byte (ymm) registers. All seven functions are scalar before and vectorized now, with identical results. GCC leaves f_s64tod, f_u64tod and f_ftou8 scalar, Clang f_s64tod."
+  },
+  {
+   "id": "0.5.0-s44-e08",
+   "summary": "With AVX2, more loops that sum products are vectorized, for example a sum of products of neighbouring 16-bit elements.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "optimizer",
+   "targets": [
+    "x64-linux",
+    "x64-windows"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H1508"
+   ],
+   "evidence": [
+    {
+     "file": "src/ir/vectorize_lanes.cpp",
+     "function": "take_reduction / sum_term / paired_product / folded",
+     "what": "Sums, ors, xors and ands into 32- or 64-bit integers are accepted, several per loop; sums of 16- or 32-bit products use the paired multiply instructions."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-44/e08",
+     "command": "$FTLC -O3 -mavx2 -S t.c -o t.s && $FTLC -O3 -mavx2 t.c -o p && ./p && awk '/^f_[a-z0-9_]+:/{f=$1;n[f]=0;o[++k]=f} /^main:/{f=\"\"} /ymm/{if(f!=\"\")n[f]=1} END{for(i=1;i<=k;i++)printf \"%s%s \",o[i],n[o[i]]?\"ymm\":\"scalar\"; print \"\"}' t.s",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "-322600825 19872811 188139503756752 22229820 62473\nf_or:ymm f_rec:scalar f_dots:ymm f_sum16:ymm f_two16:ymm \n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "-322600825 19872811 188139503756752 22229820 62473\nf_or:ymm f_rec:ymm f_dots:ymm f_sum16:ymm f_two16:ymm \n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "-322600825 19872811 188139503756752 22229820 62473\nf_two16:ymm f_sum16:ymm f_dots:ymm f_rec:ymm f_or:ymm \n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "-322600825 19872811 188139503756752 22229820 62473\nf_two16:ymm f_sum16:ymm f_dots:ymm f_rec:ymm f_or:ymm \n"
+     },
+     "note": "Only the generated assembly differs; the results are the same."
+    }
+   ],
+   "notes": "The program prints checksums, which are the same with all four compilers; the difference is in the assembly, where the command reports for each function whether it uses 32-byte (ymm) registers. f_rec is scalar before and vectorized now; the other four functions were vectorized before as well. Reductions are not taken in loops with branches (e09), and floating-point sums are not taken here."
+  },
+  {
+   "id": "0.5.0-s44-e09",
+   "summary": "With AVX2, more loops with if/else inside are vectorized, when the branches only choose between computed values or both sides store to the same place.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "optimizer",
+   "targets": [
+    "x64-linux",
+    "x64-windows"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H1508"
+   ],
+   "evidence": [
+    {
+     "file": "src/ir/vectorize_lanes.cpp",
+     "function": "run_regions / take_region / flattens / flatten",
+     "what": "A loop body of up to 16 blocks is rewritten as one block with selections. Loads and stores must run on every iteration, except that the two arms of an if may store to the same addresses."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-44/e09",
+     "command": "$FTLC -O3 -mavx2 -S t.c -o t.s && $FTLC -O3 -mavx2 t.c -o p && ./p && awk '/^f_[a-z0-9_]+:/{f=$1;n[f]=0;o[++k]=f} /^main:/{f=\"\"} /ymm/{if(f!=\"\")n[f]=1} END{for(i=1;i<=k;i++)printf \"%s%s \",o[i],n[o[i]]?\"ymm\":\"scalar\"; print \"\"}' t.s",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "c2613edd 644f45cb e1a97ccd \nf_steps:ymm f_twin:scalar f_tone:scalar \n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "c2613edd 644f45cb e1a97ccd \nf_steps:ymm f_twin:ymm f_tone:ymm \n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "c2613edd 644f45cb e1a97ccd \nf_steps:ymm f_twin:ymm f_tone:ymm \n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "c2613edd 644f45cb e1a97ccd \nf_steps:ymm f_twin:ymm f_tone:ymm \n"
+     },
+     "note": "Only the generated assembly differs; the results are the same."
+    }
+   ],
+   "notes": "The program prints checksums, which are the same with all four compilers; the difference is in the assembly, where the command reports for each function whether it uses 32-byte (ymm) registers. f_twin and f_tone are scalar before and vectorized now; f_steps was vectorized before too."
+  },
+  {
+   "id": "0.5.0-s44-e10",
+   "summary": "With AVX2, some of the newly vectorized loops also handle short arrays and the last elements with vector steps of 16, 8 or 4 bytes, or with one overlapping last vector, instead of element by element.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "optimizer",
+   "targets": [
+    "x64-linux",
+    "x64-windows"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H1508"
+   ],
+   "evidence": [
+    {
+     "file": "src/ir/vectorize_lanes.cpp",
+     "function": "pick_steps / short_chain / short_pairs / finish_overlapped / transform_twice",
+     "what": "After the main 32-byte loop the rest is taken in smaller steps where the cost estimate allows, or by a last vector that ends at the array's end; small loop bodies process two vectors per iteration."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-44/e10",
+     "command": "$FTLC -O3 -mavx2 -S t.c -o t.s && $FTLC -O3 -mavx2 t.c -o p && ./p && awk '/^f_[a-z0-9_]+:/{f=$1;n[f]=0;o[++k]=f} /^main:/{f=\"\"} /pmulhuw/&&/xmm/&&!/ymm/{if(f!=\"\")n[f]=1} END{for(i=1;i<=k;i++)printf \"%s%s \",o[i],n[o[i]]?\"16-byte-step\":\"none\"; print \"\"}' t.s",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "10070afe\nf_div:none f_div16:none \n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "10070afe\nf_div:16-byte-step f_div16:none \n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "10070afe\nf_div:none f_div16:16-byte-step \n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "10070afe\nf_div:none f_div16:16-byte-step \n"
+     },
+     "note": "Only the generated assembly differs; the results are the same."
+    }
+   ],
+   "notes": "The program runs two loops for all lengths from 0 to 70 and all distances from -40 to 40 between source and destination; the checksum is the same with all four compilers. The command reports whether a function has a 16-byte high multiplication: f_div has it now and was scalar before. f_div16 is vectorized now, but shows no such step."
+  },
+  {
+   "id": "0.5.0-s44-e11",
+   "summary": "With AVX2, loops that read an array backwards while writing forwards (d[i] = a[n - 1 - i]) are now vectorized for 8- and 16-bit elements and across element sizes.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "optimizer",
+   "targets": [
+    "x64-linux",
+    "x64-windows"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H1508"
+   ],
+   "evidence": [
+    {
+     "file": "src/ir/vectorize_lanes.cpp",
+     "function": "linear / reverse / load / store",
+     "what": "An access may move by minus one element per iteration; the loaded or stored vector is then reversed."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-44/e11",
+     "command": "$FTLC -O3 -mavx2 -S t.c -o t.s && $FTLC -O3 -mavx2 t.c -o p && ./p && awk '/^f_[a-z0-9_]+:/{f=$1;n[f]=0;o[++k]=f} /^main:/{f=\"\"} /ymm/{if(f!=\"\")n[f]=1} END{for(i=1;i<=k;i++)printf \"%s%s \",o[i],n[o[i]]?\"ymm\":\"scalar\"; print \"\"}' t.s",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "3f30183b 860523a4 bae62159 \nf_rev8:scalar f_rev16:scalar f_revw:scalar \n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "3f30183b 860523a4 bae62159 \nf_rev8:ymm f_rev16:ymm f_revw:ymm \n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "3f30183b 860523a4 bae62159 \nf_rev8:ymm f_rev16:ymm f_revw:ymm \n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "3f30183b 860523a4 bae62159 \nf_rev8:ymm f_rev16:ymm f_revw:ymm \n"
+     },
+     "note": "Only the generated assembly differs; the results are the same."
+    }
+   ],
+   "notes": "The program prints checksums, which are the same with all four compilers; the difference is in the assembly, where the command reports for each function whether it uses 32-byte (ymm) registers. All three functions are scalar before and vectorized now."
+  },
+  {
+   "id": "0.5.0-s44-e12",
+   "summary": "With AVX2, loops that test each byte for membership in a small set of characters, such as white space, are now vectorized.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "optimizer",
+   "targets": [
+    "x64-linux",
+    "x64-windows"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H1508"
+   ],
+   "evidence": [
+    {
+     "file": "src/ir/vectorize_lanes.cpp",
+     "function": "bit_test / member",
+     "what": "The bit-set test that a chain of comparisons is turned into is recognized, for sets that span fewer than 64 values, and becomes one or two byte comparisons or two table shuffles."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-44/e12",
+     "command": "$FTLC -O3 -mavx2 -S t.c -o t.s && $FTLC -O3 -mavx2 t.c -o p && ./p && awk '/^f_[a-z0-9_]+:/{f=$1;n[f]=0;o[++k]=f} /^main:/{f=\"\"} /ymm/{if(f!=\"\")n[f]=1} END{for(i=1;i<=k;i++)printf \"%s%s \",o[i],n[o[i]]?\"ymm\":\"scalar\"; print \"\"}' t.s",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "1ff66ba7 bedf6108 \nf_space:scalar f_punct:scalar \n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "1ff66ba7 bedf6108 \nf_space:ymm f_punct:ymm \n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "1ff66ba7 bedf6108 \nf_space:ymm f_punct:ymm \n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "1ff66ba7 bedf6108 \nf_space:ymm f_punct:ymm \n"
+     },
+     "note": "Only the generated assembly differs; the results are the same."
+    }
+   ],
+   "notes": "The program prints checksums, which are the same with all four compilers; the difference is in the assembly, where the command reports for each function whether it uses 32-byte (ymm) registers. Both functions are scalar before and vectorized now."
+  },
+  {
+   "id": "0.5.0-s44-e13",
+   "summary": "The report written with --facts=<file> has a new name for how a loop was vectorized, \"mixed-width lanes\", and new reasons why this pass left a loop alone.",
+   "kind": "new",
+   "effect": "output-format",
+   "area": "diagnostics",
+   "targets": [
+    "x64-linux",
+    "x64-windows"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H1508"
+   ],
+   "evidence": [
+    {
+     "file": "src/ir/vectorize_lanes.cpp",
+     "function": "facts_name / match / try_region",
+     "what": "The new pass reports under this name, with reasons such as \"a store that leaves holes in its record\", \"a store that later iterations may read\" or \"its cost\"."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-44/e13",
+     "command": "$FTLC -O2 t.c -o p --facts=facts.json && grep -c \"mixed-width lanes\" facts.json; grep -o \"vectorized[^,}]*\\|mixed-width lanes[^,}]*\" facts.json | sort | uniq -c | head -20",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "0\n     22 vectorized\": false\n      3 vectorized\": true\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "4\n      4 mixed-width lanes\"\n     21 vectorized\": false\n      4 vectorized\": true\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "",
+      "first_error": "gcc: error: unrecognized command-line option ‘--facts=facts.json’"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "",
+      "first_error": "clang: error: unknown argument: '--facts=facts.json'"
+     }
+    }
+   ],
+   "notes": "The command counts the lines with the new name in the report. --facts is an option of FTLC only, so GCC and Clang are no reference here."
+  }
+ ],
+ "not_explained": []
+}

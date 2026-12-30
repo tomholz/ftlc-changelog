@@ -12,7 +12,7 @@ with every change and how it is known. [How this is made](METHODS.md).
 | [0.5.3](releases/0.5.3/README.md) | 2026-12-28 | 54 | 48 | 52 | 53 | 0 |
 | [0.5.2](releases/0.5.2/README.md) | 2026-12-28 | 20 | 18 | 16 | 18 | 0 |
 | [0.5.1](releases/0.5.1/README.md) | 2026-12-28 | 2 | 1 | 2 | 1 | 0 |
-| [0.5.0](releases/0.5.0/README.md) | 2026-12-28 | not read |  |  | 14 | 4 |
+| [0.5.0](releases/0.5.0/README.md) | 2026-12-28 | 405 | 180 | 45 | 14 | 4 |
 | [0.4.28](releases/0.4.28/README.md) | 2026-12-27 | 20 | 13 | 0 | 0 | 0 |
 | [0.4.27](releases/0.4.27/README.md) | 2026-12-27 | 15 | 6 | 2 | 0 | 0 |
 | [0.4.26](releases/0.4.26/README.md) | 2026-12-27 | 104 | 80 | 45 | 55 | 1 |

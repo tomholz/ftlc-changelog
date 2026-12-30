@@ -1,0 +1,238 @@
+{
+ "release": "0.5.0",
+ "previous": "0.4.28",
+ "slice": "slice-02",
+ "reader": "Claude Opus 5.6",
+ "entries": [
+  {
+   "id": "0.5.0-s02-e01",
+   "summary": "A new plugin 'si' for ftlc-plugins adds quantity literals with units, such as si`9.81 m/s^2` or si`${x} km`, whose types (si::Length, si::Force and others) carry the unit's dimension, so that adding or comparing quantities of different dimensions is a compile error.",
+   "kind": "new",
+   "effect": "missing-name",
+   "area": "plugins",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0013"
+   ],
+   "evidence": [
+    {
+     "file": "plugins/si/si.cpp",
+     "function": "support",
+     "what": "Declares si::Q<M, Kg, S, A, K, Mol>, a double in base units with constexpr arithmetic and comparison between equal dimensions, * and / that combine dimensions (a plain double when they cancel), in(unit), and 19 aliases from si::Length to si::Resistance; the file is not in 0.4.28."
+    },
+    {
+     "file": "plugins/si/si.cpp",
+     "function": "literal",
+     "what": "Turns the text into a constexpr-capable si::Q value; the number may be written in the literal or be one leading ${} value, and a literal without a number is one of its unit."
+    },
+    {
+     "file": "plugins/si/si.cpp",
+     "function": "units / find_unit",
+     "what": "Knows 34 unit names (SI units, Wh, eV, L, bar, t, min, h, day, in, ft, mi, nmi, kn, lb, psi, atm, rad), 22 of them also with the prefixes T, G, M, k, h, d, c, m, u, µ, n and p."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-02/e01a.cpp",
+     "command": "$FTLC  e01a.cpp -o p && ./p",
+     "shows_difference": false,
+     "old": {
+      "rc": 1,
+      "first_error": "e01a.cpp:3:28: error: no plugin provides the literal kind 'si' (available: template strings (untagged))",
+      "stdout": ""
+     },
+     "new": {
+      "rc": 1,
+      "first_error": "e01a.cpp:3:28: error: no plugin provides the literal kind 'si' (available: template strings (untagged))",
+      "stdout": ""
+     },
+     "gcc": {
+      "rc": 1,
+      "first_error": "e01a.cpp:3:30: error: stray ‘`’ in program",
+      "stdout": ""
+     },
+     "clang": {
+      "rc": 1,
+      "first_error": "e01a.cpp:3:11: error: use of undeclared identifier 'si'",
+      "stdout": ""
+     }
+    },
+    {
+     "path": "tests/slice-02/e01b",
+     "command": "$FTLC --plugins",
+     "shows_difference": false,
+     "old": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": ""
+     },
+     "new": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": ""
+     },
+     "gcc": {
+      "rc": 1,
+      "first_error": "gcc: error: unrecognized command-line option ‘--plugins’; did you mean ‘--plugin=’?",
+      "stdout": ""
+     },
+     "clang": {
+      "rc": 1,
+      "first_error": "clang: error: unknown argument: '--plugins'",
+      "stdout": ""
+     }
+    }
+   ],
+   "notes": "The plugins are not in the released ftlc binary; they are in the ftlc-plugins binary that plugins/build.sh builds. No compiler was built for this reading, so the feature itself was not run. The tests show only that both released binaries have no plugins. The literal syntax is an FTLC extension that GCC and Clang do not have. Factors are read from left to right, so 'J/kg K' means J/kg*K and 'J/(kg K)' needs the parentheses. The plugin's example program is not in this slice."
+  },
+  {
+   "id": "0.5.0-s02-e02",
+   "summary": "In the si plugin, a mistake inside a quantity literal is reported at its place in the literal, with a suggestion for an unknown unit name ('did you mean') or a statement that the unit takes no prefix.",
+   "kind": "new",
+   "effect": "diagnostic",
+   "area": "plugins",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0013"
+   ],
+   "evidence": [
+    {
+     "file": "plugins/si/si.cpp",
+     "function": "did_you_mean / why_unknown",
+     "what": "Suggests the closest unit or prefixed unit by letter case or edit distance, and names units such as h or ft that take no prefix."
+    },
+    {
+     "file": "plugins/si/si.cpp",
+     "function": "Reader / literal",
+     "what": "Reports among others a missing unit, an unclosed parenthesis, a missing or too large exponent (at most 9), more than one ${} value, a ${} value that is not first, and a number or scale out of range of a double."
+    }
+   ],
+   "tests": [],
+   "notes": "The plugins are not in the released ftlc binary; they are in the ftlc-plugins binary that plugins/build.sh builds. No compiler was built for this reading, so the feature itself was not run. No test of its own: the tests of e01 show that the released binaries have no si literals."
+  },
+  {
+   "id": "0.5.0-s02-e03",
+   "summary": "With the si plugin, compiler errors that involve si::Q types name the quantities, for example 'units do not match: velocity (m/s) and length (m)', and invalid operands get a note on which operators need the same units.",
+   "kind": "new",
+   "effect": "diagnostic",
+   "area": "plugins",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0013"
+   ],
+   "evidence": [
+    {
+     "file": "plugins/si/si.cpp",
+     "function": "explain",
+     "what": "Replaces the message when two different si::Q types take part in the error, or writes the si::Q types in the message as quantities otherwise; for invalid operands it adds a note."
+    },
+    {
+     "file": "plugins/si/si.cpp",
+     "function": "describe",
+     "what": "Names 19 dimensions and shows every other one as 'a quantity in ...' with its base units."
+    }
+   ],
+   "tests": [],
+   "notes": "The plugins are not in the released ftlc binary; they are in the ftlc-plugins binary that plugins/build.sh builds. No compiler was built for this reading, so the feature itself was not run. The example message in the summary is put together from the code, not from a run. The explain hook that this uses is already in the plugin interface of 0.4.28."
+  },
+  {
+   "id": "0.5.0-s02-e04",
+   "summary": "A new plugin 'soa' for ftlc-plugins adds the attribute [[soa::layout]] for a struct and the container soa::Vector<T>, which has much of std::vector's interface but stores each field of the struct in an array of its own.",
+   "kind": "new",
+   "effect": "missing-name",
+   "area": "plugins",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0014",
+    "H0015"
+   ],
+   "evidence": [
+    {
+     "file": "plugins/soa/soa.cpp",
+     "function": "derive",
+     "what": "Generates for a marked struct a vector class with one allocation, one 64-byte-aligned array per field, a std::span accessor named after each field, rows that read and write like the struct, and size, capacity, reserve, resize, push_back, pop_back, clear, swap, swap_remove and iteration; the file is not in 0.4.28."
+    },
+    {
+     "file": "plugins/soa/soa.cpp",
+     "function": "unfit / derive",
+     "what": "Reports an error for a union, a struct with base classes or without fields, and for fields that are bit-fields, in a union, references, C arrays, const, aligned to more than 64 bytes, or named like a member of the vector or with the prefix soa_; fields must be trivially copyable."
+    },
+    {
+     "file": "plugins/soa/soa.cpp",
+     "function": "support",
+     "what": "soa::Vector<T> for a struct without the attribute fails with a static_assert that asks for [[soa::layout]]."
+    },
+    {
+     "file": "plugins/soa/example.cpp",
+     "function": "main",
+     "what": "A new example program that uses the attribute and the container."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-02/e04.cpp",
+     "command": "$FTLC  e04.cpp -o p && ./p",
+     "shows_difference": false,
+     "old": {
+      "rc": 1,
+      "first_error": "e04.cpp:5:5: error: use of undeclared identifier 'soa'",
+      "stdout": ""
+     },
+     "new": {
+      "rc": 1,
+      "first_error": "e04.cpp:5:5: error: use of undeclared identifier 'soa'",
+      "stdout": ""
+     },
+     "gcc": {
+      "rc": 1,
+      "first_error": "e04.cpp:5:5: error: ‘soa’ has not been declared",
+      "stdout": ""
+     },
+     "clang": {
+      "rc": 1,
+      "first_error": "e04.cpp:5:5: error: use of undeclared identifier 'soa'",
+      "stdout": ""
+     }
+    }
+   ],
+   "notes": "The plugins are not in the released ftlc binary; they are in the ftlc-plugins binary that plugins/build.sh builds. No compiler was built for this reading, so the feature itself was not run. The test shows only that both released binaries have no soa plugin. GCC and Clang do not have the attribute or the container and warn that they ignore the attribute."
+  },
+  {
+   "id": "0.5.0-s02-e05",
+   "summary": "On arm64, a 32-bit addition or subtraction whose second operand is a widened 8-bit or 16-bit value can be one instruction with an extended register operand (such as add w0, w1, w2, uxtb).",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "codegen-a64",
+   "targets": [
+    "a64-linux",
+    "a64-macos"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0016"
+   ],
+   "evidence": [
+    {
+     "file": "src/arch/a64/a64_asm.h",
+     "function": "add_ext",
+     "what": "The encoder of ADD and SUB with an extended register takes the operand size (sf) as a new last argument; before, it always encoded the 64-bit form. The default keeps the 64-bit form for the other callers."
+    }
+   ],
+   "tests": [],
+   "notes": "The slice holds only the encoder. That it is used this way rests on add_sub_operand and extend_of in src/arch/a64/codegen.cpp at the tag 0.5.0 (outside the slice), which pass the operand size and accept 8-, 16- and 32-bit extensions; at 0.4.28 the one caller for such operands took 32-bit extensions only. The change seems to continue in the slices with codegen.cpp. Not run: arm64 only."
+  }
+ ],
+ "not_explained": []
+}

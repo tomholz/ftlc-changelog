@@ -1,0 +1,887 @@
+{
+ "release": "0.5.0",
+ "previous": "0.4.28",
+ "slice": "slice-11",
+ "reader": "Claude Opus 5.6",
+ "entries": [
+  {
+   "id": "0.5.0-s11-e01",
+   "summary": "On Linux, -pie (also -static-pie, -Wl,-pie and -Xlinker -pie) now builds a position-independent executable that is loaded at a random address; before, the option had no effect and gave a warning.",
+   "kind": "new",
+   "effect": "output-format",
+   "area": "linker-and-objects",
+   "targets": [
+    "x64-linux",
+    "a64-linux"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0155",
+    "H0156",
+    "H0157",
+    "H0160",
+    "H0162",
+    "H0163",
+    "H0167",
+    "H0168",
+    "H0170",
+    "H0171",
+    "H0172",
+    "H0173",
+    "H0234",
+    "H0235"
+   ],
+   "evidence": [
+    {
+     "file": "src/arch/x64/codegen.cpp",
+     "function": "emit_relocate",
+     "what": "New start code for a -pie program: it applies the program's own relocations, makes the relocated constants read-only and then continues at the normal start."
+    },
+    {
+     "file": "src/arch/x64/codegen.cpp",
+     "function": "emit_start",
+     "what": "With -pie the start code takes addresses relative to the instruction pointer; without it the absolute addresses remain."
+    },
+    {
+     "file": "src/backend/backend.h",
+     "function": "image_align",
+     "what": "A -pie program whose data needs more than page alignment checks at the start that it was loaded at such an address, and otherwise ends with a message that Linux 6.10 or newer is needed."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-11/e01a",
+     "command": "$FTLC -fPIE -pie a.cpp -o p && od -An -tx1 -j16 -N1 p && ./p > r1 && ./p > r2 && ./p > r3 && { cmp -s r1 r2 && cmp -s r2 r3 && echo same address every run || echo address varies; }",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": " 02\nsame address every run\n",
+      "stderr_head": "ftlc: warning: -fPIE has no effect: FTLC's executables load at a fixed address\nftlc: warning: -pie has no effect: FTLC's executables load at a fixed address\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": " 03\naddress varies\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": " 03\naddress varies\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": " 03\naddress varies\n"
+     }
+    },
+    {
+     "path": "tests/slice-11/e01b",
+     "command": "$FTLC -fPIE -Wl,-pie a.cpp -o p && od -An -tx1 -j16 -N1 p && $FTLC -fPIE -Xlinker -pie a.cpp -o q && od -An -tx1 -j16 -N1 q && $FTLC -fPIE -pie -no-pie a.cpp -o r && od -An -tx1 -j16 -N1 r && ./p && ./q && ./r",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": " 02\n 02\n 02\ntwo\ntwo\ntwo\n",
+      "stderr_head": "ftlc: warning: -fPIE has no effect: FTLC's executables load at a fixed address\nftlc: warning: -fPIE has no effect: FTLC's executables load at a fixed address\nftlc: warning: -fPIE has no effect: FTLC's executables load at a fixed address\nftlc: warning: -pie has no effect: FTLC's executables load at a"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": " 03\n 03\n 02\ntwo\ntwo\ntwo\n",
+      "stderr_head": "ftlc: warning: -fPIE only defines its macros: -pie makes a position-independent executable\n"
+     },
+     "gcc": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "collect2: error: ld returned 1 exit status"
+     },
+     "clang": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "clang++: error: linker command failed with exit code 1 (use -v to see invocation)"
+     }
+    },
+    {
+     "path": "tests/slice-11/e01c",
+     "command": "$FTLC -fPIE -pie a.cpp -o p && od -An -tx1 -j16 -N1 p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": " 02\n0 3\n",
+      "stderr_head": "ftlc: warning: -fPIE has no effect: FTLC's executables load at a fixed address\nftlc: warning: -pie has no effect: FTLC's executables load at a fixed address\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": " 03\n0 3\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": " 03\n0 3\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": " 03\n0 3\n"
+     }
+    }
+   ],
+   "notes": "Seems to continue in other slices (the ELF writer, the arm64 code generator, option handling). The help text says Linux only; -no-pie after -pie turns it off again (e01b). In e01b GCC and Clang stop at the link because '-Xlinker -pie' or '-Wl,-pie' alone selects the start files of a non-PIE program there. The message about Linux 6.10 was not triggered. The arm64 part was read only."
+  },
+  {
+   "id": "0.5.0-s11-e02",
+   "summary": "On Linux, an option given with -Xlinker is now handled like one given with -Wl,: for example -Xlinker -l<name> links the library; before, -Xlinker and its argument were ignored.",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "driver-and-options",
+   "targets": [
+    "x64-linux",
+    "a64-linux"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0240"
+   ],
+   "evidence": [
+    {
+     "file": "src/driver/main.cpp",
+     "function": "parse_args",
+     "what": "'-Xlinker X' is rewritten to '-Wl,X' on Linux too; before, only for targets that are not Unix, and elsewhere the pair was skipped."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-11/e02a",
+     "command": "$FTLC -c f.cpp -o f.o && ar rcs libf.a f.o && $FTLC main.cpp -L. -Xlinker -lf -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "main.cpp:2:5: error: 'answer()' is declared but never defined"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "42\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "42\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "42\n"
+     }
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "0.5.0-s11-e03",
+   "summary": "On Linux, -Xlinker -shared is now rejected with the message that FTLC does not support shared libraries, as -Wl,-shared is; before, it was ignored and an executable was written.",
+   "kind": "stricter",
+   "effect": "compile-rejects",
+   "area": "driver-and-options",
+   "targets": [
+    "x64-linux",
+    "a64-linux"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0240"
+   ],
+   "evidence": [
+    {
+     "file": "src/driver/main.cpp",
+     "function": "parse_args",
+     "what": "The rewritten '-Wl,-shared' reaches the check that was there for -Wl, options."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-11/e02b",
+     "command": "$FTLC main.cpp -Xlinker -shared -o p; echo status $?",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "status 0\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "status 2\n",
+      "first_error": "ftlc: error: '-Wl,-shared': FTLC does not support shared libraries (it writes static executables)"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "status 1\n",
+      "first_error": "collect2: error: ld returned 1 exit status"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "status 1\n",
+      "first_error": "clang++: error: linker command failed with exit code 1 (use -v to see invocation)"
+     }
+    }
+   ],
+   "notes": "The same holds for the other options that are errors after -Wl, (--export=, stack-size=); read in the code outside the slice. GCC and Clang pass the option on, and their link fails in this test for a reason of its own (start files of an executable)."
+  },
+  {
+   "id": "0.5.0-s11-e04",
+   "summary": "-fno-trapv is now accepted, and of -ftrapv and -fwrapv the last one given decides; before, -fno-trapv was an unknown option and -ftrapv stayed in force when -fwrapv followed.",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "driver-and-options",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0239"
+   ],
+   "evidence": [
+    {
+     "file": "src/driver/main.cpp",
+     "function": "parse_args",
+     "what": "-ftrapv is recorded in a new variable that -fno-trapv clears, and the overflow checks are set after all options are read; before, -ftrapv set them at once."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-11/e03a",
+     "command": "$FTLC -ftrapv -fno-trapv a.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 2,
+      "stdout": "",
+      "first_error": "ftlc: error: '-fno-trapv': not an option FTLC knows (FTLC accepts the -f options it implements and those that change nothing in its output)"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "1\nafter\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "1\nafter\n"
+     },
+     "clang": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "clang++: error: unknown argument '-fno-trapv'; did you mean '-fno-wrapv'?"
+     }
+    },
+    {
+     "path": "tests/slice-11/e03b",
+     "command": "$FTLC -O0 -ftrapv -fwrapv a.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "a.cpp:3:125: runtime error: signed integer overflow: 2147483646 + 2 cannot be represented in type 'int'"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "1\nafter\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "1\nafter\n"
+     },
+     "clang": {
+      "rc": 132,
+      "stdout": ""
+     }
+    },
+    {
+     "path": "tests/slice-11/e03c",
+     "command": "$FTLC -O0 -fwrapv -ftrapv a.cpp -o p && ./p; test $? -ne 0 && echo stopped",
+     "shows_difference": false,
+     "old": {
+      "rc": 0,
+      "stdout": "stopped\n",
+      "first_error": "a.cpp:3:125: runtime error: signed integer overflow: 2147483646 + 2 cannot be represented in type 'int'"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "stopped\n",
+      "first_error": "a.cpp:3:125: runtime error: signed integer overflow: 2147483646 + 2 cannot be represented in type 'int'"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "stopped\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "stopped\n"
+     }
+    }
+   ],
+   "notes": "The slice holds only the new variable; the rest was read in the file at the tag. With '-ftrapv -fwrapv' GCC wraps as the new release does, Clang still stops the program; Clang does not know -fno-trapv."
+  },
+  {
+   "id": "0.5.0-s11-e05",
+   "summary": "The warning about -fPIC, -fpic, -fPIE and -fpie now depends on the last of these options and is not given with -pie; on Linux its text now says that the option only defines its macros and that -pie makes a position-independent executable.",
+   "kind": "behaviour",
+   "effect": "diagnostic",
+   "area": "driver-and-options",
+   "targets": [
+    "x64-linux",
+    "a64-linux",
+    "x64-windows",
+    "wasm"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0239"
+   ],
+   "evidence": [
+    {
+     "file": "src/driver/main.cpp",
+     "function": "parse_args",
+     "what": "The last such option is kept in a new variable and the warning is given after all options are read; before, each one warned at once."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-11/e04a",
+     "command": "$FTLC -fPIC -fno-pic a.c -o p 2> msg; grep -c \"no effect\\|only defines\" msg; ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "1\nno PIC macro\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "0\nno PIC macro\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "0\nno PIC macro\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "0\nno PIC macro\n"
+     }
+    },
+    {
+     "path": "tests/slice-11/e04b",
+     "command": "$FTLC -fPIE -pie a.c -o p 2> msg; grep -c \"no effect\\|only defines\" msg; ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "2\nPIC macro\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "0\nPIC macro\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "0\nPIC macro\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "0\nPIC macro\n"
+     }
+    },
+    {
+     "path": "tests/slice-11/e04c",
+     "command": "$FTLC -fPIC a.c -o p 2> msg; grep -c \"only defines its macros\" msg; ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "0\nPIC macro\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "1\nPIC macro\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "0\nPIC macro\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "0\nPIC macro\n"
+     }
+    }
+   ],
+   "notes": "The slice holds only the new variable; the rest was read in the file at the tag. The code no longer gives this warning on macOS. GCC and Clang have no such warning."
+  },
+  {
+   "id": "0.5.0-s11-e06",
+   "summary": "The options -f[no-]profile-correction, -f[no-]profile-partial-training, -fprofile-update=..., -f[no-]profile-values and -f[no-]profile-reorder-functions are now accepted, without an effect; before, they were rejected as unknown.",
+   "kind": "looser",
+   "effect": "compile-accepts",
+   "area": "driver-and-options",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0238"
+   ],
+   "evidence": [
+    {
+     "file": "src/driver/main.cpp",
+     "function": "accepted_f_options",
+     "what": "The five names are added to the list of -f options that are accepted and change nothing."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-11/e05a",
+     "command": "for o in -fprofile-correction -fno-profile-correction -fprofile-partial-training -fprofile-update=atomic -fno-profile-values -fprofile-reorder-functions; do $FTLC $o a.c -o p 2> /dev/null && echo \"$o accepted\" || echo \"$o rejected\"; done",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "-fprofile-correction rejected\n-fno-profile-correction rejected\n-fprofile-partial-training rejected\n-fprofile-update=atomic rejected\n-fno-profile-values rejected\n-fprofile-reorder-functions rejected\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "-fprofile-correction accepted\n-fno-profile-correction accepted\n-fprofile-partial-training accepted\n-fprofile-update=atomic accepted\n-fno-profile-values accepted\n-fprofile-reorder-functions accepted\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "-fprofile-correction accepted\n-fno-profile-correction accepted\n-fprofile-partial-training accepted\n-fprofile-update=atomic accepted\n-fno-profile-values accepted\n-fprofile-reorder-functions accepted\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "-fprofile-correction accepted\n-fno-profile-correction accepted\n-fprofile-partial-training rejected\n-fprofile-update=atomic accepted\n-fno-profile-values accepted\n-fprofile-reorder-functions rejected\n"
+     }
+    }
+   ],
+   "notes": "Clang does not accept -fprofile-partial-training and -fprofile-reorder-functions."
+  },
+  {
+   "id": "0.5.0-s11-e07",
+   "summary": "On Linux, the environment variable FTLC_UNIT_JOBS=<n> now lets -c and -fsyntax-only with several source files compile up to <n> of them at once; the default stays one after the other.",
+   "kind": "new",
+   "effect": "speed",
+   "area": "driver-and-options",
+   "targets": [
+    "x64-linux",
+    "a64-linux"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0233",
+    "H0236"
+   ],
+   "evidence": [
+    {
+     "file": "src/driver/main.cpp",
+     "function": "help_topics",
+     "what": "The help describes the new variable, default 1."
+    },
+    {
+     "file": "src/driver/main.cpp",
+     "function": "source_jobs, compile_sources",
+     "what": "The variable's value, limited by the number of sources and by -j, is the number of child processes that compile at once; before, one child ran at a time."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-11/e07a",
+     "command": "for i in 1 2 3 4; do cp a.cpp s$i.cpp; done; (FTLC_UNIT_JOBS=4 $FTLC -c s1.cpp s2.cpp s3.cpp s4.cpp; echo $? > status) & most=0; while [ ! -s status ]; do n=$(cat /proc/[0-9]*/comm 2> /dev/null | grep -c -x -e ftlc -e cc1plus -e clang++); [ $n -gt $most ] && most=$n; done; [ $most -ge 4 ] && echo several at once || echo one at a time; cat status; ls s*.o | wc -l",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "one at a time\n0\n4\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "several at once\n0\n4\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "one at a time\n0\n4\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "one at a time\n0\n4\n"
+     },
+     "note": "The test counts the compiler processes that exist at once; no time is measured."
+    }
+   ],
+   "notes": "The slice holds the help text and an include; the functions were read in the file at the tag. By the code, the variable has no effect with -o (except with -fsyntax-only), dependency output, --fix or a source that is not a regular file."
+  },
+  {
+   "id": "0.5.0-s11-e08",
+   "summary": "'ftlc help' now lists -pie, the linker options -pie and -no-pie, and FTLC_UNIT_JOBS.",
+   "kind": "new",
+   "effect": "output-format",
+   "area": "driver-and-options",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0235",
+    "H0236"
+   ],
+   "evidence": [
+    {
+     "file": "src/driver/main.cpp",
+     "function": "help_topics",
+     "what": "New and changed lines of the help text."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-11/e08a",
+     "command": "$FTLC help all | grep -c -e \"FTLC_UNIT_JOBS\" -e \"load the program at a random address\" -e \"Linux, -pie, -no-pie\"",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "stdout": "0\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "3\n"
+     },
+     "gcc": {
+      "rc": 1,
+      "stdout": "0\n",
+      "first_error": "collect2: error: ld returned 1 exit status"
+     },
+     "clang": {
+      "rc": 1,
+      "stdout": "0\n",
+      "first_error": "clang: error: no such file or directory: 'help'; did you mean '-help'?"
+     }
+    }
+   ],
+   "notes": "GCC and Clang have no such command; their results mean nothing here."
+  },
+  {
+   "id": "0.5.0-s11-e09",
+   "summary": "For arm64, the help now says that the code is for ARMv8.0 and uses the LSE atomic instructions only where the CPU has them, and that -march=armv8.1-a or newer, or +lse, selects LSE only; before, -march was accepted and ignored and the code needed ARMv8.1.",
+   "kind": "behaviour",
+   "effect": "unknown",
+   "area": "codegen-a64",
+   "targets": [
+    "a64-linux"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0237"
+   ],
+   "evidence": [
+    {
+     "file": "src/driver/main.cpp",
+     "function": "target_topic",
+     "what": "The text for -march changes as described."
+    },
+    {
+     "file": "src/driver/main.cpp",
+     "function": "parse_args",
+     "what": "-march= and -mcpu= now set whether LSE atomics are used without a check; on macOS they stay in use always."
+    }
+   ],
+   "tests": [],
+   "notes": "The slice holds only the help text; the option handling was read in the file at the tag. The code generation seems to be in another slice."
+  },
+  {
+   "id": "0.5.0-s11-e10",
+   "summary": "With -pie, the assembly written by -S shows jump tables as label differences (.quad .L2-.L1) with their labels.",
+   "kind": "new",
+   "effect": "output-format",
+   "area": "driver-and-options",
+   "targets": [
+    "x64-linux"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0229",
+    "H0230",
+    "H0231",
+    "H0232"
+   ],
+   "evidence": [
+    {
+     "file": "src/driver/asm_listing.cpp",
+     "function": "relative_table, scan_jump_tables",
+     "what": "Recognizes a jump through a table of offsets and collects its targets; before, only tables of absolute addresses were known."
+    },
+    {
+     "file": "src/driver/asm_listing.cpp",
+     "function": "name_addresses, rewrite",
+     "what": "In a position-independent image, plain numbers are no longer replaced by names, and a lea of a string or a jump table is shown with the string or the table's label."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-11/e06a",
+     "command": "$FTLC -fPIE -pie -O2 -S a.c -o a.s && grep -c \"^[[:space:]]*[.]\\(quad\\|long\\)[[:space:]]*[.]L[0-9]*-[.]L[0-9]*\" a.s; grep -c \"no effect\" a.s; true",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "0\n0\n",
+      "stderr_head": "ftlc: warning: -fPIE has no effect: FTLC's executables load at a fixed address\nftlc: warning: -pie has no effect: FTLC's executables load at a fixed address\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "8\n0\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "8\n0\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "0\n0\n"
+     },
+     "note": "The command counts the lines with a label difference; the difference is in the assembly text, which is what the entry is about."
+    }
+   ],
+   "notes": "Belongs to e01. GCC and Clang write such tables too; Clang's labels have another form (.LBB0_2-.LJTI0_0), which the command does not count."
+  },
+  {
+   "id": "0.5.0-s11-e11",
+   "summary": "With -fprofile-use, the functions that ran in the recorded run are placed before all others in the program.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "codegen-x64",
+   "targets": [
+    "x64-linux",
+    "x64-windows"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0161",
+    "H0163",
+    "H0169"
+   ],
+   "evidence": [
+    {
+     "file": "src/arch/x64/codegen.cpp",
+     "function": "Executable::take, Executable::write",
+     "what": "Each function is marked as having run or never run, and those that ran are written first; before, the functions were written in the order of the module."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-11/e09a",
+     "command": "$FTLC -O2 -fprofile-generate a.cpp -o p && ./p > /dev/null && $FTLC -O2 -fprofile-use a.cpp -o p && ./p",
+     "shows_difference": false,
+     "old": {
+      "rc": 0,
+      "stdout": "all functions that ran come first\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "all functions that ran come first\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "mixed\n"
+     },
+     "clang": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "clang++: error: Error in reading profile default.profdata: No such file or directory"
+     }
+    }
+   ],
+   "notes": "The test compares function addresses; the old release already gave that order for this program (three attempts). The mark for functions that never ran is used outside the slice, for their alignment. Clang needs a separate step to convert the profile, so it is no reference here."
+  },
+  {
+   "id": "0.5.0-s11-e12",
+   "summary": "With -fprofile-use, the choice which values stay in registers, and where they are saved and reloaded, now follows the recorded execution counts instead of an estimate from the loop depth.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "optimizer",
+   "targets": [
+    "x64-linux",
+    "a64-linux",
+    "a64-macos",
+    "x64-windows"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0174",
+    "H0175",
+    "H0176",
+    "H0177",
+    "H0179",
+    "H0180",
+    "H0181",
+    "H0182",
+    "H0183",
+    "H0184",
+    "H0185",
+    "H0186",
+    "H0188",
+    "H0189",
+    "H0190",
+    "H0191",
+    "H0193",
+    "H0194"
+   ],
+   "evidence": [
+    {
+     "file": "src/backend/funcalloc.h",
+     "function": "weight_of, block_freq, edge_freq",
+     "what": "For a function that ran in the recorded run, a block's weight is its measured frequency; before, always 8 to the power of the loop depth, or an estimated frequency."
+    },
+    {
+     "file": "src/backend/funcalloc.h",
+     "function": "block_freq, loop_freq",
+     "what": "The frequencies are read from a table of the function instead of from the blocks (no visible effect by itself)."
+    }
+   ],
+   "tests": [],
+   "notes": "Applies to optimized builds only. No test: only the speed of the built program differs."
+  },
+  {
+   "id": "0.5.0-s11-e13",
+   "summary": "On arm64, a vector value in a loop or region that contains a call is no longer kept in a register of which a call preserves only the lower half.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "codegen-a64",
+   "targets": [
+    "a64-linux",
+    "a64-macos"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0195",
+    "H0196",
+    "H0197"
+   ],
+   "evidence": [
+    {
+     "file": "src/backend/funcalloc.h",
+     "function": "kept_whole",
+     "what": "When a spilled value is moved into a call-preserved register for a loop or region, a vector now also needs that register in its allowed set; before, any call-preserved register already in use was taken."
+    }
+   ],
+   "tests": [],
+   "notes": "Which registers a vector may use was read in src/arch/a64/codegen.cpp (allowed_regs excludes v8 to v15). On x64 the allowed set holds every vector register, so the new condition changes nothing there. That the old release gave a wrong result for some program is an inference from the code."
+  },
+  {
+   "id": "0.5.0-s11-e14",
+   "summary": "In a function with many live values, the stack slot of a value that is stored once at its definition is now reserved from the start of the value's earliest part; before, another value could be given the same slot for that time.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "optimizer",
+   "targets": [
+    "x64-linux",
+    "a64-linux",
+    "a64-macos",
+    "x64-windows"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0220",
+    "H0221",
+    "H0222"
+   ],
+   "evidence": [
+    {
+     "file": "src/backend/regalloc.cpp",
+     "function": "store_at_definitions, first_part_start",
+     "what": "The slot's live range starts at the earliest start of the value and all its split parts; before, at the start of the value's own remaining range."
+    },
+    {
+     "file": "src/backend/regalloc.cpp",
+     "function": "assign_slots",
+     "what": "A check that exists only in FTLC's own checked builds stops when two values live at once share a slot."
+    }
+   ],
+   "tests": [],
+   "notes": "Not shown by a test: no attempt was made, because it needs a particular pattern of register pressure and splitting. That the old release gave a wrong result for some program is an inference from the code."
+  },
+  {
+   "id": "0.5.0-s11-e15",
+   "summary": "The register allocator uses less memory and fewer allocations while compiling: the first live range of a value is stored in place, and work lists are reused.",
+   "kind": "speed",
+   "effect": "memory",
+   "area": "optimizer",
+   "targets": [
+    "x64-linux",
+    "a64-linux",
+    "a64-macos",
+    "x64-windows"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0178",
+    "H0192",
+    "H0198",
+    "H0199",
+    "H0200",
+    "H0201",
+    "H0202",
+    "H0203",
+    "H0204",
+    "H0205",
+    "H0206",
+    "H0207",
+    "H0208",
+    "H0209",
+    "H0210",
+    "H0211",
+    "H0212",
+    "H0213",
+    "H0214",
+    "H0215",
+    "H0216",
+    "H0217",
+    "H0218",
+    "H0219",
+    "H0223",
+    "H0224",
+    "H0225",
+    "H0226",
+    "H0227",
+    "H0228"
+   ],
+   "evidence": [
+    {
+     "file": "src/backend/regalloc.h",
+     "function": "LiveRanges, LiveCopy",
+     "what": "Live ranges are kept in a small vector with room for one range inside, and a copy's edge is stored with the copy instead of in a second list."
+    },
+    {
+     "file": "src/backend/regalloc.cpp",
+     "function": "LinearScan::Sparse, coalesce",
+     "what": "Lists per value are cleared only where they were used, not built again."
+    }
+   ],
+   "tests": [],
+   "notes": "The generated code should be the same; no measurement was made."
+  },
+  {
+   "id": "0.5.0-s11-e16",
+   "summary": "No visible change: the search for '#pragma GCC target' uses positions found by an earlier pass over the source, the key of the function code cache covers the new options, the table of x86 extensions is laid out in two columns, and a list of dominator children is read in another way.",
+   "kind": "internal",
+   "effect": "none-visible",
+   "area": "other",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0158",
+    "H0159",
+    "H0164",
+    "H0165",
+    "H0166",
+    "H0187"
+   ],
+   "evidence": [
+    {
+     "file": "src/arch/x64/isa.h",
+     "function": "pragma_target_isa",
+     "what": "Goes through a list of positions instead of searching the text; the text searched for is the same."
+    },
+    {
+     "file": "src/arch/x64/isa.h",
+     "function": "isa_extras",
+     "what": "Same entries, other layout."
+    },
+    {
+     "file": "src/arch/x64/codegen.cpp",
+     "function": "code_key_t",
+     "what": "The key has a new version number and now holds -pie and whether the prefetchw instruction may be used."
+    }
+   ],
+   "tests": [],
+   "notes": "The use of prefetchw itself is outside the slice."
+  }
+ ],
+ "not_explained": []
+}

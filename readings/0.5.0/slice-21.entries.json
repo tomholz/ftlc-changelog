@@ -1,0 +1,601 @@
+{
+ "release": "0.5.0",
+ "previous": "0.4.28",
+ "slice": "slice-21",
+ "reader": "Claude Opus 5.6",
+ "entries": [
+  {
+   "id": "0.5.0-s21-e01",
+   "summary": "An `#else`, `#elif`, `#elifdef` or `#elifndef` that follows the `#else` of the same conditional is now rejected (\"#else after #else\"), also inside a group that is being skipped.",
+   "kind": "stricter",
+   "effect": "compile-rejects",
+   "area": "preprocessor",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0670",
+    "H0671",
+    "H0679"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/preprocess.cpp",
+     "function": "next_branch",
+     "what": "Reports an error when the current conditional has already had its #else; before, the later branch was skipped without a message."
+    },
+    {
+     "file": "src/front/preprocess.cpp",
+     "function": "skip_group",
+     "what": "Keeps one bit per nested conditional (up to 64 levels) to find the same thing inside skipped text."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-21/e01a.c",
+     "command": "$FTLC  e01a.c -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": ""
+     },
+     "new": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e01a.c:6:2: error: #else after #else"
+     },
+     "gcc": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e01a.c:6:2: error: ‘#else’ after ‘#else’"
+     },
+     "clang": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e01a.c:6:2: error: #else after #else"
+     }
+    },
+    {
+     "path": "tests/slice-21/e01b.c",
+     "command": "$FTLC  e01b.c -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": ""
+     },
+     "new": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e01b.c:4:2: error: #elif after #else"
+     },
+     "gcc": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e01b.c:4:2: error: ‘#elif’ after ‘#else’"
+     },
+     "clang": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e01b.c:4:2: error: #elif after #else"
+     }
+    }
+   ],
+   "notes": "GCC and Clang reject both programs too. The check is made only in the preprocessor's strict mode (strict_directives)."
+  },
+  {
+   "id": "0.5.0-s21-e02",
+   "summary": "In the definition of a function-like macro, a `#` that is not followed by a parameter is now an error: \"'#' is not followed by a macro parameter\".",
+   "kind": "stricter",
+   "effect": "compile-rejects",
+   "area": "preprocessor",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0678"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/preprocess.cpp",
+     "function": "directive",
+     "what": "After reading a #define of a function-like macro, checks that each '#' (other than '##') stands before a parameter or __VA_OPT__; before, such a macro was accepted without a message."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-21/e02.c",
+     "command": "$FTLC  e02.c -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "built\n"
+     },
+     "new": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e02.c:2:17: error: '#' is not followed by a macro parameter"
+     },
+     "gcc": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e02.c:2:15: error: ‘#’ is not followed by a macro parameter"
+     },
+     "clang": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e02.c:2:18: error: '#' is not followed by a macro parameter"
+     }
+    }
+   ],
+   "notes": "GCC and Clang reject the program too. The code leaves the check out when __ASSEMBLER__ is defined (read, not tested)."
+  },
+  {
+   "id": "0.5.0-s21-e03",
+   "summary": "Turning a macro argument into a string with `#` now keeps the leading `::` of `::std`; before, `::std::vector<int>` became \"std::vector<int>\".",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "preprocessor",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0661"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/preprocess.cpp",
+     "function": "stringify",
+     "what": "Puts the text of a leading '::' (or ':: ') that the lexer has folded into the name std in front of that name; before, only the name was written."
+    },
+    {
+     "file": "src/front/preprocess.cpp",
+     "function": "gap",
+     "what": "Counts that text when it decides whether there was white space before the token."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-21/e03.cpp",
+     "command": "$FTLC  e03.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "std::vector<int>\nf( std::size_t{1})\nstd::vector<int>\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "::std::vector<int>\nf(:: std::size_t{1})\n::std::vector<int>\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "::std::vector<int>\nf(:: std::size_t{1})\n::std::vector<int>\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "::std::vector<int>\nf(:: std::size_t{1})\n::std::vector<int>\n"
+     }
+    }
+   ],
+   "notes": "The marks SufGlobalStd and SufGlobalGap on the token are set in the lexer, which is outside this slice."
+  },
+  {
+   "id": "0.5.0-s21-e04",
+   "summary": "In a string made with `#` from an argument that contains a literal with a user-defined suffix (`\"a\"_n + 1`), the space after the literal now follows the source; before, one could be missing or added.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "preprocessor",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0661",
+    "H0678",
+    "H0693",
+    "H0696",
+    "H0698"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/preprocess.cpp",
+     "function": "gap_before",
+     "what": "For a token after a literal's suffix, computes the end of the literal from the literal and the suffix as written; before, gap() used the length of the internal name operator\"\"_n and ignored the literal's length."
+    },
+    {
+     "file": "src/front/preprocess.cpp",
+     "function": "collect_args",
+     "what": "Uses gap_before for each token of an argument and for the commas between arguments."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-21/e04.cpp",
+     "command": "$FTLC  e04.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "\"a\"_n+ 1\n\"a long string literal\"_n +1\n\"a long string literal\"_long_suffix , 2\n\"a long string literal\"_long_suffix ,2\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "\"a\"_n + 1\n\"a long string literal\"_n+1\n\"a long string literal\"_long_suffix, 2\n\"a long string literal\"_long_suffix,2\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "\"a\"_n + 1\n\"a long string literal\"_n+1\n\"a long string literal\"_long_suffix, 2\n\"a long string literal\"_long_suffix,2\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "\"a\"_n + 1\n\"a long string literal\"_n+1\n\"a long string literal\"_long_suffix, 2\n\"a long string literal\"_long_suffix,2\n"
+     }
+    }
+   ],
+   "notes": "The same function is now used for macro bodies in #define (H0678) and for other argument scans (H0693, H0696); only the arguments of a direct macro call were tested."
+  },
+  {
+   "id": "0.5.0-s21-e05",
+   "summary": "The string made by `#__VA_OPT__(...)` now keeps the white space before it, which shows when the result is turned into a string again: `p \"v 1\"` instead of `p\"v 1\"`.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "preprocessor",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0687"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/preprocess.cpp",
+     "function": "expand",
+     "what": "Copies the space flag of the '#' to the string that replaces #__VA_OPT__(...); before, the flag of the token at the place of the macro call was kept."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-21/e05.c",
+     "command": "$FTLC  e05.c -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "p\"v 1\"\np\"\"\np+\"v 1\"\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "p \"v 1\"\np \"\"\np+\"v 1\"\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "p \"v 1\"\np \"\"\np+\"v 1\"\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "p \"v 1\"\np \"\"\np+\"v 1\"\n"
+     }
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "0.5.0-s21-e06",
+   "summary": "With several C files in one command, the names that `_GNU_SOURCE` with <string.h> (`strerror_r`) and `__STDC_WANT_IEC_60559_TYPES_EXT__` with <float.h> (`FLT32_DIG` and others) switch on no longer stay switched on in the files that follow.",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "several-files",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0659"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/preprocess.cpp",
+     "function": "text_macros",
+     "what": "Records each macro it defines on such a request with unit_change, so that it is restored at the end of the source file; before, the macro stayed defined for the next files of the command."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-21/e07",
+     "command": "$FTLC a.c b.c -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "No such file or directory\n__ftl_strerror_gnu\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "No such file or directory\nstrerror_r\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "No such file or directory\nstrerror_r\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "No such file or directory\nstrerror_r\n"
+     }
+    },
+    {
+     "path": "tests/slice-21/e07b",
+     "command": "$FTLC a.c b.c -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "b.c:5:23: error: conversion from 'char*' to 'int' makes an integer from a pointer without a cast"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "No such file or directory\n0 No such file or directory\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "No such file or directory\n0 No such file or directory\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "No such file or directory\n0 No such file or directory\n"
+     }
+    },
+    {
+     "path": "tests/slice-21/e07c",
+     "command": "$FTLC a.c b.c -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "6\ndefined\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "6\nnot defined\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "6\nnot defined\n"
+     },
+     "clang": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "a.c:6:20: error: use of undeclared identifier 'FLT32_DIG'"
+     },
+     "note": "Clang does not define FLT32_DIG in the first file, so it is no reference for this test."
+    }
+   ],
+   "notes": "e07b was rejected before because strerror_r had the GNU return type in a file that does not define _GNU_SOURCE; e07 and e07c show the macros themselves in a built program. The definition of unit_change is outside this slice."
+  },
+  {
+   "id": "0.5.0-s21-e07",
+   "summary": "`#embed` of a regular file with `limit(N)` now reads only N bytes instead of the whole file, so a small part of a very large file can be embedded with little memory.",
+   "kind": "speed",
+   "effect": "memory",
+   "area": "preprocessor",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0673"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/preprocess.cpp",
+     "function": "embed",
+     "what": "Limits the read to N bytes for regular files as well, except while files are being recorded (Track::on()); before, the limit was applied while reading only for files that are not regular."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-21/e06",
+     "command": "truncate -s 900M big.bin; ulimit -v 700000; $FTLC a.c -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 134,
+      "stdout": "",
+      "first_error": "ftlc runtime: out of memory"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "4 0\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "4 0\n"
+     },
+     "clang": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "fatal error: cannot open file './big.bin': Cannot allocate memory"
+     },
+     "note": "A 900 MB file under a limit of 700 MB of address space: the previous release stops with 'out of memory'. Clang fails under this limit too, so it is no reference here."
+    }
+   ],
+   "notes": "The test shows memory use through an address-space limit; no time was measured."
+  },
+  {
+   "id": "0.5.0-s21-e08",
+   "summary": "Macro expansion does less work: arguments are passed as views instead of copies, macros without `##` and `__VA_OPT__` take a shorter path, and runs of tokens that cannot be macros are copied together.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "preprocessor",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0660",
+    "H0661",
+    "H0662",
+    "H0663",
+    "H0664",
+    "H0669",
+    "H0678",
+    "H0682",
+    "H0683",
+    "H0684",
+    "H0685",
+    "H0688",
+    "H0689",
+    "H0690",
+    "H0694",
+    "H0695",
+    "H0696",
+    "H0697",
+    "H0698",
+    "H0699"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/preprocess.cpp",
+     "function": "expand_plain",
+     "what": "New path for function-like macros with at most 16 parameters and no ## or __VA_OPT__; it reuses the expansion of a parameter that occurs more than once."
+    },
+    {
+     "file": "src/front/preprocess.cpp",
+     "function": "collect_args",
+     "what": "Stores the arguments as ranges over one buffer or over the calling sequence; before, each argument had a vector of its own."
+    },
+    {
+     "file": "src/front/preprocess.cpp",
+     "function": "rescan",
+     "what": "One function replaces two loops that scan the replaced text again and copies tokens that are no macro names in runs."
+    },
+    {
+     "file": "src/front/preprocess.cpp",
+     "function": "run_tokens",
+     "what": "Notes the positions of tokens that need a later check while it scans."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-21/e08",
+     "command": "$FTLC a.c -o p && ./p",
+     "shows_difference": false,
+     "old": {
+      "rc": 0,
+      "stdout": "q q [q ]\n0,0 1 0\n[1]( 2)\"\\\"a\\\\n\\\" x\" 1+ 2\n<1|2,3 , 4,,5|1>\n<||>\nz - -\nID ( 4 ) ID ( 5 )\nR(1) R(2)(3)\nID(ID)(7)\n-+\nxy\n\"a\\t\\1\\\\\" , 'c' \"\\x7f\"L\"w\" u8\"z\" .5e+3 1ull\n----\nID ID[ID] ID ID[ID][ID ID[ID]](1)\n<ID |(3) , ID|ID >(4)\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "q q [q ]\n0,0 1 0\n[1]( 2)\"\\\"a\\\\n\\\" x\" 1+ 2\n<1|2,3 , 4,,5|1>\n<||>\nz - -\nID ( 4 ) ID ( 5 )\nR(1) R(2)(3)\nID(ID)(7)\n-+\nxy\n\"a\\t\\1\\\\\" , 'c' \"\\x7f\"L\"w\" u8\"z\" .5e+3 1ull\n----\nID ID[ID] ID ID[ID][ID ID[ID]](1)\n<ID |(3) , ID|ID >(4)\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "q q [q ]\n0,0 1 0\n[1]( 2)\"\\\"a\\\\n\\\" x\" 1+ 2\n<1|2,3 , 4,,5|1>\n<||>\nz - -\nID ( 4 ) ID ( 5 )\nR(1) R(2)(3)\nID(ID)(7)\n-+\nxy\n\"a\\t\\1\\\\\" , 'c' \"\\x7f\"L\"w\" u8\"z\" .5e+3 1ull\n----\nID ID[ID] ID ID[ID][ID ID[ID]](1)\n<ID |(3) , ID|ID >(4)\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "q q[q]\n0,0 1 0\n[1](2)\"\\\"a\\\\n\\\" x\" 1+2\n<1|2,3 , 4,,5|1>\n<||>\nz - -\nID ( 4 ) ID ( 5 )\nR(1) R(2)(3)\nID(ID)(7)\n-+\nxy\n\"a\\t\\1\\\\\" , 'c' \"\\x7f\"L\"w\" u8\"z\" .5e+3 1ull\n----\nID ID[ID] ID ID[ID][ID ID[ID]](1)\n<ID|(3) , ID|ID>(4)\n"
+     },
+     "note": "Fourteen macro uses made into strings (nested, empty, repeated and variadic arguments, __COUNTER__, pasting); the output is the same in both releases."
+    }
+   ],
+   "notes": "No time was measured. Test e08 checks that the results stay the same. In e08 both releases print what GCC prints; Clang places some spaces differently."
+  },
+  {
+   "id": "0.5.0-s21-e09",
+   "summary": "With several C files in one command, the files can now be preprocessed in parallel; a file that needs something order-dependent, such as `__DATE__`, `#embed` or a `#warning`, leaves the parallel attempt.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "several-files",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0655",
+    "H0665",
+    "H0666",
+    "H0668",
+    "H0672",
+    "H0675",
+    "H0676",
+    "H0691",
+    "H0692",
+    "H0702"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/preprocess.cpp",
+     "function": "units_apart",
+     "what": "Allows separate preprocessing of the units of a C program when there are at least two and the estimated work is large enough (outside this slice; read at the tag)."
+    },
+    {
+     "file": "src/front/preprocess.cpp",
+     "function": "query_value",
+     "what": "Takes a lock around the __has_include search during such an attempt."
+    },
+    {
+     "file": "src/front/preprocess.cpp",
+     "function": "end_trial",
+     "what": "Called in #embed, __has_embed, __has_ftlc_plugin, messages and __DATE__/__TIME__ to end the attempt for that file."
+    }
+   ],
+   "tests": [],
+   "notes": "The main part (units_apart, run_units_apart, try_unit) is outside this slice and was read at the tag. No time was measured."
+  },
+  {
+   "id": "0.5.0-s21-e10",
+   "summary": "With several source files in one command, the tokens of a file are now used in place the first time the file is read, instead of being copied.",
+   "kind": "speed",
+   "effect": "memory",
+   "area": "several-files",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0700",
+    "H0701",
+    "H0702"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/preprocess.cpp",
+     "function": "reading",
+     "what": "Adjusts the line numbers in the stored tokens and remembers the new first line in read_at; a copy is made only when literal plugins are in use or in a parallel attempt; before, every reading made a copy."
+    }
+   ],
+   "tests": [],
+   "notes": "No memory use was measured."
+  },
+  {
+   "id": "0.5.0-s21-e11",
+   "summary": "No visible change: fixed names are looked up through static_name instead of interner().intern, and small rearrangements.",
+   "kind": "internal",
+   "effect": "none-visible",
+   "area": "preprocessor",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0656",
+    "H0657",
+    "H0658",
+    "H0667",
+    "H0674",
+    "H0677",
+    "H0680",
+    "H0681",
+    "H0686"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/preprocess.cpp",
+     "function": "has_query",
+     "what": "static_name replaces interner().intern for names kept in static variables; the same replacement is in many other functions."
+    }
+   ],
+   "tests": [],
+   "notes": ""
+  }
+ ],
+ "not_explained": []
+}

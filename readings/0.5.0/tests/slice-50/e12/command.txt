@@ -1,0 +1,1 @@
+$FTLC -O1 -fprofile-generate main.c -o p && $FTLC count.c -o c && export FTLC_PROFILE=p.prof; for i in 1 2 3 4 5; do ./p; done; echo one by one; ./c p.prof 50000; for i in $(seq 1 200); do ./p & done; wait; echo at the same time; ./c p.prof 2050000

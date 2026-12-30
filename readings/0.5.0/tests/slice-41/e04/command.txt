@@ -1,0 +1,1 @@
+$FTLC -O2 -S t.c -o t.s && for i in pavgb pavgw pmovzxbw pmovzxbd packuswb; do echo "$i $(grep -cwi "v\?$i" t.s)"; done

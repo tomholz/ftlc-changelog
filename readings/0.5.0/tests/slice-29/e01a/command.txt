@@ -1,0 +1,1 @@
+$FTLC -O2 -march=x86-64-v3 -S t.c -o t.s && awk '/^(bits|digits16|bytes7):/{f=$1} /lzcnt|bsr/{c[f]++} END{print "bits", c["bits:"]+0, "digits16", c["digits16:"]+0, "bytes7", c["bytes7:"]+0}' t.s

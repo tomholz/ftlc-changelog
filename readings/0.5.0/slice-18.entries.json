@@ -1,0 +1,1047 @@
+{
+ "release": "0.5.0",
+ "previous": "0.4.28",
+ "slice": "slice-18",
+ "reader": "Claude Opus 5.6",
+ "entries": [
+  {
+   "id": "0.5.0-s18-e01",
+   "summary": "In a build of several C++ files, a class or enum that one source file defines itself and a later source file gets from a header with the same definition is now one type; functions taking it no longer fail with 'declared but never defined'.",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "several-files",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0395",
+    "H0396",
+    "H0399"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/parse_decls.cpp",
+     "function": "struct_spec",
+     "what": "The lookup of a tag recorded from an earlier source file now also happens for definitions in headers, when the tokens are the same; before it happened only for the main text of a source file."
+    },
+    {
+     "file": "src/front/parse_decls.cpp",
+     "function": "enum_spec",
+     "what": "The same for enums."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-18/e01a",
+     "command": "$FTLC a.cpp b.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "a.cpp:3:5: error: 'weigh(const Point&)' is declared but never defined"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "70\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "70\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "70\n"
+     }
+    },
+    {
+     "path": "tests/slice-18/e01b",
+     "command": "$FTLC a.cpp b.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "a.cpp:3:5: error: 'code(int)' is declared but never defined"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "22\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "22\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "22\n"
+     }
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "0.5.0-s18-e02",
+   "summary": "In a build of several C++ files, a class that is only declared in one source file is matched with its definition in another file even when the declaring file defines a class of the same name in a different namespace.",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "several-files",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0426"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/parse_decls.cpp",
+     "function": "unit_defines_tag / tu_unit_defines_same",
+     "what": "The list of classes a source file defines now records the namespace of each, and only definitions in the same namespace are compared; before the name alone was compared."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-18/e02a",
+     "command": "$FTLC a.cpp b.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "a.cpp:2:40: error: 'n::g(S*)' is declared but never defined"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "1 2\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "1 2\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "1 2\n"
+     }
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "0.5.0-s18-e03",
+   "summary": "The one-definition-rule comparison of a class seen in several files no longer reports a difference when 'friend' and the next specifier are swapped, or when __FILE__ gives two spellings of the path of one file.",
+   "kind": "fix",
+   "effect": "diagnostic",
+   "area": "several-files",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0425"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/parse_decls.cpp",
+     "function": "tu_first_difference",
+     "what": "Two adjacent tokens in swapped order are equal when one is 'friend'; string literals are equal when one holds a '/' and both name the same real path; the marks for a leading '::' before std are ignored."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-18/e03a",
+     "command": "$FTLC -Werror a.cpp b.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "b.cpp:1:19: error: class 'K' is defined differently in two files (the one-definition rule) [-Werror=odr]"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "1\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "1\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "1\n"
+     }
+    },
+    {
+     "path": "tests/slice-18/e03b",
+     "command": "$FTLC -Werror a.cpp b.cpp -o p && ./p",
+     "shows_difference": false,
+     "old": {
+      "rc": 0,
+      "stdout": "3\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "3\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "3\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "3\n"
+     },
+     "note": "'::std::' against 'std::': no difference between the releases"
+    },
+    {
+     "path": "tests/slice-18/e03c",
+     "command": "mkdir -p s && $FTLC -Werror a.cpp b.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "s/../k.h:1:53: error: class 'K' is defined differently in two files (the one-definition rule) [-Werror=odr]"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "5 1\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "5 1\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "5 1\n"
+     }
+    }
+   ],
+   "notes": "The tests use -Werror; without it the old release gives the warning -Wodr. The ignored '::std::' marks do not exist in the old lexer, so that part has no visible change."
+  },
+  {
+   "id": "0.5.0-s18-e04",
+   "summary": "In a build of several C++ files, functions and variables of an unnamed namespace in a header are now separate in each source file that includes it; before the files shared one copy.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "several-files",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0420",
+    "H0424"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/parse_decls.cpp",
+     "function": "top_level",
+     "what": "A function or variable declared in an unnamed namespace in a header (header_unnamed) now gets internal linkage per source file, like a static one."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-18/e04a",
+     "command": "$FTLC a.cpp b.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "14 13\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "13 11\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "13 11\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "13 11\n"
+     }
+    }
+   ],
+   "notes": "header_unnamed itself is in parser_impl.h, outside this slice."
+  },
+  {
+   "id": "0.5.0-s18-e05",
+   "summary": "A class nested in a class template may now derive from a class that is still incomplete at that point, such as a member class defined further down or the enclosing template itself.",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "c++/templates",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0397",
+    "H0398"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/parse_decls.cpp",
+     "function": "defer_nested_class",
+     "what": "New: while a class template is being instantiated, the body of a nested class with an incomplete base is put off until the class is needed; before the base was required to be complete at once."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-18/e05.cpp",
+     "command": "$FTLC  e05.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e05.cpp:4:27: error: base class 'Outer<int>::Base' is incomplete"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "42\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "42\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "42\n"
+     }
+    },
+    {
+     "path": "tests/slice-18/e05b.cpp",
+     "command": "$FTLC  e05b.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e05b.cpp:3:24: error: base class 'Tree<int>' is incomplete"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "1 9\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "1 9\n"
+     },
+     "clang": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e05b.cpp:3:19: error: base class has incomplete type"
+     },
+     "note": "Clang rejects this program, GCC and the new release accept it"
+    }
+   ],
+   "notes": "For a nested class deriving from the enclosing template (e05b) GCC and Clang disagree. The base must be written as a plain name for the deferral to apply."
+  },
+  {
+   "id": "0.5.0-s18-e06",
+   "summary": "After an earlier error, a static_assert whose condition contains a failed substitution is no longer evaluated.",
+   "kind": "behaviour",
+   "effect": "diagnostic",
+   "area": "diagnostics",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0400"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/parse_decls.cpp",
+     "function": "static_assertion",
+     "what": "When a substitution failure is recorded and an error has already been given, the condition is left as unknown instead of being passed to the constant evaluator."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-18/e06.cpp",
+     "command": "$FTLC  e06.cpp -o p && ./p",
+     "shows_difference": false,
+     "old": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e06.cpp:1:32: error: use of undeclared identifier 'nothing_here'"
+     },
+     "new": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e06.cpp:1:32: error: use of undeclared identifier 'nothing_here'"
+     },
+     "gcc": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e06.cpp:1:32: error: ‘nothing_here’ was not declared in this scope"
+     },
+     "clang": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e06.cpp:1:32: error: use of undeclared identifier 'nothing_here'"
+     }
+    }
+   ],
+   "notes": "Three attempts gave the same messages with both releases; the visible effect, probably on follow-on messages, is not shown."
+  },
+  {
+   "id": "0.5.0-s18-e07",
+   "summary": "The deferred noexcept-specifier of a member function is kept in a variable of its own while the rest of the declarator is parsed, so that a declarator nested in it cannot replace it.",
+   "kind": "unknown",
+   "effect": "unknown",
+   "area": "c++/classes",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0409",
+    "H0413",
+    "H0414"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/parse_decls.cpp",
+     "function": "declarator",
+     "what": "The position of the deferred noexcept operand is now local (deferred_nx_at) and is stored in the parser's nx_defer_at_ only at the end, together with the function type; before nx_defer_at_ was set at once and could be changed, or left set, by what was parsed in between."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-18/e07.cpp",
+     "command": "$FTLC  e07.cpp -o p && ./p",
+     "shows_difference": false,
+     "old": {
+      "rc": 0,
+      "stdout": "1 0 1 1\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "1 0 1 1\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "1 0 1 1\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "1 0 1 1\n"
+     }
+    }
+   ],
+   "notes": "Three attempts gave the same result with both releases. H0409 and H0414 also hold internal changes (container type, the fn_packs flag)."
+  },
+  {
+   "id": "0.5.0-s18-e08",
+   "summary": "In C, a parameter declared as an array with 'static' and a size (int a[static 4]) is now taken as pointing to that many elements at -O2, so that null checks of it are removed and loads from it can be moved.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "optimizer",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0411",
+    "H0412"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/parse_decls.cpp",
+     "function": "declarator",
+     "what": "The byte size given by [static N] is computed and passed on for the parameter (rare_param)."
+    },
+    {
+     "file": "src/ir/lower.cpp",
+     "function": "lowering of the parameters",
+     "what": "Outside the slice: the size is stored as the parameter's dereferenceable size when null checks may be deleted (-O2, no sanitizer)."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-18/e08",
+     "command": "$FTLC -O2 -S a.c -o a.s && grep -E \"^[[:space:]]+[a-z]\" a.s",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "\ttestq\t%rdi,%rdi\n\tje\t.L1\n\tmovl\t(%rdi),%eax\n\tretq\n\tmovl\t$0xffffffff,%eax\n\tretq\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "\tmovl\t(%rdi),%eax\n\tretq\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "\tmovl\t(%rdi), %eax\n\tret\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "\tmovl\t(%rdi), %eax\n\tretq\n"
+     },
+     "note": "only the generated assembly differs: the test for null is gone, as with GCC and Clang"
+    }
+   ],
+   "notes": "Seems to continue in the slices with sema_exprs.cpp and src/ir."
+  },
+  {
+   "id": "0.5.0-s18-e09",
+   "summary": "'new std::string{...}' with a list of characters now compiles.",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "c++/classes",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0447"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/parse_decls.cpp",
+     "function": "new_init",
+     "what": "A braced list of arithmetic values for a std::string is now turned into a string of these characters, as other initializations already did."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-18/e09.cpp",
+     "command": "$FTLC  e09.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e09.cpp:4:15: error: no matching constructor of 'std::string' for these arguments"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "abc 3\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "abc 3\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "abc 3\n"
+     }
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "0.5.0-s18-e10",
+   "summary": "Negating the lowest value of signed __int128 in a constant expression is now an error (signed overflow); before it was accepted.",
+   "kind": "stricter",
+   "effect": "compile-rejects",
+   "area": "c++/constant-evaluation",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0454"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/parse_exprs.cpp",
+     "function": "finish_unary",
+     "what": "In C++ the runtime call for the negation of a signed __int128 is now marked for the overflow check of the constant evaluator, as addition, subtraction and multiplication already were."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-18/e10.cpp",
+     "command": "$FTLC  e10.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "1\n"
+     },
+     "new": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e10.cpp:5:13: error: constexpr variable 'up' must be initialized by a constant expression"
+     },
+     "gcc": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e10.cpp:5:18: error: overflow in constant expression [-fpermissive]"
+     },
+     "clang": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e10.cpp:5:13: error: constexpr variable 'up' must be initialized by a constant expression"
+     }
+    }
+   ],
+   "notes": "GCC and Clang reject it too."
+  },
+  {
+   "id": "0.5.0-s18-e11",
+   "summary": "A call with explicit template arguments, f<3>(x), now also finds a function template through its argument's namespace when the visible template f takes another kind of template argument (a type instead of a value, or the reverse).",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "c++/overload-and-lookup",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0472"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/parse_exprs.cpp",
+     "function": "primary_full",
+     "what": "When the first argument does not fit the first parameter of the visible template, the argument list is tried against it and, if that fails, parsed without it; before a mismatch was an error at once."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-18/e11.cpp",
+     "command": "$FTLC  e11.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e11.cpp:4:42: error: expected a type"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "3 -1\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "3 -1\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "3 -1\n"
+     }
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "0.5.0-s18-e12",
+   "summary": "'new T' and 'new (std::nothrow) T[n]' for a class with a constructor no longer fill the memory with zeros before the constructor runs where the language does not ask for it.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "c++/classes",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0445",
+    "H0446"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/parse_decls.cpp",
+     "function": "new_expr",
+     "what": "The rules that leave out the zeroing applied only to placement forms and now apply to all; a class whose constructor runs no longer needs zeroed memory because of its members; for arrays, elements with a constructor count as not needing zeros."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-18/e12b",
+     "command": "$FTLC -O1 -fno-exceptions -S a.cpp -o a.s && grep -E \"call|jmp\" a.s | sed \"s/@PLT//;s/ \\+/ /g\"",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "\tcall\t__ftl_malloc_slow\n\tcall\tmemset\n\tcall\t__ftl_out_of_memory\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "\tcall\t__ftl_malloc_slow\n\tcall\t__ftl_out_of_memory\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "\tcall\t_Znwm\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "\tcallq\t_Znwm\n"
+     },
+     "note": "only the generated assembly differs: the call of memset is gone"
+    },
+    {
+     "path": "tests/slice-18/e12c",
+     "command": "$FTLC -O1 -S a.cpp -o a.s && grep -E \"call|jmp\" a.s | sed \"s/@PLT//;s/ \\+/ /g\"",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "\tcall\t__ftl_malloc_slow\n\tjmp\t.L4\n\tcall\tmemset\n\tjmp\t.L10\n\tcall\t__ftl_malloc_slow\n\tjmp\t.L10\n\tcall\tmemset\n\tjmp\t.L10\n\tcall\tmemset\n\tjmp\t.L10\n\tjmp\t.L13\n\tcall\t__ftl_out_of_memory\n\tjmp\t.L20\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "\tcall\t__ftl_malloc_slow\n\tjmp\t.L3\n\tjmp\t.L8\n\tjmp\t.L8\n\tjmp\t.L12\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "\tcall\t_ZnamRKSt9nothrow_t\n\tcall\t__cxa_throw_bad_array_new_length\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "\tcallq\t_ZnamRKSt9nothrow_t\n"
+     },
+     "note": "only the generated assembly differs: the calls of memset are gone"
+    },
+    {
+     "path": "tests/slice-18/e12.cpp",
+     "command": "$FTLC  e12.cpp -o p && ./p",
+     "shows_difference": false,
+     "old": {
+      "rc": 0,
+      "stdout": "zeroed\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "zeroed\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "untouched\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "untouched\n"
+     },
+     "note": "placement new of a class with a std::string member: the member without initializer is zero with both releases, untouched with GCC and Clang"
+    }
+   ],
+   "notes": "Members that a constructor leaves uninitialized may now hold other values than zero in such objects; reading them was not defined before either."
+  },
+  {
+   "id": "0.5.0-s18-e13",
+   "summary": "The definition of a static data member now clears the mark that says the variable has no definition.",
+   "kind": "unknown",
+   "effect": "unknown",
+   "area": "c++/classes",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0429"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/parse_decls.cpp",
+     "function": "static_member_definition",
+     "what": "Sets undefined = false on the variable at the start."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-18/e13.cpp",
+     "command": "$FTLC  e13.cpp -o p && ./p",
+     "shows_difference": false,
+     "old": {
+      "rc": 0,
+      "stdout": "5\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "5\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "5\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "5\n"
+     }
+    }
+   ],
+   "notes": "Two attempts (an extern variable template, an explicitly specialized static member) showed no difference; which program had the mark set before is not known."
+  },
+  {
+   "id": "0.5.0-s18-e14",
+   "summary": "A call of a name brought in by a using-declaration for a std::ranges algorithm (using std::ranges::max; max({4, 9, 2})) now accepts a braced list as an argument.",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0415"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/parse_decls.cpp",
+     "function": "using_declaration",
+     "what": "The using-declaration now also records the function behind the function object (ranges_callee), and a call uses that function; before a call went through the object, whose parameters cannot be deduced from a braced list."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-18/e14.cpp",
+     "command": "$FTLC  e14.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e14.cpp:12:31: error: no matching member function for call to 'operator()(<brace-enclosed initializer list>)'"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "9 6\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "9 6\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "9 6\n"
+     }
+    }
+   ],
+   "notes": "The use of the recorded name is in parser_state.cpp, outside this slice. GCC and Clang share libstdc++ here and are one reference."
+  },
+  {
+   "id": "0.5.0-s18-e15",
+   "summary": "Initializers of non-constexpr global variables that can be seen to depend on a run-time value are no longer tried in the constant evaluator, which shortens compiling.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "c++/constant-evaluation",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0432",
+    "H0438",
+    "H0439",
+    "H0440"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/parse_decls.cpp",
+     "function": "constant_initialization / global_var_init",
+     "what": "Before evaluating, never_constant() looks for a read of a variable whose value is not known; if there is one, the variable is initialized at run time directly. A second evaluation after a read of such a variable is left out too."
+    }
+   ],
+   "tests": [],
+   "notes": "never_constant() is in sema_consteval.cpp, outside this slice. The hunks also hold the internal change of g->data to g->data()."
+  },
+  {
+   "id": "0.5.0-s18-e16",
+   "summary": "Parsing of common C++ code takes less work: declarations of a plain type and name, plain names in expressions, operands without an operator, member calls, and the search for replaced operator new and delete have shorter paths.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "c++/parse",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0386",
+    "H0388",
+    "H0389",
+    "H0390",
+    "H0407",
+    "H0408",
+    "H0442",
+    "H0450",
+    "H0451",
+    "H0459",
+    "H0460",
+    "H0461",
+    "H0465",
+    "H0467",
+    "H0468",
+    "H0469",
+    "H0470",
+    "H0471"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/parse_decls.cpp",
+     "function": "decl_spec",
+     "what": "New path lone_keyword for a single type keyword with optional const; lone_type_name also takes a leading const."
+    },
+    {
+     "file": "src/front/parse_decls.cpp",
+     "function": "declarator",
+     "what": "A single name followed by , ) = ; or { returns at once; the class scope is entered only where a declarator may be an initializer."
+    },
+    {
+     "file": "src/front/parse_decls.cpp",
+     "function": "predeclare_alloc_ops",
+     "what": "Returns at once when the source has no 'operator new' or 'operator delete', and jumps over bodies in braces."
+    },
+    {
+     "file": "src/front/parse_exprs.cpp",
+     "function": "primary_full / binary_expr / primary_cxx_method_call",
+     "what": "Tests for special names are skipped for plain identifiers; the operator loop is skipped when no operator follows; a method found in the class itself is called without collecting candidates first; candidate lists are reused."
+    }
+   ],
+   "tests": [],
+   "notes": "No visible change besides compile time was found by reading."
+  },
+  {
+   "id": "0.5.0-s18-e17",
+   "summary": "Loading the built-in library takes less memory and work: the list of its records is read in place instead of being copied.",
+   "kind": "speed",
+   "effect": "memory",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0373",
+    "H0374",
+    "H0375",
+    "H0376"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/libimage.h",
+     "function": "LibraryLoad",
+     "what": "The per-record structure Rec and the lists head and is_demand are gone; a bit list of loaded records and pointers into the image take their place."
+    },
+    {
+     "file": "src/front/libimage.cpp",
+     "function": "place_library_tokens / reload_library_for_pasted_names",
+     "what": "The room reserved for tokens is now computed in decode(), where a size given by the image is added; a consistency check exists in checked builds of the compiler only."
+    }
+   ],
+   "tests": [],
+   "notes": "Most of this change seems to be in another slice (the rest of libimage.cpp)."
+  },
+  {
+   "id": "0.5.0-s18-e18",
+   "summary": "The text of a string literal or #embed of 64 KiB or more that the program does not use after lowering is freed early, which lowers the memory needed to compile.",
+   "kind": "speed",
+   "effect": "memory",
+   "area": "c/front-end",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0462",
+    "H0463",
+    "H0466"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/parse_exprs.cpp",
+     "function": "string_literal / primary_full",
+     "what": "Sets a flag on the program when a literal of 65536 bytes or more is seen."
+    },
+    {
+     "file": "src/ir/lower.cpp",
+     "function": "lowering of the program",
+     "what": "Outside the slice: with the flag set, large strings that are not used are released."
+    }
+   ],
+   "tests": [],
+   "notes": "Continues in src/ir/lower.cpp. H0463 also holds the internal change of g->data to g->data()."
+  },
+  {
+   "id": "0.5.0-s18-e19",
+   "summary": "The check for unused private fields takes less time for classes with many fields.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "diagnostics",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0385"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/lint.cpp",
+     "function": "lint_unused_fields",
+     "what": "Fields and private names are looked up in an index for classes with 32 or more of each, and classes without recorded declarations are skipped, instead of searching lists for every field."
+    }
+   ],
+   "tests": [],
+   "notes": ""
+  },
+  {
+   "id": "0.5.0-s18-e20",
+   "summary": "Internal changes without a visible effect: rarely used fields of types, variables and functions are reached through accessors, containers and parameter types are replaced by smaller ones, and code is laid out differently.",
+   "kind": "internal",
+   "effect": "none-visible",
+   "area": "other",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0377",
+    "H0378",
+    "H0379",
+    "H0380",
+    "H0381",
+    "H0382",
+    "H0383",
+    "H0384",
+    "H0387",
+    "H0391",
+    "H0392",
+    "H0393",
+    "H0394",
+    "H0401",
+    "H0402",
+    "H0403",
+    "H0404",
+    "H0405",
+    "H0406",
+    "H0410",
+    "H0416",
+    "H0417",
+    "H0418",
+    "H0419",
+    "H0421",
+    "H0422",
+    "H0423",
+    "H0427",
+    "H0428",
+    "H0430",
+    "H0431",
+    "H0433",
+    "H0434",
+    "H0435",
+    "H0436",
+    "H0437",
+    "H0441",
+    "H0443",
+    "H0444",
+    "H0448",
+    "H0449",
+    "H0452",
+    "H0453",
+    "H0455",
+    "H0456",
+    "H0457",
+    "H0458",
+    "H0464"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/parse_decls.cpp",
+     "function": "several",
+     "what": "t->vla, v->data, v->relocs, f->pack_syms and similar become functions; Vec becomes ThinVec or ListRef; Pair becomes PlainPair."
+    },
+    {
+     "file": "src/front/parse_exprs.cpp",
+     "function": "several",
+     "what": "The same."
+    }
+   ],
+   "tests": [],
+   "notes": "The smaller data structures probably lower the compiler's memory use."
+  }
+ ],
+ "not_explained": []
+}

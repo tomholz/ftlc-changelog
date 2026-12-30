@@ -1,0 +1,646 @@
+{
+ "release": "0.5.0",
+ "previous": "0.4.28",
+ "slice": "slice-22",
+ "reader": "Claude Opus 5.6",
+ "entries": [
+  {
+   "id": "0.5.0-s22-e01",
+   "summary": "When several C files are compiled in one command, their preprocessing can now run on several threads, one file per task, with the results joined in command-line order.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "several-files",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0703",
+    "H0704",
+    "H0705",
+    "H0707",
+    "H0708"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/preprocess.cpp",
+     "function": "units_apart, run_units_apart",
+     "what": "For two or more C files (not C++ or mixed input, and only when the largest file does not dominate and more than one thread is worthwhile) each file is preprocessed by a worker with its own state, and tokens, strings, line map and warnings are merged afterwards; before, run() went through the files one after the other."
+    },
+    {
+     "file": "src/front/preprocess.cpp",
+     "function": "try_unit, include_named",
+     "what": "A file whose separate run cannot be completed is preprocessed again in turn, as before; an include that has to be resolved late ends the separate run."
+    }
+   ],
+   "tests": [],
+   "notes": "No time was measured. The supporting parts (trial names, trial reports) are declared in src/support, outside this slice, and were only looked up at the tag."
+  },
+  {
+   "id": "0.5.0-s22-e02",
+   "summary": "When several C++ files are compiled in one command, a non-const static variable that a shared header declares through a macro now gets a separate copy in each file, if the macro comes from an earlier include or its body has more than one token.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "several-files",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0715",
+    "H0716",
+    "H0721"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/preprocess.cpp",
+     "function": "token_state, static_words",
+     "what": "The scan that decides whether a header may be read once for all files now also looks into macro bodies for static; before, it saw only the word static written directly in the header."
+    },
+    {
+     "file": "src/front/preprocess.cpp",
+     "function": "close_read",
+     "what": "For a header that the scan already singled out, the expanded tokens are scanned too, and the header is then not reused for the next file."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-22/e02c",
+     "command": "$FTLC a.cpp b.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "6 7\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "6 1\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "6 1\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "6 1\n"
+     }
+    },
+    {
+     "path": "tests/slice-22/e02d",
+     "command": "$FTLC a.cpp b.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "6 7\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "6 1\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "6 1\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "6 1\n"
+     }
+    },
+    {
+     "path": "tests/slice-22/e02a",
+     "command": "$FTLC a.cpp b.cpp -o p && ./p",
+     "shows_difference": false,
+     "old": {
+      "rc": 0,
+      "stdout": "6 7\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "6 7\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "6 1\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "6 1\n"
+     },
+     "note": "macro with the single token static, defined in the same header"
+    },
+    {
+     "path": "tests/slice-22/e02b",
+     "command": "$FTLC a.cpp b.cpp -o p && ./p",
+     "shows_difference": false,
+     "old": {
+      "rc": 0,
+      "stdout": "6 7\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "6 7\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "6 1\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "6 1\n"
+     },
+     "note": "macro defined in a header that this header includes"
+    }
+   ],
+   "notes": "Two forms behave as before in 0.5.0 and differ from GCC and Clang: a macro whose body is only the word static, defined in the same header (e02a), and a macro defined in a header included by this one (e02b); there the files still share one variable."
+  },
+  {
+   "id": "0.5.0-s22-e03",
+   "summary": "When several C++ files are compiled in one command, variables and functions of an unnamed namespace in a shared header, and static variables next to one, are now separate in each file.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "several-files",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0715",
+    "H0716",
+    "H0721"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/preprocess.cpp",
+     "function": "token_state",
+     "what": "The scan now goes on after an unnamed namespace and still reports static variables that follow; before, it stopped at the first unnamed namespace."
+    },
+    {
+     "file": "src/front/preprocess.cpp",
+     "function": "open_read, close_read",
+     "what": "A header with an unnamed namespace is no longer reused for the next file; before, only a header with static variables was read again, and not when a header being read had an unnamed namespace."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-22/e03",
+     "command": "$FTLC a.cpp b.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "6 7\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "6 1\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "6 1\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "6 1\n"
+     }
+    },
+    {
+     "path": "tests/slice-22/e03b",
+     "command": "$FTLC a.cpp b.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "6 7\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "6 1\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "6 1\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "6 1\n"
+     },
+     "note": "static variable and function after an unnamed namespace"
+    }
+   ],
+   "notes": "Shown where a function of the header changes the variable; with the variable used only from the source files themselves both releases already kept the copies separate."
+  },
+  {
+   "id": "0.5.0-s22-e04",
+   "summary": "When several C++ files are compiled in one command, a static variable in a file without include guard that a guarded header includes is now separate in each source file.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "several-files",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0720",
+    "H0721"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/preprocess.cpp",
+     "function": "plain_read",
+     "what": "An included file without guard or #pragma once that holds static variables or an unnamed namespace now marks the headers around it as not reusable; before, open_read returned early for such a file."
+    },
+    {
+     "file": "src/front/preprocess.cpp",
+     "function": "shared_include",
+     "what": "A skipped file without any guard also marks the headers around it as not reusable."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-22/e04",
+     "command": "$FTLC a.cpp b.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "6 7\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "6 1\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "6 1\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "6 1\n"
+     }
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "0.5.0-s22-e05",
+   "summary": "When several C++ files are compiled in one command and one file includes a header with a static variable before another header that uses it, a later file that includes only the second header now gets its own copy of the variable.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "several-files",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0711",
+    "H0720",
+    "H0721",
+    "H0722"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/preprocess.cpp",
+     "function": "own_of, own_hold, read_internal, close_read",
+     "what": "A header read now records which non-reusable headers it relied on that had been included earlier; it is reused only if the current file has read those too, and not at all if it has static variables or functions itself. Before, this was not recorded."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-22/e05",
+     "command": "$FTLC a.cpp b.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "6 7\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "6 1\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "6 1\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "6 1\n"
+     }
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "0.5.0-s22-e06",
+   "summary": "When several C++ files are compiled in one command, a header whose content depends on a macro is now read with the macro value of the current file, also when an earlier file had included it before the header that sets the macro.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "several-files",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0719",
+    "H0720"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/preprocess.cpp",
+     "function": "read_before, shared_include",
+     "what": "When a header was already read in the current file, the headers being read are now marked as not reusable if they define a macro that the earlier read depended on with another value; before, a later file reused the earlier reading."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-22/e06b",
+     "command": "$FTLC a.cpp b.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "1 1\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "1 2\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "1 2\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "1 2\n"
+     }
+    },
+    {
+     "path": "tests/slice-22/e06",
+     "command": "$FTLC a.cpp b.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "1 1\n"
+     },
+     "new": {
+      "rc": 1,
+      "first_error": "n.h:5:8: error: redefinition of 'mode_seen'",
+      "stdout": ""
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "1 2\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "1 2\n"
+     },
+     "note": "the same with an enumerator in place of a constexpr variable"
+    },
+    {
+     "path": "tests/slice-22/e06c",
+     "command": "$FTLC a.cpp b.cpp -o p && ./p",
+     "shows_difference": false,
+     "old": {
+      "rc": 1,
+      "first_error": "n.h:5:8: error: redefinition of 'mode_seen'",
+      "stdout": ""
+     },
+     "new": {
+      "rc": 1,
+      "first_error": "n.h:5:8: error: redefinition of 'mode_seen'",
+      "stdout": ""
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "1 2\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "1 2\n"
+     },
+     "note": "two files that give the header different macro values directly"
+    }
+   ],
+   "notes": "With an enumerator in place of the constexpr variable (e06), 0.4.28 compiles and uses the wrong value and 0.5.0 reports a redefinition; GCC and Clang accept it. The same message comes from both releases when two files give the header different macro values directly (e06c)."
+  },
+  {
+   "id": "0.5.0-s22-e07",
+   "summary": "With -E, a blank is now written between a number and a directly following character literal that come from a macro expansion.",
+   "kind": "fix",
+   "effect": "output-format",
+   "area": "preprocessor",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0724"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/preprocessed_text.cpp",
+     "function": "would_join",
+     "what": "A quote after a number now counts as something that would join with it; in C++14 and later and in C23 a quote can be a digit separator."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-22/e07",
+     "command": "$FTLC -E -P a.cpp | grep \"x =\"",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "x = 1 'a'\nx = 1'a'\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "x = 1 'a'\nx = 1 'a'\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "x = 1 'a'\nx = 1 'a'\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "x = 1 'a'\nx = 1'a'\n"
+     }
+    }
+   ],
+   "notes": "GCC also writes the blank in the second line of the test; Clang does not."
+  },
+  {
+   "id": "0.5.0-s22-e08",
+   "summary": "With -E, the suffix of a user-defined literal after a raw string that spans several lines is now written directly after the string, so the output can be compiled.",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "preprocessor",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0727"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/preprocessed_text.cpp",
+     "function": "write",
+     "what": "The check for a literal suffix now comes before the check for a new line or line marker; before, a line marker was written between a multi-line string and its suffix."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-22/e08",
+     "command": "$FTLC -E a.cpp -o a.ii && $FTLC a.ii -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "first_error": "a.cpp:5:21: error: invalid conversion from 'const char*' to 'unsigned long'",
+      "stdout": ""
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "5\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "5\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "5\n"
+     }
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "0.5.0-s22-e09",
+   "summary": "With -E, a leading :: before std is now kept in the output.",
+   "kind": "fix",
+   "effect": "output-format",
+   "area": "preprocessor",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0727"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/preprocessed_text.cpp",
+     "function": "write, first_col",
+     "what": "The text of a std name that was written with a leading :: is now preceded by that ::, and its column is counted from there; before, only std was written."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-22/e09",
+     "command": "$FTLC -E -P a.cpp | grep std",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "int plain =std::one;\nint gap = std::two;\nint arg = std::three;\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "int plain = ::std::one;\nint gap = :: std::two;\nint arg = ::std::three;\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "int plain = ::std::one;\nint gap = :: std::two;\nint arg = ::std::three;\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "int plain = ::std::one;\nint gap = :: std::two;\nint arg = ::std::three;\n"
+     }
+    }
+   ],
+   "notes": "The flag that records the :: is set in the lexer (src/front/lexer.h, global_std_text, read at the tag), so the change seems to continue outside this slice."
+  },
+  {
+   "id": "0.5.0-s22-e10",
+   "summary": "With -E, sources with many #line directives or line markers are written out with less searching.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "preprocessor",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0723",
+    "H0725",
+    "H0726"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/preprocessed_text.cpp",
+     "function": "index_marks, where, write",
+     "what": "Line marks are now grouped by file once and found by binary search, and the position is worked out once per line; before, each token searched back through the marks of all files."
+    }
+   ],
+   "tests": [],
+   "notes": "No time was measured."
+  },
+  {
+   "id": "0.5.0-s22-e11",
+   "summary": "When several C++ files are compiled in one command, the bookkeeping of shared headers takes fewer steps.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "several-files",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0709",
+    "H0710",
+    "H0711",
+    "H0712",
+    "H0714",
+    "H0717",
+    "H0718",
+    "H0722"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/preprocess.cpp",
+     "function": "nested_order, share_read, UnitReads, IdSet",
+     "what": "The order of the headers inside a shared header is now worked out once and kept, and sets of files are arrays or bit sets; before, the order was worked out at every reuse and hash tables were used."
+    },
+    {
+     "file": "src/front/preprocess.cpp",
+     "function": "note_plain",
+     "what": "Names already noted for the current header are skipped earlier."
+    }
+   ],
+   "tests": [],
+   "notes": "No time was measured."
+  },
+  {
+   "id": "0.5.0-s22-e12",
+   "summary": "Fixed names are looked up through a helper that also checks the list used by the multi-threaded C preprocessing.",
+   "kind": "internal",
+   "effect": "none-visible",
+   "area": "preprocessor",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0705",
+    "H0706",
+    "H0713",
+    "H0715"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/preprocess.cpp",
+     "function": "guard_of, note_tests, has_pragma_once, next_unit",
+     "what": "static_name replaces interner().intern for names kept in static variables."
+    }
+   ],
+   "tests": [],
+   "notes": ""
+  }
+ ],
+ "not_explained": []
+}

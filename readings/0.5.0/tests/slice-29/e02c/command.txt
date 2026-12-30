@@ -1,0 +1,1 @@
+$FTLC -O2 -w -fno-delete-null-pointer-checks t.cpp -o t && ./t

@@ -1,0 +1,326 @@
+{
+ "release": "0.5.0",
+ "previous": "0.4.28",
+ "slice": "slice-29",
+ "reader": "Claude Opus 5.6",
+ "entries": [
+  {
+   "id": "0.5.0-s29-e01",
+   "summary": "A loop that only shifts an integer right by a constant until it is zero or below a power of two, optionally counting its steps, is now replaced by a direct computation of the step count (with a count-leading-zeros instruction).",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "optimizer",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H1176"
+   ],
+   "evidence": [
+    {
+     "file": "src/ir/bitloop.cpp",
+     "function": "try_drain_loop",
+     "what": "New function: for a one-block loop x >>= s with an exit test against zero or a power of two, it computes the number of steps from the leading zeros of x; a signed value that is negative at entry still takes the original loop. Before, only loops that search for a single set bit were recognized (try_loop)."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-29/e01a",
+     "command": "$FTLC -O2 -march=x86-64-v3 -S t.c -o t.s && awk '/^(bits|digits16|bytes7):/{f=$1} /lzcnt|bsr/{c[f]++} END{print \"bits\", c[\"bits:\"]+0, \"digits16\", c[\"digits16:\"]+0, \"bytes7\", c[\"bytes7:\"]+0}' t.s",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "bits 0 digits16 0 bytes7 0\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "bits 1 digits16 1 bytes7 1\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "bits 1 digits16 0 bytes7 0\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "bits 0 digits16 0 bytes7 0\n"
+     },
+     "note": "generated assembly only: counts the leading-zero instructions in each function"
+    },
+    {
+     "path": "tests/slice-29/e01b",
+     "command": "$FTLC -O2 t.c -o t && ./t",
+     "shows_difference": false,
+     "old": {
+      "rc": 0,
+      "stdout": "bad 0\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "bad 0\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "bad 0\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "bad 0\n"
+     },
+     "note": "compares the results of many such loops (edge and pseudo-random values, 32 and 64 bits) with loops kept from being rewritten; both releases give the right results, also for the loops of e03"
+    }
+   ],
+   "notes": "The test shows only the generated code, so the entry stays read. At -march=x86-64-v3 GCC rewrites one of the three test loops this way (the shift by 1), Clang none."
+  },
+  {
+   "id": "0.5.0-s29-e02",
+   "summary": "In optimized C++ code, a test whether the address of a reference parameter is null is now decided at compile time (never null), also when the address reaches the test through an inlined function's pointer parameter.",
+   "kind": "behaviour",
+   "effect": "wrong-code",
+   "area": "optimizer",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H1179"
+   ],
+   "evidence": [
+    {
+     "file": "src/ir/branches.cpp",
+     "function": "fold_dominated_branches",
+     "what": "An == or != comparison with 0 of a parameter listed in deref_params is now folded to 'not null' unless null checks are to be kept; before, the function did not look at deref_params, and the test stayed in the code."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-29/e02a",
+     "command": "$FTLC -O2 -S t.cpp -o t.s && awk '/^[ \\t]+test/{n++} END{print \"null tests:\", n+0}' t.s",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "null tests: 1\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "null tests: 0\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "null tests: 0\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "null tests: 0\n"
+     },
+     "note": "generated assembly only: counts the test instructions"
+    },
+    {
+     "path": "tests/slice-29/e02b",
+     "command": "$FTLC -O2 -w t.cpp -o t && ./t",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "0\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "1\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "1\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "1\n"
+     },
+     "note": "binds a null pointer to a reference, which is undefined behaviour, to make the change visible in a running program"
+    },
+    {
+     "path": "tests/slice-29/e02c",
+     "command": "$FTLC -O2 -w -fno-delete-null-pointer-checks t.cpp -o t && ./t",
+     "shows_difference": false,
+     "old": {
+      "rc": 0,
+      "stdout": "0\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "0\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "0\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "0\n"
+     },
+     "note": "the same program with -fno-delete-null-pointer-checks: the test is kept in both releases"
+    }
+   ],
+   "notes": "Only a program with undefined behaviour (a null pointer bound to a reference) gives a different result; for others it is a removed test. The new result is that of GCC and Clang. In 0.5.0 deref_params is also filled from another source, param_extents (src/ir/lower.cpp, outside this slice, read at the tag only), so the fold also covers those parameters; not tested here."
+  },
+  {
+   "id": "0.5.0-s29-e03",
+   "summary": "Loops that count the set bits of an integer one at a time (x &= x - 1 with a counter, or adding x & 1 and shifting right by 1) are now replaced by a population-count instruction where the target CPU has one.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "optimizer",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H1176"
+   ],
+   "evidence": [
+    {
+     "file": "src/ir/bitloop.cpp",
+     "function": "try_drain_loop",
+     "what": "New function: recognizes both loop forms and uses Op::Popcnt on the start value; it does so only when the new parameter popcnt is true."
+    },
+    {
+     "file": "src/ir/pipeline.cpp",
+     "function": "(caller of recognize_bit_loops)",
+     "what": "Outside this slice, read at the tag: popcnt is true when the function's instruction set has it and the function is neither marked no-popcnt nor part of the runtime."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-29/e03a",
+     "command": "$FTLC -O2 -march=x86-64-v3 -S t.c -o t.s && awk '/^(kern|low):/{f=$1} /popcnt/{c[f]++} END{print \"kern\", c[\"kern:\"]+0, \"low\", c[\"low:\"]+0}' t.s",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "kern 0 low 0\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "kern 1 low 1\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "kern 1 low 0\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "kern 1 low 0\n"
+     },
+     "note": "generated assembly only: counts the popcnt instructions in each function"
+    }
+   ],
+   "notes": "The test shows only the generated code, so the entry stays read; e01b checks the results of these loops too. At -march=x86-64-v3 GCC and Clang do this for the x &= x - 1 loop but not for the x & 1 loop."
+  },
+  {
+   "id": "0.5.0-s29-e04",
+   "summary": "With -fprofile-use, the recorded execution counts and branch shares are now kept up to date when the optimizer threads, duplicates or splits branches and rewrites bit loops, so later profile-guided decisions work with adjusted counts.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "optimizer",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H1175",
+    "H1177",
+    "H1178",
+    "H1181",
+    "H1182"
+   ],
+   "evidence": [
+    {
+     "file": "src/ir/branches.cpp",
+     "function": "thread_constant_branches, thread_phi_branches",
+     "what": "When a predecessor is redirected past a block, the block's count is now reduced by what no longer passes through it (leave_count); before, it was left as it was."
+    },
+    {
+     "file": "src/ir/branches.cpp",
+     "function": "duplicate_small_joins",
+     "what": "A copied block now gets a count in proportion to the edge it serves; before, none was set."
+    },
+    {
+     "file": "src/ir/branches.cpp",
+     "function": "split_branch_conjunctions",
+     "what": "A branch on a && b or a || b that is split into two now passes on its measured share, assuming both halves are equally likely, and the new block gets a count."
+    },
+    {
+     "file": "src/ir/bitloop.cpp",
+     "function": "try_loop",
+     "what": "The new block takes over the count of the block it replaces on that path."
+    }
+   ],
+   "tests": [],
+   "notes": "Applies only to functions with a recorded profile. Not tested: the generated code of a profiled build could differ for many reasons between the two releases, so a difference would not show this change. The functions used (leave_count, taken_share, to_count) are in src/ir/cfg.h and cfg.cpp, outside this slice; the change seems to continue in other optimizer files."
+  },
+  {
+   "id": "0.5.0-s29-e05",
+   "summary": "The optimizer's analyses of which functions keep or write through their pointer arguments, and of which addresses can overlap, do less repeated work at compile time.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "optimizer",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H1170",
+    "H1171",
+    "H1172",
+    "H1173",
+    "H1174"
+   ],
+   "evidence": [
+    {
+     "file": "src/ir/alias.cpp",
+     "function": "compute_no_capture",
+     "what": "Later rounds now visit only the callers of functions whose result changed, from a list; before, every round went over all functions and skipped those not marked. The first round now also collects the data for the write summaries, which before took a second pass over all functions."
+    },
+    {
+     "file": "src/ir/alias.cpp",
+     "function": "WriteSummaries::solve",
+     "what": "Repeats only over functions that contain calls and are not yet known to write other memory; before, each round went over all functions. The rules of the analysis are the same."
+    },
+    {
+     "file": "src/ir/alias.h",
+     "function": "AliasInfo",
+     "what": "Offset and stride of an address are now stored together and are no longer reset for every instruction at the start; they are read only for addresses with a known class."
+    }
+   ],
+   "tests": [],
+   "notes": "Compile time was not measured. No change of the analysis result was found by reading."
+  },
+  {
+   "id": "0.5.0-s29-e06",
+   "summary": "Internal changes without a visible effect: the walk over the dominator tree uses a new helper, and local arrays are declared together.",
+   "kind": "internal",
+   "effect": "none-visible",
+   "area": "optimizer",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H1180",
+    "H1183"
+   ],
+   "evidence": [
+    {
+     "file": "src/ir/branches.cpp",
+     "function": "fold_dominated_branches",
+     "what": "Takes the next child block from next_dom_child instead of indexing a list."
+    },
+    {
+     "file": "src/ir/branches.cpp",
+     "function": "sink_single_uses",
+     "what": "The arrays pinned and key are declared a few lines earlier."
+    }
+   ],
+   "tests": [],
+   "notes": ""
+  }
+ ],
+ "not_explained": []
+}

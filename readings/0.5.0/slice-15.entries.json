@@ -1,0 +1,472 @@
+{
+ "release": "0.5.0",
+ "previous": "0.4.28",
+ "slice": "slice-15",
+ "reader": "Claude Opus 5.6",
+ "entries": [
+  {
+   "id": "0.5.0-s15-e01",
+   "summary": "A character literal that directly follows a number, as in the macro argument 1'+', is now read as a separate token; before, the quote was taken as a digit separator and the program could be rejected with \"unterminated argument list invoking macro\".",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "preprocessor",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0325",
+    "H0330",
+    "H0334"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/lexer_raw.cpp",
+     "function": "RawLexer::number",
+     "what": "A ' in the integer part of a number is taken as a digit separator only when a digit follows it (a hexadecimal digit in a hexadecimal number); before, every ' there was taken."
+    },
+    {
+     "file": "src/front/lexer_raw.cpp",
+     "function": "RawLexer::in_number, Lit::digit_separator",
+     "what": "The code that skips over tokens treats a ' after a number as a separator only when an identifier character follows it; before, it did not look at what follows."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-15/e01.cpp",
+     "command": "$FTLC  e01.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e01.cpp:4:10: error: unterminated argument list invoking macro 'TEXT'"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "1'+'\n0x1f'('\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "1'+'\n0x1f'('\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "1'+'\n0x1f'('\n"
+     }
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "0.5.0-s15-e02",
+   "summary": "A digit separator that no digit follows, as in 100'u, is now rejected in an integer literal; before, it was ignored.",
+   "kind": "stricter",
+   "effect": "compile-rejects",
+   "area": "c++/parse",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0334"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/lexer_raw.cpp",
+     "function": "RawLexer::number",
+     "what": "The loops over the integer digits of hexadecimal, binary, octal and decimal literals accept a ' only before a digit; before, they accepted any '. (The decimal fraction and exponents already had this check.)"
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-15/e02.cpp",
+     "command": "$FTLC  e02.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": ""
+     },
+     "new": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e02.cpp:1:21: error: unable to find numeric literal operator 'operator\"\"'u'"
+     },
+     "gcc": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e02.cpp:1:21: error: digit separator outside digit sequence"
+     },
+     "clang": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e02.cpp:1:24: error: digit separator cannot appear at end of digit sequence"
+     }
+    }
+   ],
+   "notes": "GCC and Clang also reject the test, with messages about the digit separator; the new release reports a missing numeric literal operator 'operator\"\"'u'."
+  },
+  {
+   "id": "0.5.0-s15-e03",
+   "summary": "A globally qualified name that starts with std and goes on with a non-ASCII character or a universal character name, such as ::stdé, now refers to the global scope; before, the leading :: was ignored, so a local or namespace member of the same name could be found.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c++/overload-and-lookup",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0339"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/lexer_raw.cpp",
+     "function": "RawLexer::global_std",
+     "what": "The lexer drops the :: before the name std; the test that the name ends after std now also looks for a byte of 0x80 or above and for a backslash, and before only for ASCII identifier characters."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-15/e03a.cpp",
+     "command": "$FTLC  e03a.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "1\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "7\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "7\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "7\n"
+     }
+    },
+    {
+     "path": "tests/slice-15/e03b.cpp",
+     "command": "$FTLC  e03b.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "2\n"
+     },
+     "new": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e03b.cpp:10:20: error: use of undeclared identifier 'stdé'"
+     },
+     "gcc": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e03b.cpp:10:22: error: ‘::stdé’ has not been declared; did you mean ‘n::stdé’?"
+     },
+     "clang": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e03b.cpp:10:20: error: no member named 'stdé' in the global namespace; did you mean simply 'stdé'?"
+     }
+    }
+   ],
+   "notes": "e03b shows the reverse side: a ::name that does not exist in the global scope was accepted and is now rejected, as with GCC and Clang."
+  },
+  {
+   "id": "0.5.0-s15-e04",
+   "summary": "The :: of ::std is now kept in the output of -E and in text made by the # operator; before, ::std::string came out as std::string.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "preprocessor",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0314",
+    "H0315"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/lexer.h",
+     "function": "global_std_name, global_std_text",
+     "what": "New flags on the token std record that a :: (with or without a space) stood before it, and a new function returns that text; before, the :: was dropped without a record."
+    },
+    {
+     "file": "src/front/lexer_raw.cpp",
+     "function": "RawLexer (reading ::)",
+     "what": "Outside the slice: the flags are set here when token spellings are kept, and preprocess.cpp and preprocessed_text.cpp write the text back."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-15/e04a",
+     "command": "$FTLC -E -P a.cpp | grep -c \"return ::std::string\"",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "stdout": "0\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "1\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "1\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "1\n"
+     }
+    },
+    {
+     "path": "tests/slice-15/e04b.cpp",
+     "command": "$FTLC  e04b.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "std::size_t\na = std::move(b)\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "::std::size_t\na = :: std::move(b)\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "::std::size_t\na = :: std::move(b)\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "::std::size_t\na = :: std::move(b)\n"
+     }
+    }
+   ],
+   "notes": "The slice holds only the declarations; the use was read at the tag. e04a is about -E, e04b about the # operator. The change continues in other slices."
+  },
+  {
+   "id": "0.5.0-s15-e05",
+   "summary": "When the support text of a compiler plugin contains a preprocessor directive, the compiler now stops with a message that names the plugin and points to support_headers.",
+   "kind": "behaviour",
+   "effect": "diagnostic",
+   "area": "plugins",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0319"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/lexer_plugins.cpp",
+     "function": "prepend_support",
+     "what": "A # at the start of a line in the support text is now a fatal error with a message of its own; before, the # was inserted into the program as an ordinary token that was no longer at the start of a line."
+    }
+   ],
+   "tests": [],
+   "notes": "Not tested: plugins are compiled into the compiler, which would need a compiler build."
+  },
+  {
+   "id": "0.5.0-s15-e06",
+   "summary": "A source file in which a backslash-newline splits a token is no longer read to its end before it is read again with the lines joined; the first reading stops at that place.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "preprocessor",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0307",
+    "H0308",
+    "H0311",
+    "H0328",
+    "H0332"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/lexer_raw.cpp",
+     "function": "RawLexer::blank_backslash, odd_splice",
+     "what": "With the new flag quit_at_splice, the lexer moves to the end of its input at the first splice that needs the lines joined; before, it went on and only noted the fact."
+    },
+    {
+     "file": "src/front/lexer.cpp",
+     "function": "lex",
+     "what": "The first pass sets the flag and the second pass, over the joined text, does not."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-15/e06a.cpp",
+     "command": "$FTLC  e06a.cpp -o p && ./p",
+     "shows_difference": false,
+     "old": {
+      "rc": 0,
+      "stdout": "ok\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "ok\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "ok\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "ok\n"
+     }
+    },
+    {
+     "path": "tests/slice-15/e06b.cpp",
+     "command": "$FTLC  e06b.cpp -o p && ./p",
+     "shows_difference": false,
+     "old": {
+      "rc": 0,
+      "stdout": "\" /* \n9.5\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "\" /* \n9.5\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "\" /* \n9.5\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "\" /* \n9.5\n"
+     }
+    }
+   ],
+   "notes": "The tests show no difference: the results of programs with split tokens and split comment markers are the same in both releases."
+  },
+  {
+   "id": "0.5.0-s15-e07",
+   "summary": "Reading source text into tokens does less work: more tokens take a short path, common decimal floating-point literals are converted without strtod, and large inputs are read in parallel with reused buffers and with the tokens put in place while other parts are still being read.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "preprocessor",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0307",
+    "H0308",
+    "H0310",
+    "H0311",
+    "H0312",
+    "H0313",
+    "H0317",
+    "H0320",
+    "H0321",
+    "H0322",
+    "H0324",
+    "H0326",
+    "H0327",
+    "H0329",
+    "H0334",
+    "H0335",
+    "H0336",
+    "H0337",
+    "H0338"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/lexer.cpp",
+     "function": "lex_chunked",
+     "what": "A team of threads lexes, commits and places the parts and reuses the part buffers; before, all parts were lexed into buffers of their own and then placed in a second parallel step."
+    },
+    {
+     "file": "src/front/lexer_raw.cpp",
+     "function": "RawLexer::exact_decimal",
+     "what": "A decimal literal of at most 18 significant digits, with a value of at most 2^53 before scaling and a power of ten within 22, is computed with one multiplication or division; before, always with strtod."
+    },
+    {
+     "file": "src/front/lexer_raw.cpp",
+     "function": "PunctTable, TokenOut, rest_of_ident",
+     "what": "New tables for punctuation, a token buffer that grows in steps, and a search for the end of long identifiers 16 characters at a time."
+    },
+    {
+     "file": "src/front/lexer.cpp",
+     "function": "lex",
+     "what": "The positions noted while preprocessing are handed to finish_tokens, and the names used by a unit are noted while lexing inputs of 64 KiB or more."
+    }
+   ],
+   "tests": [],
+   "notes": "The effect on time and memory was not measured. The use of the noted positions (LexResult::marks) and of the new tables seems to continue in other slices."
+  },
+  {
+   "id": "0.5.0-s15-e08",
+   "summary": "On hosts other than x86-64, the compiler now reads short identifiers and runs of spaces 8 characters at a time and uses the cache of short names; before, only the x86-64 build did so.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "preprocessor",
+   "targets": [
+    "a64-linux",
+    "a64-macos"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0321",
+    "H0323",
+    "H0331",
+    "H0336",
+    "H0337",
+    "H0338"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/lexer_raw.cpp",
+     "function": "short_word, space_run, short_ident",
+     "what": "The code under the x86-64 condition got a counterpart that uses 64-bit integer operations, and the conditions around the fast table, the short-name cache and its use were removed."
+    }
+   ],
+   "tests": [],
+   "notes": "This is about the machine the compiler runs on, not the one it generates code for. Not run."
+  },
+  {
+   "id": "0.5.0-s15-e09",
+   "summary": "Internal changes without a visible effect in this slice: names interned through static_name, new flags for other parts of the front end, and reformatted code.",
+   "kind": "internal",
+   "effect": "none-visible",
+   "area": "other",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0309",
+    "H0311",
+    "H0316",
+    "H0318",
+    "H0319",
+    "H0333"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/lexer.cpp",
+     "function": "macro_definitions, lex",
+     "what": "static_name replaces interner().intern for fixed names."
+    },
+    {
+     "file": "src/front/lexer.h",
+     "function": "LexResult",
+     "what": "New fields trusted, alloc_op and restrict_forms, which are only declared here."
+    },
+    {
+     "file": "src/front/lexer_raw.cpp",
+     "function": "RawLexer (escape sequences)",
+     "what": "The case labels for octal digits stand on one line."
+    }
+   ],
+   "tests": [],
+   "notes": "The new fields are used in other files (libimage.cpp, parser.cpp, parse_decls.cpp), whose changes belong to other slices."
+  }
+ ],
+ "not_explained": []
+}

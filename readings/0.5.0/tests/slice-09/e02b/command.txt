@@ -1,0 +1,1 @@
+$FTLC -O2 -S a.c -o a.s && echo prefetchw $(grep -cE '^[[:space:]]*prefetchw' a.s) prefetcht0 $(grep -cE '^[[:space:]]*prefetcht0' a.s)

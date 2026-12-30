@@ -1,0 +1,1 @@
+$FTLC -O2 -S a.c -o a.s && echo "jumps: $(grep -cE "^[[:space:]]*j" a.s), packed: $(grep -cE "vpaddd|vpxor" a.s), lines: $(wc -l < a.s)"

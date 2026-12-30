@@ -1,0 +1,1491 @@
+{
+ "release": "0.5.0",
+ "previous": "0.4.28",
+ "slice": "slice-49",
+ "reader": "Claude Opus 5.6",
+ "entries": [
+  {
+   "id": "0.5.0-s49-e01",
+   "summary": "Copy assignment of an unordered container reuses the nodes that the target already holds instead of freeing them and allocating new ones.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H1677",
+    "H1690"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/unordered.hpp",
+     "function": "__ftl_otable::assign_reusing",
+     "what": "New function: the old nodes are kept in a list, each is destroyed and constructed again in place, and only missing nodes are allocated."
+    },
+    {
+     "file": "src/rt/prelude/unordered.hpp",
+     "function": "__ftl_aotable::assign, __fill",
+     "what": "The version for user allocators did clear() and allocated every node; it now passes the old nodes to __fill, which uses them first."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-49/e01.cpp",
+     "command": "$FTLC  e01.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "node allocations during assignment: 100, equal 1\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "node allocations during assignment: 0, equal 1\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "node allocations during assignment: 0, equal 1\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "node allocations during assignment: 0, equal 1\n"
+     }
+    }
+   ],
+   "notes": "The test counts node allocations through an allocator of its own. The call of assign_reusing for std::allocator is in map_set.hpp (read at the tag, outside this slice). GCC and Clang use the same libstdc++ here, so they are one reference."
+  },
+  {
+   "id": "0.5.0-s49-e02",
+   "summary": "Copying an unordered container copies each element from a const element, so a mapped type with a different constructor for non-const arguments is copied with its copy constructor.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H1677"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/unordered.hpp",
+     "function": "__ftl_otable::assign",
+     "what": "The new pair was constructed from a non-const pair lvalue; the source is now cast to const pair<K, V>&."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-49/e02.cpp",
+     "command": "$FTLC  e02.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "3 elements: const copies 0, non-const copies 3\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "3 elements: const copies 3, non-const copies 0\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "3 elements: const copies 3, non-const copies 0\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "3 elements: const copies 3, non-const copies 0\n"
+     }
+    }
+   ],
+   "notes": "GCC and Clang use the same libstdc++ here, so they are one reference."
+  },
+  {
+   "id": "0.5.0-s49-e03",
+   "summary": "Inserting into an unordered_multimap or unordered_multiset with a hint leaves the container unchanged when the key comparison throws; before, elements changed and an object was left over.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H1677",
+    "H1688",
+    "H1689",
+    "H1690"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/unordered.hpp",
+     "function": "__ftl_aotable::insertNode, insertMade",
+     "what": "The comparison with the hinted element is now made by __near before the table grows and before the new node is linked."
+    },
+    {
+     "file": "src/rt/prelude/unordered.hpp",
+     "function": "__ftl_otable::assign, __ftl_aotable::__fill",
+     "what": "Whether the key equals the previous one is computed before the node is made and passed to linkBefore, which no longer calls the comparison."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-49/e03.cpp",
+     "command": "$FTLC  e03.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "after an insertion whose comparison threw: elements changed 1, objects left over 1\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "after an insertion whose comparison threw: elements changed 0, objects left over 0\n"
+     },
+     "gcc": {
+      "rc": 139,
+      "stdout": ""
+     },
+     "clang": {
+      "rc": 139,
+      "stdout": ""
+     }
+    }
+   ],
+   "notes": "The test uses std::allocator, whose insert function is in this file but outside this slice (another slice has the changes to attach, linkBefore and __near); the hunks here are the same change for copying and for user allocators. With GCC and Clang (same libstdc++) the test program ends with exit code 139, so there is no reference result."
+  },
+  {
+   "id": "0.5.0-s49-e04",
+   "summary": "The const_local_iterator of an unordered container no longer counts as convertible to local_iterator, and the two kinds are compared directly.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H1678",
+    "H1679"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/unordered.hpp",
+     "function": "__ftl_ulocal_iter",
+     "what": "The converting constructor now also requires that the underlying iterator is convertible; operator== and != are templates over both iterator kinds."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-49/e04a.cpp",
+     "command": "$FTLC  e04a.cpp -o p && ./p",
+     "shows_difference": false,
+     "old": {
+      "rc": 0,
+      "stdout": "1\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "1\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "1\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "1\n"
+     }
+    },
+    {
+     "path": "tests/slice-49/e04b.cpp",
+     "command": "$FTLC  e04b.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "1 1\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "1 0\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "1 0\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "1 0\n"
+     }
+    }
+   ],
+   "notes": "e04a (comparing local_iterator with const_local_iterator) works with both releases. GCC and Clang use the same libstdc++ here, so they are one reference."
+  },
+  {
+   "id": "0.5.0-s49-e05",
+   "summary": "An empty unordered container whose max_load_factor is set to a small value (below 1/16) keeps its load factor within that maximum after the first insertion.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H1680"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/unordered.hpp",
+     "function": "max_load_factor",
+     "what": "When the table still has its initial two buckets and the shift for the load factor is above 4, room for one element is now reserved."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-49/e05.cpp",
+     "command": "$FTLC  e05.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "load factor within the maximum: 0\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "load factor within the maximum: 1\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "load factor within the maximum: 1\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "load factor within the maximum: 1\n"
+     }
+    }
+   ],
+   "notes": "GCC and Clang use the same libstdc++ here, so they are one reference."
+  },
+  {
+   "id": "0.5.0-s49-e06",
+   "summary": "The iterator-range constructors of the unordered containers take part in overload resolution only for types that can be dereferenced and incremented.",
+   "kind": "looser",
+   "effect": "compile-accepts",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H1680",
+    "H1682",
+    "H1692"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/unordered.hpp",
+     "function": "__ftl_uiter",
+     "what": "New concept (not arithmetic, supports *i and ++i), required by all constructors that take two iterators."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-49/e06a.cpp",
+     "command": "$FTLC  e06a.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e06a.cpp:13:30: error: indirection requires a pointer operand ('int' invalid)"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "0\n0 8\n"
+     },
+     "gcc": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "/usr/include/c++/16/bits/hashtable.h:1158:31: error: invalid type argument of unary ‘*’ (have ‘int’)"
+     },
+     "clang": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "/usr/bin/../lib/gcc/x86_64-redhat-linux/16/../../../../include/c++/16/bits/hashtable.h:1158:24: error: indirection requires pointer operand ('int' invalid)"
+     }
+    },
+    {
+     "path": "tests/slice-49/e06b.cpp",
+     "command": "$FTLC  e06b.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "1\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "0\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "1\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "1\n"
+     }
+    }
+   ],
+   "notes": "Two effects: a call such as s(8, 8) with a hash constructible from int now selects (bucket count, hash), and is_constructible for two arguments of a class that is no iterator is now false. GCC and Clang with libstdc++ (one reference) reject e06a and print 1 for e06b, as the old release does."
+  },
+  {
+   "id": "0.5.0-s49-e07",
+   "summary": "The unordered containers have the constructors (first, last, allocator), (initializer list, allocator), (from_range, range, allocator) and (from_range, range, n, hash, equal, allocator).",
+   "kind": "new",
+   "effect": "compile-accepts",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H1682",
+    "H1692"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/unordered.hpp",
+     "function": "__FTL_USTD_CTORS and the constructor macro for user allocators",
+     "what": "Constructors that take an allocator without a bucket count were added; for std::allocator also the from_range constructor with all arguments."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-49/e07a.cpp",
+     "command": "$FTLC  e07a.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e07a.cpp:9:27: error: no matching constructor for call to 'std::unordered_set<int>(int*, int*, std::allocator<int>)'"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "2 3 2 2 2\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "2 3 2 2 2\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "2 3 2 2 2\n"
+     }
+    },
+    {
+     "path": "tests/slice-49/e07b.cpp",
+     "command": "$FTLC  e07b.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e07b.cpp:8:32: error: no matching constructor for call to '__ftl_auset<int, std::hash<int>, std::equal_to<int>, std::pmr::polymorphic_allocator<int>>(int*, int*, std::pmr::polymorphic_allocator<int>)'"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "2 3\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "2 3\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "2 3\n"
+     }
+    }
+   ],
+   "notes": "GCC and Clang use the same libstdc++ here, so they are one reference."
+  },
+  {
+   "id": "0.5.0-s49-e08",
+   "summary": "unordered_map and unordered_multimap can be constructed from an initializer_list<pair<const K, V>> variable together with a bucket count and optionally a hash and a comparison.",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H1681"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/unordered.hpp",
+     "function": "constructor macro",
+     "what": "New constructor template for initializer_list<value_type> with a bucket count, hash and comparison."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-49/e08.cpp",
+     "command": "$FTLC  e08.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e08.cpp:6:32: error: no matching constructor for call to 'std::unordered_map<int, int>(std::initializer_list<std::pair<const int, int>>, int)'"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "2 2\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "2 2\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "2 2\n"
+     }
+    }
+   ],
+   "notes": "GCC and Clang use the same libstdc++ here, so they are one reference."
+  },
+  {
+   "id": "0.5.0-s49-e09",
+   "summary": "Inserting an iterator range or a range into an unordered container makes room for the elements first, when the distance is known, instead of growing step by step.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H1681",
+    "H1691"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/unordered.hpp",
+     "function": "insert(It, It), __ftl_ualloc::insert_range",
+     "what": "__put_range is now called with true instead of false, so it reserves for the length of the range."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-49/e09.cpp",
+     "command": "$FTLC  e09.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "room made for the whole range first: 0\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "room made for the whole range first: 1\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "room made for the whole range first: 0\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "room made for the whole range first: 0\n"
+     }
+    }
+   ],
+   "notes": "Visible through bucket_count(): after inserting 1000 equal values the set has at least 1000 buckets; with libstdc++ (GCC and Clang) and with the old release it does not. The matching change for insert_range with std::allocator is in map_set.hpp."
+  },
+  {
+   "id": "0.5.0-s49-e10",
+   "summary": "Building an unordered_set or unordered_map from a long range with many equal keys no longer reserves buckets for the full length of the range (at most 16384 or the current size extra).",
+   "kind": "speed",
+   "effect": "memory",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H1691"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/unordered.hpp",
+     "function": "__ftl_ualloc::__put_range",
+     "what": "The reserved count is now computed by __ftl_range_room, which limits it for containers with unique keys."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-49/e10.cpp",
+     "command": "$FTLC  e10.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "size 1, more than 100000 buckets: 1\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "size 1, more than 100000 buckets: 0\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "size 1, more than 100000 buckets: 0\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "size 1, more than 100000 buckets: 0\n"
+     }
+    }
+   ],
+   "notes": "The hunk is the version for user allocators, which the test uses; __ftl_range_room is defined in map_set.hpp (read at the tag, outside this slice), where the version for std::allocator uses it too. GCC and Clang use the same libstdc++ here, so they are one reference."
+  },
+  {
+   "id": "0.5.0-s49-e11",
+   "summary": "Inserting a pair of other types into an unordered_multimap constructs the element in place, without a move of the mapped value, so mapped types that cannot be copied or moved are accepted.",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H1683",
+    "H1686"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/unordered.hpp",
+     "function": "insert(P&&)",
+     "what": "A temporary pair<K, V> was made and moved into the container; the node is now constructed directly from the argument. unordered_map does the same for arguments that are not themselves pairs."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-49/e11a.cpp",
+     "command": "$FTLC  e11a.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "moves of the value: 1 0 0 0\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "moves of the value: 0 0 0 0\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "moves of the value: 0 0 0 0\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "moves of the value: 0 0 0 0\n"
+     }
+    },
+    {
+     "path": "tests/slice-49/e11d.cpp",
+     "command": "$FTLC  e11d.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e11d.cpp:10:5: error: call to deleted copy constructor of 'Pin'"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "2\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "2\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "2\n"
+     }
+    }
+   ],
+   "notes": "GCC and Clang use the same libstdc++ here, so they are one reference."
+  },
+  {
+   "id": "0.5.0-s49-e12",
+   "summary": "emplace of unordered_map and unordered_multimap accepts one argument that is convertible to the element type, such as a class with a conversion to pair.",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H1684",
+    "H1687"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/unordered.hpp",
+     "function": "emplace(P&&)",
+     "what": "New overload for an argument from which pair<const K, V> can be constructed; it forwards to insert."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-49/e11b.cpp",
+     "command": "$FTLC  e11b.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e11b.cpp:8:5: error: no matching member function for call to 'emplace(P)'"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "6\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "6\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "6\n"
+     }
+    },
+    {
+     "path": "tests/slice-49/e11c.cpp",
+     "command": "$FTLC  e11c.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e11c.cpp:8:5: error: no matching member function for call to 'emplace(P)'"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "6\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "6\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "6\n"
+     }
+    }
+   ],
+   "notes": "GCC and Clang use the same libstdc++ here, so they are one reference."
+  },
+  {
+   "id": "0.5.0-s49-e13",
+   "summary": "emplace of a new key into an unordered_map or unordered_set with a user allocator calls the hash function once instead of twice.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H1684",
+    "H1685",
+    "H1691"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/unordered.hpp",
+     "function": "emplace",
+     "what": "For an argument of the key type, a lookup followed by a second search during insertion was replaced by __try_pair (map) or __put_alloc (set), which use one hash value for both."
+    },
+    {
+     "file": "src/rt/prelude/unordered.hpp",
+     "function": "__ftl_ualloc::__try_pair",
+     "what": "New function: search, then make the node and link it with the same hash value."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-49/e12.cpp",
+     "command": "$FTLC  e12.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "hash calls for one new key: 1 2 2\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "hash calls for one new key: 1 1 1\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "hash calls for one new key: 1 1 1\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "hash calls for one new key: 1 1 1\n"
+     }
+    }
+   ],
+   "notes": "With std::allocator the test shows one call with both releases for this hash and key type; the function used there is in map_set.hpp. GCC and Clang use the same libstdc++ here, so they are one reference."
+  },
+  {
+   "id": "0.5.0-s49-e14",
+   "summary": "Class template argument deduction for the unordered containers covers more forms: allocators without or with a bucket count and hash, from_range with bucket count, hash, comparison and allocator, and lists of pair<const K, V>.",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H1693"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/unordered.hpp",
+     "function": "__FTL_UNORD_GUIDES",
+     "what": "The deduction guides were rewritten; each source (iterators, range, initializer list) has guides for every combination of bucket count, hash, comparison and allocator, and a hash may no longer be an integer or an allocator."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-49/e13a.cpp",
+     "command": "$FTLC  e13a.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e13a.cpp:11:22: error: call to 'unordered_set<int,allocator<int>,equal_to<int>,allocator<int>>' is ambiguous"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "2 2 2\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "2 2 2\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "2 2 2\n"
+     }
+    },
+    {
+     "path": "tests/slice-49/e13b.cpp",
+     "command": "$FTLC  e13b.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e13b.cpp:5:90: error: std::hash has no specialization for 'const int'"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "2\n"
+     },
+     "gcc": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "/usr/include/c++/16/bits/hashtable.h:210:51: error: static assertion failed: hash function must be copy constructible"
+     },
+     "clang": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "/usr/bin/../lib/gcc/x86_64-redhat-linux/16/../../../../include/c++/16/bits/hashtable.h:210:21: error: static assertion failed due to requirement 'std::is_copy_constructible<std::hash<const int>>::valu"
+     }
+    }
+   ],
+   "notes": "For a list of pair<const int, long> (e13b) the new release deduces the key type int; GCC and Clang with libstdc++ (one reference) reject it."
+  },
+  {
+   "id": "0.5.0-s49-e15",
+   "summary": "Some templates of the library take less work to compile: local iterators, the default constructor check of pair and tuple for scalar types, and the swap constraint of pair.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H1678",
+    "H1694",
+    "H1695"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/unordered.hpp",
+     "function": "__ftl_ulocal_iter",
+     "what": "The class is marked with __ftl_lazy_class."
+    },
+    {
+     "file": "src/rt/prelude/utility.hpp",
+     "function": "__ftl_tup_impdef",
+     "what": "For scalar types the answer is given without testing an initialization from {}."
+    },
+    {
+     "file": "src/rt/prelude/utility.hpp",
+     "function": "swap(pair&, pair&)",
+     "what": "The cheaper condition (not both movable) is tested first."
+    }
+   ],
+   "tests": [],
+   "notes": "The purpose (compile time) is inferred from the form of the code; no change of the result was found by reading."
+  },
+  {
+   "id": "0.5.0-s49-e16",
+   "summary": "stable_sort with more than 16 elements takes its temporary buffer without clearing it first.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H1696"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/utility.hpp",
+     "function": "__ftl_stable_sort_cmp",
+     "what": "The buffer comes from __ftl_alloc_raw instead of __ftl_alloc, which clears the memory."
+    }
+   ],
+   "tests": [],
+   "notes": ""
+  },
+  {
+   "id": "0.5.0-s49-e17",
+   "summary": "Assigning a trivially copyable value to a std::variant whose alternatives are all trivially destructible no longer tests which alternative is active.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H1698"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/vocabulary.hpp",
+     "function": "variant::__assign",
+     "what": "For this case the value is copied and constructed in place, for the same and for another alternative alike."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-49/e14.cpp",
+     "command": "$FTLC  e14.cpp -o p && ./p",
+     "shows_difference": false,
+     "old": {
+      "rc": 0,
+      "stdout": "index 0, wrong elements none\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "index 0, wrong elements none\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "index 0, wrong elements none\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "index 0, wrong elements none\n"
+     }
+    }
+   ],
+   "notes": "The test assigns a part of the active alternative to the variant itself; both releases give the right result."
+  },
+  {
+   "id": "0.5.0-s49-e18",
+   "summary": "std::to_chars of a long double that is a power of two gives the shortest text that reads back equal; for some powers it was one digit longer before.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H1699"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/runtime/charconv.c",
+     "function": "__ftl_ld_shortest, __ftl_shortest_ld",
+     "what": "A direct calculation of the shortest digits is tried first and knows that the distance to the next smaller value is halved at powers of two; the former loop tried each length with the digits rounded to nearest."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-49/e15.cpp",
+     "command": "$FTLC  e15.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "1.42108547152020037174e-14 reads back equal: 1\n1.39379657490816394635e+42 reads back equal: 1\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "1.4210854715202003718e-14 reads back equal: 1\n1.3937965749081639464e+42 reads back equal: 1\n"
+     },
+     "gcc": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e15.cpp:6:25: error: deducing from brace-enclosed initializer list requires ‘#include <initializer_list>’"
+     },
+     "clang": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e15.cpp:6:16: error: cannot deduce type of initializer list because std::initializer_list was not found; include <initializer_list>"
+     }
+    }
+   ],
+   "notes": "A run over the exponents -16440 to 16383 found 796 powers of two with another text; the new texts are the same as those of GCC with libstdc++ (one reference with Clang)."
+  },
+  {
+   "id": "0.5.0-s49-e19",
+   "summary": "std::to_chars and other shortest output of long double values computes the digits directly instead of trying each length with a conversion back to long double.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H1699"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/runtime/charconv.c",
+     "function": "__ftl_ld_shortest, __ftl_ld_shortest_sub",
+     "what": "New functions for normal and subnormal values that use 128-bit scaled numbers; the loop over the lengths remains for the cases they cannot decide."
+    }
+   ],
+   "tests": [],
+   "notes": ""
+  },
+  {
+   "id": "0.5.0-s49-e20",
+   "summary": "strtold converts decimal numbers with a 128-bit calculation and uses big-number arithmetic only for the cases that this cannot decide; that arithmetic also takes several digits per step.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "c-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H1708",
+    "H1709",
+    "H1710"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/runtime/math.c",
+     "function": "__ftl_ld_decimal",
+     "what": "New function: multiplies up to 38 digits with a table value for the power of ten, and gives up when the result is too close to a rounding boundary."
+    },
+    {
+     "file": "src/rt/runtime/math.c",
+     "function": "__ftl_x87_strtold",
+     "what": "The slow path collects nine digits per multiplication, keeps up to 11520 digits instead of 800, and scales with powers of five."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-49/e16.cpp",
+     "command": "$FTLC  e16.cpp -o p && ./p",
+     "shows_difference": false,
+     "old": {
+      "rc": 0,
+      "stdout": "up to 19 digits 7bccd7793b8e972d errno 47e9644f80dbdc2b\n20 to 59 digits 33d257da2a774dfc errno 71b0b9543f9b58e6\nlong 56b5678c4fb55cd0 errno 5a347b8b229d57e6\nnear the smallest 2fe7edb9e6100301 errno 5ac01e42b847524e\nsingle cases 5a2cf3509ac77b5a errno d5026a6bb5ba5553\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "up to 19 digits 7bccd7793b8e972d errno 47e9644f80dbdc2b\n20 to 59 digits 33d257da2a774dfc errno 71b0b9543f9b58e6\nlong 56b5678c4fb55cd0 errno 5a347b8b229d57e6\nnear the smallest 2fe7edb9e6100301 errno 5ac01e42b847524e\nsingle cases 5a2cf3509ac77b5a errno d5026a6bb5ba5553\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "up to 19 digits 7bccd7793b8e972d errno 47e9644f80dbdc2b\n20 to 59 digits 33d257da2a774dfc errno 71b0b9543f9b58e6\nlong 56b5678c4fb55cd0 errno 5a347b8b229d57e6\nnear the smallest 2fe7edb9e6100301 errno 5ac01e42b847524e\nsingle cases 5a2cf3509ac77b5a errno d5026a6bb5ba5553\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "up to 19 digits 7bccd7793b8e972d errno 47e9644f80dbdc2b\n20 to 59 digits 33d257da2a774dfc errno 71b0b9543f9b58e6\nlong 56b5678c4fb55cd0 errno 5a347b8b229d57e6\nnear the smallest 2fe7edb9e6100301 errno 5ac01e42b847524e\nsingle cases 5a2cf3509ac77b5a errno d5026a6bb5ba5553\n"
+     }
+    }
+   ],
+   "notes": "The test compares results, end pointers and ERANGE for about 9000 numbers: no difference between the releases, and the same as GCC and Clang (both glibc)."
+  },
+  {
+   "id": "0.5.0-s49-e21",
+   "summary": "On arm64, the runtime's allocator lock uses acquire and release operations, and round() uses the processor's rounding instruction.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "codegen-a64",
+   "targets": [
+    "a64-linux",
+    "a64-macos"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H1700",
+    "H1701",
+    "H1704",
+    "H1707"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/runtime/core.c",
+     "function": "__FTL_LOCK4, __FTL_UNLOCK4, __ftl_spin_unlock",
+     "what": "New macros: on arm64 the compare-and-swap and the exchange get an extra order argument; elsewhere they are the former operations."
+    },
+    {
+     "file": "src/rt/runtime/malloc.c",
+     "function": "__FTL_SPARE_LOCK, __FTL_SPARE_UNLOCK",
+     "what": "Use the new macros."
+    },
+    {
+     "file": "src/rt/runtime/math.c",
+     "function": "round",
+     "what": "On arm64 returns __builtin_ftl_round(x, 16) at once."
+    }
+   ],
+   "tests": [],
+   "notes": "Cannot be run here. That the extra arguments 2 and 3 mean acquire and release is inferred from their use. The implementation of the builtins' arguments is outside this slice."
+  },
+  {
+   "id": "0.5.0-s49-e22",
+   "summary": "scanf copies the characters of %s and %[ in blocks instead of one at a time.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "c-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H1703"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/runtime/input.c",
+     "function": "__ftl_vscan_at",
+     "what": "For conversions that are neither wide nor allocating, the matching part of the input buffer is found and copied with memcpy."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-49/e17.c",
+     "command": "$FTLC  e17.c -o p && ./p",
+     "shows_difference": false,
+     "old": {
+      "rc": 0,
+      "stdout": "2 2000 4095 2000 2094\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "2 2000 4095 2000 2094\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "2 2000 4095 2000 2094\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "2 2000 4095 2000 2094\n"
+     }
+    }
+   ],
+   "notes": "The test finds the same results with both releases, GCC and Clang."
+  },
+  {
+   "id": "0.5.0-s49-e23",
+   "summary": "The function named by &operator new returns memory that is not cleared.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "c-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H1705"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/runtime/malloc.c",
+     "function": "__ftl_operator_new",
+     "what": "Calls __ftl_alloc_raw (malloc) instead of __ftl_alloc, which clears the block."
+    },
+    {
+     "file": "src/rt/runtime/malloc.c",
+     "function": "__ftl_alloc_raw",
+     "what": "Asks for at least one byte and reports lack of memory itself, instead of trying __ftl_alloc."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-49/e18.cpp",
+     "command": "$FTLC  e18.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "block is cleared: 1\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "block is cleared: 0\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "block is cleared: 0\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "block is cleared: 0\n"
+     }
+    }
+   ],
+   "notes": "The compiler uses this function when operator new is named without a call (src/front/parse_exprs.cpp at the tag, outside this slice). The test reads a block that was filled and freed before; the C++ standard leaves its content undefined. GCC and Clang (same libraries) do not clear it either."
+  },
+  {
+   "id": "0.5.0-s49-e24",
+   "summary": "realloc of a large block succeeds when the kernel cannot move its mapping, for example after madvise on a part of the block; before, it returned a null pointer with ENOMEM.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H1706"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/runtime/malloc.c",
+     "function": "realloc",
+     "what": "After EFAULT from mremap the block is given one advice again and mremap is repeated; if it still fails, a new block is allocated and the content copied, where the function returned 0 before."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-49/e19.c",
+     "command": "$FTLC  e19.c -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "realloc succeeded: 0, errno 12\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "realloc succeeded: 1, errno 0\ncontents kept: 1\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "realloc succeeded: 1, errno 14\ncontents kept: 1\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "realloc succeeded: 1, errno 14\ncontents kept: 1\n"
+     }
+    }
+   ],
+   "notes": "The test uses madvise(MADV_DONTFORK) on 64 KiB in the middle of an 8 MiB block. GCC and Clang use the same glibc here, so they are one reference. glibc leaves errno at 14 after the successful call; the new release leaves it at 0."
+  },
+  {
+   "id": "0.5.0-s49-e25",
+   "summary": "remquo no longer raises the inexact floating-point exception for an exact result.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H1711"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/runtime/math.c",
+     "function": "remquo",
+     "what": "The quotient was found by divisions and rounding after a call of remainder; it is now found by one reduction modulo 8*y and comparisons with subtractions."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-49/e20a.c",
+     "command": "$FTLC  e20a.c -o p && ./p",
+     "shows_difference": false,
+     "old": {
+      "rc": 0,
+      "stdout": "wrong results with integers: none\nrandom bits: remainder 2d18db2ba604c813 quotient b3515c63bc34c24b\nextremes: remainder 781ef9c1bd4ea035 quotient b69c4c5f5c3299e2\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "wrong results with integers: none\nrandom bits: remainder 2d18db2ba604c813 quotient b3515c63bc34c24b\nextremes: remainder 781ef9c1bd4ea035 quotient b69c4c5f5c3299e2\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "wrong results with integers: none\nrandom bits: remainder 2d18db2ba604c813 quotient b3515c63bc34c24b\nextremes: remainder 781ef9c1bd4ea035 quotient b69c4c5f5c3299e2\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "wrong results with integers: none\nrandom bits: remainder 2d18db2ba604c813 quotient b3515c63bc34c24b\nextremes: remainder 781ef9c1bd4ea035 quotient b69c4c5f5c3299e2\n"
+     }
+    },
+    {
+     "path": "tests/slice-49/e20b.c",
+     "command": "$FTLC  e20b.c -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "1 3 inexact raised: 1\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "1 3 inexact raised: 0\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "1 3 inexact raised: 0\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "1 3 inexact raised: 0\n"
+     }
+    }
+   ],
+   "notes": "The values and the low three bits of the quotient are the same in both releases for about 400000 argument pairs (e20a), and the same as with GCC and Clang (both glibc)."
+  },
+  {
+   "id": "0.5.0-s49-e26",
+   "summary": "Division of double complex numbers is more accurate: quotients that are exactly representable now come out exact in the tested cases.",
+   "kind": "behaviour",
+   "effect": "wrong-code",
+   "area": "c-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H1712"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/runtime/math_complex.c",
+     "function": "__ftl_cdiv",
+     "what": "For operands of moderate size each part is computed from the products with their rounding errors (by fma) and divided by c*c + d*d; before, Smith's method was used for all."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-49/e21.c",
+     "command": "$FTLC  e21.c -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "quotients that should be exact and are not: some\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "quotients that should be exact and are not: none\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "quotients that should be exact and are not: some\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "quotients that should be exact and are not: some\n"
+     }
+    }
+   ],
+   "notes": "The programs built with GCC and Clang give some inexact results in this test, as the old release did."
+  },
+  {
+   "id": "0.5.0-s49-e27",
+   "summary": "log1p is more accurate (largest error found below 0.6 units in the last place, before above) and takes a direct calculation instead of calling log and expm1.",
+   "kind": "behaviour",
+   "effect": "wrong-code",
+   "area": "c-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H1714"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/runtime/math_exp_log.c",
+     "function": "log1p, __FTL_LOG1P_CORE, __FTL_LOG_DD_CORE",
+     "what": "New implementation with the logarithm table of pow and a result in two parts; the former one in math_trig2.c corrected log(1 + x) with expm1."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-49/e22.c",
+     "command": "$FTLC  e22.c -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "largest error below 0.6 ulp: 0; more than 2% not correctly rounded: 1\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "largest error below 0.6 ulp: 1; more than 2% not correctly rounded: 0\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "largest error below 0.6 ulp: 0; more than 2% not correctly rounded: 0\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "largest error below 0.6 ulp: 0; more than 2% not correctly rounded: 0\n"
+     }
+    }
+   ],
+   "notes": "The test compares with log1pl for 200000 arguments between -1 and 1. The removal of the former function is outside this slice. GCC and Clang use the same glibc here, so they are one reference. glibc's largest error is above 0.6 in this test, with less than 2% of the results not correctly rounded. The log core is also a new building block that other functions may use."
+  },
+  {
+   "id": "0.5.0-s49-e28",
+   "summary": "sin, cos and tan of _Float128 arguments smaller than about 2^-57 are computed by a short formula instead of the full series.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "c-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H1715",
+    "H1716",
+    "H1717"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/runtime/math_f128.c",
+     "function": "__ftl_w_trig, __ftl_f128_tan",
+     "what": "New limit __FTL_W_TINY_TRIG_EXP: below it sine and cosine are the argument and one, each made smaller by a tiny amount, and tan is rounded from the argument."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-49/e23.c",
+     "command": "$FTLC  e23.c -o p && ./p",
+     "shows_difference": false,
+     "old": {
+      "rc": 0,
+      "stdout": "sin 8502e0d3298fca45\ncos 61f43f97f763858f\ntan 9b1e8d04ea67a6c5\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "sin 8502e0d3298fca45\ncos 61f43f97f763858f\ntan 9b1e8d04ea67a6c5\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "sin 8502e0d3298fca45\ncos 61f43f97f763858f\ntan 9b1e8d04ea67a6c5\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "sin 8502e0d3298fca45\ncos 61f43f97f763858f\ntan 9b1e8d04ea67a6c5\n"
+     }
+    }
+   ],
+   "notes": "The test compares 3000 arguments per function between 2^-125 and 2^-50: no difference between the releases, GCC and Clang (both glibc)."
+  },
+  {
+   "id": "0.5.0-s49-e29",
+   "summary": "sinf and cosf are more accurate: far fewer results are not correctly rounded.",
+   "kind": "behaviour",
+   "effect": "wrong-code",
+   "area": "c-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H1718"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/runtime/math_float.c",
+     "function": "__ftl_sincosf_tab, __ftl_reduce_largef",
+     "what": "The table holds new polynomials with one more term for the sine, arranged per quadrant."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-49/e24.c",
+     "command": "$FTLC  e24.c -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "of 1177939 arguments, not correctly rounded: sinf 14796 cosf 13935\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "of 1177939 arguments, not correctly rounded: sinf 324 cosf 354\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "of 1177939 arguments, not correctly rounded: sinf 14796 cosf 13935\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "of 1177939 arguments, not correctly rounded: sinf 14796 cosf 13935\n"
+     }
+    }
+   ],
+   "notes": "Among 1177939 arguments the count falls from 14796 to 324 (sinf) and from 13935 to 354 (cosf), measured against sin and cos in double. The old results have the same counts as glibc, which GCC and Clang use. The function that uses the table continues outside this slice (read at the tag)."
+  },
+  {
+   "id": "0.5.0-s49-e30",
+   "summary": "No visible effect: rearranged lines in valarray and complex functions, and strtod's inner function marked as not to be inlined.",
+   "kind": "internal",
+   "effect": "none-visible",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H1697",
+    "H1702",
+    "H1713"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/valarray.hpp",
+     "function": "__FTL_VA_CMP",
+     "what": "The same macro uses on fewer lines."
+    },
+    {
+     "file": "src/rt/runtime/cstring.c",
+     "function": "__ftl_strtod_p",
+     "what": "Attribute noinline added."
+    },
+    {
+     "file": "src/rt/runtime/math_complex.c",
+     "function": "__ftl_ck_op",
+     "what": "The same cases on fewer lines."
+    }
+   ],
+   "tests": [],
+   "notes": ""
+  }
+ ],
+ "not_explained": []
+}

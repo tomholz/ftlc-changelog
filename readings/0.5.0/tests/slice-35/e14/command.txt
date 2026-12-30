@@ -1,0 +1,1 @@
+$FTLC -O2 -S a.c -o a.s && echo "indirect jumps: $(grep -cE "jmp.*[*]" a.s), other jumps: $(grep -E "^[[:space:]]*j" a.s | grep -vc "[*]")"

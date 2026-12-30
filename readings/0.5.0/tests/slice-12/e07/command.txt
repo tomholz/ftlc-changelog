@@ -1,0 +1,1 @@
+$FTLC -fprofile-generate -fno-profile-generate a.c -o p && ./p && ls | grep -cE 'prof|gcda'; $FTLC -fprofile-use -fno-profile-use a.c -o q 2> msg; wc -l < msg
