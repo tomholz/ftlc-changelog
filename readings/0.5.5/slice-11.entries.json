@@ -1,0 +1,61 @@
+{
+ "release": "0.5.5",
+ "previous": "0.5.4",
+ "slice": "slice-11",
+ "reader": "Claude Opus 5.6",
+ "entries": [
+  {
+   "id": "0.5.5-s11-e01",
+   "summary": "The table of powers of ten behind the shortest decimal text of floating-point numbers is no longer written out in the runtime's source; it is generated when the compiler is built, with the same values.",
+   "kind": "internal",
+   "effect": "none-visible",
+   "area": "build-and-release",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0592"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/runtime/charconv.c",
+     "function": "__ftl_shortest_pow10",
+     "what": "The 617 written-out pairs of the table are replaced by the marker line //@shortest-powers; the code that uses the table is unchanged in this hunk."
+    },
+    {
+     "file": "src/tools/embed.h",
+     "function": "decimal_powers",
+     "what": "Outside this slice: computes the powers and writes the 617 pairs in place of the marker."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-11/e01.cpp",
+     "command": "$FTLC  e01.cpp -o p && ./p",
+     "shows_difference": false,
+     "old": {
+      "rc": 0,
+      "stdout": "886c69bdade68bc0 0\n",
+      "first_error": ""
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "886c69bdade68bc0 0\n",
+      "first_error": ""
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "886c69bdade68bc0 0\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "886c69bdade68bc0 0\n"
+     }
+    }
+   ],
+   "notes": "A re-implementation of the generator in Python gives the same 617 pairs as the 0.5.4 source. The test folds the to_chars text of 81,880 doubles over all finite binary exponents into one hash and reads each back: same result with both releases, GCC and Clang (which share one C++ library here). The generator and its use continue in slice 14 and elsewhere."
+  }
+ ],
+ "not_explained": []
+}

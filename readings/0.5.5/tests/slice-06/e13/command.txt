@@ -1,0 +1,1 @@
+$FTLC -O2 -fhardened a.cpp -o p && ./p

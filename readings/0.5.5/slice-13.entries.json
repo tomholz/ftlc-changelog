@@ -1,0 +1,1050 @@
+{
+ "release": "0.5.5",
+ "previous": "0.5.4",
+ "slice": "slice-13",
+ "reader": "Claude Opus 5.6",
+ "entries": [
+  {
+   "id": "0.5.5-s13-e01",
+   "summary": "getaddrinfo() now looks up service names in /etc/services (names, aliases, tcp and udp entries), so names outside a built-in list of eight, such as \"ntp\" or \"imaps\", are found instead of returning EAI_SERVICE.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c-library",
+   "targets": [
+    "x64-linux",
+    "a64-linux"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0613"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/runtime/posix.c",
+     "function": "__ftl_service, getaddrinfo",
+     "what": "Calls __ftl_find_service once for tcp and once for udp and returns one result per protocol found, each with its own port; before, a table of eight names and ports was the only source."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-13/e01.c",
+     "command": "$FTLC  e01.c -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "ntp/2: -8\nimaps/1: -8\ndomain/0: 0 [type 1 port 53] [type 2 port 53]\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "ntp/2: 0 [type 2 port 123]\nimaps/1: 0 [type 1 port 993]\ndomain/0: 0 [type 1 port 53] [type 2 port 53]\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "ntp/2: 0 [type 2 port 123]\nimaps/1: 0 [type 1 port 993]\ndomain/0: 0 [type 1 port 53] [type 2 port 53]\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "ntp/2: 0 [type 2 port 123]\nimaps/1: 0 [type 1 port 993]\ndomain/0: 0 [type 1 port 53] [type 2 port 53]\n"
+     }
+    }
+   ],
+   "notes": "GCC and Clang use the same C library here, so they are one reference. The file lookup itself (__ftl_find_service) is outside this slice, was read there, and is limited to Linux; the built-in list remains as a fallback."
+  },
+  {
+   "id": "0.5.5-s13-e02",
+   "summary": "getaddrinfo() with a null node and no address family now returns both the IPv6 and the IPv4 address (::1 and 127.0.0.1, or 0.0.0.0 and :: with AI_PASSIVE) instead of the IPv4 address only.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0613"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/runtime/posix.c",
+     "function": "getaddrinfo",
+     "what": "For a null node it fills in one address per allowed family in a loop; before, it substituted a single text address that was IPv4 unless AF_INET6 was asked for."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-13/e02.c",
+     "command": "$FTLC  e02.c -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "flags 0: 0 127.0.0.1\nflags 1: 0 0.0.0.0\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "flags 0: 0 ::1 127.0.0.1\nflags 1: 0 0.0.0.0 ::\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "flags 0: 0 ::1 127.0.0.1\nflags 1: 0 0.0.0.0 ::\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "flags 0: 0 ::1 127.0.0.1\nflags 1: 0 0.0.0.0 ::\n"
+     }
+    }
+   ],
+   "notes": "GCC and Clang use the same C library here, so they are one reference."
+  },
+  {
+   "id": "0.5.5-s13-e03",
+   "summary": "getaddrinfo() now returns EAI_FAMILY for an address family other than AF_UNSPEC, AF_INET and AF_INET6; before, such a request could succeed.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0613"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/runtime/posix.c",
+     "function": "getaddrinfo",
+     "what": "A new check at the start returns -6 for a family that is not 0, 2 or 10."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-13/e03.c",
+     "command": "$FTLC  e03.c -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "0 0\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "-6 1\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "-6 1\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "-6 1\n"
+     }
+    }
+   ],
+   "notes": "GCC and Clang use the same C library here, so they are one reference."
+  },
+  {
+   "id": "0.5.5-s13-e04",
+   "summary": "getaddrinfo() now honours AI_V4MAPPED and AI_ALL: an AF_INET6 request for a host with IPv4 addresses returns them as ::ffff:a.b.c.d instead of EAI_NONAME.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0613"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/runtime/posix.c",
+     "function": "getaddrinfo",
+     "what": "With family AF_INET6 and AI_V4MAPPED it looks up IPv4 addresses too, if no IPv6 address was found or AI_ALL is given, and rewrites them as mapped addresses; before, the flags were not looked at."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-13/e04.c",
+     "command": "$FTLC  e04.c -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "-2\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "0 ::ffff:127.0.0.1\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "0 ::ffff:127.0.0.1\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "0 ::ffff:127.0.0.1\n"
+     }
+    }
+   ],
+   "notes": "GCC and Clang use the same C library here, so they are one reference. The test covers AI_V4MAPPED with a numeric address; AI_ALL was only read."
+  },
+  {
+   "id": "0.5.5-s13-e05",
+   "summary": "getaddrinfo() with AI_CANONNAME and gethostbyname() now give the official host name (the first name of the matching /etc/hosts line) when asked for an alias, instead of repeating the name that was passed.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0613",
+    "H0614"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/runtime/posix.c",
+     "function": "getaddrinfo, gethostbyname",
+     "what": "ai_canonname and h_name are copied from __ftl_hosts_name, which starts as the given name and is replaced by the lookup in the hosts file; before, they were copies of the argument."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-13/e05.c",
+     "command": "$FTLC  e05.c -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "getaddrinfo 0 localhost4\ngethostbyname localhost4\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "getaddrinfo 0 localhost\ngethostbyname localhost\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "getaddrinfo 0 localhost\ngethostbyname localhost\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "getaddrinfo 0 localhost\ngethostbyname localhost\n"
+     }
+    }
+   ],
+   "notes": "GCC and Clang use the same C library here, so they are one reference. The test relies on an /etc/hosts line that lists localhost4 as an alias of localhost. The part of the lookup that stores the official name is outside this slice."
+  },
+  {
+   "id": "0.5.5-s13-e06",
+   "summary": "gethostbyaddr() and hstrerror() are now available from <netdb.h>.",
+   "kind": "new",
+   "effect": "missing-name",
+   "area": "c-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0614"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/runtime/posix.c",
+     "function": "gethostbyaddr, hstrerror",
+     "what": "Two new functions; gethostbyaddr accepts IPv4 and IPv6 addresses and finds the name through getnameinfo with NI_NAMEREQD."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-13/e06.c",
+     "command": "$FTLC  e06.c -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e06.c:7:23: error: use of undeclared identifier 'gethostbyaddr'"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "localhost\nUnknown host\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "localhost\nUnknown host\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "localhost\nUnknown host\n"
+     }
+    }
+   ],
+   "notes": "GCC and Clang use the same C library here, so they are one reference. The name comes from getnameinfo, whose reverse lookup in /etc/hosts is outside this slice."
+  },
+  {
+   "id": "0.5.5-s13-e07",
+   "summary": "The large-file names are now available: stat64, lstat64, fstat64, fstatat64, statfs64, fstatfs64, open64, openat64, lseek64, pread64, pwrite64, truncate64, ftruncate64, mmap64, readdir64, and the structures stat64, statfs64 and dirent64.",
+   "kind": "new",
+   "effect": "missing-name",
+   "area": "headers-and-os-names",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0615",
+    "H0617"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/runtime/posix.c",
+     "function": "stat64 and others",
+     "what": "New structures and functions that forward to the functions without the suffix."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-13/e07.c",
+     "command": "$FTLC  e07.c -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e07.c:12:17: error: variable has incomplete type 'struct stat64'"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "0\n3\n3 abc\n100\n0 100\n0 1\n0\na\n1\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "0\n3\n3 abc\n100\n0 100\n0 1\n0\na\n1\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "0\n3\n3 abc\n100\n0 100\n0 1\n0\na\n1\n"
+     }
+    }
+   ],
+   "notes": "GCC and Clang use the same C library here, so they are one reference. The test uses most of the names, not all."
+  },
+  {
+   "id": "0.5.5-s13-e08",
+   "summary": "mkstemps() and mkostemps(), which create a temporary file whose name has a fixed suffix, are now available.",
+   "kind": "new",
+   "effect": "missing-name",
+   "area": "c-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0615"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/runtime/posix.c",
+     "function": "__ftl_mktemps, mkstemps, mkostemps",
+     "what": "The shared helper takes a suffix length and looks for XXXXXX before the suffix; two new functions pass it on, the existing ones pass 0."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-13/e08.c",
+     "command": "$FTLC  e08.c -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e08.c:9:11: error: use of undeclared identifier 'mkstemps'"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "1 .txt\n1 .c\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "1 .txt\n1 .c\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "1 .txt\n1 .c\n"
+     }
+    }
+   ],
+   "notes": "GCC and Clang use the same C library here, so they are one reference."
+  },
+  {
+   "id": "0.5.5-s13-e09",
+   "summary": "getsubopt() is now available.",
+   "kind": "new",
+   "effect": "missing-name",
+   "area": "c-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0615"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/runtime/posix.c",
+     "function": "getsubopt",
+     "what": "New function that splits a comma-separated option string and matches each part against a list of names."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-13/e09.c",
+     "command": "$FTLC  e09.c -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e09.c:9:13: error: use of undeclared identifier 'getsubopt'"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "0 -\n1 12\n-1 other\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "0 -\n1 12\n-1 other\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "0 -\n1 12\n-1 other\n"
+     }
+    }
+   ],
+   "notes": "GCC and Clang use the same C library here, so they are one reference."
+  },
+  {
+   "id": "0.5.5-s13-e10",
+   "summary": "lchmod() is now available.",
+   "kind": "new",
+   "effect": "missing-name",
+   "area": "c-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0615"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/runtime/posix.c",
+     "function": "lchmod",
+     "what": "New function that calls fchmodat with AT_SYMLINK_NOFOLLOW (0x100)."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-13/e10.c",
+     "command": "$FTLC  e10.c -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e10.c:6:11: error: use of undeclared identifier 'lchmod'"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "-1 1\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "-1 1\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "-1 1\n"
+     }
+    }
+   ],
+   "notes": "GCC and Clang use the same C library here, so they are one reference. The test only checks the call with a missing file."
+  },
+  {
+   "id": "0.5.5-s13-e11",
+   "summary": "clone() now accepts flags such as CLONE_VM and runs the function on the stack that was passed; before, any flag beyond the exit signal failed with EINVAL.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c-library",
+   "targets": [
+    "x64-linux",
+    "a64-linux"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0616"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/runtime/posix.c",
+     "function": "struct __ftl_spawn_args",
+     "what": "The argument block of a spawned child gains a function pointer and its argument."
+    },
+    {
+     "file": "src/rt/os/linux.c",
+     "function": "clone, __ftl_spawn_child",
+     "what": "clone stores the function in that block and starts the child on the given stack with the given flags; before, it returned EINVAL for flags above 0xff and otherwise forked."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-13/e11.c",
+     "command": "$FTLC  e11.c -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "failed, EINVAL 1\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "exit 3, shared memory 7\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "exit 3, shared memory 7\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "exit 3, shared memory 7\n"
+     }
+    }
+   ],
+   "notes": "GCC and Clang use the same C library here, so they are one reference. The slice holds only the two new fields; clone itself is in src/rt/os/linux.c, outside the slice, and was read there."
+  },
+  {
+   "id": "0.5.5-s13-e12",
+   "summary": "fclose() on an fmemopen() stream now returns EOF when more was written than the buffer holds, instead of 0.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0618",
+    "H0619",
+    "H0621"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/runtime/posix_more.c",
+     "function": "__ftl_mstream_sync",
+     "what": "Returns 1 when the data written is longer than the fixed buffer; before, it returned nothing."
+    },
+    {
+     "file": "src/rt/runtime/printf.c",
+     "function": "__ftl_mstream_hook",
+     "what": "The hook's type now returns int."
+    },
+    {
+     "file": "src/rt/runtime/posix.c",
+     "function": "__ftl_fclose",
+     "what": "Turns that result into errno 28 (ENOSPC) and a return value of -1."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-13/e12.c",
+     "command": "$FTLC  e12.c -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "0\n0\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "-1\n0\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "-1\n0\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "-1\n0\n"
+     }
+    }
+   ],
+   "notes": "GCC and Clang use the same C library here, so they are one reference. The change in fclose is outside this slice and was read there."
+  },
+  {
+   "id": "0.5.5-s13-e13",
+   "summary": "addmntent() now writes spaces, tabs, newlines and backslashes in the four text fields as octal escapes (\\040 and so on), so getmntent() reads such an entry back correctly.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0620"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/runtime/posix_more.c",
+     "function": "addmntent",
+     "what": "Writes the four text fields character by character with escapes; before, it printed them unchanged with fprintf."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-13/e13.c",
+     "command": "$FTLC  e13.c -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "0\n/dev/x /mnt/my disk\\a ext4 rw 0 0\n/mnt/my|disk\\a\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "0\n/dev/x /mnt/my\\040disk\\134a ext4 rw 0 0\n/mnt/my disk\\a|ext4\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "0\n/dev/x /mnt/my\\040disk\\134a ext4 rw 0 0\n/mnt/my disk\\a|ext4\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "0\n/dev/x /mnt/my\\040disk\\134a ext4 rw 0 0\n/mnt/my disk\\a|ext4\n"
+     }
+    }
+   ],
+   "notes": "GCC and Clang use the same C library here, so they are one reference."
+  },
+  {
+   "id": "0.5.5-s13-e14",
+   "summary": "std::format with {:?} now escapes unassigned code points and noncharacters, and a combining mark (Grapheme_Extend) at the start of the string or after an escaped character, by full Unicode tables; before, a short list of ranges was used and many of these were printed as they are.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0622"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/runtime/printf.c",
+     "function": "__ftl_fmt_esc, __ftl_in_ends",
+     "what": "Looks up each character above 127 in two tables of range ends by binary search; before, it used a list of about 28 ranges and the display width 0. Runs of characters that need no escape are now written in one piece."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-13/e14.cpp",
+     "command": "$FTLC  e14.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "\"a͸b׿c\"\n\"ั\" \"กั\"\n\"￾\"\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "\"a\\u{378}b\\u{5ff}c\"\n\"\\u{e31}\" \"กั\"\n\"\\u{fffe}\"\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "\"a\\u{378}b\\u{5ff}c\"\n\"\\u{e31}\" \"กั\"\n\"\\u{fffe}\"\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "\"a\\u{378}b\\u{5ff}c\"\n\"\\u{e31}\" \"กั\"\n\"\\u{fffe}\"\n"
+     }
+    }
+   ],
+   "notes": "GCC and Clang use the same C++ library here, so they are one reference."
+  },
+  {
+   "id": "0.5.5-s13-e15",
+   "summary": "getauxval() no longer searches past the whole environment on each call; the place of the auxiliary vector is remembered after the first call.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "c-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0623"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/runtime/regex.c",
+     "function": "__ftl_auxv_entry",
+     "what": "Keeps the start of the auxiliary vector in a static variable; before, every call walked over the environment pointers to find it."
+    }
+   ],
+   "tests": [],
+   "notes": "Read only; no time was measured. The runtime also calls this function itself."
+  },
+  {
+   "id": "0.5.5-s13-e16",
+   "summary": "pthread_cancel() now works on Linux: the request is acted on in pthread_testcancel() and in pthread_cond_wait(), pthread_cond_timedwait() and pthread_cond_clockwait(), cleanup handlers run, and pthread_join() gives PTHREAD_CANCELED; before, it returned ENOSYS (38).",
+   "kind": "new",
+   "effect": "wrong-code",
+   "area": "c-library",
+   "targets": [
+    "x64-linux",
+    "a64-linux"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0625",
+    "H0626",
+    "H0627",
+    "H0630",
+    "H0631",
+    "H0632",
+    "H0633",
+    "H0634",
+    "H0635"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/runtime/threads.c",
+     "function": "pthread_cancel, pthread_testcancel",
+     "what": "pthread_cancel marks the thread and wakes it if it waits on a condition variable; pthread_testcancel ends a marked thread through pthread_exit. Before, the first returned 38 and the second was empty."
+    },
+    {
+     "file": "src/rt/runtime/threads.c",
+     "function": "__ftl_pthread_cond_wait_ns, __ftl_cond_sleep",
+     "what": "A wait can now end in a cancelled state (-125), after which the mutex is taken again and the thread ends."
+    },
+    {
+     "file": "src/rt/runtime/threads.c",
+     "function": "pthread_rwlock_*, pthread_barrier_wait",
+     "what": "Use a form of the wait that is not a cancellation point."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-13/e16.c",
+     "command": "$FTLC  e16.c -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "cancel 38, cancelled 0, cleaned 1\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "cancel 0, cancelled 1, cleaned 1\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "cancel 0, cancelled 1, cleaned 1\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "cancel 0, cancelled 1, cleaned 1\n"
+     }
+    },
+    {
+     "path": "tests/slice-13/e16b.c",
+     "command": "$FTLC  e16b.c -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "cancel 38, cancelled 0\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "cancel 0, cancelled 1\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "cancel 0, cancelled 1\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "cancel 0, cancelled 1\n"
+     }
+    }
+   ],
+   "notes": "GCC and Clang use the same C library here, so they are one reference. In the hunks of this slice only pthread_testcancel and the condition waits act on a request; no other call to pthread_testcancel was found in the runtime of 0.5.5, so blocking calls such as read or sleep do not appear to be cancellation points. Waits on a condition variable that has the process-shared bit (256) set check for a request only before waiting. On other targets than Linux pthread_cancel still returns 38. The PTHREAD_CANCELED macro is outside this slice; the tests compare with (void*)-1."
+  },
+  {
+   "id": "0.5.5-s13-e17",
+   "summary": "A thread created with an attribute from pthread_attr_setstack() now runs on the given memory, and pthread_getattr_np() reports that stack; before, only the size was used and the thread got a stack of its own.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c-library",
+   "targets": [
+    "x64-linux",
+    "a64-linux"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0627",
+    "H0628",
+    "H0629"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/runtime/threads.c",
+     "function": "pthread_create",
+     "what": "If the attribute holds a stack address it calls __ftl_thread_create_stack with it; before, it always called __ftl_thread_create with the size."
+    },
+    {
+     "file": "src/rt/runtime/threads.c",
+     "function": "pthread_getattr_np",
+     "what": "Reports the stored address and size for such a thread."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-13/e17.c",
+     "command": "$FTLC  e17.c -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "0\n0\non the given stack: 0\nreported: 0 0\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "0\n0\non the given stack: 1\nreported: 1 1\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "0\n0\non the given stack: 1\nreported: 1 1\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "0\n0\non the given stack: 1\nreported: 1 1\n"
+     }
+    }
+   ],
+   "notes": "GCC and Clang use the same C library here, so they are one reference. __ftl_thread_create_stack is in src/rt/os/linux.c, outside this slice."
+  },
+  {
+   "id": "0.5.5-s13-e18",
+   "summary": "On macOS the runtime now measures timed waits with CLOCK_MONOTONIC_RAW instead of CLOCK_MONOTONIC.",
+   "kind": "behaviour",
+   "effect": "unknown",
+   "area": "c-library",
+   "targets": [
+    "a64-macos"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0624"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/runtime/threads.c",
+     "function": "__ftl_now_ns",
+     "what": "Under __APPLE__ it calls __ftl_clock_gettime(4, ...), elsewhere still 1."
+    }
+   ],
+   "tests": [],
+   "notes": "Read only: macOS cannot be run here. The mapping of the numbers to macOS clocks (4 to 4, 1 to 6) is in src/rt/os/macos_sys.h, outside this slice. What a user would notice of it is not clear from the code."
+  },
+  {
+   "id": "0.5.5-s13-e19",
+   "summary": "mblen() and mbtowc() now return 0 for an empty string even when the length given is 0, and mbtowc() then stores a null character; before, they returned -1.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0636"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/runtime/wchar.c",
+     "function": "mblen, mbtowc",
+     "what": "Check for a null byte before decoding; before, a length of 0 was treated as an incomplete character first."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-13/e19.c",
+     "command": "$FTLC  e19.c -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "-1 -1 120\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "0 0 0\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "0 0 0\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "0 0 0\n"
+     }
+    }
+   ],
+   "notes": "GCC and Clang use the same C library here, so they are one reference."
+  },
+  {
+   "id": "0.5.5-s13-e20",
+   "summary": "The wide-character functions with a locale argument are now available: iswalnum_l and the other eleven isw..._l tests, towlower_l, towupper_l, wctype_l, iswctype_l, wctrans_l and towctrans_l.",
+   "kind": "new",
+   "effect": "missing-name",
+   "area": "c-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0637"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/runtime/wchar.c",
+     "function": "iswalnum_l and others",
+     "what": "Eighteen new functions that ignore the locale and call the function without the suffix."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-13/e20.c",
+     "command": "$FTLC  e20.c -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e20.c:8:30: error: use of undeclared identifier 'iswalnum_l'"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "101110\n111101\na A\n1 A\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "101110\n111101\na A\n1 A\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "101110\n111101\na A\n1 A\n"
+     }
+    }
+   ],
+   "notes": "GCC and Clang use the same C library here, so they are one reference."
+  },
+  {
+   "id": "0.5.5-s13-e21",
+   "summary": "A switch on a value that is neither an integer nor an enumeration, such as a double, is now an error; the warning -Wswitch-non-integer that was given before is gone.",
+   "kind": "stricter",
+   "effect": "compile-rejects",
+   "area": "diagnostics",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0640"
+   ],
+   "evidence": [
+    {
+     "file": "src/support/diag.h",
+     "function": "the list of warnings",
+     "what": "The entry SwitchNonInteger (\"switch-non-integer\") is removed."
+    },
+    {
+     "file": "src/front/parse_stmts.cpp",
+     "function": "the switch statement",
+     "what": "The message is the same but is now a fatal error instead of this warning."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-13/e21.cpp",
+     "command": "$FTLC  e21.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "other\n"
+     },
+     "new": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e21.cpp:4:11: error: switch condition has type 'double', not an integer or enumeration type"
+     },
+     "gcc": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e21.cpp:4:11: error: switch quantity not an integer"
+     },
+     "clang": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e21.cpp:4:3: error: statement requires expression of integer type ('double' invalid)"
+     }
+    },
+    {
+     "path": "tests/slice-13/e21b",
+     "command": "$FTLC -Wno-switch-non-integer main.cpp -o p 2>&1 && ./p && echo ran",
+     "shows_difference": false,
+     "old": {
+      "rc": 0,
+      "stdout": "ran\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "ran\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "ran\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "warning: unknown warning option '-Wno-switch-non-integer' [-Wunknown-warning-option]\n1 warning generated.\nran\n"
+     }
+    }
+   ],
+   "notes": "The slice holds only the removed warning; the error is in src/front/parse_stmts.cpp, outside the slice, and was read there. The second test shows that the option -Wno-switch-non-integer is still accepted without a message."
+  },
+  {
+   "id": "0.5.5-s13-e22",
+   "summary": "No visible change: two container helpers restricted to or extended for single-pass iterators, a prefetch record placed in static storage instead of on the heap, and the power-of-ten tables for number conversion computed when FTLC is built instead of being stored in the source.",
+   "kind": "internal",
+   "effect": "none-visible",
+   "area": "build-and-release",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0638",
+    "H0639",
+    "H0641",
+    "H0642"
+   ],
+   "evidence": [
+    {
+     "file": "src/support/containers.h",
+     "function": "SmallVec::assign, ThinVec::insert",
+     "what": "assign now requires a forward iterator; insert collects single-pass input in a temporary vector first."
+    },
+    {
+     "file": "src/support/support.cpp",
+     "function": "chunk_prefetch",
+     "what": "The object is constructed in a static buffer; before, it was made with new."
+    },
+    {
+     "file": "src/tools/embed.h",
+     "function": "decimal_powers",
+     "what": "New function of the build tool that writes the tables in place of the lines //@shortest-powers and //@parse-powers."
+    }
+   ],
+   "tests": [],
+   "notes": "That the computed tables equal the stored ones was not checked. The places where the tables are used (src/rt/runtime/charconv.c) are outside this slice."
+  }
+ ],
+ "not_explained": []
+}

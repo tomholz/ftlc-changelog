@@ -1,0 +1,1 @@
+$FTLC -std=c++26 a.cpp -o p && ./p

@@ -1,0 +1,1 @@
+$FTLC -Wno-switch-non-integer main.cpp -o p 2>&1 && ./p && echo ran

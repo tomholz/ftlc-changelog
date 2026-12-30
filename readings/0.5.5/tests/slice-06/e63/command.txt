@@ -1,0 +1,1 @@
+$FTLC -mlong-double-64 a.cpp -o p && ./p

@@ -1,0 +1,1 @@
+$FTLC -c used.cpp -o used.o && $FTLC -c other.cpp -o other.o && ar rcs libx.a used.o other.o && $FTLC main.cpp libx.a -o p && ./p

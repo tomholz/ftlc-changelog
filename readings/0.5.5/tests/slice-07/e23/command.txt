@@ -1,0 +1,1 @@
+$FTLC --target=wasm32-wasi -O0 -s a.c -o p.wasm && grep -c a_name_to_find p.wasm; true

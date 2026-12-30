@@ -1,0 +1,830 @@
+{
+ "release": "0.5.5",
+ "previous": "0.5.4",
+ "slice": "slice-12",
+ "reader": "Claude Opus 5.6",
+ "entries": [
+  {
+   "id": "0.5.5-s12-e01",
+   "summary": "No visible change: the table of powers of five used for reading decimal floating-point numbers is now computed when the compiler is built instead of being written out in the source.",
+   "kind": "internal",
+   "effect": "none-visible",
+   "area": "build-and-release",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0593"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/runtime/charconv.c",
+     "function": "__ftl_dec_to_bin_pow5",
+     "what": "The 651 rows of the table are replaced by the marker line //@parse-powers."
+    },
+    {
+     "file": "src/tools/embed.h",
+     "function": "decimal_powers",
+     "what": "Outside this slice: writes the rows in place of the marker while the library text is embedded."
+    }
+   ],
+   "tests": [],
+   "notes": "A Python re-implementation of decimal_powers gave the same 651 values as the removed rows. The same is done for another table in hunks outside this slice."
+  },
+  {
+   "id": "0.5.5-s12-e02",
+   "summary": "setlocale and newlocale no longer accept every name that starts with \"C.\": besides \"C\", \"POSIX\" and \"\", only \"C.UTF-8\" and \"C.utf8\" are accepted, and other names give a null result (newlocale sets errno to ENOENT).",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0594",
+    "H0595"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/runtime/cstring.c",
+     "function": "setlocale",
+     "what": "The test for the C locale now needs the name to be exactly \"C\"; before, \"C.\" followed by anything selected the C locale."
+    },
+    {
+     "file": "src/rt/runtime/cstring.c",
+     "function": "newlocale",
+     "what": "Accepts \"\", \"C\", \"POSIX\", \"C.UTF-8\" and \"C.utf8\"; before, any name beginning with \"C.\" was accepted."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-12/e02.c",
+     "command": "$FTLC  e02.c -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "C setlocale=1 newlocale=1 enoent=0\nPOSIX setlocale=1 newlocale=1 enoent=0\nC.UTF-8 setlocale=1 newlocale=1 enoent=0\nC.nonsense setlocale=1 newlocale=1 enoent=0\nC.ISO-8859-1 setlocale=1 newlocale=1 enoent=0\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "C setlocale=1 newlocale=1 enoent=0\nPOSIX setlocale=1 newlocale=1 enoent=0\nC.UTF-8 setlocale=1 newlocale=1 enoent=0\nC.nonsense setlocale=0 newlocale=0 enoent=1\nC.ISO-8859-1 setlocale=0 newlocale=0 enoent=1\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "C setlocale=1 newlocale=1 enoent=0\nPOSIX setlocale=1 newlocale=1 enoent=0\nC.UTF-8 setlocale=1 newlocale=1 enoent=0\nC.nonsense setlocale=0 newlocale=0 enoent=1\nC.ISO-8859-1 setlocale=0 newlocale=0 enoent=1\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "C setlocale=1 newlocale=1 enoent=0\nPOSIX setlocale=1 newlocale=1 enoent=0\nC.UTF-8 setlocale=1 newlocale=1 enoent=0\nC.nonsense setlocale=0 newlocale=0 enoent=1\nC.ISO-8859-1 setlocale=0 newlocale=0 enoent=1\n"
+     }
+    },
+    {
+     "path": "tests/slice-12/e02b.c",
+     "command": "$FTLC  e02b.c -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "C.UTF-8 setlocale=1 newlocale=1\nC.utf8 setlocale=1 newlocale=1\nC.UTF8 setlocale=1 newlocale=1\nC.utf-8 setlocale=1 newlocale=1\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "C.UTF-8 setlocale=1 newlocale=1\nC.utf8 setlocale=1 newlocale=1\nC.UTF8 setlocale=0 newlocale=0\nC.utf-8 setlocale=0 newlocale=0\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "C.UTF-8 setlocale=1 newlocale=1\nC.utf8 setlocale=1 newlocale=1\nC.UTF8 setlocale=1 newlocale=1\nC.utf-8 setlocale=1 newlocale=1\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "C.UTF-8 setlocale=1 newlocale=1\nC.utf8 setlocale=1 newlocale=1\nC.UTF8 setlocale=1 newlocale=1\nC.utf-8 setlocale=1 newlocale=1\n"
+     }
+    }
+   ],
+   "notes": "GCC and Clang use the same glibc here, so they are one reference for this library behaviour. The new release agrees with it for unknown names (e02.c). For the spellings \"C.UTF8\" and \"C.utf-8\", glibc still returns a locale while the new release returns null; the old release accepted them, setlocale as the plain \"C\" locale (e02b.c)."
+  },
+  {
+   "id": "0.5.5-s12-e03",
+   "summary": "In a build that has both C and C++ files, strerror_r called from a C file without _GNU_SOURCE is now the POSIX version that returns int; before, it was the GNU version that returns char*.",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "several-files",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0596"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/runtime/cstring.c",
+     "function": "__ftl_strerror_xsi",
+     "what": "New function with the POSIX behaviour, present beside the GNU version."
+    },
+    {
+     "file": "src/front/preprocess.cpp",
+     "function": "c_strerror_r",
+     "what": "Outside this slice: in a C file of a mixed build, strerror_r is mapped to __ftl_strerror_xsi unless _GNU_SOURCE is defined."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-12/e03",
+     "command": "$FTLC msg.c main.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "msg.c:3:21: error: conversion from 'char*' to 'int' makes an integer from a pointer without a cast"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "0 No such file or directory\n"
+     },
+     "gcc": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "msg.c:3:21: error: invalid conversion from ‘char*’ to ‘int’ [-fpermissive]"
+     },
+     "clang": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "msg.c:3:7: error: cannot initialize a variable of type 'int' with an rvalue of type 'char *'"
+     }
+    }
+   ],
+   "notes": "GCC and Clang are given the C file as C++ by the test tool, where strerror_r returns char*, so their errors are no reference for the C file. The preprocessor part is in hunks outside this slice."
+  },
+  {
+   "id": "0.5.5-s12-e04",
+   "summary": "The C library now has the locale-argument functions isalnum_l, isalpha_l, isblank_l, iscntrl_l, isdigit_l, isgraph_l, islower_l, isprint_l, ispunct_l, isspace_l, isupper_l, isxdigit_l, tolower_l, toupper_l, strcoll_l, strxfrm_l, strcasecmp_l, strncasecmp_l and strerror_l.",
+   "kind": "new",
+   "effect": "missing-name",
+   "area": "c-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0597"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/runtime/cstring.c",
+     "function": "isalnum_l and others",
+     "what": "New functions that ignore the locale argument and call the function without _l; none of these names was in the source before."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-12/e04.c",
+     "command": "$FTLC  e04.c -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e04.c:10:28: error: use of undeclared identifier 'isalnum_l'"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "101110111011\nqQ 0 0 0 3 No such file or directory\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "101110111011\nqQ 0 0 0 3 No such file or directory\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "101110111011\nqQ 0 0 0 3 No such file or directory\n"
+     }
+    }
+   ],
+   "notes": "GCC and Clang use the same glibc here, so they are one reference for this library behaviour."
+  },
+  {
+   "id": "0.5.5-s12-e05",
+   "summary": "With -fhardened, C++ programs now stop with \"FTLC: index out of range (-fhardened)\" when an index into a vector, array, span or string_view is out of range or an empty optional is dereferenced.",
+   "kind": "new",
+   "effect": "wrong-code",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0598"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/runtime/malloc.c",
+     "function": "__ftl_hard_index",
+     "what": "New function that returns the index, or prints the message and aborts when the index is not below the given size."
+    },
+    {
+     "file": "src/front/sema_exprs.cpp",
+     "function": "index",
+     "what": "Outside this slice: with -fhardened, indexing of vector and string calls __ftl_hard_index."
+    },
+    {
+     "file": "src/rt/prelude/array_optional.hpp",
+     "function": "operator[], front, back, operator*, operator->",
+     "what": "Outside this slice: string_view, array and optional call __ftl_hard_index when hardening is on."
+    },
+    {
+     "file": "src/rt/prelude/format.hpp",
+     "function": "span",
+     "what": "Outside this slice: span access and first, last and subspan call __ftl_hard_index when hardening is on."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-12/e05.cpp",
+     "command": "$FTLC -fhardened e05.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "vector: went on\narray: went on\nspan: went on\nstring_view: went on\noptional: went on\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "vector: stopped\narray: stopped\nspan: stopped\nstring_view: stopped\noptional: stopped\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "vector: stopped\narray: stopped\nspan: stopped\nstring_view: stopped\noptional: stopped\n"
+     },
+     "clang": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "clang++: error: unknown argument: '-fhardened'"
+     }
+    }
+   ],
+   "notes": "The slice holds only the run-time check; its callers are in hunks outside this slice. The option itself existed before. By the code, std::string indexing and string_view's and span's front and back are checked too (not tested). GCC with -fhardened stops in the same five cases; this Clang does not know the option, so it is no reference."
+  },
+  {
+   "id": "0.5.5-s12-e06",
+   "summary": "On macOS, and on arm64 Linux systems with pages larger than 4 KiB, malloc and realloc now size large blocks in whole system pages, and on macOS freed memory is given back in whole 16 KiB pages.",
+   "kind": "behaviour",
+   "effect": "memory",
+   "area": "c-library",
+   "targets": [
+    "a64-macos",
+    "a64-linux"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0599",
+    "H0600",
+    "H0601",
+    "H0602"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/runtime/malloc.c",
+     "function": "__FTL_PAGE_MASK",
+     "what": "Now taken from the system page size on macOS too; before, only on arm64 Linux, with 4095 elsewhere."
+    },
+    {
+     "file": "src/rt/runtime/malloc.c",
+     "function": "__ftl_chunk, __ftl_malloc_slow, realloc",
+     "what": "Large sizes are rounded up with the page mask; before, with a fixed 4095."
+    }
+   ],
+   "tests": [],
+   "notes": "Not testable on x64-linux, where the page mask stays 4095. What a program would notice from it is not established."
+  },
+  {
+   "id": "0.5.5-s12-e07",
+   "summary": "erfc(double) uses a shorter formula for arguments between 2^-60 and 1/32 in magnitude; a small number of results differ from before in the last bit.",
+   "kind": "behaviour",
+   "effect": "wrong-code",
+   "area": "c-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0603"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/runtime/math_float.c",
+     "function": "erfc",
+     "what": "New branch for magnitudes below 0x1p-5 with a five-term series and the leading term split in two; before, these arguments went through the double-double computation used up to 0.5."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-12/e07.c",
+     "command": "$FTLC  e07.c -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "-0x1.6ef82e3a1b282p-6 0x1.06780bbabf68ep+0\n0x1.6e594294e2d3ep-6 0x1.f31582673eb5dp-1\n0x1.d5ce634d2f87cp-6 0x1.ef7034b08084dp-1\n0x1p-6 0x1.f6f9447be0743p-1\n-0x1p-7 0x1.0241b7e7bd627p+0\n0x1p-40 0x1.fffffffffdbe4p-1\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "-0x1.6ef82e3a1b282p-6 0x1.06780bbabf68fp+0\n0x1.6e594294e2d3ep-6 0x1.f31582673eb5cp-1\n0x1.d5ce634d2f87cp-6 0x1.ef7034b08084ep-1\n0x1p-6 0x1.f6f9447be0743p-1\n-0x1p-7 0x1.0241b7e7bd627p+0\n0x1p-40 0x1.fffffffffdbe4p-1\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "-0x1.6ef82e3a1b282p-6 0x1.06780bbabf68ep+0\n0x1.6e594294e2d3ep-6 0x1.f31582673eb5dp-1\n0x1.d5ce634d2f87cp-6 0x1.ef7034b08084dp-1\n0x1p-6 0x1.f6f9447be0743p-1\n-0x1p-7 0x1.0241b7e7bd627p+0\n0x1p-40 0x1.fffffffffdbe4p-1\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "-0x1.6ef82e3a1b282p-6 0x1.06780bbabf68ep+0\n0x1.6e594294e2d3ep-6 0x1.f31582673eb5dp-1\n0x1.d5ce634d2f87cp-6 0x1.ef7034b08084dp-1\n0x1p-6 0x1.f6f9447be0743p-1\n-0x1p-7 0x1.0241b7e7bd627p+0\n0x1p-40 0x1.fffffffffdbe4p-1\n"
+     }
+    }
+   ],
+   "notes": "The code suggests that speed is the aim (fewer operations); time was not measured. Over 4,096,000 pseudo-random arguments below 1/32 in magnitude, 9 results differed between the releases. glibc gave the old result in all 9; the new results there are within 0.50001 units in the last place of the exact value. GCC and Clang use the same glibc here, so they are one reference for this library behaviour."
+  },
+  {
+   "id": "0.5.5-s12-e08",
+   "summary": "fclose on a memory stream from fmemopen now returns EOF with errno ENOSPC when more was written than the buffer holds; before, it returned 0.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0604"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/runtime/posix.c",
+     "function": "__ftl_fclose",
+     "what": "Uses the new result of the memory-stream hook as an error and sets errno to 28; before, the hook returned nothing."
+    },
+    {
+     "file": "src/rt/runtime/posix_more.c",
+     "function": "__ftl_mstream_sync",
+     "what": "Outside this slice: now returns whether the written length is larger than the buffer."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-12/e08.c",
+     "command": "$FTLC  e08.c -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "fputs ok=1 fclose=0 enospc=0\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "fputs ok=1 fclose=-1 enospc=1\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "fputs ok=1 fclose=-1 enospc=0\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "fputs ok=1 fclose=-1 enospc=0\n"
+     }
+    }
+   ],
+   "notes": "glibc also returns EOF from fclose here, but does not set errno to ENOSPC at that call. GCC and Clang use the same glibc here, so they are one reference for this library behaviour."
+  },
+  {
+   "id": "0.5.5-s12-e09",
+   "summary": "fseek on a file stream now also moves the position of the underlying file descriptor, so that a read or lseek on fileno(f) after it starts at the new place.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0605"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/runtime/posix.c",
+     "function": "fseek",
+     "what": "Calls lseek on the descriptor with the new position for streams that are not fmemopen streams; before, only the position kept in the stream changed."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-12/e09.c",
+     "command": "$FTLC  e09.c -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "fseek=0 descriptor at 10, read 0 '?'\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "fseek=0 descriptor at 3, read 1 'd'\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "fseek=0 descriptor at 3, read 1 'd'\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "fseek=0 descriptor at 3, read 1 'd'\n"
+     }
+    }
+   ],
+   "notes": "GCC and Clang use the same glibc here, so they are one reference for this library behaviour."
+  },
+  {
+   "id": "0.5.5-s12-e10",
+   "summary": "The functions lutimes, futimes and futimesat are now available.",
+   "kind": "new",
+   "effect": "missing-name",
+   "area": "headers-and-os-names",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0606"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/runtime/posix.c",
+     "function": "lutimes, futimes, futimesat",
+     "what": "New functions built on utimensat and futimens; before, only futimes was there, for macOS."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-12/e10.c",
+     "command": "$FTLC  e10.c -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e10.c:11:11: error: use of undeclared identifier 'futimes'"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "futimes 0 2000\nfutimesat 0 3000\nlutimes 0 link 4000 file 3000\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "futimes 0 2000\nfutimesat 0 3000\nlutimes 0 link 4000 file 3000\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "futimes 0 2000\nfutimesat 0 3000\nlutimes 0 link 4000 file 3000\n"
+     }
+    }
+   ],
+   "notes": "GCC and Clang use the same glibc here, so they are one reference for this library behaviour. For macOS, futimes existed before in src/rt/os/macos.c."
+  },
+  {
+   "id": "0.5.5-s12-e11",
+   "summary": "struct in6_addr now has the members s6_addr16 and s6_addr32.",
+   "kind": "new",
+   "effect": "missing-name",
+   "area": "headers-and-os-names",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0607"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/runtime/posix.c",
+     "function": "struct in6_addr",
+     "what": "The byte array is now in an unnamed union with 16-bit and 32-bit arrays."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-12/e11.c",
+     "command": "$FTLC  e11.c -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e11.c:6:53: error: no member named 's6_addr32' in 'struct in6_addr'"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "16 1 1\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "16 1 1\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "16 1 1\n"
+     }
+    }
+   ],
+   "notes": "GCC and Clang use the same glibc here, so they are one reference for this library behaviour."
+  },
+  {
+   "id": "0.5.5-s12-e12",
+   "summary": "IN6_IS_ADDR_V4COMPAT is now available.",
+   "kind": "new",
+   "effect": "missing-name",
+   "area": "headers-and-os-names",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0608"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/runtime/posix.c",
+     "function": "IN6_IS_ADDR_V4COMPAT",
+     "what": "New function: true when the first 12 bytes are zero and the address is neither :: nor ::1."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-12/e12.c",
+     "command": "$FTLC  e12.c -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e12.c:9:20: error: use of undeclared identifier 'IN6_IS_ADDR_V4COMPAT'"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "0010\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "0010\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "0010\n"
+     }
+    }
+   ],
+   "notes": "GCC and Clang use the same glibc here, so they are one reference for this library behaviour."
+  },
+  {
+   "id": "0.5.5-s12-e13",
+   "summary": "struct ifaddrs now has the members ifa_broadaddr and ifa_dstaddr.",
+   "kind": "new",
+   "effect": "missing-name",
+   "area": "headers-and-os-names",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0609"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/runtime/posix.c",
+     "function": "struct ifaddrs",
+     "what": "ifa_ifu is now in an unnamed union with ifa_broadaddr and ifa_dstaddr."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-12/e13.c",
+     "command": "$FTLC  e13.c -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e13.c:7:5: error: no member named 'ifa_broadaddr' in 'struct ifaddrs'"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "1\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "1\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "1\n"
+     }
+    }
+   ],
+   "notes": "GCC and Clang use the same glibc here, so they are one reference for this library behaviour. In the slice, getifaddrs in this file still returns -1 with errno 38 (ENOSYS)."
+  },
+  {
+   "id": "0.5.5-s12-e14",
+   "summary": "<net/if.h> now defines struct ifreq, struct ifconf and struct ifmap.",
+   "kind": "new",
+   "effect": "missing-name",
+   "area": "headers-and-os-names",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0609"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/runtime/posix.c",
+     "function": "struct ifreq, struct ifconf, struct ifmap",
+     "what": "New definitions; before, the names were not defined."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-12/e14.c",
+     "command": "$FTLC  e14.c -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e14.c:5:16: error: variable has incomplete type 'struct ifreq'"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "40 16 24 lo 1500 1\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "40 16 24 lo 1500 1\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "40 16 24 lo 1500 1\n"
+     }
+    }
+   ],
+   "notes": "GCC and Clang use the same glibc here, so they are one reference for this library behaviour. The SIOCGIF... and SIOCSIF... constants that go with them are added in hunks outside this slice."
+  },
+  {
+   "id": "0.5.5-s12-e15",
+   "summary": "On Linux, getservbyname and getaddrinfo now look up service names and aliases in /etc/services; before, only eight built-in names (ftp, ssh, telnet, smtp, domain, http, pop3, https) were known.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c-library",
+   "targets": [
+    "x64-linux",
+    "a64-linux"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0610"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/runtime/posix.c",
+     "function": "__ftl_find_service",
+     "what": "New function that searches /etc/services by name, alias or port and falls back to the eight built-in names."
+    },
+    {
+     "file": "src/rt/prelude/posix.hpp",
+     "function": "getservbyname",
+     "what": "Outside this slice: now calls __ftl_find_service instead of searching its own list."
+    },
+    {
+     "file": "src/rt/runtime/posix.c",
+     "function": "__ftl_service",
+     "what": "Outside this slice: getaddrinfo now gets its service ports from __ftl_find_service."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-12/e15.c",
+     "command": "$FTLC  e15.c -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "http -> http 80 tcp\nwww -> none\nmysql -> none\nntp -> none\ngetaddrinfo -8 port -1\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "http -> http 80 tcp\nwww -> http 80 tcp\nmysql -> mysql 3306 tcp\nntp -> ntp 123 udp\ngetaddrinfo 0 port 993\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "http -> http 80 tcp\nwww -> http 80 tcp\nmysql -> mysql 3306 tcp\nntp -> ntp 123 udp\ngetaddrinfo 0 port 993\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "http -> http 80 tcp\nwww -> http 80 tcp\nmysql -> mysql 3306 tcp\nntp -> ntp 123 udp\ngetaddrinfo 0 port 993\n"
+     }
+    }
+   ],
+   "notes": "GCC and Clang use the same glibc here, so they are one reference for this library behaviour. The result depends on the /etc/services of the machine. The callers are in hunks outside this slice."
+  },
+  {
+   "id": "0.5.5-s12-e16",
+   "summary": "getnameinfo now returns host names from /etc/hosts (on Linux) and service names, unless NI_NUMERICHOST or NI_NUMERICSERV is given; before, it always returned numbers, and failed with NI_NAMEREQD.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0610"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/runtime/posix.c",
+     "function": "__ftl_hosts_reverse",
+     "what": "New function that finds the first name for an address in /etc/hosts; on systems other than Linux it finds nothing."
+    },
+    {
+     "file": "src/rt/runtime/posix.c",
+     "function": "getnameinfo",
+     "what": "Uses the name found, gives an error with NI_NAMEREQD only when there is none, and gives the service name found for the port (protocol udp with NI_DGRAM)."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-12/e16.c",
+     "command": "$FTLC  e16.c -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "0 127.0.0.1 80\n-2 - -\n0 127.0.0.1 80\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "0 localhost http\n0 localhost http\n0 127.0.0.1 80\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "0 localhost http\n0 localhost http\n0 127.0.0.1 80\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "0 localhost http\n0 localhost http\n0 127.0.0.1 80\n"
+     }
+    }
+   ],
+   "notes": "GCC and Clang use the same glibc here, so they are one reference for this library behaviour. The result depends on the /etc/hosts and /etc/services of the machine. No name server is asked. On systems other than Linux only the eight built-in service names are used."
+  },
+  {
+   "id": "0.5.5-s12-e17",
+   "summary": "For a name found in /etc/hosts, gethostbyname (h_name) and getaddrinfo with AI_CANONNAME now return the official name, the first one on the line; before, they returned the name that was asked for.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c-library",
+   "targets": [
+    "x64-linux",
+    "a64-linux"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0610",
+    "H0611",
+    "H0612"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/runtime/posix.c",
+     "function": "__ftl_hosts",
+     "what": "Remembers the first name on the line and stores it in __ftl_hosts_name for the first match."
+    },
+    {
+     "file": "src/rt/runtime/posix.c",
+     "function": "gethostbyname, getaddrinfo",
+     "what": "Outside this slice: both now return __ftl_hosts_name."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-12/e17.c",
+     "command": "$FTLC  e17.c -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "localhost4\n0 LOCALHOST4\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "localhost\n0 localhost\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "localhost\n0 localhost\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "localhost\n0 localhost\n"
+     }
+    }
+   ],
+   "notes": "GCC and Clang use the same glibc here, so they are one reference for this library behaviour. The result depends on the /etc/hosts of the machine; the callers are in hunks outside this slice. Targets with their own __ftl_hosts were not examined."
+  }
+ ],
+ "not_explained": []
+}

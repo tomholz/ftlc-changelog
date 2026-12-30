@@ -1,0 +1,2070 @@
+{
+ "release": "0.5.5",
+ "previous": "0.5.4",
+ "slice": "slice-10",
+ "reader": "Claude Opus 5.6",
+ "entries": [
+  {
+   "id": "0.5.5-s10-e01",
+   "summary": "With -fhardened, std::span checks the index of operator[], front and back and the lengths and offsets given to first, last and subspan at run time, and the program ends with \"FTLC: index out of range (-fhardened)\" when one is out of range.",
+   "kind": "new",
+   "effect": "wrong-code",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0538"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/format.hpp",
+     "function": "span::operator[], front, back, first, last, subspan",
+     "what": "The index or count goes through __ftl_hard_index when __builtin_ftl_hardened() is true; before it was used unchecked in every mode."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-10/e01.cpp",
+     "command": "$FTLC -fhardened e01.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "in range 2\npast the end 5\n"
+     },
+     "new": {
+      "rc": 134,
+      "stdout": "in range 2\n"
+     },
+     "gcc": {
+      "rc": 134,
+      "stdout": "in range 2\n"
+     },
+     "clang": {
+      "rc": 1,
+      "first_error": "clang++: error: unknown argument: '-fhardened'",
+      "stdout": ""
+     }
+    },
+    {
+     "path": "tests/slice-10/e01b.cpp",
+     "command": "$FTLC -fhardened e01b.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "in range 1\ntoo long 5\n"
+     },
+     "new": {
+      "rc": 134,
+      "stdout": "in range 1\n"
+     },
+     "gcc": {
+      "rc": 134,
+      "stdout": "in range 1\n"
+     },
+     "clang": {
+      "rc": 1,
+      "first_error": "clang++: error: unknown argument: '-fhardened'",
+      "stdout": ""
+     }
+    }
+   ],
+   "notes": "Only the run-time arguments are checked; the forms of first, last and subspan with template arguments are unchanged in this hunk. Clang does not know the option -fhardened, so only GCC is a reference. The use of the same check in other library types seems to continue outside this slice."
+  },
+  {
+   "id": "0.5.5-s10-e02",
+   "summary": "The intrinsics _mm256_movm_epi16, _mm256_movm_epi32, _mm256_movm_epi64, _mm_movm_epi16, _mm_movm_epi32 and _mm_movm_epi64 are now available.",
+   "kind": "new",
+   "effect": "missing-name",
+   "area": "headers-and-os-names",
+   "targets": [
+    "x64-linux",
+    "x64-windows"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0539"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/intrinsics.hpp",
+     "function": "__FTL_MOVM",
+     "what": "Defines the six functions; before only the epi8 forms and the 512-bit forms were defined."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-10/e02.cpp",
+     "command": "$FTLC -march=x86-64-v4 e02.cpp -o p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "first_error": "e02.cpp:2:33: error: use of undeclared identifier '_mm256_movm_epi16'",
+      "stdout": ""
+     },
+     "new": {
+      "rc": 0,
+      "stdout": ""
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": ""
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": ""
+     }
+    }
+   ],
+   "notes": "The test only compiles, since the instructions need AVX-512."
+  },
+  {
+   "id": "0.5.5-s10-e03",
+   "summary": "std::basic_ios::move now leaves the target's rdbuf() null, for narrow and wide streams; before, the target kept its earlier stream buffer.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0540",
+    "H0590"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/iostream.hpp",
+     "function": "basic_ios<char>::move",
+     "what": "Sets __sb to nullptr after taking over the state; before __sb was left as it was."
+    },
+    {
+     "file": "src/rt/prelude/wide_streams.hpp",
+     "function": "basic_ios::move",
+     "what": "The same for the general template."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-10/e03.cpp",
+     "command": "$FTLC  e03.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "narrow null 0\nwide null 0\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "narrow null 1\nwide null 1\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "narrow null 1\nwide null 1\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "narrow null 1\nwide null 1\n"
+     }
+    }
+   ],
+   "notes": "GCC and Clang share one library (libstdc++) here, so they are one reference."
+  },
+  {
+   "id": "0.5.5-s10-e04",
+   "summary": "Inserting a null streambuf pointer into an output stream that already has eofbit or failbit set now also sets badbit.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0541"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/iostream.hpp",
+     "function": "basic_ostream::operator<<(streambuf*)",
+     "what": "The null pointer is checked before the sentry result; before a failed sentry returned first."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-10/e04.cpp",
+     "command": "$FTLC  e04.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "bad 0\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "bad 1\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "bad 1\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "bad 1\n"
+     }
+    }
+   ],
+   "notes": "GCC and Clang share one library (libstdc++) here, so they are one reference."
+  },
+  {
+   "id": "0.5.5-s10-e05",
+   "summary": "An exception thrown by the stream buffer while `>>` reads a bool with boolalpha, or a void*, now sets badbit (and is rethrown only if exceptions() asks for it) instead of leaving the operator.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0542",
+    "H0543"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/iostream.hpp",
+     "function": "basic_istream::operator>>(bool&)",
+     "what": "The loop that matches \"true\" and \"false\" is in a try block whose handler calls __caught(badbit)."
+    },
+    {
+     "file": "src/rt/prelude/iostream.hpp",
+     "function": "basic_istream::operator>>(P&) for void*",
+     "what": "The call of __scan is in the same kind of try block."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-10/e05a.cpp",
+     "command": "$FTLC  e05a.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "exception left the operator\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "returned, bad 1\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "returned, bad 1\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "returned, bad 1\n"
+     }
+    },
+    {
+     "path": "tests/slice-10/e05b.cpp",
+     "command": "$FTLC  e05b.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "exception left the operator\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "returned, bad 1\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "returned, bad 1\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "returned, bad 1\n"
+     }
+    }
+   ],
+   "notes": "GCC and Clang share one library (libstdc++) here, so they are one reference. The change is in the narrow-character stream."
+  },
+  {
+   "id": "0.5.5-s10-e06",
+   "summary": "When reading a bool as a number is ended by an exception of the stream buffer, the variable now keeps its value; before it was set to false.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0542"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/iostream.hpp",
+     "function": "basic_istream::operator>>(bool&)",
+     "what": "The number is read into a variable with a marker value, and the bool is left alone when the marker is still there; before that variable started at 0 and was assigned. The separate sentry object made before the read is gone."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-10/e06.cpp",
+     "command": "$FTLC  e06.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "bad 1 value 0\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "bad 1 value 1\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "bad 1 value 1\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "bad 1 value 1\n"
+     }
+    }
+   ],
+   "notes": "GCC and Clang share one library (libstdc++) here, so they are one reference."
+  },
+  {
+   "id": "0.5.5-s10-e07",
+   "summary": "pbackfail(eof) of the wide and other general std::basic_stringbuf now returns Traits::not_eof(eof) after stepping back; before it returned the character.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0544"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/iostream.hpp",
+     "function": "basic_stringbuf::pbackfail",
+     "what": "Returns Tr::not_eof(c) for an eof argument instead of the character stepped back to."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-10/e07.cpp",
+     "command": "$FTLC  e07.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "narrow 1 wide 0\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "narrow 1 wide 1\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "narrow 1 wide 1\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "narrow 1 wide 1\n"
+     }
+    }
+   ],
+   "notes": "The narrow std::stringbuf already behaved this way. GCC and Clang share one library (libstdc++) here, so they are one reference."
+  },
+  {
+   "id": "0.5.5-s10-e08",
+   "summary": "std::filebuf::overflow(eof) now writes the buffered characters to the file; before it reported success and left them in the buffer unless the buffer was full.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0545"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/iostream.hpp",
+     "function": "basic_filebuf::overflow",
+     "what": "An eof argument returns the result of __flush_out(); before the flush happened only when the buffer was full."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-10/e08.cpp",
+     "command": "$FTLC  e08.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "1 in the file: []\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "1 in the file: [hello]\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "1 in the file: [hello]\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "1 in the file: [hello]\n"
+     }
+    }
+   ],
+   "notes": "GCC and Clang share one library (libstdc++) here, so they are one reference."
+  },
+  {
+   "id": "0.5.5-s10-e09",
+   "summary": "Padding of wide-stream output (width() with text or numbers) is now handed to the stream buffer in blocks of up to 32 characters through xsputn instead of one character at a time.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0546",
+    "H0591"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/locale.hpp",
+     "function": "__ftl_put_pad",
+     "what": "Fills an array of 32 characters and passes it to __ftl_put_chars; before wrote each fill character through the iterator."
+    },
+    {
+     "file": "src/rt/prelude/wide_streams.hpp",
+     "function": "basic_ostream::__pad",
+     "what": "Calls sputn with blocks of up to 32 characters; before called sputc for each."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-10/e09a.cpp",
+     "command": "$FTLC  e09a.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "single 98 few blocks 1\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "single 0 few blocks 1\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "single 98 few blocks 1\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "single 98 few blocks 1\n"
+     }
+    },
+    {
+     "path": "tests/slice-10/e09b.cpp",
+     "command": "$FTLC  e09b.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "single 98 few blocks 1\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "single 0 few blocks 1\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "single 0 few blocks 1\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "single 0 few blocks 1\n"
+     }
+    }
+   ],
+   "notes": "The tests count the calls a user-defined wide stream buffer receives. For text (e09a) libstdc++ makes single-character calls, for numbers (e09b) it passes a block. GCC and Clang share one library (libstdc++) here, so they are one reference."
+  },
+  {
+   "id": "0.5.5-s10-e10",
+   "summary": "With boolalpha, std::num_get now sets failbit when the input matches the locale's names for true and false both; before, a facet with two equal names gave true.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0547"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/locale.hpp",
+     "function": "num_get::do_get(bool&)",
+     "what": "A name counts only if it matched completely, is not empty and the other did not match completely; before a complete match of the true name was enough, also an empty one."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-10/e10.cpp",
+     "command": "$FTLC  e10.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "value 1 fail 0\nvalue 0 fail 1\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "value 0 fail 1\nvalue 0 fail 1\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "value 0 fail 1\nvalue 0 fail 1\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "value 0 fail 1\nvalue 0 fail 1\n"
+     }
+    }
+   ],
+   "notes": "The second case of the test (an empty true name with other input) gives the same result in both releases. GCC and Clang share one library (libstdc++) here, so they are one reference."
+  },
+  {
+   "id": "0.5.5-s10-e11",
+   "summary": "find, contains and count of the unordered containers no longer make a temporary copy of the key when they are given an object of a class derived from the key type.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0548"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/map_set.hpp",
+     "function": "__ftl_assoc::__is_key_like",
+     "what": "For unordered containers without transparent functors the template overloads now take only the key type itself and the character-string types handled directly; other convertible types use the overload taking const K&. Before every convertible type used the template, which built K(q)."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-10/e11.cpp",
+     "command": "$FTLC  e11.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "111 copies 3\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "111 copies 0\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "111 copies 0\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "111 copies 0\n"
+     }
+    }
+   ],
+   "notes": "The test counts copies of the key. GCC and Clang share one library (libstdc++) here, so they are one reference."
+  },
+  {
+   "id": "0.5.5-s10-e12",
+   "summary": "std::flat_map and std::flat_set are now cleared when an exception from moving or copying an element interrupts insert or erase, so that they are not left with key and value sequences of different length, unsorted keys or moved-from elements.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0549",
+    "H0551",
+    "H0553"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/mdspan_flat.hpp",
+     "function": "__ftl_flat_put",
+     "what": "After an exception the containers are also cleared when the key or value type can throw on move construction or assignment; before only when the sizes no longer agreed."
+    },
+    {
+     "file": "src/rt/prelude/mdspan_flat.hpp",
+     "function": "flat_map::erase, flat_map::__together",
+     "what": "Both erases run in a function that clears the map and rethrows on an exception; before there was no handler."
+    },
+    {
+     "file": "src/rt/prelude/mdspan_flat.hpp",
+     "function": "flat_set::__insert",
+     "what": "The insertion runs in a handler that clears the set and rethrows, unless the key type is nothrow-movable."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-10/e12a.cpp",
+     "command": "$FTLC  e12a.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "thrown\nkeys and values agree 0\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "thrown\nkeys and values agree 1\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "thrown\nkeys and values agree 1\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "thrown\nkeys and values agree 1\n"
+     }
+    },
+    {
+     "path": "tests/slice-10/e12b.cpp",
+     "command": "$FTLC  e12b.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "thrown\nsorted and unique 0\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "thrown\nsorted and unique 1\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "thrown\nsorted and unique 1\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "thrown\nsorted and unique 1\n"
+     }
+    },
+    {
+     "path": "tests/slice-10/e12c.cpp",
+     "command": "$FTLC  e12c.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "thrown 1 each key still has its value 0\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "thrown 1 each key still has its value 1\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "thrown 1 each key still has its value 1\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "thrown 1 each key still has its value 1\n"
+     }
+    }
+   ],
+   "notes": "GCC and Clang share one library (libstdc++) here, so they are one reference."
+  },
+  {
+   "id": "0.5.5-s10-e13",
+   "summary": "swap of std::flat_map and std::flat_set is now noexcept only if swapping the comparison object is, and an exception from that swap leaves the elements of both containers in place.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0550",
+    "H0552"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/mdspan_flat.hpp",
+     "function": "flat_map::swap, flat_set::swap",
+     "what": "The exception specification is is_nothrow_swappable_v<C> and the comparison objects are swapped first; before swap was always noexcept and swapped them last."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-10/e13.cpp",
+     "command": "$FTLC  e13.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "noexcept 1\nnoexcept 1\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "noexcept 0 thrown, sizes 10\nnoexcept 0 thrown, sizes 10\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "noexcept 0 thrown, sizes 00\nnoexcept 0 thrown, sizes 00\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "noexcept 0 thrown, sizes 00\nnoexcept 0 thrown, sizes 00\n"
+     }
+    }
+   ],
+   "notes": "After the exception libstdc++ has both containers empty, while 0.5.5 keeps their elements. GCC and Clang share one library (libstdc++) here, so they are one reference."
+  },
+  {
+   "id": "0.5.5-s10-e14",
+   "summary": "A std::unique_ptr with the default deleter can now be initialized from any null pointer constant or object that converts to std::nullptr_t, for example with `return 0;`.",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0554",
+    "H0555"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/memory.hpp",
+     "function": "unique_ptr<T, default_delete<T>>, unique_ptr<T[], default_delete<T[]>>",
+     "what": "The constructor for nullptr is an ordinary constructor with a parameter of type nullptr_t; before it was a template that accepted only arguments of exactly that type."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-10/e14.cpp",
+     "command": "$FTLC  e14.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "first_error": "e14.cpp:4:38: error: cannot convert '0' from 'int' to the return type 'std::unique_ptr<int>'",
+      "stdout": ""
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "11\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "11\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "11\n"
+     }
+    }
+   ],
+   "notes": "GCC and Clang share one library (libstdc++) here, so they are one reference."
+  },
+  {
+   "id": "0.5.5-s10-e15",
+   "summary": "glob() now accepts a pattern with an escaped slash (\"dir\\/o*\") and treats it as a slash.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0556",
+    "H0557"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/posix.hpp",
+     "function": "glob",
+     "what": "Unless GLOB_NOESCAPE is given, a backslash before a slash is removed from a copy of the pattern, which goes to the earlier code (now __ftl_glob_run)."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-10/e15.c",
+     "command": "$FTLC  e15.c -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "3\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "0 1 dir/one\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "0 1 dir/one\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "0 1 dir/one\n"
+     }
+    }
+   ],
+   "notes": "Before, the test's call returned GLOB_NOMATCH. GCC and Clang share one C library (glibc) here, so they are one reference."
+  },
+  {
+   "id": "0.5.5-s10-e16",
+   "summary": "ftw() now reports a symbolic link whose target does not exist as FTW_NS; before it passed FTW_SLN, which only nftw uses.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0558"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/posix.hpp",
+     "function": "__ftl_ftw_walk",
+     "what": "The type is 6 (FTW_SLN) only when the callback is that of nftw, else 3 (FTW_NS); before it was 6 for both."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-10/e16.c",
+     "command": "$FTLC  e16.c -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "dir/link ns 0\n0\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "dir/link ns 1\n0\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "dir/link ns 1\n0\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "dir/link ns 1\n0\n"
+     }
+    }
+   ],
+   "notes": "GCC and Clang share one C library (glibc) here, so they are one reference."
+  },
+  {
+   "id": "0.5.5-s10-e17",
+   "summary": "ftw() and nftw() now return -1 with errno ELOOP when they meet a symbolic link that loops; before they passed it to the callback as a link and went on.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c-library",
+   "targets": [
+    "x64-linux",
+    "a64-linux"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0558"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/posix.hpp",
+     "function": "__ftl_ftw_walk",
+     "what": "Returns -1 when stat or lstat fails with errno 40; before this error was handled like a missing target."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-10/e17.c",
+     "command": "$FTLC  e17.c -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "called for dir/loop\n0 0\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "-1 1\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "-1 1\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "-1 1\n"
+     }
+    }
+   ],
+   "notes": "The code compares errno with 40, the Linux value of ELOOP. The test uses ftw. GCC and Clang share one C library (glibc) here, so they are one reference."
+  },
+  {
+   "id": "0.5.5-s10-e18",
+   "summary": "getservbyport, getservbyname_r and getservbyport_r are now available.",
+   "kind": "new",
+   "effect": "missing-name",
+   "area": "c-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0559"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/posix.hpp",
+     "function": "getservbyport, getservbyname_r, getservbyport_r",
+     "what": "The three functions are new. getservbyport looks for the port among eight service names (ftp, ssh, telnet, smtp, domain, http, pop3, https)."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-10/e18a.c",
+     "command": "$FTLC  e18a.c -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "first_error": "e18a.c:5:23: error: use of undeclared identifier 'getservbyport'",
+      "stdout": ""
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "http\n443 tcp\nssh\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "http\n443 tcp\nssh\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "http\n443 tcp\nssh\n"
+     }
+    },
+    {
+     "path": "tests/slice-10/e18b.c",
+     "command": "$FTLC  e18b.c -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "first_error": "e18b.c:5:23: error: use of undeclared identifier 'getservbyport'",
+      "stdout": ""
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "none\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "ntp\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "ntp\n"
+     }
+    }
+   ],
+   "notes": "In 0.5.5 getservbyport does not find a service outside those eight names that glibc finds in /etc/services (e18b, port 123). GCC and Clang share one C library (glibc) here, so they are one reference."
+  },
+  {
+   "id": "0.5.5-s10-e19",
+   "summary": "getservbyname now looks up names and aliases in /etc/services on Linux; before it knew eight fixed names.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c-library",
+   "targets": [
+    "x64-linux",
+    "a64-linux"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0559"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/posix.hpp",
+     "function": "__ftl_getserv, getservbyname",
+     "what": "Calls __ftl_find_service; before it searched a table of eight names."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-10/e19.c",
+     "command": "$FTLC  e19.c -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "file 1\nntp -1\nwww none\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "file 1\nntp 123\nwww http\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "file 1\nntp 123\nwww http\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "file 1\nntp 123\nwww http\n"
+     }
+    }
+   ],
+   "notes": "The reading of the file is in __ftl_find_service in src/rt/runtime/posix.c, outside this slice; the eight names stay as a fallback. The sandbox has the file /etc/services. GCC and Clang share one C library (glibc) here, so they are one reference."
+  },
+  {
+   "id": "0.5.5-s10-e20",
+   "summary": "Vectors of __int128 (vector_size) can now be used in C++, including arithmetic and comparison.",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0560",
+    "H0561"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/posix.hpp",
+     "function": "__ftl_vmask<16>, __ftl_vfp, __ftl_gvec",
+     "what": "The comparison result of 16-byte elements is a vector of __int128 (before of long), and whether the element is a floating-point type is given directly for the __int128 types (before by the conversion (T)0.5)."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-10/e20.cpp",
+     "command": "$FTLC  e20.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "first_error": "e20.cpp:2:18: error: global initializer is not a compile-time constant",
+      "stdout": ""
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "2 7 eq -1 0 size 32\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "2 7 eq -1 0 size 32\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "2 7 eq -1 0 size 32\n"
+     }
+    },
+    {
+     "path": "tests/slice-10/e20b.cpp",
+     "command": "$FTLC  e20b.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "first_error": "e20b.cpp:2:18: error: global initializer is not a compile-time constant",
+      "stdout": ""
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "2 0 eq -1 0 size 16\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "2 0 eq -1 0 size 16\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "2 0 eq -1 0 size 16\n"
+     }
+    }
+   ],
+   "notes": "The code is the C++ class behind the vector_size attribute; C was not tested. Before, the declaration itself was rejected."
+  },
+  {
+   "id": "0.5.5-s10-e21",
+   "summary": "operator== of std::normal_distribution, and of the distributions built on it such as std::lognormal_distribution, now also compares the saved second value, so two objects that would produce different sequences are unequal.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0562",
+    "H0563",
+    "H0564",
+    "H0565"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/random.hpp",
+     "function": "normal_distribution::operator==, __same_state",
+     "what": "Compares whether a value is saved and the value, besides mean and deviation."
+    },
+    {
+     "file": "src/rt/prelude/random.hpp",
+     "function": "__ftl_same_normals, __FTL_DIST_PARAM1, __FTL_DIST_PARAM2",
+     "what": "The equality operators of the other distributions also compare the state of the normal and gamma distributions they contain."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-10/e21a.cpp",
+     "command": "$FTLC  e21a.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "normal equal 1 1\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "normal equal 0 1\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "normal equal 0 1\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "normal equal 0 1\n"
+     }
+    },
+    {
+     "path": "tests/slice-10/e21b.cpp",
+     "command": "$FTLC  e21b.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "lognormal 1\ncauchy 1\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "lognormal 0\ncauchy 1\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "lognormal 0\ncauchy 1\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "lognormal 0\ncauchy 1\n"
+     }
+    }
+   ],
+   "notes": "GCC and Clang share one library (libstdc++) here, so they are one reference."
+  },
+  {
+   "id": "0.5.5-s10-e22",
+   "summary": "std::discrete_distribution(0, xmin, xmax, fw) no longer calls fw and gives the single probability 1.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0566"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/random.hpp",
+     "function": "discrete_distribution::__ftl_wf",
+     "what": "Returns the single weight 1.0 when the count is 0; before it treated 0 as 1 and called fw once."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-10/e22.cpp",
+     "command": "$FTLC  e22.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "calls 1 size 1 is one 1\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "calls 0 size 1 is one 1\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "calls 0 size 1 is one 1\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "calls 0 size 1 is one 1\n"
+     }
+    }
+   ],
+   "notes": "GCC and Clang share one library (libstdc++) here, so they are one reference."
+  },
+  {
+   "id": "0.5.5-s10-e23",
+   "summary": "A default-constructed std::piecewise_constant_distribution or std::piecewise_linear_distribution now compares equal to one built with the same interval 0 to 1 and equal weights.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0567",
+    "H0568"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/random.hpp",
+     "function": "__ftl_pwc::operator==, __ftl_pwl::operator==",
+     "what": "Compares intervals() and densities(); before it compared the stored vectors, which are empty in a default-constructed object."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-10/e23.cpp",
+     "command": "$FTLC  e23.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "00\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "11\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "11\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "11\n"
+     }
+    }
+   ],
+   "notes": "GCC and Clang share one library (libstdc++) here, so they are one reference."
+  },
+  {
+   "id": "0.5.5-s10-e24",
+   "summary": "default_seed of std::subtract_with_carry_engine (std::ranlux24_base, std::ranlux48_base) now has a 32-bit unsigned type whatever the engine's result type is.",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0569"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/random.hpp",
+     "function": "subtract_with_carry_engine::default_seed",
+     "what": "The type is unsigned; before it was the engine's result type U."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-10/e24.cpp",
+     "command": "$FTLC  e24.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "first_error": "e24.cpp:3:15: error: static assertion failed",
+      "stdout": ""
+     },
+     "new": {
+      "rc": 0,
+      "stdout": ""
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": ""
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": ""
+     }
+    }
+   ],
+   "notes": "The test compares the type in a static_assert. GCC and Clang share one library (libstdc++) here, so they are one reference."
+  },
+  {
+   "id": "0.5.5-s10-e25",
+   "summary": "std::shuffle now calls swap in every step, also when the element is swapped with itself.",
+   "kind": "behaviour",
+   "effect": "wrong-code",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0570"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/random.hpp",
+     "function": "shuffle",
+     "what": "iter_swap is called unconditionally; before it was left out when the chosen position was the element's own."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-10/e25.cpp",
+     "command": "$FTLC  e25.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "a swap in every round 0\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "a swap in every round 1\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "a swap in every round 1\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "a swap in every round 1\n"
+     }
+    }
+   ],
+   "notes": "The order that results is the same for ordinary swaps; the test counts calls of a user-defined swap. GCC and Clang share one library (libstdc++) here, so they are one reference."
+  },
+  {
+   "id": "0.5.5-s10-e26",
+   "summary": "std::ranges algorithms that take an iterator and an end now accept iterators that are themselves ranges, such as two std::filesystem::directory_iterator objects.",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0571"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/ranges.hpp",
+     "function": "__ftl_in_it",
+     "what": "The concept excludes an iterator type that is a range only when the end has another type; before it excluded every such type."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-10/e26a.cpp",
+     "command": "$FTLC  e26a.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "first_error": "e26a.cpp:10:16: error: no matching function for call to '__ranges_count_if(std::filesystem::directory_iterator, std::filesystem::directory_iterator, (lambda))'",
+      "stdout": ""
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "11\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "11\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "11\n"
+     }
+    },
+    {
+     "path": "tests/slice-10/e26b.cpp",
+     "command": "$FTLC  e26b.cpp -o p && ./p",
+     "shows_difference": false,
+     "old": {
+      "rc": 1,
+      "first_error": "e26b.cpp:10:3: error: no matching function for call to '__ranges_for_each(std::filesystem::directory_iterator, std::filesystem::directory_iterator, (lambda))'",
+      "stdout": ""
+     },
+     "new": {
+      "rc": 1,
+      "first_error": "e26b.cpp:10:3: error: call to '__ranges_for_each' is ambiguous",
+      "stdout": ""
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "1\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "1\n"
+     }
+    }
+   ],
+   "notes": "std::ranges::for_each with two directory_iterator objects is still rejected by 0.5.5, with the message that the call is ambiguous (e26b); count_if and any_of are accepted (e26a). GCC and Clang share one library (libstdc++) here, so they are one reference."
+  },
+  {
+   "id": "0.5.5-s10-e27",
+   "summary": "std::ranges::for_each and for_each_n now move the function object into the result; before they copied it, once or twice.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0572"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/ranges.hpp",
+     "function": "__ranges_for_each, __ranges_for_each_n",
+     "what": "The function object is cast to an rvalue for the result and when the range form calls the iterator form; before it was passed as an lvalue."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-10/e27.cpp",
+     "command": "$FTLC  e27.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "6 copies 1 range 6 copies 2 n 3 copies 1\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "6 copies 0 range 6 copies 0 n 3 copies 0\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "6 copies 0 range 6 copies 0 n 3 copies 0\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "6 copies 0 range 6 copies 0 n 3 copies 0\n"
+     }
+    }
+   ],
+   "notes": "The test counts copies of the function object. GCC and Clang share one library (libstdc++) here, so they are one reference."
+  },
+  {
+   "id": "0.5.5-s10-e28",
+   "summary": "append of the wide and Unicode string classes (std::wstring, std::u16string and others) reserves the space once and copies the characters as a block instead of adding them one by one.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0573"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/streambuf.hpp",
+     "function": "basic_string::append, basic_string::__room",
+     "what": "Grows to the needed size and uses memmove, or resize for repeated characters, and handles characters taken from the string itself by their position; before each character was added with push_back."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-10/e28a.cpp",
+     "command": "$FTLC  e28a.cpp -o p && ./p",
+     "shows_difference": false,
+     "old": {
+      "rc": 0,
+      "stdout": "size 7999999 own characters appended 1\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "size 7999999 own characters appended 1\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "size 7999999 own characters appended 1\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "size 7999999 own characters appended 1\n"
+     }
+    },
+    {
+     "path": "tests/slice-10/e28b.cpp",
+     "command": "$FTLC  e28b.cpp -o p && ./p",
+     "shows_difference": false,
+     "old": {
+      "rc": 0,
+      "stdout": "size 5000 5000 allocations 0 0\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "size 5000 5000 allocations 0 0\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "size 5000 5000 allocations 1 1\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "size 5000 5000 allocations 1 1\n"
+     }
+    }
+   ],
+   "notes": "Tests of appending a string's own characters and of the number of calls of operator new show no difference: the old release gave the right characters, and the string's storage does not go through the replaced operator new."
+  },
+  {
+   "id": "0.5.5-s10-e29",
+   "summary": "std::stoi, stol, stoll, stoul and stoull for std::wstring convert only the leading part that can be a number to narrow characters instead of the whole string.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0574"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/streambuf.hpp",
+     "function": "__ftl_wnum",
+     "what": "Finds the end of spaces, sign and digits and converts that part; before the five functions converted the whole string first."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-10/e29.cpp",
+     "command": "$FTLC  e29.cpp -o p && ./p",
+     "shows_difference": false,
+     "old": {
+      "rc": 0,
+      "stdout": "12 2 large allocation 0\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "12 2 large allocation 0\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "12 2 large allocation 0\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "12 2 large allocation 0\n"
+     }
+    }
+   ],
+   "notes": "The test looks for a large allocation through operator new and shows no difference; the result is the same in both releases."
+  },
+  {
+   "id": "0.5.5-s10-e30",
+   "summary": "std::atomic has the member functions fetch_max and fetch_min for arithmetic types.",
+   "kind": "new",
+   "effect": "missing-name",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0575"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/threads.hpp",
+     "function": "atomic::fetch_max, atomic::fetch_min",
+     "what": "New functions with a compare-exchange loop; the memory-order argument is accepted and not used."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-10/e30.cpp",
+     "command": "$FTLC -std=c++26 e30.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "first_error": "e30.cpp:5:13: error: no member function named 'fetch_max' in 'std::atomic<int>'",
+      "stdout": ""
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "592\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "592\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "592\n"
+     }
+    }
+   ],
+   "notes": "These are C++26 names; the test is run with -std=c++26, since libstdc++ offers them only there. FTLC 0.5.5 also accepted them without the option. GCC and Clang share one library (libstdc++) here, so they are one reference."
+  },
+  {
+   "id": "0.5.5-s10-e31",
+   "summary": "std::mutex::lock and unlock no longer use atomic operations while the program has not started a second thread.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0576"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/threads.hpp",
+     "function": "mutex::lock, mutex::unlock",
+     "what": "When __ftl_threaded is 0 and the mutex is in the expected state, the state is set by a plain assignment; before __ftl_mutex_lock and __ftl_mutex_unlock were always called."
+    }
+   ],
+   "tests": [],
+   "notes": "Not tested: only the speed can differ."
+  },
+  {
+   "id": "0.5.5-s10-e32",
+   "summary": "std::promise can now be constructed with std::allocator_arg and an allocator, which is used for the shared state.",
+   "kind": "new",
+   "effect": "compile-accepts",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0577",
+    "H0578",
+    "H0579",
+    "H0580",
+    "H0581"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/threads.hpp",
+     "function": "__ftl_fstate_alloc, __ftl_fstate_drop",
+     "what": "A shared state that is allocated and freed with the given allocator, freed through a stored function pointer."
+    },
+    {
+     "file": "src/rt/prelude/threads.hpp",
+     "function": "promise<T>, promise<void>, promise<T&>",
+     "what": "New constructors (allocator_arg_t, const A&)."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-10/e31.cpp",
+     "command": "$FTLC  e31.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "first_error": "e31.cpp:16:23: error: no matching constructor for call to '__ftl_promise_base<int>(const std::allocator_arg_t)'",
+      "stdout": ""
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "47 used 1\nlive 0\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "47 used 1\nlive 0\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "47 used 1\nlive 0\n"
+     }
+    }
+   ],
+   "notes": "GCC and Clang share one library (libstdc++) here, so they are one reference."
+  },
+  {
+   "id": "0.5.5-s10-e33",
+   "summary": "Arithmetic on temporary std::valarray objects now reuses their storage, so an expression such as a + b * c - a makes one allocation instead of three.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0582"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/valarray.hpp",
+     "function": "__FTL_VA_REUSE",
+     "what": "New overloads of the binary arithmetic, bit and shift operators for rvalue operands write the result into the operand; before each operator made a new valarray."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-10/e32.cpp",
+     "command": "$FTLC  e32.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "6 allocations 3\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "6 allocations 1\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "6 allocations 1\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "6 allocations 1\n"
+     }
+    }
+   ],
+   "notes": "The test counts calls of operator new. GCC and Clang share one library (libstdc++) here, so they are one reference."
+  },
+  {
+   "id": "0.5.5-s10-e34",
+   "summary": "The std::bitset constructor from a character pointer and a count now reads exactly that many characters, so a null character among them throws std::invalid_argument; before, it ended the text.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0583"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/vocabulary.hpp",
+     "function": "bitset::bitset(const C*, unsigned long, C, C)",
+     "what": "The length is n when n is given; before the characters were counted up to a null character or n."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-10/e33.cpp",
+     "command": "$FTLC  e33.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "00000011\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "invalid_argument\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "invalid_argument\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "invalid_argument\n"
+     }
+    }
+   ],
+   "notes": "GCC and Clang share one library (libstdc++) here, so they are one reference."
+  },
+  {
+   "id": "0.5.5-s10-e35",
+   "summary": "Reading a std::bitset from a stream no longer changes gcount().",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0584"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/vocabulary.hpp",
+     "function": "operator>>(basic_istream&, bitset&)",
+     "what": "Uses one sentry object and reads from the stream buffer, and sets the state bits once at the end; before it used ws, peek and get and turned the exception mask off meanwhile."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-10/e34a.cpp",
+     "command": "$FTLC  e34a.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "1011 gcount 1\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "1011 gcount 3\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "1011 gcount 3\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "1011 gcount 3\n"
+     }
+    },
+    {
+     "path": "tests/slice-10/e34b.cpp",
+     "command": "$FTLC  e34b.cpp -o p && ./p",
+     "shows_difference": false,
+     "old": {
+      "rc": 0,
+      "stdout": "failure 00000010 eof 1 exceptions kept 1\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "failure 00000010 eof 1 exceptions kept 1\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "failure 00000010 eof 1 exceptions kept 1\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "failure 00000010 eof 1 exceptions kept 1\n"
+     }
+    }
+   ],
+   "notes": "A test with an exception mask (e34b) behaves the same in both releases. GCC and Clang share one library (libstdc++) here, so they are one reference."
+  },
+  {
+   "id": "0.5.5-s10-e36",
+   "summary": "std::variant has the member function visit.",
+   "kind": "new",
+   "effect": "missing-name",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0585"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/vocabulary.hpp",
+     "function": "variant::visit",
+     "what": "New member templates for lvalue, const lvalue and rvalue objects that call the free function visit; the form with an explicit result type is not in the slice."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-10/e35.cpp",
+     "command": "$FTLC -std=c++26 e35.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "first_error": "e35.cpp:10:17: error: no member function named 'visit' in 'std::variant<int, const char*>'",
+      "stdout": ""
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "333\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "333\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "333\n"
+     }
+    }
+   ],
+   "notes": "This is a C++26 name; the test is run with -std=c++26, since libstdc++ offers it only there. GCC and Clang share one library (libstdc++) here, so they are one reference."
+  },
+  {
+   "id": "0.5.5-s10-e37",
+   "summary": "operator== of std::expected now accepts value and error types whose == returns a type that converts to bool only explicitly.",
+   "kind": "looser",
+   "effect": "compile-accepts",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0586",
+    "H0588"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/vocabulary.hpp",
+     "function": "expected::operator==, expected<void, E>::operator==",
+     "what": "Each comparison result is converted with static_cast<bool>; before the results were combined with && and ?:."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-10/e36a.cpp",
+     "command": "$FTLC  e36a.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "first_error": "e36a.cpp:8:23: error: cannot convert 'bool' to 'Yes'",
+      "stdout": ""
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "10101\n"
+     },
+     "gcc": {
+      "rc": 1,
+      "first_error": "e36a.cpp:8:19: error: no match for ‘operator==’ (operand types are ‘std::expected<T, int>’ and ‘std::expected<T, int>’)",
+      "stdout": ""
+     },
+     "clang": {
+      "rc": 1,
+      "first_error": "e36a.cpp:8:19: error: invalid operands to binary expression ('std::expected<T, int>' and 'std::expected<T, int>')",
+      "stdout": ""
+     }
+    },
+    {
+     "path": "tests/slice-10/e36b.cpp",
+     "command": "$FTLC  e36b.cpp -o p && ./p",
+     "shows_difference": false,
+     "old": {
+      "rc": 0,
+      "stdout": "101\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "101\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "101\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "101\n"
+     }
+    }
+   ],
+   "notes": "libstdc++ rejects the test e36a, which needs the explicit conversion. With two different implicitly convertible result types (e36b) both releases accept the program. GCC and Clang share one library (libstdc++) here, so they are one reference."
+  },
+  {
+   "id": "0.5.5-s10-e38",
+   "summary": "std::expected<T, E>::transform_error now keeps a const value type in its result: for expected<const int, E> it returns expected<const int, G>.",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0587"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/vocabulary.hpp",
+     "function": "__ftl_exp_transform_error",
+     "what": "The value type is taken from value_type; before from the stored member with const removed."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-10/e37.cpp",
+     "command": "$FTLC  e37.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "first_error": "e37.cpp:4:15: error: static assertion failed",
+      "stdout": ""
+     },
+     "new": {
+      "rc": 0,
+      "stdout": ""
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": ""
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": ""
+     }
+    }
+   ],
+   "notes": "GCC and Clang share one library (libstdc++) here, so they are one reference."
+  },
+  {
+   "id": "0.5.5-s10-e39",
+   "summary": "std::to_underlying now takes part in overload resolution only for enumeration types, so a requires-expression can test for it.",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0589"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/vocabulary.hpp",
+     "function": "to_underlying",
+     "what": "Has the constraint is_enum_v<E>; before it had none."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-10/e38.cpp",
+     "command": "$FTLC  e38.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "first_error": "e38.cpp:5:15: error: static assertion failed",
+      "stdout": ""
+     },
+     "new": {
+      "rc": 0,
+      "stdout": ""
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": ""
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": ""
+     }
+    }
+   ],
+   "notes": "GCC and Clang share one library (libstdc++) here, so they are one reference."
+  }
+ ],
+ "not_explained": []
+}

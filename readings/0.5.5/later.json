@@ -1,0 +1,625 @@
+{
+ "latest": "0.5.7",
+ "tests": [
+  {
+   "entry": "0.5.5-s01-e02",
+   "test": "tests/slice-01/e02",
+   "latest": {
+    "rc": 0,
+    "stdout": "ok\n0\n",
+    "first_error": ""
+   },
+   "latest_is": "as-the-entry's-release"
+  },
+  {
+   "entry": "0.5.5-s01-e05",
+   "test": "tests/slice-01/e05.c",
+   "latest": {
+    "rc": 0,
+    "stdout": "ok\n",
+    "first_error": ""
+   },
+   "latest_is": "as-the-entry's-release"
+  },
+  {
+   "entry": "0.5.5-s01-e10",
+   "test": "tests/slice-01/e10",
+   "latest": {
+    "rc": 0,
+    "stdout": "4\n",
+    "first_error": ""
+   },
+   "latest_is": "as-the-entry's-release"
+  },
+  {
+   "entry": "0.5.5-s01-e13",
+   "test": "tests/slice-01/e13.cpp",
+   "latest": {
+    "rc": 1,
+    "stdout": "",
+    "first_error": "e13.cpp:2:20: error: 'alignas' cannot be applied to a bit-field"
+   },
+   "latest_is": "as-the-entry's-release"
+  },
+  {
+   "entry": "0.5.5-s02-e01",
+   "test": "tests/slice-02/e01b.cpp",
+   "latest": {
+    "rc": 1,
+    "stdout": "",
+    "first_error": "e01b.cpp:4:15: error: expected ';' but found '::'"
+   },
+   "latest_is": "as-the-entry's-release"
+  },
+  {
+   "entry": "0.5.5-s02-e03",
+   "test": "tests/slice-02/e03c.cpp",
+   "latest": {
+    "rc": 1,
+    "stdout": "",
+    "first_error": "e03c.cpp:1:35: error: an index into a parameter pack needs `-std=c++26`"
+   },
+   "latest_is": "as-the-entry's-release"
+  },
+  {
+   "entry": "0.5.5-s02-e05",
+   "test": "tests/slice-02/e05.cpp",
+   "latest": {
+    "rc": 1,
+    "stdout": "",
+    "first_error": "e05.cpp:1:12: error: 'alignas' cannot be applied to a bit-field"
+   },
+   "latest_is": "as-the-entry's-release"
+  },
+  {
+   "entry": "0.5.5-s02-e10",
+   "test": "tests/slice-02/e10.cpp",
+   "latest": {
+    "rc": 1,
+    "stdout": "",
+    "first_error": "e10.cpp:4:26: error: expected ';' but found '::'"
+   },
+   "latest_is": "as-the-entry's-release"
+  },
+  {
+   "entry": "0.5.5-s02-e13",
+   "test": "tests/slice-02/e13b.cpp",
+   "latest": {
+    "rc": 1,
+    "stdout": "",
+    "first_error": "e13b.cpp:5:62: error: use of undeclared identifier 'm'"
+   },
+   "latest_is": "as-the-entry's-release"
+  },
+  {
+   "entry": "0.5.5-s02-e26",
+   "test": "tests/slice-02/e23c.cpp",
+   "latest": {
+    "rc": 0,
+    "stdout": "5\n",
+    "first_error": ""
+   },
+   "latest_is": "as-the-entry's-release"
+  },
+  {
+   "entry": "0.5.5-s02-e27",
+   "test": "tests/slice-02/e23d",
+   "latest": {
+    "rc": 0,
+    "stdout": "1\n",
+    "first_error": ""
+   },
+   "latest_is": "as-the-entry's-release"
+  },
+  {
+   "entry": "0.5.5-s02-e33",
+   "test": "tests/slice-02/e26",
+   "latest": {
+    "rc": 1,
+    "stdout": "",
+    "first_error": "b.cpp:2:42: error: 'Box<int>::twice()' is declared but never defined"
+   },
+   "latest_is": "as-the-entry's-release"
+  },
+  {
+   "entry": "0.5.5-s02-e33",
+   "test": "tests/slice-02/e26c",
+   "latest": {
+    "rc": 1,
+    "stdout": "0\n",
+    "first_error": ""
+   },
+   "latest_is": "as-the-entry's-release"
+  },
+  {
+   "entry": "0.5.5-s03-e05",
+   "test": "tests/slice-03/e05.cpp",
+   "latest": {
+    "rc": 0,
+    "stdout": "[1] [2] ~2 ~1 end\n",
+    "first_error": ""
+   },
+   "latest_is": "as-the-entry's-release"
+  },
+  {
+   "entry": "0.5.5-s03-e09",
+   "test": "tests/slice-03/e09b.cpp",
+   "latest": {
+    "rc": 1,
+    "stdout": "",
+    "first_error": "e09b.cpp:1:33: error: FTLC does not support Clang's `ext_vector_type` attribute (`vector_size` works)"
+   },
+   "latest_is": "as-the-entry's-release"
+  },
+  {
+   "entry": "0.5.5-s03-e10",
+   "test": "tests/slice-03/e10.cpp",
+   "latest": {
+    "rc": 1,
+    "stdout": "",
+    "first_error": "e10.cpp:1:12: error: 'alignas' cannot be applied to a bit-field"
+   },
+   "latest_is": "as-the-entry's-release"
+  },
+  {
+   "entry": "0.5.5-s03-e17",
+   "test": "tests/slice-03/e17b.cpp",
+   "latest": {
+    "rc": 1,
+    "stdout": "",
+    "first_error": "e17b.cpp:7:32: error: expected '(' but found 'identifier'"
+   },
+   "latest_is": "as-the-entry's-release"
+  },
+  {
+   "entry": "0.5.5-s03-e24",
+   "test": "tests/slice-03/e24.cpp",
+   "latest": {
+    "rc": 0,
+    "stdout": "void f() [with P p = P{1, 2.5e+0, \"ab\"}]\nvoid h() [with Q q = Q{(& g)}]\nvoid h() [with Q q = Q{0}]\n",
+    "first_error": ""
+   },
+   "latest_is": "as-the-entry's-release"
+  },
+  {
+   "entry": "0.5.5-s03-e32",
+   "test": "tests/slice-03/e32.cpp",
+   "latest": {
+    "rc": 0,
+    "stdout": "0 0\n",
+    "first_error": ""
+   },
+   "latest_is": "as-the-entry's-release"
+  },
+  {
+   "entry": "0.5.5-s03-e45",
+   "test": "tests/slice-03/e45b.cpp",
+   "latest": {
+    "rc": 0,
+    "stdout": "8 1\n",
+    "first_error": ""
+   },
+   "latest_is": "as-the-entry's-release"
+  },
+  {
+   "entry": "0.5.5-s04-e02",
+   "test": "tests/slice-04/e02.c",
+   "latest": {
+    "rc": 0,
+    "stdout": "80044801 c0084807 4096\n",
+    "first_error": ""
+   },
+   "latest_is": "as-the-entry's-release"
+  },
+  {
+   "entry": "0.5.5-s04-e14",
+   "test": "tests/slice-04/e12.c",
+   "latest": {
+    "rc": 0,
+    "stdout": "0.5.7\nftlc 0.5.7\n",
+    "first_error": ""
+   },
+   "latest_is": "neither"
+  },
+  {
+   "entry": "0.5.5-s04-e16",
+   "test": "tests/slice-04/e15",
+   "latest": {
+    "rc": 0,
+    "stdout": "0 No such file or directory\n",
+    "first_error": ""
+   },
+   "latest_is": "as-the-entry's-release"
+  },
+  {
+   "entry": "0.5.5-s04-e20",
+   "test": "tests/slice-04/e18.c",
+   "latest": {
+    "rc": 0,
+    "stdout": "0 0\n",
+    "first_error": ""
+   },
+   "latest_is": "as-the-entry's-release"
+  },
+  {
+   "entry": "0.5.5-s05-e01",
+   "test": "tests/slice-05/e01.cpp",
+   "latest": {
+    "rc": 0,
+    "stdout": "\nzz zz\n\nA2(, 1) = [a b]\nA2(c, 1) = [a ccb]\nA2(c) = [b]\nA3(N0, 1) = [zero1]\nA3(N0) = [1]\nA4(N0, 1) = [pzero q]\nA4(N0) = [p]\nA4(EMPTY, 1) = [p q]\nA6(N0, 1) = [[zero zero]]\nA6(EMPTY, 1) = [[ ]]\nA6(N0, EMPTY) = [[ zero]]\nA7(N0, N0) = [f(zero , zero)]\nA7(N0) = [f(zero)]\nA8(N0, N0) = [N0N0 + \"zero , zero\"]\nA8(N0) = [+ \"\"]\nA9(N0, 1) = [pqzero]\nA9(N0) = [pq]\nA10(1) = [ab]\nA10() = []\n",
+    "first_error": ""
+   },
+   "latest_is": "as-the-entry's-release"
+  },
+  {
+   "entry": "0.5.5-s05-e03",
+   "test": "tests/slice-05/e03b",
+   "latest": {
+    "rc": 0,
+    "stdout": "0 No such file or directory No such file or directory\n",
+    "first_error": ""
+   },
+   "latest_is": "as-the-entry's-release"
+  },
+  {
+   "entry": "0.5.5-s05-e05",
+   "test": "tests/slice-05/e05d",
+   "latest": {
+    "rc": 0,
+    "stdout": "case 1\nuse g instead\ncase 2\nA is unique\ncase 3\nm is gone\ncase 4\ncase 5\nnot for int\ncase 6\n",
+    "first_error": ""
+   },
+   "latest_is": "as-the-entry's-release"
+  },
+  {
+   "entry": "0.5.5-s05-e07",
+   "test": "tests/slice-05/e07.cpp",
+   "latest": {
+    "rc": 0,
+    "stdout": "43 407\n",
+    "first_error": ""
+   },
+   "latest_is": "as-the-entry's-release"
+  },
+  {
+   "entry": "0.5.5-s05-e09",
+   "test": "tests/slice-05/e09.cpp",
+   "latest": {
+    "rc": 0,
+    "stdout": "4 6\n",
+    "first_error": ""
+   },
+   "latest_is": "as-the-entry's-release"
+  },
+  {
+   "entry": "0.5.5-s05-e10",
+   "test": "tests/slice-05/e10b.cpp",
+   "latest": {
+    "rc": 0,
+    "stdout": "4\n",
+    "first_error": ""
+   },
+   "latest_is": "as-the-entry's-release"
+  },
+  {
+   "entry": "0.5.5-s05-e17",
+   "test": "tests/slice-05/e17.cpp",
+   "latest": {
+    "rc": 1,
+    "stdout": "",
+    "first_error": "e17.cpp:1:12: error: 'alignas' cannot be applied to a bit-field"
+   },
+   "latest_is": "as-the-entry's-release"
+  },
+  {
+   "entry": "0.5.5-s05-e24",
+   "test": "tests/slice-05/e24.cpp",
+   "latest": {
+    "rc": 0,
+    "stdout": "~50 ~42 ~41 ~40 ~5 | ~7 ~60 ~6 | ~4 ~71 ~70 | ~3 ~2 ~1 end\n",
+    "first_error": ""
+   },
+   "latest_is": "as-the-entry's-release"
+  },
+  {
+   "entry": "0.5.5-s05-e25",
+   "test": "tests/slice-05/e25b.cpp",
+   "latest": {
+    "rc": 0,
+    "stdout": "42 2 3 ab\n",
+    "first_error": ""
+   },
+   "latest_is": "as-the-entry's-release"
+  },
+  {
+   "entry": "0.5.5-s05-e27",
+   "test": "tests/slice-05/e27.cpp",
+   "latest": {
+    "rc": 0,
+    "stdout": "N12_GLOBAL__N_11AE\nN12_GLOBAL__N_12in1BE\nN3out12_GLOBAL__N_11CE\nN12_GLOBAL__N_12T1IiEE\nPN12_GLOBAL__N_11AE\nZN12_GLOBAL__N_12fnEvE1L\n",
+    "first_error": ""
+   },
+   "latest_is": "as-the-entry's-release"
+  },
+  {
+   "entry": "0.5.5-s05-e35",
+   "test": "tests/slice-05/e35.cpp",
+   "latest": {
+    "rc": 0,
+    "stdout": "void show() [with auto X = (& v<int, 3>)]\nvoid show() [with auto X = (& w<char>)]\nvoid showr() [with auto X = 0]\n",
+    "first_error": ""
+   },
+   "latest_is": "as-the-entry's-release"
+  },
+  {
+   "entry": "0.5.5-s06-e63",
+   "test": "tests/slice-06/e63",
+   "latest": {
+    "rc": 2,
+    "stdout": "",
+    "first_error": "ftlc: error: unrecognized command-line option '-mlong-double-64'"
+   },
+   "latest_is": "as-the-entry's-release"
+  },
+  {
+   "entry": "0.5.5-s06-e40",
+   "test": "tests/slice-06/e40.cpp",
+   "latest": {
+    "rc": 0,
+    "stdout": "123\n",
+    "first_error": ""
+   },
+   "latest_is": "as-the-entry's-release"
+  },
+  {
+   "entry": "0.5.5-s06-e42",
+   "test": "tests/slice-06/e42.cpp",
+   "latest": {
+    "rc": 0,
+    "stdout": "33 44 1\n",
+    "first_error": ""
+   },
+   "latest_is": "as-gcc"
+  },
+  {
+   "entry": "0.5.5-s06-e51",
+   "test": "tests/slice-06/e51a.cpp",
+   "latest": {
+    "rc": 0,
+    "stdout": "1 1 1\n",
+    "first_error": ""
+   },
+   "latest_is": "as-the-entry's-release"
+  },
+  {
+   "entry": "0.5.5-s06-e53",
+   "test": "tests/slice-06/e53.cpp",
+   "latest": {
+    "rc": 0,
+    "stdout": "",
+    "first_error": ""
+   },
+   "latest_is": "as-the-entry's-release"
+  },
+  {
+   "entry": "0.5.5-s07-e01",
+   "test": "tests/slice-07/e05",
+   "latest": {
+    "rc": 0,
+    "stdout": "1 1\n",
+    "first_error": ""
+   },
+   "latest_is": "as-the-entry's-release"
+  },
+  {
+   "entry": "0.5.5-s07-e01",
+   "test": "tests/slice-07/e05b",
+   "latest": {
+    "rc": 1,
+    "stdout": "",
+    "first_error": "a.cpp:4:70: error: use of undeclared identifier 'helper'"
+   },
+   "latest_is": "as-the-entry's-release"
+  },
+  {
+   "entry": "0.5.5-s07-e10",
+   "test": "tests/slice-07/e11.cpp",
+   "latest": {
+    "rc": 0,
+    "stdout": "111101\n",
+    "first_error": ""
+   },
+   "latest_is": "as-the-entry's-release"
+  },
+  {
+   "entry": "0.5.5-s07-e10",
+   "test": "tests/slice-07/e11b.cpp",
+   "latest": {
+    "rc": 0,
+    "stdout": "1101\n",
+    "first_error": ""
+   },
+   "latest_is": "as-the-entry's-release"
+  },
+  {
+   "entry": "0.5.5-s07-e11",
+   "test": "tests/slice-07/e12a.cpp",
+   "latest": {
+    "rc": 0,
+    "stdout": "00 00\n",
+    "first_error": ""
+   },
+   "latest_is": "as-the-entry's-release"
+  },
+  {
+   "entry": "0.5.5-s07-e30",
+   "test": "tests/slice-07/e30",
+   "latest": {
+    "rc": 0,
+    "stdout": "16\n",
+    "first_error": ""
+   },
+   "latest_is": "as-the-entry's-release"
+  },
+  {
+   "entry": "0.5.5-s07-e31",
+   "test": "tests/slice-07/e31b",
+   "latest": {
+    "rc": 0,
+    "stdout": "8\n",
+    "first_error": ""
+   },
+   "latest_is": "as-the-entry's-release"
+  },
+  {
+   "entry": "0.5.5-s07-e32",
+   "test": "tests/slice-07/e32",
+   "latest": {
+    "rc": 0,
+    "stdout": "ok\n0\n",
+    "first_error": ""
+   },
+   "latest_is": "as-the-entry's-release"
+  },
+  {
+   "entry": "0.5.5-s08-e06",
+   "test": "tests/slice-08/e06.cpp",
+   "latest": {
+    "rc": 0,
+    "stdout": "46 0\n",
+    "first_error": ""
+   },
+   "latest_is": "as-gcc"
+  },
+  {
+   "entry": "0.5.5-s08-e07",
+   "test": "tests/slice-08/e07.cpp",
+   "latest": {
+    "rc": 0,
+    "stdout": "1 901\n",
+    "first_error": ""
+   },
+   "latest_is": "as-the-entry's-release"
+  },
+  {
+   "entry": "0.5.5-s09-e06",
+   "test": "tests/slice-09/e06.cpp",
+   "latest": {
+    "rc": 0,
+    "stdout": "1000 1\n",
+    "first_error": ""
+   },
+   "latest_is": "as-the-entry's-release"
+  },
+  {
+   "entry": "0.5.5-s09-e19",
+   "test": "tests/slice-09/e19.cpp",
+   "latest": {
+    "rc": 0,
+    "stdout": "6 9\n",
+    "first_error": ""
+   },
+   "latest_is": "as-the-entry's-release"
+  },
+  {
+   "entry": "0.5.5-s10-e09",
+   "test": "tests/slice-10/e09a.cpp",
+   "latest": {
+    "rc": 0,
+    "stdout": "single 0 few blocks 1\n",
+    "first_error": ""
+   },
+   "latest_is": "as-the-entry's-release"
+  },
+  {
+   "entry": "0.5.5-s10-e13",
+   "test": "tests/slice-10/e13.cpp",
+   "latest": {
+    "rc": 0,
+    "stdout": "noexcept 0 thrown, sizes 10\nnoexcept 0 thrown, sizes 10\n",
+    "first_error": ""
+   },
+   "latest_is": "as-the-entry's-release"
+  },
+  {
+   "entry": "0.5.5-s10-e18",
+   "test": "tests/slice-10/e18b.c",
+   "latest": {
+    "rc": 0,
+    "stdout": "none\n",
+    "first_error": ""
+   },
+   "latest_is": "as-the-entry's-release"
+  },
+  {
+   "entry": "0.5.5-s10-e26",
+   "test": "tests/slice-10/e26b.cpp",
+   "latest": {
+    "rc": 0,
+    "stdout": "1\n",
+    "first_error": ""
+   },
+   "latest_is": "as-gcc"
+  },
+  {
+   "entry": "0.5.5-s10-e28",
+   "test": "tests/slice-10/e28b.cpp",
+   "latest": {
+    "rc": 0,
+    "stdout": "size 5000 5000 allocations 0 0\n",
+    "first_error": ""
+   },
+   "latest_is": "as-the-entry's-release"
+  },
+  {
+   "entry": "0.5.5-s10-e37",
+   "test": "tests/slice-10/e36a.cpp",
+   "latest": {
+    "rc": 0,
+    "stdout": "10101\n",
+    "first_error": ""
+   },
+   "latest_is": "as-the-entry's-release"
+  },
+  {
+   "entry": "0.5.5-s12-e02",
+   "test": "tests/slice-12/e02b.c",
+   "latest": {
+    "rc": 0,
+    "stdout": "C.UTF-8 setlocale=1 newlocale=1\nC.utf8 setlocale=1 newlocale=1\nC.UTF8 setlocale=0 newlocale=0\nC.utf-8 setlocale=0 newlocale=0\n",
+    "first_error": ""
+   },
+   "latest_is": "as-the-entry's-release"
+  },
+  {
+   "entry": "0.5.5-s12-e03",
+   "test": "tests/slice-12/e03",
+   "latest": {
+    "rc": 0,
+    "stdout": "0 No such file or directory\n",
+    "first_error": ""
+   },
+   "latest_is": "as-the-entry's-release"
+  },
+  {
+   "entry": "0.5.5-s12-e07",
+   "test": "tests/slice-12/e07.c",
+   "latest": {
+    "rc": 0,
+    "stdout": "-0x1.6ef82e3a1b282p-6 0x1.06780bbabf68fp+0\n0x1.6e594294e2d3ep-6 0x1.f31582673eb5cp-1\n0x1.d5ce634d2f87cp-6 0x1.ef7034b08084ep-1\n0x1p-6 0x1.f6f9447be0743p-1\n-0x1p-7 0x1.0241b7e7bd627p+0\n0x1p-40 0x1.fffffffffdbe4p-1\n",
+    "first_error": ""
+   },
+   "latest_is": "as-the-entry's-release"
+  },
+  {
+   "entry": "0.5.5-s12-e08",
+   "test": "tests/slice-12/e08.c",
+   "latest": {
+    "rc": 0,
+    "stdout": "fputs ok=1 fclose=-1 enospc=1\n",
+    "first_error": ""
+   },
+   "latest_is": "as-the-entry's-release"
+  }
+ ]
+}

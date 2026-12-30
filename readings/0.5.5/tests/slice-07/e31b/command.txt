@@ -1,0 +1,1 @@
+$FTLC -O3 -S a.c -o a.s && grep -c ymm a.s

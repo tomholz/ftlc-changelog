@@ -1,0 +1,516 @@
+{
+ "release": "0.5.5",
+ "previous": "0.5.4",
+ "slice": "slice-08",
+ "reader": "Claude Opus 5.6",
+ "entries": [
+  {
+   "id": "0.5.5-s08-e01",
+   "summary": "clone now accepts flags such as CLONE_VM, CLONE_VFORK, CLONE_PARENT_SETTID and CLONE_SETTLS with their extra arguments; before, any flag besides the signal number gave EINVAL.",
+   "kind": "new",
+   "effect": "wrong-code",
+   "area": "c-library",
+   "targets": [
+    "x64-linux",
+    "a64-linux"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0500",
+    "H0501"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/os/linux.c",
+     "function": "clone",
+     "what": "New function that reads the optional arguments the flags ask for and makes the system call on the caller's stack; without CLONE_VM it does the same preparation as fork."
+    },
+    {
+     "file": "src/rt/os/linux.c",
+     "function": "__ftl_spawn",
+     "what": "Clears the new function field, since both use the same argument record."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-08/e01a.c",
+     "command": "$FTLC  e01a.c -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "0 22 0 0\n1 7 0\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "1 0 7 42\n1 7 0\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "1 0 7 42\n1 7 0\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "1 0 7 42\n1 7 0\n"
+     }
+    },
+    {
+     "path": "tests/slice-08/e01b.c",
+     "command": "$FTLC  e01b.c -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e01b.c:12:75: error: use of undeclared identifier 'CLONE_PARENT_SETTID'"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "1 1 9 -1 1\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "1 1 9 -1 1\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "1 1 9 -1 1\n"
+     }
+    }
+   ],
+   "notes": "GCC and Clang use the same C library here, so they are one reference. The removal of the earlier clone is in slice 07 (same change there). In e01b 0.5.4 stops at the name CLONE_PARENT_SETTID, which comes from outside this slice."
+  },
+  {
+   "id": "0.5.5-s08-e02",
+   "summary": "futimes is moved out of the macOS file into the common POSIX part of the library.",
+   "kind": "internal",
+   "effect": "none-visible",
+   "area": "c-library",
+   "targets": [
+    "a64-macos"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0502"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/os/macos.c",
+     "function": "futimes",
+     "what": "Removed here; src/rt/runtime/posix.c has a futimes in 0.5.5 and had none in 0.5.4."
+    }
+   ],
+   "tests": [],
+   "notes": "That futimes becomes available on other targets belongs to the change in posix.c, outside this slice."
+  },
+  {
+   "id": "0.5.5-s08-e03",
+   "summary": "On WebAssembly, sched_getscheduler, sched_setscheduler, sched_getparam and sched_setparam now fail with EINVAL for a negative process id and with ESRCH for a process other than the program itself.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c-library",
+   "targets": [
+    "wasm"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0503"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/os/wasi.c",
+     "function": "__ftl_wasi_sched_pid",
+     "what": "New check of the process id, used by all four functions; before, the id was ignored."
+    }
+   ],
+   "tests": [],
+   "notes": ""
+  },
+  {
+   "id": "0.5.5-s08-e04",
+   "summary": "On WebAssembly, prctl with PR_TASK_PERF_EVENTS_DISABLE or PR_TASK_PERF_EVENTS_ENABLE now returns 0 instead of failing with EINVAL.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c-library",
+   "targets": [
+    "wasm"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0504"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/os/wasi.c",
+     "function": "prctl",
+     "what": "Options 31 and 32 now return 0."
+    }
+   ],
+   "tests": [],
+   "notes": ""
+  },
+  {
+   "id": "0.5.5-s08-e05",
+   "summary": "On WebAssembly, fchmodat with AT_SYMLINK_NOFOLLOW on a symbolic link now fails with EOPNOTSUPP instead of reporting success.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c-library",
+   "targets": [
+    "wasm"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0505"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/os/wasi.c",
+     "function": "fchmodat",
+     "what": "The file type is now looked at when the flag 0x100 is given."
+    }
+   ],
+   "tests": [],
+   "notes": ""
+  },
+  {
+   "id": "0.5.5-s08-e06",
+   "summary": "std::iter_rvalue_reference_t now works for an iterator whose operator* is not const.",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0506"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/algorithm.hpp",
+     "function": "__ftl_imove",
+     "what": "New overload for class types that can be dereferenced only when not const."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-08/e06.cpp",
+     "command": "$FTLC  e06.cpp -o p && ./p",
+     "shows_difference": false,
+     "old": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e06.cpp:16:46: error: indirection requires a pointer operand ('const It' invalid)"
+     },
+     "new": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e06.cpp:16:46: error: indirection requires a pointer operand ('const It' invalid)"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "46 0\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "46 0\n"
+     }
+    },
+    {
+     "path": "tests/slice-08/e06b.cpp",
+     "command": "$FTLC  e06b.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e06b.cpp:18:79: error: indirection requires a pointer operand ('const It' invalid)"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "1 1\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "1 1\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "1 1\n"
+     }
+    }
+   ],
+   "notes": "GCC and Clang use the same C++ library here, so they are one reference. e06b shows the difference. A direct call of std::ranges::iter_move on such an iterator (e06) is rejected by both FTLC releases and accepted by GCC and Clang."
+  },
+  {
+   "id": "0.5.5-s08-e07",
+   "summary": "std::find_end with random-access iterators now compares each candidate from its end, so it can call the predicate far fewer times.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0507"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/algorithm_more.hpp",
+     "function": "find_end",
+     "what": "The inner loop runs from the last element of the searched sequence to the first; before, from the first to the last."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-08/e07.cpp",
+     "command": "$FTLC  e07.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "1 90100\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "1 901\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "1 1000\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "1 1000\n"
+     }
+    }
+   ],
+   "notes": "GCC and Clang use the same C++ library here, so they are one reference. In the test, whose sequence differs in its last element, the count of predicate calls goes from 90100 to 901 (GCC and Clang: 1000). For a sequence that differs in its first element the new order needs more calls."
+  },
+  {
+   "id": "0.5.5-s08-e08",
+   "summary": "With -fhardened, operator[], front and back of std::string_view, operator[] of std::array, and * and -> of an empty std::optional now stop the program when out of range or empty.",
+   "kind": "new",
+   "effect": "wrong-code",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0508",
+    "H0509",
+    "H0511"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/array_optional.hpp",
+     "function": "string_view, array, optional",
+     "what": "Each access now goes through __ftl_hard_index when __builtin_ftl_hardened() is true; without the option the code is as before."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-08/e08_sv.cpp",
+     "command": "$FTLC -O2 -fhardened e08_sv.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "not stopped\n"
+     },
+     "new": {
+      "rc": 134,
+      "stdout": ""
+     },
+     "gcc": {
+      "rc": 134,
+      "stdout": ""
+     },
+     "clang": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "clang++: error: unknown argument: '-fhardened'"
+     }
+    },
+    {
+     "path": "tests/slice-08/e08_front.cpp",
+     "command": "$FTLC -O2 -fhardened e08_front.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 139,
+      "stdout": ""
+     },
+     "new": {
+      "rc": 134,
+      "stdout": ""
+     },
+     "gcc": {
+      "rc": 134,
+      "stdout": ""
+     },
+     "clang": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "clang++: error: unknown argument: '-fhardened'"
+     }
+    },
+    {
+     "path": "tests/slice-08/e08_arr.cpp",
+     "command": "$FTLC -O2 -fhardened e08_arr.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "not stopped\n"
+     },
+     "new": {
+      "rc": 134,
+      "stdout": ""
+     },
+     "gcc": {
+      "rc": 134,
+      "stdout": ""
+     },
+     "clang": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "clang++: error: unknown argument: '-fhardened'"
+     }
+    },
+    {
+     "path": "tests/slice-08/e08_opt.cpp",
+     "command": "$FTLC -O2 -fhardened e08_opt.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "not stopped\n"
+     },
+     "new": {
+      "rc": 134,
+      "stdout": ""
+     },
+     "gcc": {
+      "rc": 134,
+      "stdout": ""
+     },
+     "clang": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "clang++: error: unknown argument: '-fhardened'"
+     }
+    }
+   ],
+   "notes": "Clang has no -fhardened, so only GCC is a reference; it stops the program too. In e08_front 0.5.4 stops with a segmentation fault. The check function is in malloc.c, outside this slice; more classes seem to get the check there."
+  },
+  {
+   "id": "0.5.5-s08-e09",
+   "summary": "<= and >= between tuples of different element types now give false when a compared element is a NaN.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0510"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/array_optional.hpp",
+     "function": "operator<=, operator>=",
+     "what": "Both now use the three-way comparison where it exists; before, they were the negation of > and <."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-08/e10.cpp",
+     "command": "$FTLC  e10.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "1100\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "0000\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "0000\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "0000\n"
+     }
+    }
+   ],
+   "notes": "GCC and Clang use the same C++ library here, so they are one reference."
+  },
+  {
+   "id": "0.5.5-s08-e10",
+   "summary": "Comparisons with std::optional, including optional<T&>, no longer use a program's own operator&& or operator|| when the element comparison returns a class type.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0512",
+    "H0513"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/array_optional.hpp",
+     "function": "optional comparison operators",
+     "what": "The result of the element comparison is now converted to bool inside a conditional expression; before, it was combined with && or ||."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-08/e11.cpp",
+     "command": "$FTLC  e11.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "own &&\nown ||\nown ||\nown &&\nown ||\n0 0 0 0 0\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "1 1 1 1 1\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "1 1 1 1 1\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "1 1 1 1 1\n"
+     }
+    },
+    {
+     "path": "tests/slice-08/e11b.cpp",
+     "command": "$FTLC -std=c++26 e11b.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e11b.cpp:11:38: error: call to deleted function 'operator&&(bool, const R&)'"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "1\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "1\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "1\n"
+     }
+    }
+   ],
+   "notes": "GCC and Clang use the same C++ library here, so they are one reference. e11b (optional<T&>) uses -std=c++26 for all compilers."
+  }
+ ],
+ "not_explained": []
+}

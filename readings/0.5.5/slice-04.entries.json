@@ -1,0 +1,1188 @@
+{
+ "release": "0.5.5",
+ "previous": "0.5.4",
+ "slice": "slice-04",
+ "reader": "Claude Opus 5.6",
+ "entries": [
+  {
+   "id": "0.5.5-s04-e01",
+   "summary": "<linux/input.h> now provides its event, key, button, axis, LED, switch and force-feedback constants (EV_*, KEY_*, BTN_*, ABS_*, REL_*, ...) and the EVIOC* ioctl macros.",
+   "kind": "new",
+   "effect": "missing-name",
+   "area": "headers-and-os-names",
+   "targets": [
+    "x64-linux",
+    "a64-linux"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0250",
+    "H0257",
+    "H0263"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/preprocess.cpp",
+     "function": "header_int_gate",
+     "what": "The names are added to the table gated_header_ints or gated_enumerators with their values; header_int_gate names the headers that make each prefix visible to the preprocessor; names from gated_enumerators can be used as constants but are never macros."
+    },
+    {
+     "file": "src/front/preprocess.cpp",
+     "function": "header_gated_macros",
+     "what": "The macros with parameters such as EVIOCGNAME(len), EVIOCGBIT(ev, len) and EVIOCGABS(abs) are defined when linux/input.h is included."
+    },
+    {
+     "file": "src/front/preprocess.cpp",
+     "function": "Preprocessor::limit",
+     "what": "A gated name now counts as a macro only when one of its headers is included."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-04/e01.c",
+     "command": "$FTLC  e01.c -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "first_error": "e01.c:4:2: error: #error KEY_VOLUMEUP is not a macro",
+      "stdout": ""
+     },
+     "new": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "28 272 8 47\n80084502 80404506\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "28 272 8 47\n80084502 80404506\n"
+     },
+     "clang": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "28 272 8 47\n80084502 80404506\n"
+     }
+    }
+   ],
+   "notes": "The structures that belong to these headers are not in this slice; that part seems to continue elsewhere."
+  },
+  {
+   "id": "0.5.5-s04-e02",
+   "summary": "<linux/hidraw.h> now provides the HIDIOC* ioctl macros and HID_MAX_DESCRIPTOR_SIZE.",
+   "kind": "new",
+   "effect": "missing-name",
+   "area": "headers-and-os-names",
+   "targets": [
+    "x64-linux",
+    "a64-linux"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0250",
+    "H0257",
+    "H0263"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/preprocess.cpp",
+     "function": "header_gated_macros",
+     "what": "HIDIOCGRAWNAME, HIDIOCSFEATURE, HIDIOCGFEATURE and the other macros with a length are defined when linux/hidraw.h is included; HIDIOCGRAWINFO, HIDIOCGRDESC and HIDIOCGRDESCSIZE are in the constant table."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-04/e02.c",
+     "command": "$FTLC  e02.c -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "first_error": "e02.c:4:41: error: use of undeclared identifier 'HIDIOCGRDESCSIZE'",
+      "stdout": ""
+     },
+     "new": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "80044801 c0084807 4096\n"
+     },
+     "gcc": {
+      "rc": 1,
+      "first_error": "e02.c:4:41: error: implicit declaration of function ‘_IOR’ [-Wimplicit-function-declaration]",
+      "stdout": ""
+     },
+     "clang": {
+      "rc": 1,
+      "first_error": "e02.c:4:41: error: use of undeclared identifier '_IOR'",
+      "stdout": ""
+     }
+    }
+   ],
+   "notes": "The test includes only linux/hidraw.h. With GCC and Clang and the system's header the same program needs <linux/ioctl.h> or <sys/ioctl.h> as well, because that header does not include it. The structures that belong to these headers are not in this slice; that part seems to continue elsewhere."
+  },
+  {
+   "id": "0.5.5-s04-e03",
+   "summary": "The netlink headers <linux/netlink.h>, <linux/rtnetlink.h>, <linux/genetlink.h>, <linux/if_link.h>, <linux/if_addr.h> and <linux/neighbour.h> now provide their constants (NETLINK_*, NLM_F_*, RTM_*, RTA_*, IFLA_*, IFA_*, NDA_*, ...) and helper macros such as NLMSG_LENGTH and RTA_DATA.",
+   "kind": "new",
+   "effect": "missing-name",
+   "area": "headers-and-os-names",
+   "targets": [
+    "x64-linux",
+    "a64-linux"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0250",
+    "H0257",
+    "H0263"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/preprocess.cpp",
+     "function": "header_int_gate",
+     "what": "The names are added to the table gated_header_ints or gated_enumerators; header_int_gate names the headers that make each prefix visible to the preprocessor; names from gated_enumerators can be used as constants but are never macros."
+    },
+    {
+     "file": "src/front/preprocess.cpp",
+     "function": "header_gated_macros",
+     "what": "The NLMSG_*, NLA_ALIGN, RTA_*, RTNH_*, RTM_*, TCA_*, IFLA_* and IFA_* macros with parameters are defined depending on which of these headers is included."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-04/e03.c",
+     "command": "$FTLC  e03.c -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "first_error": "e03.c:4:2: error: #error NLM_F_DUMP is not a macro",
+      "stdout": ""
+     },
+     "new": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "18 769 3 5\n21 24 254\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "18 769 3 5\n21 24 254\n"
+     },
+     "clang": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "18 769 3 5\n21 24 254\n"
+     }
+    }
+   ],
+   "notes": "The structures that belong to these headers are not in this slice; that part seems to continue elsewhere."
+  },
+  {
+   "id": "0.5.5-s04-e04",
+   "summary": "<linux/capability.h> now provides the CAP_* constants, the _LINUX_CAPABILITY_* version constants and the macros CAP_TO_INDEX, CAP_TO_MASK and cap_valid.",
+   "kind": "new",
+   "effect": "missing-name",
+   "area": "headers-and-os-names",
+   "targets": [
+    "x64-linux",
+    "a64-linux"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0250",
+    "H0257",
+    "H0263"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/preprocess.cpp",
+     "function": "header_int_gate",
+     "what": "The CAP_* and _LINUX_CAPABILITY_* names are in the constant table and visible with linux/capability.h or sys/capability.h."
+    },
+    {
+     "file": "src/front/preprocess.cpp",
+     "function": "header_gated_macros",
+     "what": "CAP_TO_INDEX, CAP_TO_MASK and cap_valid are defined for the same two headers."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-04/e04.c",
+     "command": "$FTLC  e04.c -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "first_error": "e04.c:4:27: error: use of undeclared identifier 'CAP_NET_ADMIN'",
+      "stdout": ""
+     },
+     "new": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "12 21 1 20\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "12 21 1 20\n"
+     },
+     "clang": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "12 21 1 20\n"
+     }
+    }
+   ],
+   "notes": "The structures that belong to these headers are not in this slice; that part seems to continue elsewhere."
+  },
+  {
+   "id": "0.5.5-s04-e05",
+   "summary": "The constants of <linux/magic.h>, <linux/fiemap.h>, <linux/aio_abi.h>, <linux/mempolicy.h>, <linux/taskstats.h> and <sys/xattr.h> are now available.",
+   "kind": "new",
+   "effect": "missing-name",
+   "area": "headers-and-os-names",
+   "targets": [
+    "x64-linux",
+    "a64-linux"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0250",
+    "H0263"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/preprocess.cpp",
+     "function": "header_int_gate",
+     "what": "The names are added to the table gated_header_ints or gated_enumerators: the *_MAGIC file system numbers, FIEMAP_*, IOCB_*, MPOL_*, TASKSTATS_* and TS_COMM_LEN, XATTR_CREATE and XATTR_REPLACE. header_int_gate names the headers that make each prefix visible to the preprocessor; names from gated_enumerators can be used as constants but are never macros."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-04/e05.c",
+     "command": "$FTLC  e05.c -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "first_error": "e05.c:9:38: error: use of undeclared identifier 'TMPFS_MAGIC'",
+      "stdout": ""
+     },
+     "new": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "1021994 9123683e\n8192 1 2 32 1\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "1021994 9123683e\n8192 1 2 32 1\n"
+     },
+     "clang": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "1021994 9123683e\n8192 1 2 32 1\n"
+     }
+    }
+   ],
+   "notes": "The structures that belong to these headers are not in this slice; that part seems to continue elsewhere."
+  },
+  {
+   "id": "0.5.5-s04-e06",
+   "summary": "The interface flags IFF_* of <net/if.h> and <linux/if.h> and the interface requests SIOCGIF*/SIOCSIF* of <sys/ioctl.h> and <linux/sockios.h> are now available.",
+   "kind": "new",
+   "effect": "missing-name",
+   "area": "headers-and-os-names",
+   "targets": [
+    "x64-linux",
+    "a64-linux"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0250",
+    "H0263"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/preprocess.cpp",
+     "function": "header_int_gate",
+     "what": "IFF_UP to IFF_DYNAMIC, IFHWADDRLEN and the SIOC* interface requests are in the table; IFF_LOWER_UP, IFF_DORMANT and IFF_ECHO are macros only with linux/if.h, SIOCETHTOOL only with linux/sockios.h."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-04/e06.c",
+     "command": "$FTLC  e06.c -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "first_error": "e06.c:4:42: error: use of undeclared identifier 'IFF_UP'",
+      "stdout": ""
+     },
+     "new": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "1 64 8913 8915\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "1 64 8913 8915\n"
+     },
+     "clang": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "1 64 8913 8915\n"
+     }
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "0.5.5-s04-e07",
+   "summary": "The TCP states TCP_ESTABLISHED to TCP_CLOSING and the waitid selectors P_ALL, P_PID, P_PGID and P_PIDFD are now available.",
+   "kind": "new",
+   "effect": "missing-name",
+   "area": "headers-and-os-names",
+   "targets": [
+    "x64-linux",
+    "a64-linux"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0250"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/preprocess.cpp",
+     "function": "gated_enumerators",
+     "what": "The names are added to the table gated_enumerators, so that they are constants but not macros."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-04/e22.c",
+     "command": "$FTLC  e22.c -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "first_error": "e22.c:4:42: error: use of undeclared identifier 'TCP_ESTABLISHED'",
+      "stdout": ""
+     },
+     "new": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "1 10 0 3\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "1 10 0 3\n"
+     },
+     "clang": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "1 10 0 3\n"
+     }
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "0.5.5-s04-e08",
+   "summary": "<sys/mount.h> now provides the MS_* mount flags, MNT_FORCE, MNT_DETACH, MNT_EXPIRE and UMOUNT_NOFOLLOW.",
+   "kind": "new",
+   "effect": "missing-name",
+   "area": "headers-and-os-names",
+   "targets": [
+    "x64-linux",
+    "a64-linux"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0251"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/preprocess.cpp",
+     "function": "find_header_int",
+     "what": "The names are added to the general table of header constants, together with CLONE_IO."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-04/e07.c",
+     "command": "$FTLC  e07.c -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "first_error": "e07.c:3:42: error: use of undeclared identifier 'MS_RDONLY'",
+      "stdout": ""
+     },
+     "new": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "1 20480 2 8\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "1 20480 2 8\n"
+     },
+     "clang": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "1 20480 2 8\n"
+     }
+    }
+   ],
+   "notes": "CLONE_IO belongs to entry e10."
+  },
+  {
+   "id": "0.5.5-s04-e09",
+   "summary": "<sys/socket.h> now provides the remaining Linux address and protocol families (AF_VSOCK, AF_CAN, PF_*, ...), socket levels (SOL_*), socket options (SO_MARK, SO_PEERSEC, ...), SCM_* and MSG_* values, SOCK_RDM, SOCK_DCCP and SOCK_PACKET.",
+   "kind": "new",
+   "effect": "missing-name",
+   "area": "headers-and-os-names",
+   "targets": [
+    "x64-linux",
+    "a64-linux"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0252",
+    "H0253"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/preprocess.cpp",
+     "function": "find_header_int",
+     "what": "The names are added to the general table inside a block for Linux; the same block has FIOSETOWN, FIOGETOWN, SIOCSPGRP, SIOCGPGRP, SIOCATMARK, SIOCGSTAMP_OLD and SIOCGSTAMPNS_OLD. SO_PASSCRED is also in the part that all systems share."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-04/e08.c",
+     "command": "$FTLC  e08.c -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "first_error": "e08.c:4:27: error: use of undeclared identifier 'AF_VSOCK'",
+      "stdout": ""
+     },
+     "new": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "40 29 270 4\n36 16 30 8192\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "40 29 270 4\n36 16 30 8192\n"
+     },
+     "clang": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "40 29 270 4\n36 16 30 8192\n"
+     }
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "0.5.5-s04-e10",
+   "summary": "The clone flags CLONE_*, further FUTEX_* operations, TIMER_ABSTIME, POSIX_SPAWN_USEVFORK and the statvfs flags ST_NODEV, ST_NOEXEC, ST_SYNCHRONOUS, ST_NOATIME, ST_NODIRATIME and ST_RELATIME are now available.",
+   "kind": "new",
+   "effect": "missing-name",
+   "area": "headers-and-os-names",
+   "targets": [
+    "x64-linux",
+    "a64-linux"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0251",
+    "H0253"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/preprocess.cpp",
+     "function": "find_header_int",
+     "what": "The names and values are added to the general table of header constants; CLONE_IO is in the hunk with the mount flags."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-04/e09.c",
+     "command": "$FTLC  e09.c -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "first_error": "e09.c:9:24: error: use of undeclared identifier 'CLONE_NEWNS'",
+      "stdout": ""
+     },
+     "new": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "20000 10000000 10000\n1 64 8 3 6\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "20000 10000000 10000\n1 64 8 3 6\n"
+     },
+     "clang": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "20000 10000000 10000\n1 64 8 3 6\n"
+     }
+    }
+   ],
+   "notes": "The lines are not limited to Linux in the source; the names and values are those of Linux."
+  },
+  {
+   "id": "0.5.5-s04-e11",
+   "summary": "_IO, _IOR, _IOW, _IOWR and the _IOC_* macros are now also defined by <linux/ioctl.h>, <linux/input.h> and <linux/hidraw.h>, not only by <sys/ioctl.h>.",
+   "kind": "fix",
+   "effect": "missing-name",
+   "area": "headers-and-os-names",
+   "targets": [
+    "x64-linux",
+    "a64-linux"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0257"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/preprocess.cpp",
+     "function": "header_gated_macros",
+     "what": "The condition for these macros was the inclusion of sys/ioctl.h alone and now lists the four headers."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-04/e10.c",
+     "command": "$FTLC  e10.c -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "first_error": "e10.c:3:46: error: use of undeclared identifier '_IO'",
+      "stdout": ""
+     },
+     "new": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "4103 80044104\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "4103 80044104\n"
+     },
+     "clang": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "4103 80044104\n"
+     }
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "0.5.5-s04-e12",
+   "summary": "Linux kernel headers can now be included with quotes, as in #include \"linux/version.h\", without a copy in the include path.",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "headers-and-os-names",
+   "targets": [
+    "x64-linux",
+    "a64-linux"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0250"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/preprocess.cpp",
+     "function": "builtin_header",
+     "what": "Names that begin with linux/, sys/ or net/ were taken as provided headers in the form with angle brackets; a list of provided Linux headers (provided_linux_header) is now accepted in either form."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-04/e21.c",
+     "command": "$FTLC  e21.c -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "first_error": "e21.c:2:2: error: 'linux/version.h' file not found",
+      "stdout": ""
+     },
+     "new": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "7 66051\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "7 66051\n"
+     },
+     "clang": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "7 66051\n"
+     }
+    }
+   ],
+   "notes": "The list itself is defined just before this hunk, in another slice. It has linux/input.h, linux/hidraw.h, linux/capability.h, linux/netlink.h, linux/rtnetlink.h, linux/types.h, linux/version.h, linux/landlock.h, sys/xattr.h, net/if.h and others."
+  },
+  {
+   "id": "0.5.5-s04-e13",
+   "summary": "PTHREAD_CANCELED is now recognized as a macro, for example by #ifdef.",
+   "kind": "new",
+   "effect": "missing-name",
+   "area": "headers-and-os-names",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0259"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/preprocess.cpp",
+     "function": "pp_header_name",
+     "what": "PTHREAD_CANCELED is added to the names that the preprocessor treats as defined by the library's headers."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-04/e11.cpp",
+     "command": "$FTLC  e11.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "first_error": "e11.cpp:4:2: error: #error PTHREAD_CANCELED is not a macro",
+      "stdout": ""
+     },
+     "new": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "1\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "1\n"
+     },
+     "clang": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "1\n"
+     }
+    }
+   ],
+   "notes": "The value (void*)-1 comes from the parser, outside this slice; the name was not in the source of 0.5.4 at all."
+  },
+  {
+   "id": "0.5.5-s04-e14",
+   "summary": "The new predefined macros __FTLC_MAJOR__, __FTLC_MINOR__ and __FTLC_PATCHLEVEL__ give the compiler's version, and __VERSION__ is now \"ftlc 0.5.5\" where it was \"ftlc\".",
+   "kind": "new",
+   "effect": "wrong-code",
+   "area": "preprocessor",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0260",
+    "H0264",
+    "H0266"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/preprocess.cpp",
+     "function": "version_macros",
+     "what": "Builds the four definitions from the public version string."
+    },
+    {
+     "file": "src/front/preprocess.cpp",
+     "function": "Preprocessor::is_predefined",
+     "what": "The three new names are in the list of predefined macros."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-04/e12.c",
+     "command": "$FTLC  e12.c -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "-1.-1.-1\nftlc\n"
+     },
+     "new": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "0.5.5\nftlc 0.5.5\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "-1.-1.-1\n"
+     },
+     "clang": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "-1.-1.-1\n"
+     }
+    }
+   ],
+   "notes": "GCC and Clang do not define these names; the test prints -1 for them."
+  },
+  {
+   "id": "0.5.5-s04-e15",
+   "summary": "In C, the names and, or, not and the others of <iso646.h> become macros at the point of the #include; an identifier with such a name earlier in the file is now left alone.",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "preprocessor",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0267"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/preprocess.cpp",
+     "function": "Preprocessor (C and C++ unit macros)",
+     "what": "The definitions for the whole translation unit when iso646.h is among the included headers are removed; header_identity_macros in src/front/lexer_raw.cpp now defines them where the header is included."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-04/e13.c",
+     "command": "$FTLC  e13.c -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "first_error": "e13.c:2:18: error: global initializer is not a compile-time constant",
+      "stdout": ""
+     },
+     "new": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "3 0\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "3 0\n"
+     },
+     "clang": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "3 0\n"
+     }
+    }
+   ],
+   "notes": "The replacing code in lexer_raw.cpp is outside this slice."
+  },
+  {
+   "id": "0.5.5-s04-e16",
+   "summary": "When C and C++ files are compiled together, strerror_r in a C file without _GNU_SOURCE is now the POSIX form that returns int.",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "several-files",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0265",
+    "H0274"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/preprocess.cpp",
+     "function": "Preprocessor::c_strerror_r",
+     "what": "For a C unit without _GNU_SOURCE in a build of several units with the C++ library, strerror_r is now mapped to __ftl_strerror_xsi; before, it was the function of the C++ library that returns char*."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-04/e15",
+     "command": "$FTLC a.c b.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "first_error": "a.c:2:42: error: conversion from 'char*' to 'int' makes an integer from a pointer without a cast",
+      "stdout": ""
+     },
+     "new": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "0 No such file or directory\n"
+     },
+     "gcc": {
+      "rc": 1,
+      "first_error": "a.c:2:42: error: invalid conversion from ‘char*’ to ‘int’ [-fpermissive]",
+      "stdout": ""
+     },
+     "clang": {
+      "rc": 1,
+      "first_error": "a.c:2:32: error: cannot initialize return object of type 'int' with an rvalue of type 'char *'",
+      "stdout": ""
+     }
+    }
+   ],
+   "notes": "GCC and Clang are given a.c as C++ by the test tool, where strerror_r returns char*, so their errors do not bear on the C case. The function __ftl_strerror_xsi and the call at the start of each unit are outside this slice."
+  },
+  {
+   "id": "0.5.5-s04-e17",
+   "summary": "In C with _GNU_SOURCE, #undef strerror_r no longer changes strerror_r to the form that returns int.",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "preprocessor",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0265",
+    "H0274"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/preprocess.cpp",
+     "function": "Preprocessor (#undef)",
+     "what": "The GNU form is chosen by an internal macro named strerror_r; after an #undef of that name the internal macro is now defined again."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-04/e14.c",
+     "command": "$FTLC  e14.c -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "first_error": "e14.c:7:23: error: conversion from 'int' to 'char*' makes a pointer from an integer without a cast",
+      "stdout": ""
+     },
+     "new": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "No such file or directory\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "No such file or directory\n"
+     },
+     "clang": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "No such file or directory\n"
+     }
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "0.5.5-s04-e18",
+   "summary": "__cpp_deleted_function is now defined as 202403 in C++26 mode.",
+   "kind": "new",
+   "effect": "wrong-code",
+   "area": "preprocessor",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0266"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/preprocess.cpp",
+     "function": "Preprocessor (feature macros)",
+     "what": "The macro is added to the block for C++26."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-04/e16.cpp",
+     "command": "$FTLC -std=c++26 e16.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "not defined\n"
+     },
+     "new": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "202403\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "202403\n"
+     },
+     "clang": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "202403\n"
+     }
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "0.5.5-s04-e19",
+   "summary": "__has_builtin now returns 1 for __remove_cv, __remove_reference, __remove_cvref and __remove_pointer in C++.",
+   "kind": "new",
+   "effect": "wrong-code",
+   "area": "preprocessor",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0271"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/preprocess.cpp",
+     "function": "Preprocessor (__has_builtin)",
+     "what": "The four names are added to the condition beside __underlying_type."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-04/e17.cpp",
+     "command": "$FTLC  e17.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "0 0 0 0\n"
+     },
+     "new": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "1 1 1 1\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "1 1 1 1\n"
+     },
+     "clang": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "1 0 1 1\n"
+     }
+    }
+   ],
+   "notes": "The parser's support for these type transformations is outside this slice; the names were not in the source of 0.5.4. Clang returns 0 for __remove_reference, GCC 1 for all four."
+  },
+  {
+   "id": "0.5.5-s04-e20",
+   "summary": "__has_builtin now returns 0 for __builtin_isfpclass and __builtin_assoc_barrier, which FTLC does not provide.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "preprocessor",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0270"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/preprocess.cpp",
+     "function": "Preprocessor (__has_builtin)",
+     "what": "The two names are added to the list of builtins that are reported as absent; before, they fell under the general rule for names that begin with __builtin_."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-04/e18.c",
+     "command": "$FTLC  e18.c -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "1 1\n"
+     },
+     "new": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "0 0\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "0 1\n"
+     },
+     "clang": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "1 0\n"
+     }
+    }
+   ],
+   "notes": "GCC provides only __builtin_assoc_barrier and Clang only __builtin_isfpclass, and each reports its own."
+  },
+  {
+   "id": "0.5.5-s04-e21",
+   "summary": "A macro whose replacement begins with '(' on a continuation line is no longer taken for a function-like macro when the '(' stands in the column right after the name.",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "preprocessor",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0272"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/preprocess.cpp",
+     "function": "Preprocessor (#define)",
+     "what": "Whether '(' directly follows the name was decided by the column alone; the line is now compared too."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-04/e19.c",
+     "command": "$FTLC  e19.c -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "first_error": "e19.c:3:11: error: expected a parameter name but found '1'",
+      "stdout": ""
+     },
+     "new": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "6\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "6\n"
+     },
+     "clang": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "6\n"
+     }
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "0.5.5-s04-e22",
+   "summary": "When the replacement of an object-like macro ends inside the arguments of a function-like macro call, those arguments are no longer expanded before the call is complete, so # and ## see them as written.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "preprocessor",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0277"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/preprocess.cpp",
+     "function": "Preprocessor::expand",
+     "what": "The rescan of an object-like macro's body used a variant (rescan<false>) that went on expanding the tokens after an incomplete call; there is now one rescan, which copies them unexpanded."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-04/e20.c",
+     "command": "$FTLC  e20.c -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "1\n"
+     },
+     "new": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "A\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "A\n"
+     },
+     "clang": {
+      "rc": 0,
+      "first_error": "",
+      "stdout": "A\n"
+     }
+    }
+   ],
+   "notes": "The rescan function itself is outside this slice, and the change seems to continue there."
+  },
+  {
+   "id": "0.5.5-s04-e23",
+   "summary": "Internal changes: a larger hash index for the table of header constants, a shortcut for units that include no linux/ header, one shared symbol for __VA_OPT__, and allowance for a new flag on string tokens.",
+   "kind": "internal",
+   "effect": "none-visible",
+   "area": "preprocessor",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0254",
+    "H0255",
+    "H0256",
+    "H0258",
+    "H0261",
+    "H0262",
+    "H0268",
+    "H0269",
+    "H0273",
+    "H0275",
+    "H0276"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/preprocess.cpp",
+     "function": "find_header_int",
+     "what": "The index covers the two new tables, has 2048 heads where it had 512, and hashes the length and the last characters too."
+    },
+    {
+     "file": "src/front/preprocess.cpp",
+     "function": "header_gated_macros",
+     "what": "The parameter uapi is true when a header under linux/ is included and saves the single checks for such headers otherwise."
+    },
+    {
+     "file": "src/front/preprocess.cpp",
+     "function": "Preprocessor::prepare",
+     "what": "has_va_opt is now computed for variadic macros before the early return for macros with very many parameters."
+    },
+    {
+     "file": "src/front/preprocess.cpp",
+     "function": "Preprocessor::paste",
+     "what": "A string token with only the new flag SufUnevalEscape is treated as an ordinary string, here and in #include with a macro."
+    }
+   ],
+   "tests": [],
+   "notes": "The use of has_va_opt (the substitution of __VA_OPT__) and the use of SufUnevalEscape (the reason text of a deleted function in C++26) are outside this slice and may have visible effects described there."
+  }
+ ],
+ "not_explained": []
+}

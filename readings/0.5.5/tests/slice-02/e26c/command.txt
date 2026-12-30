@@ -1,0 +1,1 @@
+$FTLC -S a.cpp -o a.s && grep -cE '^_ZN(1H4sizeIdEEiT_|3BoxIiE5twiceEv):' a.s

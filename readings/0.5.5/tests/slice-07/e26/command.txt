@@ -1,0 +1,1 @@
+$FTLC -c counter.cpp && $FTLC -c table.cpp && $FTLC -c use.cpp && ar rcs libv.a counter.o table.o use.o && $FTLC main.cpp -L. -lv -o p && ./p

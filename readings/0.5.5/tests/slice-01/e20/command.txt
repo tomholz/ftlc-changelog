@@ -1,0 +1,1 @@
+python3 -I gen.py > deep.cpp && $FTLC deep.cpp -o p && ./p && echo ok

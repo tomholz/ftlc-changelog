@@ -1,0 +1,94 @@
+{
+ "release": "0.5.5",
+ "previous": "0.5.4",
+ "slice": "slice-14",
+ "reader": "Claude Opus 5.6",
+ "entries": [
+  {
+   "id": "0.5.5-s14-e01",
+   "summary": "The build tool that embeds the runtime's source now generates the two tables of powers used for printing and reading floating-point numbers, with the same values as the tables written out before.",
+   "kind": "internal",
+   "effect": "none-visible",
+   "area": "build-and-release",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0643"
+   ],
+   "evidence": [
+    {
+     "file": "src/tools/embed.h",
+     "function": "expand_marked_macros",
+     "what": "A line //@shortest-powers or //@parse-powers in an embedded source is now replaced by the output of decimal_powers; before, such lines had no meaning."
+    },
+    {
+     "file": "src/tools/embed.h",
+     "function": "decimal_powers",
+     "what": "Outside this slice: computes the powers and writes them as table rows."
+    }
+   ],
+   "tests": [],
+   "notes": "A re-implementation of decimal_powers in Python gives the same 617 and 651 pairs as the 0.5.4 source of src/rt/runtime/charconv.c. The definition of decimal_powers and the change to the parse table are in other slices; the change to the other table is in slice 11."
+  },
+  {
+   "id": "0.5.5-s14-e02",
+   "summary": "The training programs that are compiled during a release build to record precompiled runtime code now share two header files instead of repeating the same text; the programs themselves are unchanged.",
+   "kind": "internal",
+   "effect": "none-visible",
+   "area": "build-and-release",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0644",
+    "H0645",
+    "H0646",
+    "H0647",
+    "H0648",
+    "H0649",
+    "H0650"
+   ],
+   "evidence": [
+    {
+     "file": "src/tools/train/options.h",
+     "function": "main",
+     "what": "Holds the program that options.cpp and options_threads.cpp each contained; TRAIN_THREADS turns on the thread part."
+    },
+    {
+     "file": "src/tools/train/registry.h",
+     "function": "main",
+     "what": "Holds the program that registry.cpp, registry_threads.cpp and registry_noexc.cpp each contained; TRAIN_THREADS and TRAIN_NOEXC select the variant."
+    }
+   ],
+   "tests": [],
+   "notes": "With the local include and the TRAIN_ conditions expanded by a script, each of the five programs has the same lines as in 0.5.4, comments and blank lines aside."
+  },
+  {
+   "id": "0.5.5-s14-e03",
+   "summary": "The version number is now 0.5.5.",
+   "kind": "internal",
+   "effect": "none-visible",
+   "area": "build-and-release",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0651"
+   ],
+   "evidence": [
+    {
+     "file": "src/version.h",
+     "function": "ftlc_public_version",
+     "what": "The constant is \"0.5.5\"; it was \"0.5.4\". It is used for the version output, the upgrade command and the __VERSION__ macro."
+    }
+   ],
+   "tests": [],
+   "notes": ""
+  }
+ ],
+ "not_explained": []
+}

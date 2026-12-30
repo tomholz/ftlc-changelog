@@ -1,0 +1,1 @@
+$FTLC a.cpp -o p 2>&1 | grep -c 'is defined by assembly that calls or jumps indirectly'

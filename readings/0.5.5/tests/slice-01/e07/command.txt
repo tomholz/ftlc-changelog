@@ -1,0 +1,1 @@
+$FTLC -c used.c -o used.o && python3 -I bsdar.py && $FTLC -c main.c -o main.o && $FTLC main.o libbsd.a -o p && ./p

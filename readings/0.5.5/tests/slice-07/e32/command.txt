@@ -1,0 +1,1 @@
+$FTLC -fPIE -pie a.cpp -o p && ./p && readelf -lW p | grep -c "LOAD.*0x8000$"; true

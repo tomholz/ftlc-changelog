@@ -1,0 +1,2994 @@
+{
+ "release": "0.5.5",
+ "previous": "0.5.4",
+ "slice": "slice-06",
+ "reader": "Claude Opus 5.6",
+ "entries": [
+  {
+   "id": "0.5.5-s06-e01",
+   "summary": "The promise constructor of a lambda coroutine receives the closure object as its first argument, before the coroutine's own parameters.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c++/parse",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0349",
+    "H0351",
+    "H0353"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/sema_coroutines.cpp",
+     "function": "Parser::coroutine_body",
+     "what": "The generated call that makes the promise now passes the closure object (const unless the lambda is mutable) when the coroutine is a non-static lambda; before, only member functions passed their object."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-06/e01.cpp",
+     "command": "$FTLC  e01.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "-1\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "106\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "106\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "-1\n"
+     }
+    }
+   ],
+   "notes": "GCC gives the same result as the new release; the installed Clang gives the result of the old one (it does not pass the closure)."
+  },
+  {
+   "id": "0.5.5-s06-e02",
+   "summary": "co_return of a coroutine parameter moves it also when the name is in parentheses, and a local variable that hides a parameter of the same name is judged by its own type.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c++/parse",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0350",
+    "H0352",
+    "H0354",
+    "H0379"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/sema_coroutines.cpp",
+     "function": "Parser::co_return_expr",
+     "what": "Whether the operand is a parameter that may be moved is now found by looking the name up; before, the token after co_return was compared with a list of parameter names and wrapped in a cast to an rvalue."
+    },
+    {
+     "file": "src/front/sema_lambdas.cpp",
+     "function": "Parser::lambda_expr",
+     "what": "The coroutine's copy of a const parameter now keeps its const mark."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-06/e02.cpp",
+     "command": "$FTLC  e02.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "plain 1\nparen 0\nrref 0\nlref 0\nhides 1\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "plain 1\nparen 1\nrref 1\nlref 0\nhides 0\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "plain 1\nparen 1\nrref 1\nlref 0\nhides 0\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "plain 1\nparen 1\nrref 1\nlref 0\nhides 0\n"
+     }
+    }
+   ],
+   "notes": "Before, \"co_return (p)\" copied, and \"co_return p\" with a local reference p that hides a by-value parameter p moved from the referenced object."
+  },
+  {
+   "id": "0.5.5-s06-e03",
+   "summary": "std::function and std::move_only_function can be given as template template arguments, and their signature can be deduced through a template template parameter.",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "c++/templates",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0355",
+    "H0356",
+    "H0409",
+    "H0434"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/sema_templates.cpp",
+     "function": "Parser::template_name_arg",
+     "what": "The names function and move_only_function without an argument list now yield a template."
+    },
+    {
+     "file": "src/front/sema_templates.cpp",
+     "function": "Parser::instantiate_class",
+     "what": "An instance of that template is turned into the compiler's own function wrapper type."
+    },
+    {
+     "file": "src/front/sema_deduce.cpp",
+     "function": "Deduction",
+     "what": "A function wrapper type now matches a template template parameter with its signature as the argument."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-06/e03.cpp",
+     "command": "$FTLC  e03.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "first_error": "e03.cpp:7:12: error: expected a template name (template template argument)",
+      "stdout": ""
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "2 3\n1\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "2 3\n1\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "2 3\n1\n"
+     }
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "0.5.5-s06-e04",
+   "summary": "std::function<T> with a T that is no function type can be named through a template template parameter, as a class type that is not defined.",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "c++/templates",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0374",
+    "H0434"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/sema_funcptr.cpp",
+     "function": "Parser::undefined_function_wrapper",
+     "what": "New function that makes one undefined class type per argument type."
+    },
+    {
+     "file": "src/front/sema_templates.cpp",
+     "function": "Parser::instantiate_class",
+     "what": "Uses it when the argument is no function type, or for std::function when the signature has const, a reference qualifier or noexcept."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-06/e04.cpp",
+     "command": "$FTLC  e04.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "first_error": "e04.cpp:7:11: error: expected a template name (template template argument)",
+      "stdout": ""
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "1 0\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "1 0\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "1 0\n"
+     }
+    }
+   ],
+   "notes": "The function is also called from parse_decls.cpp, for std::function<T> written directly; that is outside this slice."
+  },
+  {
+   "id": "0.5.5-s06-e05",
+   "summary": "\"throw;\" rethrows the exception that is being handled when another exception is unwinding at that moment (for example in a destructor).",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c++/parse",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0357",
+    "H0358",
+    "H0359"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/sema_exceptions.cpp",
+     "function": "Parser::throw_handled",
+     "what": "New helper: a rethrow first makes the handled exception and its type the current ones; before, the most recently thrown exception was rethrown. Also used for the implicit rethrow at the end of a handler of a constructor's or destructor's function-try-block."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-06/e05.cpp",
+     "command": "$FTLC  e05.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "double 2.5\nouter double 2.5\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "int 1\nouter double 2.5\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "int 1\nouter double 2.5\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "int 1\nouter double 2.5\n"
+     }
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "0.5.5-s06-e06",
+   "summary": "An exception thrown by a C++ function that file-scope assembly calls is seen by the caller of the assembly function.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c++/parse",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0360"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/sema_exceptions.cpp",
+     "function": "Parser::finish_exceptions",
+     "what": "Functions defined by assembly that calls out are now marked as able to throw unless declared noexcept, so that their callers check for an exception."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-06/e06.cpp",
+     "command": "$FTLC  e06.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "1\n0\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "1\ncaught 5\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "1\ncaught 5\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "1\ncaught 5\n"
+     }
+    }
+   ],
+   "notes": "The list of such functions is filled in parse_stmts.cpp, outside this slice. The test uses x64 assembly."
+  },
+  {
+   "id": "0.5.5-s06-e07",
+   "summary": "A call of a consteval function or constructor that is no constant expression is now an error also inside a constexpr function that is not a template.",
+   "kind": "stricter",
+   "effect": "compile-rejects",
+   "area": "c++/constant-evaluation",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0361",
+    "H0362",
+    "H0363"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/sema_exprs.cpp",
+     "function": "never_escalates",
+     "what": "New test for functions that cannot become immediate functions; it now includes constexpr functions defined by the user that are no template instances, also as members of ordinary classes. Before, a constexpr function did not count."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-06/e07.cpp",
+     "command": "$FTLC  e07.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": ""
+     },
+     "new": {
+      "rc": 1,
+      "first_error": "e07.cpp:3:38: error: call to consteval function 'twice' is not a constant expression",
+      "stdout": ""
+     },
+     "gcc": {
+      "rc": 1,
+      "first_error": "e07.cpp:3:38: error: call to consteval function ‘twice(y)’ is not a constant expression",
+      "stdout": ""
+     },
+     "clang": {
+      "rc": 1,
+      "first_error": "e07.cpp:3:33: error: call to consteval function 'twice' is not a constant expression",
+      "stdout": ""
+     }
+    }
+   ],
+   "notes": "GCC and Clang reject the test too."
+  },
+  {
+   "id": "0.5.5-s06-e08",
+   "summary": "Vector types with __int128 or unsigned __int128 elements are supported, with arithmetic and comparisons.",
+   "kind": "new",
+   "effect": "compile-accepts",
+   "area": "c++/parse",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0364",
+    "H0365"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/sema_exprs.cpp",
+     "function": "check_vector_shape",
+     "what": "The compiler's 128-bit integer types are now accepted as vector elements."
+    },
+    {
+     "file": "src/front/sema_exprs.cpp",
+     "function": "Parser::vec_binary",
+     "what": "Comparisons give a mask of __int128 elements, and the operations are done per element."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-06/e08.cpp",
+     "command": "$FTLC  e08.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "first_error": "e08.cpp:3:18: error: global initializer is not a compile-time constant",
+      "stdout": ""
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "40 0 -1 3 32\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "40 0 -1 3 32\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "40 0 -1 3 32\n"
+     }
+    }
+   ],
+   "notes": "The old release rejected the test at the initialization of the typedef'd vector. Only C++ was tested."
+  },
+  {
+   "id": "0.5.5-s06-e09",
+   "summary": "Pointer arithmetic works on an object of a class that converts to a reference to an array.",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "c++/overload-and-lookup",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0366"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/sema_exprs.cpp",
+     "function": "Parser::binary",
+     "what": "When no other conversion fits, a conversion function to a reference to an array is now used for the operand."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-06/e09.cpp",
+     "command": "$FTLC  e09.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "first_error": "e09.cpp:5:43: error: invalid operands 'A' and 'int' to binary 'operator+'",
+      "stdout": ""
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "3\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "3\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "3\n"
+     }
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "0.5.5-s06-e10",
+   "summary": "The type of a static member function template specialization with a deduced return type is known where the function is named without a call, for example in decltype.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c++/templates",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0367"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/sema_exprs.cpp",
+     "function": "Parser::static_member_template_ref",
+     "what": "The return type is now deduced at once when no call follows the name; before, the type still had void as its return type."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-06/e10.cpp",
+     "command": "$FTLC  e10.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "0 1\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "1 1\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "1 1\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "1 1\n"
+     }
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "0.5.5-s06-e11",
+   "summary": "An object of the base class can be assigned to an object of a derived class that has \"using Base::operator=;\".",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "c++/classes",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0368"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/sema_exprs.cpp",
+     "function": "Parser::assign",
+     "what": "When the right side is not of the class but of a base (or a class derived from it) whose operator= a using-declaration names, the assignment is done on that base."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-06/e11.cpp",
+     "command": "$FTLC  e11.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "first_error": "e11.cpp:5:31: error: no match for 'operator=' (operand types are 'D' and 'B')",
+      "stdout": ""
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "4 9\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "4 9\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "4 9\n"
+     }
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "0.5.5-s06-e12",
+   "summary": "std::vector and std::string can be subscripted with an object whose class converts to an integer only through a conversion function template or a conversion to a floating type.",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0369"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/sema_exprs.cpp",
+     "function": "Parser::index",
+     "what": "An index of class type is now converted to unsigned long by the general rules for user conversions."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-06/e12.cpp",
+     "command": "$FTLC  e12.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "first_error": "e12.cpp:15:41: error: invalid operands 'int*' and 'int*' to binary 'operator+'",
+      "stdout": ""
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "111 111\n2 b 3 c 2 b\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "111 111\n2 b 3 c 2 b\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "111 111\n2 b 3 c 2 b\n"
+     }
+    },
+    {
+     "path": "tests/slice-06/e12b",
+     "command": "$FTLC -DNO_USE a.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "010 010\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "111 111\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "111 111\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "111 111\n"
+     }
+    }
+   ],
+   "notes": "An index with an ordinary conversion function to an integer or enumeration type worked before."
+  },
+  {
+   "id": "0.5.5-s06-e13",
+   "summary": "With -fhardened, the subscript operators of std::vector and std::string check the index and stop the program when it is out of range.",
+   "kind": "new",
+   "effect": "wrong-code",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0370"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/sema_exprs.cpp",
+     "function": "Parser::index",
+     "what": "In hardened mode the index is passed through a run-time check against the size (size + 1 for strings)."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-06/e13",
+     "command": "$FTLC -O2 -fhardened a.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "before\nafter\n"
+     },
+     "new": {
+      "rc": 134,
+      "stdout": "before\n"
+     },
+     "gcc": {
+      "rc": 134,
+      "stdout": "before\n"
+     },
+     "clang": {
+      "rc": 1,
+      "first_error": "clang++: error: unknown argument: '-fhardened'",
+      "stdout": ""
+     }
+    }
+   ],
+   "notes": "GCC stops the test as well; Clang does not know the option. The checks for other library classes are outside this slice."
+  },
+  {
+   "id": "0.5.5-s06-e14",
+   "summary": "A function that is declared but never defined is no longer an error when its address is taken only in functions that nothing calls.",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "linker-and-objects",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0371",
+    "H0375"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/sema_funcptr.cpp",
+     "function": "Parser::func_id",
+     "what": "Records for each undefined function which functions take its address."
+    },
+    {
+     "file": "src/front/sema_funcptr.cpp",
+     "function": "Parser::fp_wide_call",
+     "what": "Marks the helper for calls through pointers, so that it can be told from code of the program."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-06/e14.cpp",
+     "command": "$FTLC  e14.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "first_error": "e14.cpp:3:6: error: 'missing(int)' is declared but never defined",
+      "stdout": ""
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "3\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "3\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "3\n"
+     }
+    }
+   ],
+   "notes": "The records are used in src/ir/lower.cpp (never_taken), outside this slice."
+  },
+  {
+   "id": "0.5.5-s06-e15",
+   "summary": "Naming a member that is found in two base classes in a pointer to member (&D::x) is now treated as ambiguous.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c++/overload-and-lookup",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0373"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/sema_funcptr.cpp",
+     "function": "Parser::member_pointer_at",
+     "what": "A class with several bases is now checked for an ambiguous data member before the pointer to member is formed; the check fails softly inside constraints."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-06/e15.cpp",
+     "command": "$FTLC  e15.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "stdout": ""
+     },
+     "new": {
+      "rc": 0,
+      "stdout": ""
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": ""
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": ""
+     }
+    }
+   ],
+   "notes": "Outside constraints this is an error message where the first member was taken before."
+  },
+  {
+   "id": "0.5.5-s06-e16",
+   "summary": "A lambda without a capture can use a reference of the enclosing function that is bound to a global object.",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "c++/parse",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0377"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/sema_lambdas.cpp",
+     "function": "Parser::use_var",
+     "what": "References with a constant initializer are now replaced by their constant value in another function, as constexpr objects were already."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-06/e16.cpp",
+     "command": "$FTLC  e16.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "first_error": "e16.cpp:9:19: error: 'r' is not captured",
+      "stdout": ""
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "57\n5\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "57\n5\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "57\n5\n"
+     }
+    }
+   ],
+   "notes": "The part that records such references is in parse_stmts.cpp, outside this slice."
+  },
+  {
+   "id": "0.5.5-s06-e17",
+   "summary": "The address of a function as a template argument inside a requires-expression is the function's real identity, so constraints that compare it give the right result.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c++/templates",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0372"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/sema_funcptr.cpp",
+     "function": "Parser::func_address",
+     "what": "The placeholder value -1 for addresses in requires-expressions is no longer used while template arguments are parsed."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-06/e17.cpp",
+     "command": "$FTLC  e17.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "0 1\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "1 1\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "1 1\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "1 1\n"
+     }
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "0.5.5-s06-e18",
+   "summary": "Lambdas that combine a template head with auto parameters can stand inside a function with auto parameters or inside each other.",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "c++/templates",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0380",
+    "H0415"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/sema_templates.cpp",
+     "function": "Parser::abbreviated_template",
+     "what": "The invented names for auto parameters of a lambda now contain the position of its parameter list; before, nested ones had the same name."
+    },
+    {
+     "file": "src/front/sema_lambdas.cpp",
+     "function": "Parser::generic_lambda",
+     "what": "Records which parameter lists belong to lambdas."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-06/e18.cpp",
+     "command": "$FTLC  e18.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "first_error": "ftlc: error: redefinition of '__auto_0'",
+      "stdout": ""
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "5224\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "5224\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "5224\n"
+     }
+    }
+   ],
+   "notes": "The old release stopped with \"redefinition of '__auto_0'\"."
+  },
+  {
+   "id": "0.5.5-s06-e19",
+   "summary": "A temporary array passed to a generic lambda keeps its array type: auto&& becomes an rvalue reference to the array and sizeof gives the size of the array.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c++/templates",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0381",
+    "H0382"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/sema_lambdas.cpp",
+     "function": "Parser::instantiate_generic_lambda",
+     "what": "Array prvalues are now treated as arrays when the parameter types are deduced; before they decayed to pointers."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-06/e19.cpp",
+     "command": "$FTLC  e19.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "80 8\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "121 12\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "121 12\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "121 12\n"
+     }
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "0.5.5-s06-e20",
+   "summary": "__builtin_clear_padding is supported.",
+   "kind": "new",
+   "effect": "compile-accepts",
+   "area": "c++/parse",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0385"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/sema_library.cpp",
+     "function": "Parser::builtin_call",
+     "what": "New builtin: sets the bytes and bits of the pointed-to object that hold no value to zero; a pointer to const is an error."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-06/e20.cpp",
+     "command": "$FTLC  e20.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "first_error": "e20.cpp:7:5: error: FTLC does not support `__builtin_clear_padding`",
+      "stdout": ""
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "010000000200000003000000\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "010000000200000003000000\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "010000000200000003000000\n"
+     }
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "0.5.5-s06-e63",
+   "summary": "sqrt of a long double has type long double on targets where long double has the size of double.",
+   "kind": "fix",
+   "effect": "unknown",
+   "area": "c++-library",
+   "targets": [
+    "a64-macos",
+    "x64-windows"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0385"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/sema_library.cpp",
+     "function": "Parser::builtin_call",
+     "what": "For an argument of the 8-byte long double type the result is now cast to long double; before it was double."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-06/e63",
+     "command": "$FTLC -mlong-double-64 a.cpp -o p && ./p",
+     "shows_difference": false,
+     "old": {
+      "rc": 2,
+      "first_error": "ftlc: error: unrecognized command-line option '-mlong-double-64'",
+      "stdout": ""
+     },
+     "new": {
+      "rc": 2,
+      "first_error": "ftlc: error: unrecognized command-line option '-mlong-double-64'",
+      "stdout": ""
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "8 1\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "8 1\n"
+     }
+    }
+   ],
+   "notes": "Not testable on x64-linux: the option of the test that makes long double 8 bytes wide is not known to either release, so the test shows no difference."
+  },
+  {
+   "id": "0.5.5-s06-e21",
+   "summary": "In a class derived from std::vector or std::string, a member of the class's own hides the library functions of that name, and a name that also comes from a second base class is ambiguous.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c++/overload-and-lookup",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0386",
+    "H0403",
+    "H0404"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/sema_overload.cpp",
+     "function": "Parser::lib_lookup",
+     "what": "New function that classes a name as plain, joined by a using-declaration, hidden or ambiguous."
+    },
+    {
+     "file": "src/front/sema_overload.cpp",
+     "function": "Parser::method_call_impl",
+     "what": "The library function is no longer tried when the name is hidden; an ambiguous name is an error (or a failed constraint)."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-06/e21.cpp",
+     "command": "$FTLC  e21.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "0 1 0\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "0 0 0\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "0 0 0\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "0 0 0\n"
+     }
+    },
+    {
+     "path": "tests/slice-06/e21b.cpp",
+     "command": "$FTLC  e21b.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "1 1\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "1 0\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "1 0\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "1 0\n"
+     }
+    }
+   ],
+   "notes": "e21 shows the ambiguous case, e21b the hidden one (constraints that were satisfied before). A hiding function that is no template was respected before."
+  },
+  {
+   "id": "0.5.5-s06-e22",
+   "summary": "A class derived from std::vector or std::string can add overloads to library functions with \"using Base::name;\".",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "c++/overload-and-lookup",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0386",
+    "H0403"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/sema_overload.cpp",
+     "function": "Parser::method_call_impl",
+     "what": "When a using-declaration joins the names and none of the class's own functions fits exactly, the library function is tried first."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-06/e22.cpp",
+     "command": "$FTLC  e22.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "first_error": "e22.cpp:16:12: error: no matching member function for call to 'push_back(int)'",
+      "stdout": ""
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "9 1 97 6 ab12zz\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "9 1 97 6 ab12zz\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "9 1 97 6 ab12zz\n"
+     }
+    }
+   ],
+   "notes": "The choice is not a full overload resolution over both sets: the class's own function wins only with exactly matching argument types (float to double is allowed)."
+  },
+  {
+   "id": "0.5.5-s06-e23",
+   "summary": "A function that is declared again is matched with the declaration in the current namespace also when name lookup finds one of another namespace first.",
+   "kind": "fix",
+   "effect": "unknown",
+   "area": "c++/overload-and-lookup",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0388"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/sema_overload.cpp",
+     "function": "Parser::declare_func_impl",
+     "what": "If the entry found belongs to another namespace and does not declare the function, the other entries of the name are searched for one of the current namespace that does."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-06/e23.cpp",
+     "command": "$FTLC  e23.cpp -o p && ./p",
+     "shows_difference": false,
+     "old": {
+      "rc": 0,
+      "stdout": "11 5\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "11 5\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "11 5\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "11 5\n"
+     }
+    }
+   ],
+   "notes": "The tests tried show no difference between the two releases."
+  },
+  {
+   "id": "0.5.5-s06-e24",
+   "summary": "A braced list with an integer where the aggregate or the element type needs a pointer no longer matches in overload resolution.",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "c++/overload-and-lookup",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0390",
+    "H0391"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/sema_overload.cpp",
+     "function": "Parser::list_fits_aggregate",
+     "what": "Elements for members of non-class type are now checked too."
+    },
+    {
+     "file": "src/front/sema_overload.cpp",
+     "function": "Parser::simple_elem_mismatch",
+     "what": "An arithmetic value for a pointer is a mismatch unless it is a null pointer constant."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-06/e24.cpp",
+     "command": "$FTLC  e24.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "first_error": "e24.cpp:10:52: error: call to 'f' is ambiguous",
+      "stdout": ""
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "2 1 2\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "2 1 2\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "2 1 2\n"
+     }
+    }
+   ],
+   "notes": "The old release reported the call in the test as ambiguous."
+  },
+  {
+   "id": "0.5.5-s06-e25",
+   "summary": "The literal 0 converts to a std::function parameter in overload resolution, for example of a constructor, as nullptr does.",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "c++/overload-and-lookup",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0392"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/sema_overload.cpp",
+     "function": "Parser::conv_seq",
+     "what": "An integer literal that is a null pointer constant now counts as a user conversion to a function wrapper."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-06/e25.cpp",
+     "command": "$FTLC  e25.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "first_error": "e25.cpp:13:27: error: no matching constructor for call to 'W(int, int)'",
+      "stdout": ""
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "3 5 2 4 1\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "3 5 2 4 1\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "3 5 2 4 1\n"
+     }
+    }
+   ],
+   "notes": "The old release rejected the constructor call W(0, 5) in the test; a simple call f(0) of a single function worked before."
+  },
+  {
+   "id": "0.5.5-s06-e26",
+   "summary": "An inherited constructor whose further parameters have default arguments can be used for an implicit conversion.",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "c++/overload-and-lookup",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0393"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/sema_overload.cpp",
+     "function": "Parser::conv_seq",
+     "what": "Inherited constructors with more than one parameter are now considered if the rest have defaults."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-06/e26.cpp",
+     "command": "$FTLC  e26.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "first_error": "e26.cpp:7:34: error: no matching function for call to 'f(int)'",
+      "stdout": ""
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "12\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "12\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "12\n"
+     }
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "0.5.5-s06-e27",
+   "summary": "A constructor template whose first parameter has a type that is not deduced is used for an implicit conversion only when the argument converts to that type.",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "c++/overload-and-lookup",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0394"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/sema_overload.cpp",
+     "function": "Parser::conv_seq",
+     "what": "For a dependent first parameter the constructor is now instantiated and the argument checked against the resulting type."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-06/e27.cpp",
+     "command": "$FTLC  e27.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "first_error": "e27.cpp:7:57: error: no matching constructor for call to 'N(double)'",
+      "stdout": ""
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "1 2\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "1 2\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "1 2\n"
+     }
+    }
+   ],
+   "notes": "Before, the class counted as a possible target and the call then failed with an error."
+  },
+  {
+   "id": "0.5.5-s06-e28",
+   "summary": "The comparison category types (std::strong_ordering and the others) no longer convert to int, bool or floating types.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c++/overload-and-lookup",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0395"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/sema_overload.cpp",
+     "function": "Parser::conv_seq",
+     "what": "A comparison category as the source and an arithmetic type as the target is now no conversion in user code."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-06/e28.cpp",
+     "command": "$FTLC  e28.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "1 1 1 1\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "2 0 0 0\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "2 0 0 0\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "2 0 0 0\n"
+     }
+    }
+   ],
+   "notes": "Code that relied on the conversion is now rejected."
+  },
+  {
+   "id": "0.5.5-s06-e29",
+   "summary": "The reason in = delete(\"reason\") is shown when a deleted function, special member function or member template specialization is used.",
+   "kind": "new",
+   "effect": "diagnostic",
+   "area": "diagnostics",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0396",
+    "H0411",
+    "H0412",
+    "H0413"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/sema_overload.cpp",
+     "function": "Parser::deleted_call",
+     "what": "The message now ends with the reason if one was given."
+    },
+    {
+     "file": "src/front/sema_overload.cpp",
+     "function": "Parser::deleted_special_reason",
+     "what": "New: finds the reason of a deleted special member function."
+    },
+    {
+     "file": "src/front/sema_templates.cpp",
+     "function": "Parser::member_specialization",
+     "what": "The reason of a deleted explicit specialization of a member template is now kept."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-06/e29",
+     "command": "for d in ONE TWO THREE; do $FTLC -std=c++26 -D$d -c a.cpp -o a.o 2>&1 | grep \"error:\" | grep -c -e \"S is unique\" -e \"no ints\" -e \"g takes no int\"; done",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "stdout": "0\n0\n0\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "1\n1\n1\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "1\n1\n1\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "0\n1\n1\n"
+     }
+    }
+   ],
+   "notes": "The test counts error lines that contain the reason, in three cases with -std=c++26. The installed Clang shows no reason for the member template specialization. Parts of the change are in other files outside this slice."
+  },
+  {
+   "id": "0.5.5-s06-e30",
+   "summary": "A program that declares but does not define some of the replaceable operator new and delete functions gets them from its own related definitions (new[] from new, sized delete from unsized) or from the library.",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0397"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/sema_overload.cpp",
+     "function": "Parser::link_alloc_ops",
+     "what": "New: links each declared, undefined global allocation function to the program's non-array form, to a generated sized delete that calls the unsized one, or to the library's function."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-06/e30.cpp",
+     "command": "$FTLC  e30.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "first_error": "e30.cpp:6:5: error: 'operator new[](unsigned long)' is declared but never defined",
+      "stdout": ""
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "2 2\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "2 2\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "2 2\n"
+     }
+    }
+   ],
+   "notes": "The old release reported the operator as declared but never defined."
+  },
+  {
+   "id": "0.5.5-s06-e31",
+   "summary": "Argument-dependent lookup finds functions of the global namespace for a class that is only declared.",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "c++/overload-and-lookup",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0398"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/sema_overload.cpp",
+     "function": "Parser::adl_set",
+     "what": "An incomplete class of the global namespace now adds the global namespace to the set."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-06/e31.cpp",
+     "command": "$FTLC  e31.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "first_error": "e31.cpp:4:44: error: use of undeclared identifier 'pick'",
+      "stdout": ""
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "7\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "7\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "7\n"
+     }
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "0.5.5-s06-e32",
+   "summary": "A global function that is hidden by one of the current namespace is no longer found by argument-dependent lookup for arguments of std class types.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c++/overload-and-lookup",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0399"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/sema_overload.cpp",
+     "function": "Parser::adl_cands",
+     "what": "Functions of the global namespace now take part only if an argument has a class of the global namespace (or only hidden friends were found before)."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-06/e32.cpp",
+     "command": "$FTLC  e32.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "7 8\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "3 3\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "3 3\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "3 3\n"
+     }
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "0.5.5-s06-e33",
+   "summary": "A using-directive that stands after a function template no longer adds functions to the overloads of an unqualified call in it.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c++/overload-and-lookup",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0401"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/sema_overload.cpp",
+     "function": "Parser::call_overload_set_impl",
+     "what": "Only using-directives that are visible at the place of the call are followed."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-06/e33.cpp",
+     "command": "$FTLC  e33.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "1 2 1\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "2 2 1\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "2 2 1\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "2 2 1\n"
+     }
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "0.5.5-s06-e34",
+   "summary": "A conversion function can be called by a name that is an alias of a reference type (a.operator R()).",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "c++/overload-and-lookup",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0402"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/sema_overload.cpp",
+     "function": "Parser::method_call_impl",
+     "what": "If the written type is an alias of a reference, the functions for the type it refers to are taken and filtered by kind of reference and by const and volatile."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-06/e34.cpp",
+     "command": "$FTLC  e34.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "first_error": "e34.cpp:10:41: error: no member function named 'operator int&' in 'A'",
+      "stdout": ""
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "1 2 2\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "1 2 2\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "1 2 2\n"
+     }
+    }
+   ],
+   "notes": "The alias is noted in parse_exprs.cpp, outside this slice."
+  },
+  {
+   "id": "0.5.5-s06-e36",
+   "summary": "A program's operator for a specialization of a std class template in a nested namespace (such as a std::chrono duration) accepts an operand of another specialization that converts to it.",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "c++/overload-and-lookup",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0405"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/sema_overload.cpp",
+     "function": "Parser::user_operator_found",
+     "what": "When all operands are library types, candidates with another specialization of the same template are no longer removed if the template is in such a namespace."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-06/e36.cpp",
+     "command": "$FTLC  e36.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "first_error": "e36.cpp:6:58: error: invalid operands 'std::chrono::duration<long, std::ratio<1, 1>>' and 'std::chrono::duration<long, std::ratio<1, 1000>>' to binary 'operator|'",
+      "stdout": ""
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "10000005\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "10000005\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "10000005\n"
+     }
+    }
+   ],
+   "notes": "The condition does not hold for templates directly in std: the same program with std::pair or std::shared_ptr is still rejected by the new release, and accepted by GCC and Clang."
+  },
+  {
+   "id": "0.5.5-s06-e37",
+   "summary": "An operator function with a parameter of a user's class type is no candidate for an enumeration and arithmetic operand when the arithmetic operand does not convert to that class.",
+   "kind": "fix",
+   "effect": "unknown",
+   "area": "c++/overload-and-lookup",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0406"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/sema_overload.cpp",
+     "function": "Parser::keep_operand_matches",
+     "what": "Candidates are now also dropped if an arithmetic or enumeration operand cannot be converted to a user class parameter."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-06/e37.cpp",
+     "command": "$FTLC  e37.cpp -o p && ./p",
+     "shows_difference": false,
+     "old": {
+      "rc": 0,
+      "stdout": "0 0 300\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "0 0 300\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "0 0 300\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "0 0 300\n"
+     }
+    }
+   ],
+   "notes": "The tests tried show no difference between the two releases."
+  },
+  {
+   "id": "0.5.5-s06-e38",
+   "summary": "A class object converts to a const-qualified enumeration or scalar type, for example in static_cast<const E>(s).",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "c++/overload-and-lookup",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0407"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/sema_overload.cpp",
+     "function": "Parser::user_conversion",
+     "what": "The const and volatile of a scalar or enumeration target are now dropped before a conversion function is looked for."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-06/e38.cpp",
+     "command": "$FTLC  e38.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "first_error": "e38.cpp:7:38: error: cannot convert 'S' to 'const E'",
+      "stdout": ""
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "1 4 1 1 1\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "1 4 1 1 1\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "1 4 1 1 1\n"
+     }
+    }
+   ],
+   "notes": "The old release rejected static_cast<const E>(S{}); it did not report the other conversions in the test."
+  },
+  {
+   "id": "0.5.5-s06-e39",
+   "summary": "A non-type template parameter can have a type that is written as typename ::Name::type.",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "c++/parse",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0408"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/sema_templates.cpp",
+     "function": "Parser::parse_template_header",
+     "what": "typename followed by :: is no longer taken as the start of a type parameter."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-06/e39.cpp",
+     "command": "$FTLC  e39.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "first_error": "e39.cpp:4:20: error: expected '>' but found '::'",
+      "stdout": ""
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "5\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "5\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "5\n"
+     }
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "0.5.5-s06-e40",
+   "summary": "An explicit specialization (template <>) of a member class template inside the class is used.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c++/templates",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0410"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/sema_templates.cpp",
+     "function": "Parser::member_template",
+     "what": "A class specialization after an empty template head is now registered with its primary template."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-06/e40.cpp",
+     "command": "$FTLC  e40.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "121\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "123\n"
+     },
+     "gcc": {
+      "rc": 1,
+      "first_error": "e40.cpp:5:15: error: explicit specialization in non-namespace scope ‘struct S’",
+      "stdout": ""
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "123\n"
+     }
+    }
+   ],
+   "notes": "The primary template was used before. Clang agrees with the new release; the installed GCC rejects a specialization in class scope."
+  },
+  {
+   "id": "0.5.5-s06-e41",
+   "summary": "A partial specialization that is declared again after its definition no longer makes its uses ambiguous.",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "c++/templates",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0419"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/sema_templates.cpp",
+     "function": "Parser::template_decl",
+     "what": "A repeated declaration is now matched with a specialization that is already defined and not added a second time."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-06/e41.cpp",
+     "command": "$FTLC  e41.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "first_error": "e41.cpp:6:55: error: ambiguous partial specializations of 'P'",
+      "stdout": ""
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "1 2\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "1 2\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "1 2\n"
+     }
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "0.5.5-s06-e42",
+   "summary": "An explicit specialization of a static data member template can be declared first and defined later.",
+   "kind": "fix",
+   "effect": "unknown",
+   "area": "c++/templates",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0417"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/sema_templates.cpp",
+     "function": "Parser::var_template_spec",
+     "what": "A specialization of a member variable template that ends without an initializer is now recorded as a declaration, and a later definition replaces it."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-06/e42.cpp",
+     "command": "$FTLC  e42.cpp -o p && ./p",
+     "shows_difference": false,
+     "old": {
+      "rc": 1,
+      "first_error": "e42.cpp:5:23: error: 'v' is not a static data member of 'S'",
+      "stdout": ""
+     },
+     "new": {
+      "rc": 1,
+      "first_error": "e42.cpp:5:32: error: too many template arguments for 'v'",
+      "stdout": ""
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "33 44 1\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "33 44 1\n"
+     }
+    }
+   ],
+   "notes": "The test is rejected by both releases, with different messages; no form was found that only the new release accepts, so the test shows no difference in the sense of the summary."
+  },
+  {
+   "id": "0.5.5-s06-e43",
+   "summary": "A conversion function template defined outside its class is matched with its declaration when const is written on the other side of the type, and among several that differ in their template heads the right one is chosen.",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "c++/templates",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0421"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/sema_templates.cpp",
+     "function": "Parser::template_decl",
+     "what": "The spelling is normalized so that a leading and a trailing const are equal, and the declaration with the best matching template head is taken instead of the last."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-06/e43.cpp",
+     "command": "$FTLC  e43.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "first_error": "e43.cpp:6:49: error: 'S::operator const int*()' is declared but never defined",
+      "stdout": ""
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "5 10 80\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "5 10 80\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "5 10 80\n"
+     }
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "0.5.5-s06-e44",
+   "summary": "A function template declared with an alias of a class in its parameters and defined with the class's own name (or the reverse) is matched as one template.",
+   "kind": "fix",
+   "effect": "unknown",
+   "area": "c++/templates",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0422",
+    "H0423"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/sema_templates.cpp",
+     "function": "Parser::template_decl",
+     "what": "The recorded shape of the signature now also has a form in which a plain alias of a class is replaced by the class's name."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-06/e44.cpp",
+     "command": "$FTLC  e44.cpp -o p && ./p",
+     "shows_difference": false,
+     "old": {
+      "rc": 0,
+      "stdout": "1222\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "1222\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "1222\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "1222\n"
+     }
+    }
+   ],
+   "notes": "The tests tried show no difference between the two releases."
+  },
+  {
+   "id": "0.5.5-s06-e45",
+   "summary": "A function template that is declared again with the same signature is not recorded a second time.",
+   "kind": "behaviour",
+   "effect": "unknown",
+   "area": "c++/templates",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0425"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/sema_templates.cpp",
+     "function": "Parser::template_decl",
+     "what": "A repeated declaration without default arguments and integer literals is now dropped for all templates; before, only for templates with constraints."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-06/e45.cpp",
+     "command": "$FTLC  e45.cpp -o p && ./p",
+     "shows_difference": false,
+     "old": {
+      "rc": 0,
+      "stdout": "2 3 4\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "2 3 4\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "2 3 4\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "2 3 4\n"
+     }
+    }
+   ],
+   "notes": "The tests tried show no difference between the two releases."
+  },
+  {
+   "id": "0.5.5-s06-e46",
+   "summary": "Pack expansions of expressions that give the address of an object, such as &Z<T>::z... or (P + 0)..., are accepted as template arguments.",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "c++/templates",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0426",
+    "H0427",
+    "H0428",
+    "H0430",
+    "H0431"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/sema_templates.cpp",
+     "function": "Parser::expand_pattern_arg",
+     "what": "Each expanded value that is a function, an address of an object or a null pointer is now stored as such; before, it had to be an integer constant."
+    },
+    {
+     "file": "src/front/sema_templates.cpp",
+     "function": "Parser::parse_template_arg_list",
+     "what": "Pack expansions are now also tried for parameters of class type."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-06/e46.cpp",
+     "command": "$FTLC  e46.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "first_error": "e46.cpp:14:47: error: expression is not an integer constant",
+      "stdout": ""
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "6 21 10\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "6 21 10\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "6 21 10\n"
+     }
+    }
+   ],
+   "notes": "The old release rejected the lines with &Z<T>::z... and (P + 0)...; it did not report the one with functions. The code also names null pointers and parameters of class type; these were not tested."
+  },
+  {
+   "id": "0.5.5-s06-e47",
+   "summary": "C++26 pack indexing (N...[1]) works as a template argument.",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "c++/templates",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0429"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/sema_templates.cpp",
+     "function": "Parser::parse_template_arg_list",
+     "what": "A pack name with ... and [ is no longer taken as a pack expansion in C++26 mode."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-06/e47",
+     "command": "$FTLC -std=c++26 a.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "first_error": "a.cpp:4:44: error: expected '>' but found '['",
+      "stdout": ""
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "43\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "43\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "43\n"
+     }
+    }
+   ],
+   "notes": "The test uses -std=c++26."
+  },
+  {
+   "id": "0.5.5-s06-e48",
+   "summary": "The type of a deduction guide can name the guide's parameters in decltype.",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "c++/templates",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0432"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/sema_templates.cpp",
+     "function": "Parser::guide_type",
+     "what": "If the resulting type contains decltype, the parameters are now declared before it is parsed."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-06/e48.cpp",
+     "command": "$FTLC  e48.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "first_error": "e48.cpp:5:16: error: cannot deduce template arguments for 'B'",
+      "stdout": ""
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "2.5 8\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "2.5 8\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "2.5 8\n"
+     }
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "0.5.5-s06-e50",
+   "summary": "An alias template can use a member function or data member of its own name in its type (decltype(T().kind()) in an alias kind).",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "c++/templates",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0435"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/sema_templates.cpp",
+     "function": "Parser::names_itself",
+     "what": "A name after . or -> no longer counts as the alias naming itself."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-06/e50.cpp",
+     "command": "$FTLC  e50.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "first_error": "e50.cpp:4:46: error: 'kind' does not name a type: an alias template cannot name itself",
+      "stdout": ""
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "8\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "8\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "8\n"
+     }
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "0.5.5-s06-e51",
+   "summary": "Partial specializations with the same arguments but different constraints, in different files of one command, are kept apart.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "several-files",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0436"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/sema_templates.cpp",
+     "function": "Parser::same_args_tokens",
+     "what": "The comparison of two partial specializations now includes the requires-clauses and the concepts of the parameters."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-06/e51.cpp",
+     "command": "$FTLC  e51.cpp -o p && ./p",
+     "shows_difference": false,
+     "old": {
+      "rc": 0,
+      "stdout": "1 4 0\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "1 4 0\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "1 4 0\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "1 4 0\n"
+     }
+    },
+    {
+     "path": "tests/slice-06/e51a.cpp",
+     "command": "$FTLC  e51a.cpp -o p && ./p",
+     "shows_difference": false,
+     "old": {
+      "rc": 0,
+      "stdout": "1 1 1\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "1 1 1\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "0 1 1\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "0 1 1\n"
+     }
+    },
+    {
+     "path": "tests/slice-06/e51b",
+     "command": "$FTLC a.cpp b.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "1 1 0\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "1 1 44\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "1 1 44\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "1 1 44\n"
+     }
+    }
+   ],
+   "notes": "Before, the second file's specialization was taken for a repetition of the first file's. The two tests with a single file show no difference; in e51a both releases call a specialization complete that is only declared, unlike GCC and Clang."
+  },
+  {
+   "id": "0.5.5-s06-e52",
+   "summary": "Partial specializations whose arguments differ after a > in parentheses are different specializations.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c++/templates",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0437"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/sema_templates.cpp",
+     "function": "Parser::same_args_tokens_at",
+     "what": "A > inside parentheses, brackets or braces no longer ends the comparison of the argument lists."
+    },
+    {
+     "file": "src/front/sema_templates.cpp",
+     "function": "same_token",
+     "what": "Two equal names are now also compared by whether they are template parameters, and of which position."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-06/e52.cpp",
+     "command": "$FTLC  e52.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "1 1 1\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "1 0 1\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "1 0 1\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "1 0 1\n"
+     }
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "0.5.5-s06-e53",
+   "summary": "Unqualified min and max calls with an object of a library class of a nested std namespace are no longer resolved directly to std::min and std::max.",
+   "kind": "behaviour",
+   "effect": "unknown",
+   "area": "c++/overload-and-lookup",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0384"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/sema_library.cpp",
+     "function": "Parser::minmax_call",
+     "what": "For a first argument of such a class in a call that depends on argument-dependent lookup, the built-in handling now steps back to the ordinary call."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-06/e53.cpp",
+     "command": "$FTLC  e53.cpp -o p && ./p",
+     "shows_difference": false,
+     "old": {
+      "rc": 0,
+      "stdout": ""
+     },
+     "new": {
+      "rc": 0,
+      "stdout": ""
+     },
+     "gcc": {
+      "rc": 1,
+      "first_error": "e53.cpp:6:22: error: ‘min’ was not declared in this scope",
+      "stdout": ""
+     },
+     "clang": {
+      "rc": 1,
+      "first_error": "e53.cpp:6:22: error: use of undeclared identifier 'min'; did you mean 'std::min'?",
+      "stdout": ""
+     }
+    }
+   ],
+   "notes": "Both releases accept the test, GCC and Clang reject it; it was not found out which call changes. The tests tried show no difference between the two releases."
+  },
+  {
+   "id": "0.5.5-s06-e54",
+   "summary": "An explicit specialization of a class template that was named before the primary template is defined is no longer overwritten by the primary's definition.",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "c++/templates",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0414"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/sema_templates.cpp",
+     "function": "Parser::specialization",
+     "what": "The specialized instance is now removed from the list of instances that wait for the definition of the primary template."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-06/e54.cpp",
+     "command": "$FTLC  e54.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "first_error": "e54.cpp:6:36: error: redeclaration of member 'v'",
+      "stdout": ""
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "7 x 4\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "7 x 4\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "7 x 4\n"
+     }
+    }
+   ],
+   "notes": "The old release reported a redeclared member."
+  },
+  {
+   "id": "0.5.5-s06-e55",
+   "summary": "A function template specialization whose address is named only in unevaluated operands no longer has its body instantiated.",
+   "kind": "fix",
+   "effect": "unknown",
+   "area": "c++/templates",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0371"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/sema_funcptr.cpp",
+     "function": "Parser::func_id",
+     "what": "Marks a function when its address is used in an evaluated expression; at the end of a unit only marked functions are instantiated."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-06/e55.cpp",
+     "command": "$FTLC  e55.cpp -o p && ./p",
+     "shows_difference": false,
+     "old": {
+      "rc": 0,
+      "stdout": "1 1 y\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "1 1 y\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "1 1 y\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "1 1 y\n"
+     }
+    }
+   ],
+   "notes": "The place that reads the mark is in parser.cpp, outside this slice. The tests tried show no difference between the two releases."
+  },
+  {
+   "id": "0.5.5-s06-e56",
+   "summary": "The error in a function template that is instantiated by taking its address now shows the place where the address is taken.",
+   "kind": "behaviour",
+   "effect": "diagnostic",
+   "area": "diagnostics",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0372"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/sema_funcptr.cpp",
+     "function": "Parser::func_address",
+     "what": "Records the place and the function of the first use when the address of a function without a body is taken."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-06/e56",
+     "command": "$FTLC a.cpp -o p 2>&1 | grep -c \"int (\\*p)(T)\"",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "stdout": "0\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "1\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "1\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "1\n"
+     }
+    }
+   ],
+   "notes": "The test counts the lines of the message that quote the place of use."
+  },
+  {
+   "id": "0.5.5-s06-e57",
+   "summary": "A std class template with a user's class as an argument that is named in an alias or typedef at namespace scope is no longer instantiated at that point.",
+   "kind": "behaviour",
+   "effect": "unknown",
+   "area": "c++/templates",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0433"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/sema_templates.cpp",
+     "function": "Parser::lib_instance_waits",
+     "what": "While an alias is named at namespace scope, instances of library class templates with a user class among the arguments now wait until they are needed."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-06/e57.cpp",
+     "command": "$FTLC  e57.cpp -o p && ./p",
+     "shows_difference": false,
+     "old": {
+      "rc": 0,
+      "stdout": "5 4 1 5 12\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "5 4 1 5 12\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "5 4 1 5 12\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "5 4 1 5 12\n"
+     }
+    }
+   ],
+   "notes": "The flag is set in parse_decls.cpp, outside this slice. The tests tried show no difference between the two releases."
+  },
+  {
+   "id": "0.5.5-s06-e58",
+   "summary": "A function pointer to a function in file-scope assembly whose address the assembly itself takes can be called through a pointer of a type that ordinary functions use too.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c/front-end",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0376"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/sema_funcptr.cpp",
+     "function": "Parser::build_fn_dispatchers",
+     "what": "If file-scope assembly takes the address of its own code, all calls through pointers now also handle real code addresses, not only calls through types known to come from data."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-06/e58.c",
+     "command": "$FTLC  e58.c -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "1 0\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "1 2\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "1 2\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "1 2\n"
+     }
+    }
+   ],
+   "notes": "The flag is set in parse_decls.cpp, outside this slice. The test uses x64 assembly."
+  },
+  {
+   "id": "0.5.5-s06-e59",
+   "summary": "When several files are compiled together, argument-dependent lookup leaves out functions that are declared only in a file which does not have the argument's class.",
+   "kind": "fix",
+   "effect": "unknown",
+   "area": "several-files",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0378",
+    "H0387",
+    "H0399",
+    "H0400"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/sema_overload.cpp",
+     "function": "Parser::adl_unit_hides",
+     "what": "New: a function whose declarations are all in the main text of other files is not a candidate for a class or closure of this file."
+    },
+    {
+     "file": "src/front/sema_overload.cpp",
+     "function": "Parser::note_fn_view",
+     "what": "Declarations with C linkage are now recorded per file as well."
+    },
+    {
+     "file": "src/front/sema_lambdas.cpp",
+     "function": "Parser::lambda_expr",
+     "what": "Closure types now record their file and position."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-06/e59",
+     "command": "$FTLC a.cpp b.cpp -o p && ./p",
+     "shows_difference": false,
+     "old": {
+      "rc": 0,
+      "stdout": "1 55\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "1 55\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "1 55\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "1 55\n"
+     }
+    }
+   ],
+   "notes": "The tests tried show no difference between the two releases."
+  },
+  {
+   "id": "0.5.5-s06-e60",
+   "summary": "When several files are compiled together, static functions and variables from headers are matched with the file that reads the header in more cases.",
+   "kind": "fix",
+   "effect": "unknown",
+   "area": "several-files",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0383",
+    "H0389"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/sema_library.cpp",
+     "function": "Parser::header_static_pick",
+     "what": "The test for code from an earlier file now uses the place that repeated tokens were copied from."
+    },
+    {
+     "file": "src/front/sema_overload.cpp",
+     "function": "Parser::declare_func_impl",
+     "what": "When a file defines its own static function with the signature of one from a header, the record that the header's function is declared in this file is removed."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-06/e60",
+     "command": "$FTLC a.cpp b.cpp c.cpp -o p && ./p",
+     "shows_difference": false,
+     "old": {
+      "rc": 0,
+      "stdout": "1 42 3\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "1 42 3\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "1 42 3\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "1 42 3\n"
+     }
+    }
+   ],
+   "notes": "What a user sees was not found out. The tests tried show no difference between the two releases."
+  },
+  {
+   "id": "0.5.5-s06-e61",
+   "summary": "When several files are compiled together, a class or alias template is matched with an equal earlier declaration also when another file has declared a different template of that name in between.",
+   "kind": "fix",
+   "effect": "unknown",
+   "area": "several-files",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0416",
+    "H0418",
+    "H0420"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/sema_templates.cpp",
+     "function": "Parser::earlier_class_template",
+     "what": "New: searches all entries of the name in the current namespace for a template of the same kind, with as many parameters and the same text (or only declared), and records that the current file declares it."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-06/e61",
+     "command": "$FTLC a.cpp b.cpp c.cpp -o p && ./p",
+     "shows_difference": false,
+     "old": {
+      "rc": 0,
+      "stdout": "8 3 1\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "8 3 1\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "8 3 1\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "8 3 1\n"
+     }
+    }
+   ],
+   "notes": "The tests tried show no difference between the two releases."
+  },
+  {
+   "id": "0.5.5-s06-e62",
+   "summary": "When several files are compiled together, a function template or member definition whose text is repeated in another file is visible in each of these files.",
+   "kind": "fix",
+   "effect": "unknown",
+   "area": "several-files",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0424",
+    "H0425"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/sema_templates.cpp",
+     "function": "Parser::template_decl",
+     "what": "A repeated definition is still dropped, but its position is now kept with the first one, and the visibility tests accept any of the positions."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-06/e62",
+     "command": "$FTLC a.cpp b.cpp -o p && ./p",
+     "shows_difference": false,
+     "old": {
+      "rc": 0,
+      "stdout": "2 2 42\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "2 2 42\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "2 2 42\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "2 2 42\n"
+     }
+    }
+   ],
+   "notes": "The visibility tests are in parser_impl.h and in attach_out_of_line. The tests tried show no difference between the two releases."
+  }
+ ],
+ "not_explained": []
+}

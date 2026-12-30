@@ -1,0 +1,938 @@
+{
+ "release": "0.5.5",
+ "previous": "0.5.4",
+ "slice": "slice-09",
+ "reader": "Claude Opus 5.6",
+ "entries": [
+  {
+   "id": "0.5.5-s09-e01",
+   "summary": "abi::__cxa_demangle now demangles C++ symbol and type names; before, it returned a null pointer with status -2 for every name.",
+   "kind": "new",
+   "effect": "wrong-code",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0514"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/c_headers.hpp",
+     "function": "abi::__cxa_demangle, __ftl_demangle, __ftl_demangler",
+     "what": "A demangler for encodings, nested names, templates, substitutions, function/array/member pointers, lambdas, operators and clone suffixes replaces a stub that set *status to -2; the caller's buffer is used or grown with realloc, and status -3 is given for a null name or a buffer without a size."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-09/e01.cpp",
+     "command": "$FTLC  e01.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "-2 (null)\n-2 (null)\n-2 (null)\n-2 (null)\n-2 (null)\n-2 (null)\n-2 (null)\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "0 add(int, int)\n0 app::Widget::Widget(std::string const&)\n0 std::vector<int, std::allocator<int> >::size() const\n0 apply(int (*)(double), char (&) [4])\n0 app::Box<char const*, 3>\n0 std::map<int, std::vector<long, std::allocator<long> >, std::less<int>, std::allocator<std::pair<int const, std::vector<long, std::allocator<long> > > > >\n-2 (null)\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "0 add(int, int)\n0 app::Widget::Widget(std::string const&)\n0 std::vector<int, std::allocator<int> >::size() const\n0 apply(int (*)(double), char (&) [4])\n0 app::Box<char const*, 3>\n0 std::map<int, std::vector<long, std::allocator<long> >, std::less<int>, std::allocator<std::pair<int const, std::vector<long, std::allocator<long> > > > >\n-2 (null)\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "0 add(int, int)\n0 app::Widget::Widget(std::string const&)\n0 std::vector<int, std::allocator<int> >::size() const\n0 apply(int (*)(double), char (&) [4])\n0 app::Box<char const*, 3>\n0 std::map<int, std::vector<long, std::allocator<long> >, std::less<int>, std::allocator<std::pair<int const, std::vector<long, std::allocator<long> > > > >\n-2 (null)\n"
+     }
+    }
+   ],
+   "notes": "GCC and Clang both use libstdc++ here, so they are one reference. Some forms are still answered with status -2, among them expressions in template arguments (X...E) and pack expansions with more than one element."
+  },
+  {
+   "id": "0.5.5-s09-e02",
+   "summary": "<link.h> now declares struct link_map on Linux.",
+   "kind": "new",
+   "effect": "missing-name",
+   "area": "headers-and-os-names",
+   "targets": [
+    "x64-linux",
+    "a64-linux"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0515"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/c_headers.hpp",
+     "function": "link_map",
+     "what": "The struct with l_addr, l_name, l_ld, l_next and l_prev is added in the Linux part of the elf.h/link.h section."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-09/e02.cpp",
+     "command": "$FTLC  e02.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e02.cpp:4:3: error: use of undeclared identifier 'link_map'"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "lib 1\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "lib 1\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "lib 1\n"
+     }
+    }
+   ],
+   "notes": "GCC and Clang use the same glibc header. Only x64-linux was run."
+  },
+  {
+   "id": "0.5.5-s09-e03",
+   "summary": "std::format with %Z now gives \"TAI\" for a tai_clock time and \"GPS\" for a gps_clock time, where it gave \"UTC\" before.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0516",
+    "H0517",
+    "H0519"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/chrono.hpp",
+     "function": "__ftl_chrono_parts, __ftl_chrono_format",
+     "what": "The parts of a time point now carry a zone name, set to TAI or GPS for those two clocks, and %Z prints it instead of the fixed text UTC."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-09/e03.cpp",
+     "command": "$FTLC  e03.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "UTC UTC UTC\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "TAI GPS UTC\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "TAI GPS UTC\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "TAI GPS UTC\n"
+     }
+    }
+   ],
+   "notes": "GCC and Clang both use libstdc++ here, so they are one reference. H0516 also adds four fields (yset, centset, sunw, monw) that nothing in src uses at tag 0.5.5."
+  },
+  {
+   "id": "0.5.5-s09-e04",
+   "summary": "Formatting the name of an out-of-range weekday or month (%a, %A, %b, %B) now throws std::format_error; before, it wrote \"?\".",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0518"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/chrono.hpp",
+     "function": "__ftl_chrono_format",
+     "what": "The helper that writes day and month names throws format_error when the index is outside the table, where it appended '?'."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-09/e04.cpp",
+     "command": "$FTLC  e04.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "?\n?\nMarch\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "format_error\nformat_error\nMarch\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "format_error\nformat_error\nMarch\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "format_error\nformat_error\nMarch\n"
+     }
+    }
+   ],
+   "notes": "GCC and Clang both use libstdc++ here, so they are one reference."
+  },
+  {
+   "id": "0.5.5-s09-e05",
+   "summary": "std::complex<T> now has +=, -=, *= and /= with a std::complex of another element type, so complex<float> += complex<double> compiles.",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0520"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/cmath.hpp",
+     "function": "complex::operator+=, -=, *=, /=",
+     "what": "Four member templates taking const complex<X>& for X other than T are added; before, only complex<T> and T were taken."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-09/e05.cpp",
+     "command": "$FTLC  e05.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e05.cpp:6:5: error: invalid operands 'std::complex<float>' and 'std::complex<double>' to binary 'operator+'"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "(30,15)\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "(30,15)\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "(30,15)\n"
+     }
+    }
+   ],
+   "notes": "GCC and Clang both use libstdc++ here, so they are one reference."
+  },
+  {
+   "id": "0.5.5-s09-e06",
+   "summary": "std::wstring_convert::from_bytes now starts with an output buffer of one element per input byte for inputs longer than 4 elements, so the returned string holds less unused memory.",
+   "kind": "speed",
+   "effect": "memory",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0521"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/codecvt.hpp",
+     "function": "wstring_convert::__run",
+     "what": "The first buffer was (max_length() + 1) elements per input element in both directions; for from_bytes with more than 4 bytes it is now 1 per byte, and the loop still grows the buffer when the conversion reports partial."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-09/e06.cpp",
+     "command": "$FTLC  e06.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "1000 0\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "1000 1\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "1000 0\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "1000 0\n"
+     }
+    }
+   ],
+   "notes": "The test looks at the capacity of the result for 1000 input bytes. libstdc++ (used by both GCC and Clang here) also returns a capacity of 3000 or more in this case."
+  },
+  {
+   "id": "0.5.5-s09-e07",
+   "summary": "When a lambda is a coroutine, the constructor of its promise type can now receive the lambda object as first argument, followed by the call's arguments.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0522",
+    "H0523"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/coroutine.hpp",
+     "function": "__ftl_co_run, __ftl_co_first",
+     "what": "The address of the first argument is stored in the frame header before the promise is made, so that the coroutine body can hand the lambda object to the promise constructor; without arguments the promise is now default-constructed directly."
+    },
+    {
+     "file": "src/front/sema_coroutines.cpp",
+     "function": "Parser::coroutine_body",
+     "what": "Outside this slice: the generated code now passes the closure object to __ftl_co_run and to the promise constructor; before, only member functions passed their object."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-09/e07.cpp",
+     "command": "$FTLC  e07.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "0\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "104\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "104\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "0\n"
+     }
+    }
+   ],
+   "notes": "Continues outside this slice in src/front/sema_coroutines.cpp. GCC and Clang disagree on the test: GCC passes the lambda object like the new release, Clang uses the default constructor like the previous one."
+  },
+  {
+   "id": "0.5.5-s09-e08",
+   "summary": "In a std::generator, co_yield std::ranges::elements_of(g) with an lvalue generator g of the same yielded type now hands over to g directly, as it already did for an rvalue, instead of iterating over it in the outer coroutine.",
+   "kind": "speed",
+   "effect": "speed",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0524"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/coroutine.hpp",
+     "function": "generator::promise_type::yield_value",
+     "what": "An overload for elements_of<generator&> returns the nesting awaiter; before, an lvalue generator went to the general range overload, which resumes the inner generator from inside the outer one for each element."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-09/e08.cpp",
+     "command": "$FTLC  e08.cpp -o p && ./p",
+     "shows_difference": false,
+     "old": {
+      "rc": 0,
+      "stdout": "7\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "7\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "7\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "7\n"
+     }
+    }
+   ],
+   "notes": "Three test programs (order of destruction, recursion 3000 deep, recursion 20000 deep) gave the same output with both releases; the last one is kept."
+  },
+  {
+   "id": "0.5.5-s09-e09",
+   "summary": "std::string::resize_and_overwrite now throws std::length_error when the requested size is above max_size().",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0525"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/exceptions.hpp",
+     "function": "__ftl_str_members::resize_and_overwrite",
+     "what": "A check of n against max_size() that throws length_error is added before the buffer is reserved."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-09/e09.cpp",
+     "command": "$FTLC  e09.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "no exception\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "length_error\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "length_error\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "length_error\n"
+     }
+    }
+   ],
+   "notes": "GCC and Clang both use libstdc++ here, so they are one reference."
+  },
+  {
+   "id": "0.5.5-s09-e10",
+   "summary": "The address of a replaceable or placement operator new or operator delete can now be taken for every signature, for example the nothrow and align_val_t forms.",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "c++/overload-and-lookup",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0526"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/exceptions.hpp",
+     "function": "__ftl_opnew, __ftl_opdel",
+     "what": "Two overload sets with the plain, nothrow, aligned, sized and placement signatures are added."
+    },
+    {
+     "file": "src/front/parse_exprs.cpp",
+     "function": "operator new/delete used as a name",
+     "what": "Outside this slice: 'operator new' or 'operator delete' without a call now names these overload sets; before, it named one function with the plain signature."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-09/e10.cpp",
+     "command": "$FTLC  e10.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e10.cpp:4:64: error: invalid conversion from 'void* (*)(unsigned long)' to 'void* (*)(unsigned long, const std::nothrow_t&) noexcept'"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "1 1\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "1 1\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "1 1\n"
+     }
+    }
+   ],
+   "notes": "Continues outside this slice in src/front/parse_exprs.cpp and in Parser::link_alloc_ops (src/front/sema_overload.cpp), which also uses the sets to link the program's own declarations of these operators; that use was not tested here."
+  },
+  {
+   "id": "0.5.5-s09-e11",
+   "summary": "std::function and std::move_only_function can now be passed as template template arguments.",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "c++/templates",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0527"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/exceptions.hpp",
+     "function": "__ftl_function_ttp, __ftl_move_function_ttp",
+     "what": "Two class templates are declared and registered with the compiler as stand-ins for the two wrappers."
+    },
+    {
+     "file": "src/front/sema_templates.cpp",
+     "function": "template template argument parsing, Parser::instantiate_class",
+     "what": "Outside this slice: the bare name of a wrapper in a template argument gives the stand-in, and its instantiation gives the ordinary wrapper type."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-09/e11.cpp",
+     "command": "$FTLC  e11.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e11.cpp:5:10: error: expected a template name (template template argument)"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "2 3\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "2 3\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "2 3\n"
+     }
+    }
+   ],
+   "notes": "This slice holds only the declarations; the entry rests on code in src/front/sema_templates.cpp and sema_deduce.cpp as well. GCC and Clang both use libstdc++ here, so they are one reference."
+  },
+  {
+   "id": "0.5.5-s09-e12",
+   "summary": "std::filesystem::weakly_canonical now keeps the trailing slash of a path that names an existing non-directory, such as \"file/\".",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0528"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/filesystem.hpp",
+     "function": "weakly_canonical",
+     "what": "When only slashes remain after the part that could be resolved, the result now ends in an empty path element; before, the resolved part was returned as it was."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-09/e12.cpp",
+     "command": "$FTLC  e12.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "/file\n/file\n\n/none/\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "/file/\n/file\n\n/none/\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "/file/\n/file\n\n/none/\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "/file/\n/file\n\n/none/\n"
+     }
+    }
+   ],
+   "notes": "GCC and Clang both use libstdc++ here, so they are one reference."
+  },
+  {
+   "id": "0.5.5-s09-e13",
+   "summary": "The constructor std::filesystem::directory_entry(path, error_code&) now leaves the entry's path empty when it reports an error, for example for a path that does not exist.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0530"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/filesystem.hpp",
+     "function": "directory_entry::directory_entry(const path&, error_code&)",
+     "what": "The stored path is cleared when refresh(ec) set an error; before, it was kept."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-09/e13.cpp",
+     "command": "$FTLC  e13.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "1 [no/such/entry]\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "1 []\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "1 []\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "1 []\n"
+     }
+    }
+   ],
+   "notes": "GCC and Clang both use libstdc++ here, so they are one reference."
+  },
+  {
+   "id": "0.5.5-s09-e14",
+   "summary": "std::filesystem::directory_entry::exists(error_code&) no longer clears the error when the target is not found, for example for a dangling symbolic link.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0531"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/filesystem.hpp",
+     "function": "directory_entry::exists(error_code&)",
+     "what": "The error code from the status call is now kept as it is; before, it was cleared unless the file type was none."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-09/e14.cpp",
+     "command": "$FTLC  e14.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "0 0\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "0 1\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "0 1\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "0 1\n"
+     }
+    }
+   ],
+   "notes": "GCC and Clang both use libstdc++ here, so they are one reference."
+  },
+  {
+   "id": "0.5.5-s09-e15",
+   "summary": "std::filesystem::copy of a symbolic link now reports invalid_argument with copy_options::create_symlinks alone, and with copy_symlinks when the destination exists; before, the first made a link and the second reported file_exists.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0532"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/filesystem.hpp",
+     "function": "copy",
+     "what": "create_symlinks now makes the source be looked at with symlink_status, and a symbolic link as source gives error 22 (EINVAL) if the destination exists or copy_symlinks is not given."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-09/e15.cpp",
+     "command": "$FTLC  e15.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "00 1\n01 0\n00 1\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "10 0\n10 0\n00 1\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "10 0\n10 0\n00 1\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "10 0\n10 0\n00 1\n"
+     }
+    }
+   ],
+   "notes": "GCC and Clang both use libstdc++ here, so they are one reference."
+  },
+  {
+   "id": "0.5.5-s09-e16",
+   "summary": "The range format type 'm' ({:m}) now writes a range of two-element tuples in map form, {1: 'a', 2: 'b'}, as it already did for pairs.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0533"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/format.hpp",
+     "function": "__ftl_fmt_compound",
+     "what": "Elements with tuple_size 2 that are not pairs, ranges or strings are now written as key: value when the map form is asked for by 'm' or by the range's format kind; before, only types with first and second were."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-09/e16.cpp",
+     "command": "$FTLC  e16.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "[(1, 'a'), (2, 'b')] [(1, 'a'), (2, 'b')]\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "{1: 'a', 2: 'b'} [(1, 'a'), (2, 'b')]\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "{1: 'a', 2: 'b'} [(1, 'a'), (2, 'b')]\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "{1: 'a', 2: 'b'} [(1, 'a'), (2, 'b')]\n"
+     }
+    }
+   ],
+   "notes": "GCC and Clang both use libstdc++ here, so they are one reference."
+  },
+  {
+   "id": "0.5.5-s09-e17",
+   "summary": "Brackets set with std::range_formatter::set_brackets after parse() are now used also when the format string contains the 'n' option.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0534"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/format.hpp",
+     "function": "range_formatter::parse",
+     "what": "The option 'n' now sets both brackets to empty text at the end of option parsing; before, it set a flag that made format() leave out any brackets."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-09/e17.cpp",
+     "command": "$FTLC  e17.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "1, 2 <3, 4>\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "<1, 2> <3, 4>\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "<1, 2> <3, 4>\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "<1, 2> <3, 4>\n"
+     }
+    }
+   ],
+   "notes": "GCC and Clang both use libstdc++ here, so they are one reference."
+  },
+  {
+   "id": "0.5.5-s09-e18",
+   "summary": "std::print and std::println from the library are now provided by <print> only and no longer by <format>: println() or println(stdout) with only <format> is rejected, and a program's own print template no longer competes with them under using namespace std.",
+   "kind": "behaviour",
+   "effect": "compile-rejects",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0535",
+    "H0536"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/format.hpp",
+     "function": "print, println, vprint_unicode, vprint_nonunicode",
+     "what": "The functions moved, with unchanged bodies, from the section shared by <format> and <print> into a new section for <print>."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-09/e18a.cpp",
+     "command": "$FTLC  e18a.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "\n\n"
+     },
+     "new": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e18a.cpp:5:3: error: no matching function for call to 'println(__ftl_FILE*)'"
+     },
+     "gcc": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e18a.cpp:4:8: error: ‘println’ is not a member of ‘std’"
+     },
+     "clang": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e18a.cpp:4:8: error: no member named 'println' in namespace 'std'; did you mean 'printf'?"
+     }
+    },
+    {
+     "path": "tests/slice-09/e18b.cpp",
+     "command": "$FTLC  e18b.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "hello"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "own hello\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "own hello\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "own hello\n"
+     }
+    }
+   ],
+   "notes": "e18a is rejected now (GCC and Clang reject it too). e18b compiled with both releases, but called the library's print before and calls the program's own print now, as with GCC and Clang. An earlier form of e18a, std::print(\"{}\\n\", s) with only <format> and <string>, compiled and ran with both releases; GCC and Clang reject it. GCC and Clang both use libstdc++ here, so they are one reference."
+  },
+  {
+   "id": "0.5.5-s09-e19",
+   "summary": "With -std=c++26, std::span<const T> can now be constructed from a braced list, so a span<const int> parameter accepts {1, 2, 3}.",
+   "kind": "new",
+   "effect": "compile-accepts",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0537"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/format.hpp",
+     "function": "span::span(initializer_list<value_type>)",
+     "what": "A constructor from initializer_list is added, limited to C++26 mode and a const element type; it is explicit for a fixed extent."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-09/e19.cpp",
+     "command": "$FTLC -std=c++26 e19.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e19.cpp:4:42: error: no matching constructor for initialization of 'std::span<const int, 18446744073709551615>' (none takes 3 arguments)"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "6 9\n"
+     },
+     "gcc": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e19.cpp:4:40: error: could not convert ‘{1, 2, 3}’ from ‘<brace-enclosed initializer list>’ to ‘std::span<const int>’"
+     },
+     "clang": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e19.cpp:4:37: error: no matching function for call to 'sum'"
+     }
+    }
+   ],
+   "notes": "The test needs C++26: the flag -std=c++26 follows the reference compilers' default -std=c++23 on their command line and so takes its place. GCC and Clang, both with this machine's libstdc++, reject the test."
+  },
+  {
+   "id": "0.5.5-s09-e20",
+   "summary": "std::filesystem::read_symlink now reads the link with a buffer that grows as needed instead of a fixed one of 4096 bytes.",
+   "kind": "internal",
+   "effect": "none-visible",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0529"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/filesystem.hpp",
+     "function": "read_symlink",
+     "what": "readlink is called in a loop with a string that starts at 255 characters and is made four times larger until the target fits; before, a target longer than 4095 characters would have been cut."
+    }
+   ],
+   "tests": [],
+   "notes": "Not tested: Linux limits a link's target to 4095 bytes, so no difference is expected there."
+  }
+ ],
+ "not_explained": []
+}

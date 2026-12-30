@@ -1,0 +1,22 @@
+#include <linux/input.h>
+#include <linux/hidraw.h>
+#include <linux/capability.h>
+#include <linux/fiemap.h>
+#include <linux/aio_abi.h>
+#include <linux/mempolicy.h>
+#include <linux/taskstats.h>
+#include <linux/magic.h>
+#include <linux/netlink.h>
+#include <linux/rtnetlink.h>
+#include <linux/if_link.h>
+#include <linux/if_addr.h>
+#include <linux/neighbour.h>
+#include <linux/openat2.h>
+#include <linux/ioctl.h>
+#include <linux/types.h>
+#include <linux/version.h>
+#include <linux/landlock.h>
+#include <sys/xattr.h>
+#include <net/if.h>
+#include <stdio.h>
+int main(void) { struct input_event e; e.type = EV_KEY; e.code = KEY_A; printf("%d %d %d\n", e.type, e.code, KERNEL_VERSION(1, 2, 3)); }

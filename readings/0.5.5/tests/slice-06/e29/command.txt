@@ -1,0 +1,1 @@
+for d in ONE TWO THREE; do $FTLC -std=c++26 -D$d -c a.cpp -o a.o 2>&1 | grep "error:" | grep -c -e "S is unique" -e "no ints" -e "g takes no int"; done

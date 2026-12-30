@@ -1,0 +1,1 @@
+$FTLC main.cpp part.c -o p && ./p

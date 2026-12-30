@@ -1,0 +1,1 @@
+$FTLC -std=c++26 -c a.cpp -o a0.o || exit 9; for i in 1 2 3 4 5 6; do echo "case $i"; $FTLC -std=c++26 -DCASE=$i -c a.cpp -o a.o 2>&1 | grep -o -e 'use g instead' -e 'A is unique' -e 'm is gone' -e 'no friend call' -e 'not for int' | head -n 1; done

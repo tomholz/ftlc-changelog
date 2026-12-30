@@ -317,7 +317,7 @@ A timeline of this table was wrong or misleading for 6 of 60 issues read by hand
 
 **Worked before and differ from 0.5.6 on (1), each read by hand:**
 
-- [#1663](https://github.com/rysana-os/ftlc/issues/1663). Still differs on 0.5.7. The example builds up to 0.5.5 and shows the reported error on 0.5.6 and 0.5.7, as the report says; gcc and clang build it.
+- [#1663](https://github.com/rysana-os/ftlc/issues/1663). Still differs on 0.5.7. The example builds up to 0.5.5 and shows the reported error on 0.5.6 and 0.5.7, as the report says; gcc and clang build it. Change: `c51`.
 
 <details><summary>Issues connected with this release that no change above could be linked to (3)</summary>
 

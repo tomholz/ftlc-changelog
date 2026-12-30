@@ -1,0 +1,1 @@
+$FTLC -DNO_USE a.cpp -o p && ./p

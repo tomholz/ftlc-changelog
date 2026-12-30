@@ -117,7 +117,8 @@ def page(repo, rel, R, issues, reviews, vers):
         for n in began:
             t = issues[n]["timeline"]; later = t.get("as_expected_from")
             again = (" As expected again from %s." % later) if later and vkey(later) > vkey(rel) else " Still differs on %s." % vers[-1]
-            o.append("- %s.%s %s" % (issue(n), again, txt(reviews[str(n)].get("note"))))
+            at = sorted(c["id"].split("-")[-1] for c in (L["changes"] if L else []) if any(i["issue"] == n for i in c.get("issues", [])))
+            o.append("- %s.%s %s%s" % (issue(n), again, txt(reviews[str(n)].get("note")), " Change: %s." % ", ".join("`%s`" % x for x in at) if at else ""))
         o.append("")
     mech = [n for n in began_all if n not in began]
     if mech: o += ["Not counted: %s, where the table shows a change that the hand check found to be something else (see `data/reviews.json`)." % ", ".join(issue(n) for n in mech), ""]

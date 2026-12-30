@@ -555,7 +555,7 @@
   "by": "ai-agent: targeted check",
   "on": "2026-12-30",
   "finding": "timeline-misleading",
-  "note": "Releases up to 0.5.4 reject the example, but for another reason than the one the report asks for: they do not know __VA_OPT__ at all ('use of undeclared identifier'). From 0.5.5 the example is accepted, where gcc and clang reject the nested use. So 'as expected, then differs at 0.5.5' marks the release in which __VA_OPT__ arrived, not a change of a check that had worked before."
+  "note": "Releases up to 0.5.4 reject the example, but for another reason than the one the report asks for: they leave a nested __VA_OPT__ as text ('use of undeclared identifier'), while a plain __VA_OPT__ is expanded there, as a reader's test for 0.5.5 shows. From 0.5.5 the example is accepted, where gcc and clang reject the nested use. So 'as expected, then differs at 0.5.5' marks the release from which a nested __VA_OPT__ is expanded, not a change of a check that had worked before."
  },
  "1297": {
   "by": "ai-agent: random sample",

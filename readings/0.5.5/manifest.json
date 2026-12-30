@@ -1,0 +1,6099 @@
+{
+ "old": "0.5.4",
+ "new": "0.5.5",
+ "paths": [
+  "src",
+  "plugins",
+  ".github"
+ ],
+ "max_changed_lines_per_slice": 600,
+ "slices": [
+  {
+   "slice": "slice-01",
+   "hunks": 66,
+   "files": [
+    ".github/workflows/release.yml",
+    "plugins/build.sh",
+    "plugins/si/si.cpp",
+    "src/arch/a64/codegen.cpp",
+    "src/arch/wasm/codegen.cpp",
+    "src/arch/x64/att_asm.cpp",
+    "src/arch/x64/codegen.cpp",
+    "src/backend/backend.h",
+    "src/driver/main.cpp",
+    "src/front/ast.h",
+    "src/front/hooks.h",
+    "src/front/include_expand.cpp",
+    "src/front/lexer.cpp",
+    "src/front/lexer.h",
+    "src/front/lexer_raw.cpp",
+    "src/front/libimage.cpp",
+    "src/front/parse_decls.cpp"
+   ],
+   "added": 482,
+   "removed": 115
+  },
+  {
+   "slice": "slice-02",
+   "hunks": 105,
+   "files": [
+    "src/front/parse_decls.cpp",
+    "src/front/parse_exprs.cpp",
+    "src/front/parse_init.cpp",
+    "src/front/parse_stmts.cpp"
+   ],
+   "added": 475,
+   "removed": 110
+  },
+  {
+   "slice": "slice-03",
+   "hunks": 78,
+   "files": [
+    "src/front/parse_stmts.cpp",
+    "src/front/parser.cpp",
+    "src/front/parser.h",
+    "src/front/parser_impl.h",
+    "src/front/parser_state.cpp",
+    "src/front/preprocess.cpp"
+   ],
+   "added": 488,
+   "removed": 82
+  },
+  {
+   "slice": "slice-04",
+   "hunks": 28,
+   "files": [
+    "src/front/preprocess.cpp"
+   ],
+   "added": 567,
+   "removed": 31
+  },
+  {
+   "slice": "slice-05",
+   "hunks": 71,
+   "files": [
+    "src/front/preprocess.cpp",
+    "src/front/sema_arith_ext.cpp",
+    "src/front/sema_classes.cpp",
+    "src/front/sema_consteval.cpp",
+    "src/front/sema_coroutines.cpp"
+   ],
+   "added": 388,
+   "removed": 206
+  },
+  {
+   "slice": "slice-06",
+   "hunks": 89,
+   "files": [
+    "src/front/sema_coroutines.cpp",
+    "src/front/sema_deduce.cpp",
+    "src/front/sema_exceptions.cpp",
+    "src/front/sema_exprs.cpp",
+    "src/front/sema_funcptr.cpp",
+    "src/front/sema_lambdas.cpp",
+    "src/front/sema_library.cpp",
+    "src/front/sema_overload.cpp",
+    "src/front/sema_templates.cpp"
+   ],
+   "added": 528,
+   "removed": 72
+  },
+  {
+   "slice": "slice-07",
+   "hunks": 62,
+   "files": [
+    "src/front/sema_templates.cpp",
+    "src/front/type_display.cpp",
+    "src/front/unsupported.cpp",
+    "src/front/unsupported.h",
+    "src/ir/constants.cpp",
+    "src/ir/ifconvert.cpp",
+    "src/ir/ir.h",
+    "src/ir/lower.cpp",
+    "src/ir/lower.h",
+    "src/ir/target_ops.cpp",
+    "src/ir/unroll.cpp",
+    "src/ir/value_tables.cpp",
+    "src/ir/vectorize.cpp",
+    "src/os/linux/elf.cpp",
+    "src/os/wasi/wasm.cpp",
+    "src/plugin/derive.cpp",
+    "src/plugin/view.cpp",
+    "src/rt/os/linux.c"
+   ],
+   "added": 529,
+   "removed": 54
+  },
+  {
+   "slice": "slice-08",
+   "hunks": 14,
+   "files": [
+    "src/rt/os/linux.c",
+    "src/rt/os/macos.c",
+    "src/rt/os/wasi.c",
+    "src/rt/prelude/algorithm.hpp",
+    "src/rt/prelude/algorithm_more.hpp",
+    "src/rt/prelude/array_optional.hpp"
+   ],
+   "added": 95,
+   "removed": 48
+  },
+  {
+   "slice": "slice-09",
+   "hunks": 24,
+   "files": [
+    "src/rt/prelude/c_headers.hpp",
+    "src/rt/prelude/chrono.hpp",
+    "src/rt/prelude/cmath.hpp",
+    "src/rt/prelude/codecvt.hpp",
+    "src/rt/prelude/coroutine.hpp",
+    "src/rt/prelude/exceptions.hpp",
+    "src/rt/prelude/filesystem.hpp",
+    "src/rt/prelude/format.hpp"
+   ],
+   "added": 548,
+   "removed": 45
+  },
+  {
+   "slice": "slice-10",
+   "hunks": 54,
+   "files": [
+    "src/rt/prelude/format.hpp",
+    "src/rt/prelude/intrinsics.hpp",
+    "src/rt/prelude/iostream.hpp",
+    "src/rt/prelude/locale.hpp",
+    "src/rt/prelude/map_set.hpp",
+    "src/rt/prelude/mdspan_flat.hpp",
+    "src/rt/prelude/memory.hpp",
+    "src/rt/prelude/posix.hpp",
+    "src/rt/prelude/random.hpp",
+    "src/rt/prelude/ranges.hpp",
+    "src/rt/prelude/streambuf.hpp",
+    "src/rt/prelude/threads.hpp",
+    "src/rt/prelude/valarray.hpp",
+    "src/rt/prelude/vocabulary.hpp",
+    "src/rt/prelude/wide_streams.hpp"
+   ],
+   "added": 305,
+   "removed": 99
+  },
+  {
+   "slice": "slice-11",
+   "hunks": 1,
+   "files": [
+    "src/rt/runtime/charconv.c"
+   ],
+   "added": 1,
+   "removed": 617
+  },
+  {
+   "slice": "slice-12",
+   "hunks": 20,
+   "files": [
+    "src/rt/runtime/charconv.c",
+    "src/rt/runtime/cstring.c",
+    "src/rt/runtime/malloc.c",
+    "src/rt/runtime/math_float.c",
+    "src/rt/runtime/posix.c"
+   ],
+   "added": 180,
+   "removed": 344
+  },
+  {
+   "slice": "slice-13",
+   "hunks": 30,
+   "files": [
+    "src/rt/runtime/posix.c",
+    "src/rt/runtime/posix_more.c",
+    "src/rt/runtime/printf.c",
+    "src/rt/runtime/regex.c",
+    "src/rt/runtime/threads.c",
+    "src/rt/runtime/wchar.c",
+    "src/support/containers.h",
+    "src/support/diag.h",
+    "src/support/support.cpp",
+    "src/tools/embed.h"
+   ],
+   "added": 528,
+   "removed": 70
+  },
+  {
+   "slice": "slice-14",
+   "hunks": 9,
+   "files": [
+    "src/tools/embed.h",
+    "src/tools/train/options.cpp",
+    "src/tools/train/options.h",
+    "src/tools/train/options_threads.cpp",
+    "src/tools/train/registry.cpp",
+    "src/tools/train/registry.h",
+    "src/tools/train/registry_noexc.cpp",
+    "src/tools/train/registry_threads.cpp",
+    "src/version.h"
+   ],
+   "added": 110,
+   "removed": 192
+  }
+ ],
+ "hunks": [
+  {
+   "id": "H0001",
+   "slice": "slice-01",
+   "file": ".github/workflows/release.yml",
+   "old_line": 109,
+   "new_line": 109,
+   "added": 2,
+   "removed": 2
+  },
+  {
+   "id": "H0002",
+   "slice": "slice-01",
+   "file": "plugins/build.sh",
+   "old_line": 5,
+   "new_line": 5,
+   "added": 15,
+   "removed": 5
+  },
+  {
+   "id": "H0003",
+   "slice": "slice-01",
+   "file": "plugins/si/si.cpp",
+   "old_line": 160,
+   "new_line": 160,
+   "added": 3,
+   "removed": 0
+  },
+  {
+   "id": "H0004",
+   "slice": "slice-01",
+   "file": "plugins/si/si.cpp",
+   "old_line": 213,
+   "new_line": 216,
+   "added": 11,
+   "removed": 3
+  },
+  {
+   "id": "H0005",
+   "slice": "slice-01",
+   "file": "src/arch/a64/codegen.cpp",
+   "old_line": 4640,
+   "new_line": 4640,
+   "added": 3,
+   "removed": 3
+  },
+  {
+   "id": "H0006",
+   "slice": "slice-01",
+   "file": "src/arch/wasm/codegen.cpp",
+   "old_line": 439,
+   "new_line": 439,
+   "added": 5,
+   "removed": 0
+  },
+  {
+   "id": "H0007",
+   "slice": "slice-01",
+   "file": "src/arch/wasm/codegen.cpp",
+   "old_line": 810,
+   "new_line": 815,
+   "added": 1,
+   "removed": 1
+  },
+  {
+   "id": "H0008",
+   "slice": "slice-01",
+   "file": "src/arch/wasm/codegen.cpp",
+   "old_line": 900,
+   "new_line": 905,
+   "added": 1,
+   "removed": 1
+  },
+  {
+   "id": "H0009",
+   "slice": "slice-01",
+   "file": "src/arch/x64/att_asm.cpp",
+   "old_line": 245,
+   "new_line": 245,
+   "added": 21,
+   "removed": 0
+  },
+  {
+   "id": "H0010",
+   "slice": "slice-01",
+   "file": "src/arch/x64/att_asm.cpp",
+   "old_line": 312,
+   "new_line": 333,
+   "added": 7,
+   "removed": 4
+  },
+  {
+   "id": "H0011",
+   "slice": "slice-01",
+   "file": "src/arch/x64/att_asm.cpp",
+   "old_line": 350,
+   "new_line": 374,
+   "added": 29,
+   "removed": 25
+  },
+  {
+   "id": "H0012",
+   "slice": "slice-01",
+   "file": "src/arch/x64/att_asm.cpp",
+   "old_line": 712,
+   "new_line": 740,
+   "added": 1,
+   "removed": 0
+  },
+  {
+   "id": "H0013",
+   "slice": "slice-01",
+   "file": "src/arch/x64/att_asm.cpp",
+   "old_line": 836,
+   "new_line": 865,
+   "added": 47,
+   "removed": 3
+  },
+  {
+   "id": "H0014",
+   "slice": "slice-01",
+   "file": "src/arch/x64/att_asm.cpp",
+   "old_line": 881,
+   "new_line": 954,
+   "added": 2,
+   "removed": 1
+  },
+  {
+   "id": "H0015",
+   "slice": "slice-01",
+   "file": "src/arch/x64/att_asm.cpp",
+   "old_line": 956,
+   "new_line": 1030,
+   "added": 1,
+   "removed": 1
+  },
+  {
+   "id": "H0016",
+   "slice": "slice-01",
+   "file": "src/arch/x64/att_asm.cpp",
+   "old_line": 1442,
+   "new_line": 1516,
+   "added": 1,
+   "removed": 0
+  },
+  {
+   "id": "H0017",
+   "slice": "slice-01",
+   "file": "src/arch/x64/att_asm.cpp",
+   "old_line": 1465,
+   "new_line": 1540,
+   "added": 4,
+   "removed": 0
+  },
+  {
+   "id": "H0018",
+   "slice": "slice-01",
+   "file": "src/arch/x64/codegen.cpp",
+   "old_line": 5268,
+   "new_line": 5268,
+   "added": 1,
+   "removed": 1
+  },
+  {
+   "id": "H0019",
+   "slice": "slice-01",
+   "file": "src/arch/x64/codegen.cpp",
+   "old_line": 5282,
+   "new_line": 5282,
+   "added": 1,
+   "removed": 1
+  },
+  {
+   "id": "H0020",
+   "slice": "slice-01",
+   "file": "src/arch/x64/codegen.cpp",
+   "old_line": 8572,
+   "new_line": 8572,
+   "added": 1,
+   "removed": 1
+  },
+  {
+   "id": "H0021",
+   "slice": "slice-01",
+   "file": "src/arch/x64/codegen.cpp",
+   "old_line": 8838,
+   "new_line": 8838,
+   "added": 2,
+   "removed": 1
+  },
+  {
+   "id": "H0022",
+   "slice": "slice-01",
+   "file": "src/arch/x64/codegen.cpp",
+   "old_line": 8853,
+   "new_line": 8854,
+   "added": 2,
+   "removed": 1
+  },
+  {
+   "id": "H0023",
+   "slice": "slice-01",
+   "file": "src/backend/backend.h",
+   "old_line": 169,
+   "new_line": 169,
+   "added": 0,
+   "removed": 5
+  },
+  {
+   "id": "H0024",
+   "slice": "slice-01",
+   "file": "src/backend/backend.h",
+   "old_line": 192,
+   "new_line": 187,
+   "added": 2,
+   "removed": 0
+  },
+  {
+   "id": "H0025",
+   "slice": "slice-01",
+   "file": "src/driver/main.cpp",
+   "old_line": 259,
+   "new_line": 259,
+   "added": 1,
+   "removed": 0
+  },
+  {
+   "id": "H0026",
+   "slice": "slice-01",
+   "file": "src/driver/main.cpp",
+   "old_line": 794,
+   "new_line": 795,
+   "added": 1,
+   "removed": 1
+  },
+  {
+   "id": "H0027",
+   "slice": "slice-01",
+   "file": "src/driver/main.cpp",
+   "old_line": 1221,
+   "new_line": 1222,
+   "added": 1,
+   "removed": 1
+  },
+  {
+   "id": "H0028",
+   "slice": "slice-01",
+   "file": "src/driver/main.cpp",
+   "old_line": 1924,
+   "new_line": 1925,
+   "added": 4,
+   "removed": 0
+  },
+  {
+   "id": "H0029",
+   "slice": "slice-01",
+   "file": "src/driver/main.cpp",
+   "old_line": 2218,
+   "new_line": 2223,
+   "added": 77,
+   "removed": 4
+  },
+  {
+   "id": "H0030",
+   "slice": "slice-01",
+   "file": "src/driver/main.cpp",
+   "old_line": 2304,
+   "new_line": 2382,
+   "added": 7,
+   "removed": 0
+  },
+  {
+   "id": "H0031",
+   "slice": "slice-01",
+   "file": "src/driver/main.cpp",
+   "old_line": 2834,
+   "new_line": 2919,
+   "added": 1,
+   "removed": 1
+  },
+  {
+   "id": "H0032",
+   "slice": "slice-01",
+   "file": "src/driver/main.cpp",
+   "old_line": 2851,
+   "new_line": 2936,
+   "added": 3,
+   "removed": 0
+  },
+  {
+   "id": "H0033",
+   "slice": "slice-01",
+   "file": "src/driver/main.cpp",
+   "old_line": 2998,
+   "new_line": 3086,
+   "added": 1,
+   "removed": 0
+  },
+  {
+   "id": "H0034",
+   "slice": "slice-01",
+   "file": "src/driver/main.cpp",
+   "old_line": 3289,
+   "new_line": 3378,
+   "added": 13,
+   "removed": 2
+  },
+  {
+   "id": "H0035",
+   "slice": "slice-01",
+   "file": "src/driver/main.cpp",
+   "old_line": 3324,
+   "new_line": 3424,
+   "added": 3,
+   "removed": 0
+  },
+  {
+   "id": "H0036",
+   "slice": "slice-01",
+   "file": "src/driver/main.cpp",
+   "old_line": 3362,
+   "new_line": 3465,
+   "added": 1,
+   "removed": 0
+  },
+  {
+   "id": "H0037",
+   "slice": "slice-01",
+   "file": "src/front/ast.h",
+   "old_line": 667,
+   "new_line": 667,
+   "added": 2,
+   "removed": 2
+  },
+  {
+   "id": "H0038",
+   "slice": "slice-01",
+   "file": "src/front/ast.h",
+   "old_line": 765,
+   "new_line": 765,
+   "added": 3,
+   "removed": 1
+  },
+  {
+   "id": "H0039",
+   "slice": "slice-01",
+   "file": "src/front/hooks.h",
+   "old_line": 13,
+   "new_line": 13,
+   "added": 1,
+   "removed": 1
+  },
+  {
+   "id": "H0040",
+   "slice": "slice-01",
+   "file": "src/front/include_expand.cpp",
+   "old_line": 1,
+   "new_line": 1,
+   "added": 0,
+   "removed": 1
+  },
+  {
+   "id": "H0041",
+   "slice": "slice-01",
+   "file": "src/front/include_expand.cpp",
+   "old_line": 149,
+   "new_line": 148,
+   "added": 3,
+   "removed": 2
+  },
+  {
+   "id": "H0042",
+   "slice": "slice-01",
+   "file": "src/front/include_expand.cpp",
+   "old_line": 164,
+   "new_line": 164,
+   "added": 82,
+   "removed": 32
+  },
+  {
+   "id": "H0043",
+   "slice": "slice-01",
+   "file": "src/front/include_expand.cpp",
+   "old_line": 1201,
+   "new_line": 1251,
+   "added": 28,
+   "removed": 0
+  },
+  {
+   "id": "H0044",
+   "slice": "slice-01",
+   "file": "src/front/include_expand.cpp",
+   "old_line": 1260,
+   "new_line": 1338,
+   "added": 1,
+   "removed": 0
+  },
+  {
+   "id": "H0045",
+   "slice": "slice-01",
+   "file": "src/front/lexer.cpp",
+   "old_line": 159,
+   "new_line": 159,
+   "added": 2,
+   "removed": 1
+  },
+  {
+   "id": "H0046",
+   "slice": "slice-01",
+   "file": "src/front/lexer.cpp",
+   "old_line": 203,
+   "new_line": 204,
+   "added": 1,
+   "removed": 1
+  },
+  {
+   "id": "H0047",
+   "slice": "slice-01",
+   "file": "src/front/lexer.h",
+   "old_line": 55,
+   "new_line": 55,
+   "added": 1,
+   "removed": 1
+  },
+  {
+   "id": "H0048",
+   "slice": "slice-01",
+   "file": "src/front/lexer.h",
+   "old_line": 127,
+   "new_line": 127,
+   "added": 2,
+   "removed": 1
+  },
+  {
+   "id": "H0049",
+   "slice": "slice-01",
+   "file": "src/front/lexer.h",
+   "old_line": 297,
+   "new_line": 298,
+   "added": 1,
+   "removed": 0
+  },
+  {
+   "id": "H0050",
+   "slice": "slice-01",
+   "file": "src/front/lexer.h",
+   "old_line": 363,
+   "new_line": 365,
+   "added": 10,
+   "removed": 0
+  },
+  {
+   "id": "H0051",
+   "slice": "slice-01",
+   "file": "src/front/lexer.h",
+   "old_line": 399,
+   "new_line": 411,
+   "added": 1,
+   "removed": 0
+  },
+  {
+   "id": "H0052",
+   "slice": "slice-01",
+   "file": "src/front/lexer_raw.cpp",
+   "old_line": 539,
+   "new_line": 539,
+   "added": 1,
+   "removed": 0
+  },
+  {
+   "id": "H0053",
+   "slice": "slice-01",
+   "file": "src/front/lexer_raw.cpp",
+   "old_line": 832,
+   "new_line": 833,
+   "added": 1,
+   "removed": 0
+  },
+  {
+   "id": "H0054",
+   "slice": "slice-01",
+   "file": "src/front/lexer_raw.cpp",
+   "old_line": 871,
+   "new_line": 873,
+   "added": 1,
+   "removed": 0
+  },
+  {
+   "id": "H0055",
+   "slice": "slice-01",
+   "file": "src/front/lexer_raw.cpp",
+   "old_line": 900,
+   "new_line": 903,
+   "added": 1,
+   "removed": 0
+  },
+  {
+   "id": "H0056",
+   "slice": "slice-01",
+   "file": "src/front/lexer_raw.cpp",
+   "old_line": 1201,
+   "new_line": 1205,
+   "added": 5,
+   "removed": 0
+  },
+  {
+   "id": "H0057",
+   "slice": "slice-01",
+   "file": "src/front/lexer_raw.cpp",
+   "old_line": 1218,
+   "new_line": 1227,
+   "added": 1,
+   "removed": 1
+  },
+  {
+   "id": "H0058",
+   "slice": "slice-01",
+   "file": "src/front/lexer_raw.cpp",
+   "old_line": 1267,
+   "new_line": 1276,
+   "added": 18,
+   "removed": 0
+  },
+  {
+   "id": "H0059",
+   "slice": "slice-01",
+   "file": "src/front/lexer_raw.cpp",
+   "old_line": 2306,
+   "new_line": 2333,
+   "added": 1,
+   "removed": 0
+  },
+  {
+   "id": "H0060",
+   "slice": "slice-01",
+   "file": "src/front/libimage.cpp",
+   "old_line": 635,
+   "new_line": 635,
+   "added": 3,
+   "removed": 1
+  },
+  {
+   "id": "H0061",
+   "slice": "slice-01",
+   "file": "src/front/libimage.cpp",
+   "old_line": 734,
+   "new_line": 736,
+   "added": 3,
+   "removed": 1
+  },
+  {
+   "id": "H0062",
+   "slice": "slice-01",
+   "file": "src/front/libimage.cpp",
+   "old_line": 2405,
+   "new_line": 2409,
+   "added": 12,
+   "removed": 0
+  },
+  {
+   "id": "H0063",
+   "slice": "slice-01",
+   "file": "src/front/libimage.cpp",
+   "old_line": 2512,
+   "new_line": 2528,
+   "added": 1,
+   "removed": 1
+  },
+  {
+   "id": "H0064",
+   "slice": "slice-01",
+   "file": "src/front/parse_decls.cpp",
+   "old_line": 105,
+   "new_line": 105,
+   "added": 8,
+   "removed": 0
+  },
+  {
+   "id": "H0065",
+   "slice": "slice-01",
+   "file": "src/front/parse_decls.cpp",
+   "old_line": 125,
+   "new_line": 133,
+   "added": 3,
+   "removed": 0
+  },
+  {
+   "id": "H0066",
+   "slice": "slice-01",
+   "file": "src/front/parse_decls.cpp",
+   "old_line": 138,
+   "new_line": 149,
+   "added": 9,
+   "removed": 0
+  },
+  {
+   "id": "H0067",
+   "slice": "slice-02",
+   "file": "src/front/parse_decls.cpp",
+   "old_line": 227,
+   "new_line": 247,
+   "added": 4,
+   "removed": 0
+  },
+  {
+   "id": "H0068",
+   "slice": "slice-02",
+   "file": "src/front/parse_decls.cpp",
+   "old_line": 244,
+   "new_line": 268,
+   "added": 2,
+   "removed": 0
+  },
+  {
+   "id": "H0069",
+   "slice": "slice-02",
+   "file": "src/front/parse_decls.cpp",
+   "old_line": 563,
+   "new_line": 589,
+   "added": 8,
+   "removed": 0
+  },
+  {
+   "id": "H0070",
+   "slice": "slice-02",
+   "file": "src/front/parse_decls.cpp",
+   "old_line": 757,
+   "new_line": 791,
+   "added": 1,
+   "removed": 1
+  },
+  {
+   "id": "H0071",
+   "slice": "slice-02",
+   "file": "src/front/parse_decls.cpp",
+   "old_line": 804,
+   "new_line": 838,
+   "added": 2,
+   "removed": 0
+  },
+  {
+   "id": "H0072",
+   "slice": "slice-02",
+   "file": "src/front/parse_decls.cpp",
+   "old_line": 944,
+   "new_line": 980,
+   "added": 12,
+   "removed": 0
+  },
+  {
+   "id": "H0073",
+   "slice": "slice-02",
+   "file": "src/front/parse_decls.cpp",
+   "old_line": 1037,
+   "new_line": 1085,
+   "added": 5,
+   "removed": 2
+  },
+  {
+   "id": "H0074",
+   "slice": "slice-02",
+   "file": "src/front/parse_decls.cpp",
+   "old_line": 1062,
+   "new_line": 1113,
+   "added": 2,
+   "removed": 1
+  },
+  {
+   "id": "H0075",
+   "slice": "slice-02",
+   "file": "src/front/parse_decls.cpp",
+   "old_line": 1117,
+   "new_line": 1169,
+   "added": 3,
+   "removed": 0
+  },
+  {
+   "id": "H0076",
+   "slice": "slice-02",
+   "file": "src/front/parse_decls.cpp",
+   "old_line": 1262,
+   "new_line": 1317,
+   "added": 16,
+   "removed": 0
+  },
+  {
+   "id": "H0077",
+   "slice": "slice-02",
+   "file": "src/front/parse_decls.cpp",
+   "old_line": 1439,
+   "new_line": 1510,
+   "added": 6,
+   "removed": 1
+  },
+  {
+   "id": "H0078",
+   "slice": "slice-02",
+   "file": "src/front/parse_decls.cpp",
+   "old_line": 1608,
+   "new_line": 1684,
+   "added": 9,
+   "removed": 0
+  },
+  {
+   "id": "H0079",
+   "slice": "slice-02",
+   "file": "src/front/parse_decls.cpp",
+   "old_line": 2322,
+   "new_line": 2407,
+   "added": 25,
+   "removed": 0
+  },
+  {
+   "id": "H0080",
+   "slice": "slice-02",
+   "file": "src/front/parse_decls.cpp",
+   "old_line": 2735,
+   "new_line": 2845,
+   "added": 8,
+   "removed": 1
+  },
+  {
+   "id": "H0081",
+   "slice": "slice-02",
+   "file": "src/front/parse_decls.cpp",
+   "old_line": 2773,
+   "new_line": 2890,
+   "added": 1,
+   "removed": 1
+  },
+  {
+   "id": "H0082",
+   "slice": "slice-02",
+   "file": "src/front/parse_decls.cpp",
+   "old_line": 2890,
+   "new_line": 3007,
+   "added": 6,
+   "removed": 0
+  },
+  {
+   "id": "H0083",
+   "slice": "slice-02",
+   "file": "src/front/parse_decls.cpp",
+   "old_line": 2938,
+   "new_line": 3061,
+   "added": 2,
+   "removed": 2
+  },
+  {
+   "id": "H0084",
+   "slice": "slice-02",
+   "file": "src/front/parse_decls.cpp",
+   "old_line": 2990,
+   "new_line": 3113,
+   "added": 3,
+   "removed": 0
+  },
+  {
+   "id": "H0085",
+   "slice": "slice-02",
+   "file": "src/front/parse_decls.cpp",
+   "old_line": 3007,
+   "new_line": 3133,
+   "added": 1,
+   "removed": 1
+  },
+  {
+   "id": "H0086",
+   "slice": "slice-02",
+   "file": "src/front/parse_decls.cpp",
+   "old_line": 3081,
+   "new_line": 3207,
+   "added": 1,
+   "removed": 1
+  },
+  {
+   "id": "H0087",
+   "slice": "slice-02",
+   "file": "src/front/parse_decls.cpp",
+   "old_line": 3168,
+   "new_line": 3294,
+   "added": 1,
+   "removed": 1
+  },
+  {
+   "id": "H0088",
+   "slice": "slice-02",
+   "file": "src/front/parse_decls.cpp",
+   "old_line": 3621,
+   "new_line": 3747,
+   "added": 1,
+   "removed": 1
+  },
+  {
+   "id": "H0089",
+   "slice": "slice-02",
+   "file": "src/front/parse_decls.cpp",
+   "old_line": 3814,
+   "new_line": 3940,
+   "added": 5,
+   "removed": 0
+  },
+  {
+   "id": "H0090",
+   "slice": "slice-02",
+   "file": "src/front/parse_decls.cpp",
+   "old_line": 3881,
+   "new_line": 4012,
+   "added": 1,
+   "removed": 0
+  },
+  {
+   "id": "H0091",
+   "slice": "slice-02",
+   "file": "src/front/parse_decls.cpp",
+   "old_line": 3909,
+   "new_line": 4041,
+   "added": 1,
+   "removed": 0
+  },
+  {
+   "id": "H0092",
+   "slice": "slice-02",
+   "file": "src/front/parse_decls.cpp",
+   "old_line": 3953,
+   "new_line": 4086,
+   "added": 8,
+   "removed": 0
+  },
+  {
+   "id": "H0093",
+   "slice": "slice-02",
+   "file": "src/front/parse_decls.cpp",
+   "old_line": 3980,
+   "new_line": 4121,
+   "added": 1,
+   "removed": 1
+  },
+  {
+   "id": "H0094",
+   "slice": "slice-02",
+   "file": "src/front/parse_decls.cpp",
+   "old_line": 3997,
+   "new_line": 4138,
+   "added": 2,
+   "removed": 0
+  },
+  {
+   "id": "H0095",
+   "slice": "slice-02",
+   "file": "src/front/parse_decls.cpp",
+   "old_line": 4016,
+   "new_line": 4159,
+   "added": 3,
+   "removed": 1
+  },
+  {
+   "id": "H0096",
+   "slice": "slice-02",
+   "file": "src/front/parse_decls.cpp",
+   "old_line": 4405,
+   "new_line": 4550,
+   "added": 3,
+   "removed": 0
+  },
+  {
+   "id": "H0097",
+   "slice": "slice-02",
+   "file": "src/front/parse_decls.cpp",
+   "old_line": 4647,
+   "new_line": 4795,
+   "added": 39,
+   "removed": 0
+  },
+  {
+   "id": "H0098",
+   "slice": "slice-02",
+   "file": "src/front/parse_decls.cpp",
+   "old_line": 4661,
+   "new_line": 4848,
+   "added": 1,
+   "removed": 1
+  },
+  {
+   "id": "H0099",
+   "slice": "slice-02",
+   "file": "src/front/parse_decls.cpp",
+   "old_line": 4721,
+   "new_line": 4908,
+   "added": 1,
+   "removed": 37
+  },
+  {
+   "id": "H0100",
+   "slice": "slice-02",
+   "file": "src/front/parse_decls.cpp",
+   "old_line": 5161,
+   "new_line": 5312,
+   "added": 8,
+   "removed": 1
+  },
+  {
+   "id": "H0101",
+   "slice": "slice-02",
+   "file": "src/front/parse_decls.cpp",
+   "old_line": 5318,
+   "new_line": 5476,
+   "added": 4,
+   "removed": 1
+  },
+  {
+   "id": "H0102",
+   "slice": "slice-02",
+   "file": "src/front/parse_decls.cpp",
+   "old_line": 5344,
+   "new_line": 5505,
+   "added": 9,
+   "removed": 0
+  },
+  {
+   "id": "H0103",
+   "slice": "slice-02",
+   "file": "src/front/parse_decls.cpp",
+   "old_line": 5368,
+   "new_line": 5538,
+   "added": 9,
+   "removed": 0
+  },
+  {
+   "id": "H0104",
+   "slice": "slice-02",
+   "file": "src/front/parse_decls.cpp",
+   "old_line": 5417,
+   "new_line": 5596,
+   "added": 8,
+   "removed": 0
+  },
+  {
+   "id": "H0105",
+   "slice": "slice-02",
+   "file": "src/front/parse_decls.cpp",
+   "old_line": 5442,
+   "new_line": 5629,
+   "added": 7,
+   "removed": 0
+  },
+  {
+   "id": "H0106",
+   "slice": "slice-02",
+   "file": "src/front/parse_decls.cpp",
+   "old_line": 5541,
+   "new_line": 5735,
+   "added": 6,
+   "removed": 1
+  },
+  {
+   "id": "H0107",
+   "slice": "slice-02",
+   "file": "src/front/parse_decls.cpp",
+   "old_line": 5643,
+   "new_line": 5842,
+   "added": 26,
+   "removed": 0
+  },
+  {
+   "id": "H0108",
+   "slice": "slice-02",
+   "file": "src/front/parse_decls.cpp",
+   "old_line": 5735,
+   "new_line": 5960,
+   "added": 1,
+   "removed": 0
+  },
+  {
+   "id": "H0109",
+   "slice": "slice-02",
+   "file": "src/front/parse_decls.cpp",
+   "old_line": 5782,
+   "new_line": 6008,
+   "added": 4,
+   "removed": 1
+  },
+  {
+   "id": "H0110",
+   "slice": "slice-02",
+   "file": "src/front/parse_decls.cpp",
+   "old_line": 5797,
+   "new_line": 6026,
+   "added": 2,
+   "removed": 2
+  },
+  {
+   "id": "H0111",
+   "slice": "slice-02",
+   "file": "src/front/parse_decls.cpp",
+   "old_line": 5829,
+   "new_line": 6058,
+   "added": 1,
+   "removed": 1
+  },
+  {
+   "id": "H0112",
+   "slice": "slice-02",
+   "file": "src/front/parse_decls.cpp",
+   "old_line": 5858,
+   "new_line": 6087,
+   "added": 2,
+   "removed": 2
+  },
+  {
+   "id": "H0113",
+   "slice": "slice-02",
+   "file": "src/front/parse_decls.cpp",
+   "old_line": 5886,
+   "new_line": 6115,
+   "added": 2,
+   "removed": 2
+  },
+  {
+   "id": "H0114",
+   "slice": "slice-02",
+   "file": "src/front/parse_decls.cpp",
+   "old_line": 5925,
+   "new_line": 6154,
+   "added": 1,
+   "removed": 1
+  },
+  {
+   "id": "H0115",
+   "slice": "slice-02",
+   "file": "src/front/parse_decls.cpp",
+   "old_line": 5941,
+   "new_line": 6170,
+   "added": 3,
+   "removed": 2
+  },
+  {
+   "id": "H0116",
+   "slice": "slice-02",
+   "file": "src/front/parse_decls.cpp",
+   "old_line": 5995,
+   "new_line": 6225,
+   "added": 2,
+   "removed": 1
+  },
+  {
+   "id": "H0117",
+   "slice": "slice-02",
+   "file": "src/front/parse_decls.cpp",
+   "old_line": 6117,
+   "new_line": 6348,
+   "added": 1,
+   "removed": 0
+  },
+  {
+   "id": "H0118",
+   "slice": "slice-02",
+   "file": "src/front/parse_decls.cpp",
+   "old_line": 6200,
+   "new_line": 6432,
+   "added": 1,
+   "removed": 0
+  },
+  {
+   "id": "H0119",
+   "slice": "slice-02",
+   "file": "src/front/parse_decls.cpp",
+   "old_line": 6219,
+   "new_line": 6452,
+   "added": 10,
+   "removed": 0
+  },
+  {
+   "id": "H0120",
+   "slice": "slice-02",
+   "file": "src/front/parse_decls.cpp",
+   "old_line": 6402,
+   "new_line": 6645,
+   "added": 4,
+   "removed": 0
+  },
+  {
+   "id": "H0121",
+   "slice": "slice-02",
+   "file": "src/front/parse_decls.cpp",
+   "old_line": 6424,
+   "new_line": 6671,
+   "added": 1,
+   "removed": 1
+  },
+  {
+   "id": "H0122",
+   "slice": "slice-02",
+   "file": "src/front/parse_decls.cpp",
+   "old_line": 6574,
+   "new_line": 6821,
+   "added": 7,
+   "removed": 0
+  },
+  {
+   "id": "H0123",
+   "slice": "slice-02",
+   "file": "src/front/parse_decls.cpp",
+   "old_line": 6655,
+   "new_line": 6909,
+   "added": 2,
+   "removed": 2
+  },
+  {
+   "id": "H0124",
+   "slice": "slice-02",
+   "file": "src/front/parse_decls.cpp",
+   "old_line": 7050,
+   "new_line": 7304,
+   "added": 6,
+   "removed": 0
+  },
+  {
+   "id": "H0125",
+   "slice": "slice-02",
+   "file": "src/front/parse_decls.cpp",
+   "old_line": 7533,
+   "new_line": 7793,
+   "added": 1,
+   "removed": 1
+  },
+  {
+   "id": "H0126",
+   "slice": "slice-02",
+   "file": "src/front/parse_decls.cpp",
+   "old_line": 7599,
+   "new_line": 7859,
+   "added": 1,
+   "removed": 1
+  },
+  {
+   "id": "H0127",
+   "slice": "slice-02",
+   "file": "src/front/parse_decls.cpp",
+   "old_line": 7721,
+   "new_line": 7981,
+   "added": 3,
+   "removed": 1
+  },
+  {
+   "id": "H0128",
+   "slice": "slice-02",
+   "file": "src/front/parse_decls.cpp",
+   "old_line": 7775,
+   "new_line": 8037,
+   "added": 3,
+   "removed": 3
+  },
+  {
+   "id": "H0129",
+   "slice": "slice-02",
+   "file": "src/front/parse_decls.cpp",
+   "old_line": 7830,
+   "new_line": 8092,
+   "added": 6,
+   "removed": 0
+  },
+  {
+   "id": "H0130",
+   "slice": "slice-02",
+   "file": "src/front/parse_decls.cpp",
+   "old_line": 7940,
+   "new_line": 8208,
+   "added": 4,
+   "removed": 0
+  },
+  {
+   "id": "H0131",
+   "slice": "slice-02",
+   "file": "src/front/parse_decls.cpp",
+   "old_line": 8042,
+   "new_line": 8314,
+   "added": 6,
+   "removed": 0
+  },
+  {
+   "id": "H0132",
+   "slice": "slice-02",
+   "file": "src/front/parse_decls.cpp",
+   "old_line": 8285,
+   "new_line": 8563,
+   "added": 1,
+   "removed": 0
+  },
+  {
+   "id": "H0133",
+   "slice": "slice-02",
+   "file": "src/front/parse_decls.cpp",
+   "old_line": 9427,
+   "new_line": 9706,
+   "added": 6,
+   "removed": 5
+  },
+  {
+   "id": "H0134",
+   "slice": "slice-02",
+   "file": "src/front/parse_exprs.cpp",
+   "old_line": 286,
+   "new_line": 286,
+   "added": 2,
+   "removed": 0
+  },
+  {
+   "id": "H0135",
+   "slice": "slice-02",
+   "file": "src/front/parse_exprs.cpp",
+   "old_line": 352,
+   "new_line": 354,
+   "added": 5,
+   "removed": 1
+  },
+  {
+   "id": "H0136",
+   "slice": "slice-02",
+   "file": "src/front/parse_exprs.cpp",
+   "old_line": 403,
+   "new_line": 409,
+   "added": 1,
+   "removed": 0
+  },
+  {
+   "id": "H0137",
+   "slice": "slice-02",
+   "file": "src/front/parse_exprs.cpp",
+   "old_line": 925,
+   "new_line": 932,
+   "added": 3,
+   "removed": 1
+  },
+  {
+   "id": "H0138",
+   "slice": "slice-02",
+   "file": "src/front/parse_exprs.cpp",
+   "old_line": 1212,
+   "new_line": 1221,
+   "added": 1,
+   "removed": 0
+  },
+  {
+   "id": "H0139",
+   "slice": "slice-02",
+   "file": "src/front/parse_exprs.cpp",
+   "old_line": 1780,
+   "new_line": 1790,
+   "added": 4,
+   "removed": 0
+  },
+  {
+   "id": "H0140",
+   "slice": "slice-02",
+   "file": "src/front/parse_exprs.cpp",
+   "old_line": 1841,
+   "new_line": 1855,
+   "added": 1,
+   "removed": 1
+  },
+  {
+   "id": "H0141",
+   "slice": "slice-02",
+   "file": "src/front/parse_exprs.cpp",
+   "old_line": 1923,
+   "new_line": 1937,
+   "added": 1,
+   "removed": 0
+  },
+  {
+   "id": "H0142",
+   "slice": "slice-02",
+   "file": "src/front/parse_exprs.cpp",
+   "old_line": 2289,
+   "new_line": 2304,
+   "added": 1,
+   "removed": 0
+  },
+  {
+   "id": "H0143",
+   "slice": "slice-02",
+   "file": "src/front/parse_exprs.cpp",
+   "old_line": 2721,
+   "new_line": 2737,
+   "added": 7,
+   "removed": 0
+  },
+  {
+   "id": "H0144",
+   "slice": "slice-02",
+   "file": "src/front/parse_exprs.cpp",
+   "old_line": 3187,
+   "new_line": 3210,
+   "added": 13,
+   "removed": 0
+  },
+  {
+   "id": "H0145",
+   "slice": "slice-02",
+   "file": "src/front/parse_exprs.cpp",
+   "old_line": 3526,
+   "new_line": 3562,
+   "added": 2,
+   "removed": 1
+  },
+  {
+   "id": "H0146",
+   "slice": "slice-02",
+   "file": "src/front/parse_exprs.cpp",
+   "old_line": 3548,
+   "new_line": 3585,
+   "added": 7,
+   "removed": 4
+  },
+  {
+   "id": "H0147",
+   "slice": "slice-02",
+   "file": "src/front/parse_exprs.cpp",
+   "old_line": 3799,
+   "new_line": 3839,
+   "added": 2,
+   "removed": 1
+  },
+  {
+   "id": "H0148",
+   "slice": "slice-02",
+   "file": "src/front/parse_exprs.cpp",
+   "old_line": 3893,
+   "new_line": 3934,
+   "added": 1,
+   "removed": 0
+  },
+  {
+   "id": "H0149",
+   "slice": "slice-02",
+   "file": "src/front/parse_exprs.cpp",
+   "old_line": 4255,
+   "new_line": 4297,
+   "added": 9,
+   "removed": 0
+  },
+  {
+   "id": "H0150",
+   "slice": "slice-02",
+   "file": "src/front/parse_exprs.cpp",
+   "old_line": 4302,
+   "new_line": 4353,
+   "added": 1,
+   "removed": 0
+  },
+  {
+   "id": "H0151",
+   "slice": "slice-02",
+   "file": "src/front/parse_exprs.cpp",
+   "old_line": 4321,
+   "new_line": 4373,
+   "added": 3,
+   "removed": 1
+  },
+  {
+   "id": "H0152",
+   "slice": "slice-02",
+   "file": "src/front/parse_exprs.cpp",
+   "old_line": 4354,
+   "new_line": 4408,
+   "added": 1,
+   "removed": 0
+  },
+  {
+   "id": "H0153",
+   "slice": "slice-02",
+   "file": "src/front/parse_exprs.cpp",
+   "old_line": 4962,
+   "new_line": 5017,
+   "added": 1,
+   "removed": 1
+  },
+  {
+   "id": "H0154",
+   "slice": "slice-02",
+   "file": "src/front/parse_exprs.cpp",
+   "old_line": 5361,
+   "new_line": 5416,
+   "added": 3,
+   "removed": 0
+  },
+  {
+   "id": "H0155",
+   "slice": "slice-02",
+   "file": "src/front/parse_exprs.cpp",
+   "old_line": 5401,
+   "new_line": 5459,
+   "added": 1,
+   "removed": 0
+  },
+  {
+   "id": "H0156",
+   "slice": "slice-02",
+   "file": "src/front/parse_exprs.cpp",
+   "old_line": 5476,
+   "new_line": 5535,
+   "added": 1,
+   "removed": 1
+  },
+  {
+   "id": "H0157",
+   "slice": "slice-02",
+   "file": "src/front/parse_exprs.cpp",
+   "old_line": 5861,
+   "new_line": 5920,
+   "added": 2,
+   "removed": 0
+  },
+  {
+   "id": "H0158",
+   "slice": "slice-02",
+   "file": "src/front/parse_exprs.cpp",
+   "old_line": 5881,
+   "new_line": 5942,
+   "added": 1,
+   "removed": 0
+  },
+  {
+   "id": "H0159",
+   "slice": "slice-02",
+   "file": "src/front/parse_init.cpp",
+   "old_line": 300,
+   "new_line": 300,
+   "added": 6,
+   "removed": 0
+  },
+  {
+   "id": "H0160",
+   "slice": "slice-02",
+   "file": "src/front/parse_init.cpp",
+   "old_line": 341,
+   "new_line": 347,
+   "added": 3,
+   "removed": 1
+  },
+  {
+   "id": "H0161",
+   "slice": "slice-02",
+   "file": "src/front/parse_init.cpp",
+   "old_line": 466,
+   "new_line": 474,
+   "added": 1,
+   "removed": 4
+  },
+  {
+   "id": "H0162",
+   "slice": "slice-02",
+   "file": "src/front/parse_init.cpp",
+   "old_line": 558,
+   "new_line": 563,
+   "added": 2,
+   "removed": 1
+  },
+  {
+   "id": "H0163",
+   "slice": "slice-02",
+   "file": "src/front/parse_stmts.cpp",
+   "old_line": 968,
+   "new_line": 968,
+   "added": 2,
+   "removed": 1
+  },
+  {
+   "id": "H0164",
+   "slice": "slice-02",
+   "file": "src/front/parse_stmts.cpp",
+   "old_line": 980,
+   "new_line": 981,
+   "added": 3,
+   "removed": 2
+  },
+  {
+   "id": "H0165",
+   "slice": "slice-02",
+   "file": "src/front/parse_stmts.cpp",
+   "old_line": 1493,
+   "new_line": 1495,
+   "added": 16,
+   "removed": 1
+  },
+  {
+   "id": "H0166",
+   "slice": "slice-02",
+   "file": "src/front/parse_stmts.cpp",
+   "old_line": 1629,
+   "new_line": 1646,
+   "added": 1,
+   "removed": 0
+  },
+  {
+   "id": "H0167",
+   "slice": "slice-02",
+   "file": "src/front/parse_stmts.cpp",
+   "old_line": 1695,
+   "new_line": 1713,
+   "added": 5,
+   "removed": 2
+  },
+  {
+   "id": "H0168",
+   "slice": "slice-02",
+   "file": "src/front/parse_stmts.cpp",
+   "old_line": 2210,
+   "new_line": 2231,
+   "added": 1,
+   "removed": 1
+  },
+  {
+   "id": "H0169",
+   "slice": "slice-02",
+   "file": "src/front/parse_stmts.cpp",
+   "old_line": 2325,
+   "new_line": 2346,
+   "added": 10,
+   "removed": 1
+  },
+  {
+   "id": "H0170",
+   "slice": "slice-02",
+   "file": "src/front/parse_stmts.cpp",
+   "old_line": 2391,
+   "new_line": 2421,
+   "added": 2,
+   "removed": 2
+  },
+  {
+   "id": "H0171",
+   "slice": "slice-02",
+   "file": "src/front/parse_stmts.cpp",
+   "old_line": 2516,
+   "new_line": 2546,
+   "added": 7,
+   "removed": 0
+  },
+  {
+   "id": "H0172",
+   "slice": "slice-03",
+   "file": "src/front/parse_stmts.cpp",
+   "old_line": 3582,
+   "new_line": 3619,
+   "added": 53,
+   "removed": 0
+  },
+  {
+   "id": "H0173",
+   "slice": "slice-03",
+   "file": "src/front/parse_stmts.cpp",
+   "old_line": 3875,
+   "new_line": 3965,
+   "added": 14,
+   "removed": 6
+  },
+  {
+   "id": "H0174",
+   "slice": "slice-03",
+   "file": "src/front/parse_stmts.cpp",
+   "old_line": 4003,
+   "new_line": 4101,
+   "added": 1,
+   "removed": 0
+  },
+  {
+   "id": "H0175",
+   "slice": "slice-03",
+   "file": "src/front/parse_stmts.cpp",
+   "old_line": 4525,
+   "new_line": 4624,
+   "added": 1,
+   "removed": 0
+  },
+  {
+   "id": "H0176",
+   "slice": "slice-03",
+   "file": "src/front/parse_stmts.cpp",
+   "old_line": 4554,
+   "new_line": 4654,
+   "added": 1,
+   "removed": 1
+  },
+  {
+   "id": "H0177",
+   "slice": "slice-03",
+   "file": "src/front/parse_stmts.cpp",
+   "old_line": 4570,
+   "new_line": 4670,
+   "added": 2,
+   "removed": 1
+  },
+  {
+   "id": "H0178",
+   "slice": "slice-03",
+   "file": "src/front/parse_stmts.cpp",
+   "old_line": 4586,
+   "new_line": 4687,
+   "added": 15,
+   "removed": 15
+  },
+  {
+   "id": "H0179",
+   "slice": "slice-03",
+   "file": "src/front/parse_stmts.cpp",
+   "old_line": 4637,
+   "new_line": 4738,
+   "added": 2,
+   "removed": 2
+  },
+  {
+   "id": "H0180",
+   "slice": "slice-03",
+   "file": "src/front/parse_stmts.cpp",
+   "old_line": 4671,
+   "new_line": 4772,
+   "added": 1,
+   "removed": 1
+  },
+  {
+   "id": "H0181",
+   "slice": "slice-03",
+   "file": "src/front/parse_stmts.cpp",
+   "old_line": 4744,
+   "new_line": 4845,
+   "added": 2,
+   "removed": 1
+  },
+  {
+   "id": "H0182",
+   "slice": "slice-03",
+   "file": "src/front/parse_stmts.cpp",
+   "old_line": 4913,
+   "new_line": 5015,
+   "added": 1,
+   "removed": 0
+  },
+  {
+   "id": "H0183",
+   "slice": "slice-03",
+   "file": "src/front/parser.cpp",
+   "old_line": 37,
+   "new_line": 37,
+   "added": 1,
+   "removed": 0
+  },
+  {
+   "id": "H0184",
+   "slice": "slice-03",
+   "file": "src/front/parser.cpp",
+   "old_line": 100,
+   "new_line": 101,
+   "added": 2,
+   "removed": 0
+  },
+  {
+   "id": "H0185",
+   "slice": "slice-03",
+   "file": "src/front/parser.cpp",
+   "old_line": 253,
+   "new_line": 256,
+   "added": 2,
+   "removed": 0
+  },
+  {
+   "id": "H0186",
+   "slice": "slice-03",
+   "file": "src/front/parser.cpp",
+   "old_line": 1067,
+   "new_line": 1072,
+   "added": 1,
+   "removed": 0
+  },
+  {
+   "id": "H0187",
+   "slice": "slice-03",
+   "file": "src/front/parser.cpp",
+   "old_line": 1149,
+   "new_line": 1155,
+   "added": 1,
+   "removed": 1
+  },
+  {
+   "id": "H0188",
+   "slice": "slice-03",
+   "file": "src/front/parser.cpp",
+   "old_line": 1449,
+   "new_line": 1455,
+   "added": 5,
+   "removed": 1
+  },
+  {
+   "id": "H0189",
+   "slice": "slice-03",
+   "file": "src/front/parser.cpp",
+   "old_line": 1495,
+   "new_line": 1505,
+   "added": 54,
+   "removed": 8
+  },
+  {
+   "id": "H0190",
+   "slice": "slice-03",
+   "file": "src/front/parser.cpp",
+   "old_line": 1558,
+   "new_line": 1614,
+   "added": 3,
+   "removed": 1
+  },
+  {
+   "id": "H0191",
+   "slice": "slice-03",
+   "file": "src/front/parser.cpp",
+   "old_line": 1574,
+   "new_line": 1632,
+   "added": 1,
+   "removed": 1
+  },
+  {
+   "id": "H0192",
+   "slice": "slice-03",
+   "file": "src/front/parser.cpp",
+   "old_line": 1645,
+   "new_line": 1703,
+   "added": 1,
+   "removed": 0
+  },
+  {
+   "id": "H0193",
+   "slice": "slice-03",
+   "file": "src/front/parser.cpp",
+   "old_line": 1858,
+   "new_line": 1917,
+   "added": 2,
+   "removed": 5
+  },
+  {
+   "id": "H0194",
+   "slice": "slice-03",
+   "file": "src/front/parser.cpp",
+   "old_line": 1928,
+   "new_line": 1984,
+   "added": 14,
+   "removed": 0
+  },
+  {
+   "id": "H0195",
+   "slice": "slice-03",
+   "file": "src/front/parser.cpp",
+   "old_line": 1958,
+   "new_line": 2028,
+   "added": 7,
+   "removed": 3
+  },
+  {
+   "id": "H0196",
+   "slice": "slice-03",
+   "file": "src/front/parser.h",
+   "old_line": 15,
+   "new_line": 15,
+   "added": 1,
+   "removed": 0
+  },
+  {
+   "id": "H0197",
+   "slice": "slice-03",
+   "file": "src/front/parser_impl.h",
+   "old_line": 82,
+   "new_line": 82,
+   "added": 4,
+   "removed": 0
+  },
+  {
+   "id": "H0198",
+   "slice": "slice-03",
+   "file": "src/front/parser_impl.h",
+   "old_line": 245,
+   "new_line": 249,
+   "added": 3,
+   "removed": 0
+  },
+  {
+   "id": "H0199",
+   "slice": "slice-03",
+   "file": "src/front/parser_impl.h",
+   "old_line": 383,
+   "new_line": 390,
+   "added": 2,
+   "removed": 0
+  },
+  {
+   "id": "H0200",
+   "slice": "slice-03",
+   "file": "src/front/parser_impl.h",
+   "old_line": 511,
+   "new_line": 520,
+   "added": 1,
+   "removed": 0
+  },
+  {
+   "id": "H0201",
+   "slice": "slice-03",
+   "file": "src/front/parser_impl.h",
+   "old_line": 524,
+   "new_line": 534,
+   "added": 1,
+   "removed": 0
+  },
+  {
+   "id": "H0202",
+   "slice": "slice-03",
+   "file": "src/front/parser_impl.h",
+   "old_line": 627,
+   "new_line": 638,
+   "added": 4,
+   "removed": 0
+  },
+  {
+   "id": "H0203",
+   "slice": "slice-03",
+   "file": "src/front/parser_impl.h",
+   "old_line": 677,
+   "new_line": 692,
+   "added": 16,
+   "removed": 2
+  },
+  {
+   "id": "H0204",
+   "slice": "slice-03",
+   "file": "src/front/parser_impl.h",
+   "old_line": 751,
+   "new_line": 780,
+   "added": 0,
+   "removed": 1
+  },
+  {
+   "id": "H0205",
+   "slice": "slice-03",
+   "file": "src/front/parser_impl.h",
+   "old_line": 886,
+   "new_line": 914,
+   "added": 5,
+   "removed": 0
+  },
+  {
+   "id": "H0206",
+   "slice": "slice-03",
+   "file": "src/front/parser_impl.h",
+   "old_line": 1007,
+   "new_line": 1040,
+   "added": 3,
+   "removed": 0
+  },
+  {
+   "id": "H0207",
+   "slice": "slice-03",
+   "file": "src/front/parser_impl.h",
+   "old_line": 1309,
+   "new_line": 1345,
+   "added": 2,
+   "removed": 0
+  },
+  {
+   "id": "H0208",
+   "slice": "slice-03",
+   "file": "src/front/parser_impl.h",
+   "old_line": 1471,
+   "new_line": 1509,
+   "added": 1,
+   "removed": 1
+  },
+  {
+   "id": "H0209",
+   "slice": "slice-03",
+   "file": "src/front/parser_impl.h",
+   "old_line": 1737,
+   "new_line": 1775,
+   "added": 1,
+   "removed": 0
+  },
+  {
+   "id": "H0210",
+   "slice": "slice-03",
+   "file": "src/front/parser_impl.h",
+   "old_line": 2232,
+   "new_line": 2271,
+   "added": 1,
+   "removed": 0
+  },
+  {
+   "id": "H0211",
+   "slice": "slice-03",
+   "file": "src/front/parser_impl.h",
+   "old_line": 2318,
+   "new_line": 2358,
+   "added": 5,
+   "removed": 0
+  },
+  {
+   "id": "H0212",
+   "slice": "slice-03",
+   "file": "src/front/parser_impl.h",
+   "old_line": 2475,
+   "new_line": 2520,
+   "added": 1,
+   "removed": 0
+  },
+  {
+   "id": "H0213",
+   "slice": "slice-03",
+   "file": "src/front/parser_impl.h",
+   "old_line": 2991,
+   "new_line": 3037,
+   "added": 1,
+   "removed": 0
+  },
+  {
+   "id": "H0214",
+   "slice": "slice-03",
+   "file": "src/front/parser_impl.h",
+   "old_line": 3161,
+   "new_line": 3208,
+   "added": 1,
+   "removed": 1
+  },
+  {
+   "id": "H0215",
+   "slice": "slice-03",
+   "file": "src/front/parser_impl.h",
+   "old_line": 3249,
+   "new_line": 3296,
+   "added": 31,
+   "removed": 1
+  },
+  {
+   "id": "H0216",
+   "slice": "slice-03",
+   "file": "src/front/parser_impl.h",
+   "old_line": 3295,
+   "new_line": 3372,
+   "added": 1,
+   "removed": 0
+  },
+  {
+   "id": "H0217",
+   "slice": "slice-03",
+   "file": "src/front/parser_impl.h",
+   "old_line": 3333,
+   "new_line": 3411,
+   "added": 2,
+   "removed": 0
+  },
+  {
+   "id": "H0218",
+   "slice": "slice-03",
+   "file": "src/front/parser_impl.h",
+   "old_line": 3474,
+   "new_line": 3554,
+   "added": 1,
+   "removed": 1
+  },
+  {
+   "id": "H0219",
+   "slice": "slice-03",
+   "file": "src/front/parser_impl.h",
+   "old_line": 3522,
+   "new_line": 3602,
+   "added": 1,
+   "removed": 0
+  },
+  {
+   "id": "H0220",
+   "slice": "slice-03",
+   "file": "src/front/parser_impl.h",
+   "old_line": 3846,
+   "new_line": 3927,
+   "added": 2,
+   "removed": 1
+  },
+  {
+   "id": "H0221",
+   "slice": "slice-03",
+   "file": "src/front/parser_impl.h",
+   "old_line": 3939,
+   "new_line": 4021,
+   "added": 1,
+   "removed": 0
+  },
+  {
+   "id": "H0222",
+   "slice": "slice-03",
+   "file": "src/front/parser_impl.h",
+   "old_line": 4029,
+   "new_line": 4112,
+   "added": 5,
+   "removed": 1
+  },
+  {
+   "id": "H0223",
+   "slice": "slice-03",
+   "file": "src/front/parser_impl.h",
+   "old_line": 4047,
+   "new_line": 4134,
+   "added": 8,
+   "removed": 1
+  },
+  {
+   "id": "H0224",
+   "slice": "slice-03",
+   "file": "src/front/parser_impl.h",
+   "old_line": 4069,
+   "new_line": 4163,
+   "added": 10,
+   "removed": 0
+  },
+  {
+   "id": "H0225",
+   "slice": "slice-03",
+   "file": "src/front/parser_impl.h",
+   "old_line": 5300,
+   "new_line": 5404,
+   "added": 1,
+   "removed": 0
+  },
+  {
+   "id": "H0226",
+   "slice": "slice-03",
+   "file": "src/front/parser_impl.h",
+   "old_line": 5730,
+   "new_line": 5835,
+   "added": 2,
+   "removed": 0
+  },
+  {
+   "id": "H0227",
+   "slice": "slice-03",
+   "file": "src/front/parser_impl.h",
+   "old_line": 5825,
+   "new_line": 5932,
+   "added": 2,
+   "removed": 0
+  },
+  {
+   "id": "H0228",
+   "slice": "slice-03",
+   "file": "src/front/parser_impl.h",
+   "old_line": 6006,
+   "new_line": 6115,
+   "added": 1,
+   "removed": 0
+  },
+  {
+   "id": "H0229",
+   "slice": "slice-03",
+   "file": "src/front/parser_impl.h",
+   "old_line": 6027,
+   "new_line": 6137,
+   "added": 2,
+   "removed": 1
+  },
+  {
+   "id": "H0230",
+   "slice": "slice-03",
+   "file": "src/front/parser_impl.h",
+   "old_line": 6117,
+   "new_line": 6228,
+   "added": 3,
+   "removed": 1
+  },
+  {
+   "id": "H0231",
+   "slice": "slice-03",
+   "file": "src/front/parser_state.cpp",
+   "old_line": 165,
+   "new_line": 165,
+   "added": 2,
+   "removed": 0
+  },
+  {
+   "id": "H0232",
+   "slice": "slice-03",
+   "file": "src/front/parser_state.cpp",
+   "old_line": 616,
+   "new_line": 618,
+   "added": 16,
+   "removed": 8
+  },
+  {
+   "id": "H0233",
+   "slice": "slice-03",
+   "file": "src/front/parser_state.cpp",
+   "old_line": 716,
+   "new_line": 726,
+   "added": 5,
+   "removed": 1
+  },
+  {
+   "id": "H0234",
+   "slice": "slice-03",
+   "file": "src/front/parser_state.cpp",
+   "old_line": 735,
+   "new_line": 749,
+   "added": 4,
+   "removed": 0
+  },
+  {
+   "id": "H0235",
+   "slice": "slice-03",
+   "file": "src/front/parser_state.cpp",
+   "old_line": 810,
+   "new_line": 828,
+   "added": 22,
+   "removed": 2
+  },
+  {
+   "id": "H0236",
+   "slice": "slice-03",
+   "file": "src/front/parser_state.cpp",
+   "old_line": 829,
+   "new_line": 867,
+   "added": 2,
+   "removed": 1
+  },
+  {
+   "id": "H0237",
+   "slice": "slice-03",
+   "file": "src/front/parser_state.cpp",
+   "old_line": 914,
+   "new_line": 953,
+   "added": 10,
+   "removed": 0
+  },
+  {
+   "id": "H0238",
+   "slice": "slice-03",
+   "file": "src/front/parser_state.cpp",
+   "old_line": 946,
+   "new_line": 995,
+   "added": 4,
+   "removed": 3
+  },
+  {
+   "id": "H0239",
+   "slice": "slice-03",
+   "file": "src/front/parser_state.cpp",
+   "old_line": 978,
+   "new_line": 1028,
+   "added": 2,
+   "removed": 1
+  },
+  {
+   "id": "H0240",
+   "slice": "slice-03",
+   "file": "src/front/parser_state.cpp",
+   "old_line": 1017,
+   "new_line": 1068,
+   "added": 3,
+   "removed": 2
+  },
+  {
+   "id": "H0241",
+   "slice": "slice-03",
+   "file": "src/front/parser_state.cpp",
+   "old_line": 1054,
+   "new_line": 1106,
+   "added": 37,
+   "removed": 1
+  },
+  {
+   "id": "H0242",
+   "slice": "slice-03",
+   "file": "src/front/parser_state.cpp",
+   "old_line": 1072,
+   "new_line": 1160,
+   "added": 24,
+   "removed": 0
+  },
+  {
+   "id": "H0243",
+   "slice": "slice-03",
+   "file": "src/front/parser_state.cpp",
+   "old_line": 1111,
+   "new_line": 1223,
+   "added": 4,
+   "removed": 1
+  },
+  {
+   "id": "H0244",
+   "slice": "slice-03",
+   "file": "src/front/parser_state.cpp",
+   "old_line": 1127,
+   "new_line": 1242,
+   "added": 6,
+   "removed": 1
+  },
+  {
+   "id": "H0245",
+   "slice": "slice-03",
+   "file": "src/front/preprocess.cpp",
+   "old_line": 2,
+   "new_line": 2,
+   "added": 1,
+   "removed": 0
+  },
+  {
+   "id": "H0246",
+   "slice": "slice-03",
+   "file": "src/front/preprocess.cpp",
+   "old_line": 237,
+   "new_line": 238,
+   "added": 11,
+   "removed": 1
+  },
+  {
+   "id": "H0247",
+   "slice": "slice-03",
+   "file": "src/front/preprocess.cpp",
+   "old_line": 266,
+   "new_line": 277,
+   "added": 9,
+   "removed": 0
+  },
+  {
+   "id": "H0248",
+   "slice": "slice-03",
+   "file": "src/front/preprocess.cpp",
+   "old_line": 341,
+   "new_line": 361,
+   "added": 1,
+   "removed": 1
+  },
+  {
+   "id": "H0249",
+   "slice": "slice-03",
+   "file": "src/front/preprocess.cpp",
+   "old_line": 372,
+   "new_line": 392,
+   "added": 12,
+   "removed": 0
+  },
+  {
+   "id": "H0250",
+   "slice": "slice-04",
+   "file": "src/front/preprocess.cpp",
+   "old_line": 384,
+   "new_line": 416,
+   "added": 382,
+   "removed": 1
+  },
+  {
+   "id": "H0251",
+   "slice": "slice-04",
+   "file": "src/front/preprocess.cpp",
+   "old_line": 580,
+   "new_line": 993,
+   "added": 5,
+   "removed": 1
+  },
+  {
+   "id": "H0252",
+   "slice": "slice-04",
+   "file": "src/front/preprocess.cpp",
+   "old_line": 619,
+   "new_line": 1036,
+   "added": 49,
+   "removed": 0
+  },
+  {
+   "id": "H0253",
+   "slice": "slice-04",
+   "file": "src/front/preprocess.cpp",
+   "old_line": 651,
+   "new_line": 1117,
+   "added": 10,
+   "removed": 0
+  },
+  {
+   "id": "H0254",
+   "slice": "slice-04",
+   "file": "src/front/preprocess.cpp",
+   "old_line": 756,
+   "new_line": 1232,
+   "added": 14,
+   "removed": 7
+  },
+  {
+   "id": "H0255",
+   "slice": "slice-04",
+   "file": "src/front/preprocess.cpp",
+   "old_line": 794,
+   "new_line": 1277,
+   "added": 1,
+   "removed": 1
+  },
+  {
+   "id": "H0256",
+   "slice": "slice-04",
+   "file": "src/front/preprocess.cpp",
+   "old_line": 882,
+   "new_line": 1365,
+   "added": 2,
+   "removed": 2
+  },
+  {
+   "id": "H0257",
+   "slice": "slice-04",
+   "file": "src/front/preprocess.cpp",
+   "old_line": 902,
+   "new_line": 1385,
+   "added": 60,
+   "removed": 1
+  },
+  {
+   "id": "H0258",
+   "slice": "slice-04",
+   "file": "src/front/preprocess.cpp",
+   "old_line": 988,
+   "new_line": 1530,
+   "added": 1,
+   "removed": 1
+  },
+  {
+   "id": "H0259",
+   "slice": "slice-04",
+   "file": "src/front/preprocess.cpp",
+   "old_line": 1012,
+   "new_line": 1554,
+   "added": 1,
+   "removed": 1
+  },
+  {
+   "id": "H0260",
+   "slice": "slice-04",
+   "file": "src/front/preprocess.cpp",
+   "old_line": 1160,
+   "new_line": 1702,
+   "added": 9,
+   "removed": 0
+  },
+  {
+   "id": "H0261",
+   "slice": "slice-04",
+   "file": "src/front/preprocess.cpp",
+   "old_line": 1209,
+   "new_line": 1760,
+   "added": 1,
+   "removed": 1
+  },
+  {
+   "id": "H0262",
+   "slice": "slice-04",
+   "file": "src/front/preprocess.cpp",
+   "old_line": 1298,
+   "new_line": 1849,
+   "added": 1,
+   "removed": 0
+  },
+  {
+   "id": "H0263",
+   "slice": "slice-04",
+   "file": "src/front/preprocess.cpp",
+   "old_line": 1370,
+   "new_line": 1922,
+   "added": 2,
+   "removed": 0
+  },
+  {
+   "id": "H0264",
+   "slice": "slice-04",
+   "file": "src/front/preprocess.cpp",
+   "old_line": 1416,
+   "new_line": 1970,
+   "added": 1,
+   "removed": 1
+  },
+  {
+   "id": "H0265",
+   "slice": "slice-04",
+   "file": "src/front/preprocess.cpp",
+   "old_line": 1446,
+   "new_line": 2000,
+   "added": 8,
+   "removed": 1
+  },
+  {
+   "id": "H0266",
+   "slice": "slice-04",
+   "file": "src/front/preprocess.cpp",
+   "old_line": 1636,
+   "new_line": 2197,
+   "added": 2,
+   "removed": 1
+  },
+  {
+   "id": "H0267",
+   "slice": "slice-04",
+   "file": "src/front/preprocess.cpp",
+   "old_line": 1703,
+   "new_line": 2265,
+   "added": 0,
+   "removed": 1
+  },
+  {
+   "id": "H0268",
+   "slice": "slice-04",
+   "file": "src/front/preprocess.cpp",
+   "old_line": 1744,
+   "new_line": 2305,
+   "added": 2,
+   "removed": 1
+  },
+  {
+   "id": "H0269",
+   "slice": "slice-04",
+   "file": "src/front/preprocess.cpp",
+   "old_line": 1899,
+   "new_line": 2461,
+   "added": 1,
+   "removed": 1
+  },
+  {
+   "id": "H0270",
+   "slice": "slice-04",
+   "file": "src/front/preprocess.cpp",
+   "old_line": 2198,
+   "new_line": 2760,
+   "added": 3,
+   "removed": 2
+  },
+  {
+   "id": "H0271",
+   "slice": "slice-04",
+   "file": "src/front/preprocess.cpp",
+   "old_line": 2229,
+   "new_line": 2792,
+   "added": 2,
+   "removed": 1
+  },
+  {
+   "id": "H0272",
+   "slice": "slice-04",
+   "file": "src/front/preprocess.cpp",
+   "old_line": 2760,
+   "new_line": 3324,
+   "added": 2,
+   "removed": 1
+  },
+  {
+   "id": "H0273",
+   "slice": "slice-04",
+   "file": "src/front/preprocess.cpp",
+   "old_line": 2801,
+   "new_line": 3366,
+   "added": 1,
+   "removed": 1
+  },
+  {
+   "id": "H0274",
+   "slice": "slice-04",
+   "file": "src/front/preprocess.cpp",
+   "old_line": 2857,
+   "new_line": 3422,
+   "added": 2,
+   "removed": 0
+  },
+  {
+   "id": "H0275",
+   "slice": "slice-04",
+   "file": "src/front/preprocess.cpp",
+   "old_line": 2969,
+   "new_line": 3536,
+   "added": 1,
+   "removed": 1
+  },
+  {
+   "id": "H0276",
+   "slice": "slice-04",
+   "file": "src/front/preprocess.cpp",
+   "old_line": 3057,
+   "new_line": 3624,
+   "added": 3,
+   "removed": 2
+  },
+  {
+   "id": "H0277",
+   "slice": "slice-04",
+   "file": "src/front/preprocess.cpp",
+   "old_line": 3173,
+   "new_line": 3741,
+   "added": 1,
+   "removed": 1
+  },
+  {
+   "id": "H0278",
+   "slice": "slice-05",
+   "file": "src/front/preprocess.cpp",
+   "old_line": 3187,
+   "new_line": 3755,
+   "added": 35,
+   "removed": 5
+  },
+  {
+   "id": "H0279",
+   "slice": "slice-05",
+   "file": "src/front/preprocess.cpp",
+   "old_line": 3206,
+   "new_line": 3804,
+   "added": 27,
+   "removed": 0
+  },
+  {
+   "id": "H0280",
+   "slice": "slice-05",
+   "file": "src/front/preprocess.cpp",
+   "old_line": 3220,
+   "new_line": 3845,
+   "added": 1,
+   "removed": 5
+  },
+  {
+   "id": "H0281",
+   "slice": "slice-05",
+   "file": "src/front/preprocess.cpp",
+   "old_line": 3250,
+   "new_line": 3871,
+   "added": 1,
+   "removed": 0
+  },
+  {
+   "id": "H0282",
+   "slice": "slice-05",
+   "file": "src/front/preprocess.cpp",
+   "old_line": 3273,
+   "new_line": 3895,
+   "added": 4,
+   "removed": 78
+  },
+  {
+   "id": "H0283",
+   "slice": "slice-05",
+   "file": "src/front/preprocess.cpp",
+   "old_line": 3403,
+   "new_line": 3951,
+   "added": 9,
+   "removed": 2
+  },
+  {
+   "id": "H0284",
+   "slice": "slice-05",
+   "file": "src/front/preprocess.cpp",
+   "old_line": 3437,
+   "new_line": 3992,
+   "added": 2,
+   "removed": 6
+  },
+  {
+   "id": "H0285",
+   "slice": "slice-05",
+   "file": "src/front/preprocess.cpp",
+   "old_line": 3805,
+   "new_line": 4356,
+   "added": 17,
+   "removed": 12
+  },
+  {
+   "id": "H0286",
+   "slice": "slice-05",
+   "file": "src/front/preprocess.cpp",
+   "old_line": 3851,
+   "new_line": 4407,
+   "added": 9,
+   "removed": 0
+  },
+  {
+   "id": "H0287",
+   "slice": "slice-05",
+   "file": "src/front/preprocess.cpp",
+   "old_line": 3866,
+   "new_line": 4431,
+   "added": 1,
+   "removed": 9
+  },
+  {
+   "id": "H0288",
+   "slice": "slice-05",
+   "file": "src/front/preprocess.cpp",
+   "old_line": 4184,
+   "new_line": 4741,
+   "added": 1,
+   "removed": 0
+  },
+  {
+   "id": "H0289",
+   "slice": "slice-05",
+   "file": "src/front/preprocess.cpp",
+   "old_line": 4794,
+   "new_line": 5352,
+   "added": 2,
+   "removed": 0
+  },
+  {
+   "id": "H0290",
+   "slice": "slice-05",
+   "file": "src/front/preprocess.cpp",
+   "old_line": 5051,
+   "new_line": 5611,
+   "added": 14,
+   "removed": 0
+  },
+  {
+   "id": "H0291",
+   "slice": "slice-05",
+   "file": "src/front/preprocess.cpp",
+   "old_line": 5285,
+   "new_line": 5859,
+   "added": 6,
+   "removed": 0
+  },
+  {
+   "id": "H0292",
+   "slice": "slice-05",
+   "file": "src/front/sema_arith_ext.cpp",
+   "old_line": 184,
+   "new_line": 184,
+   "added": 1,
+   "removed": 0
+  },
+  {
+   "id": "H0293",
+   "slice": "slice-05",
+   "file": "src/front/sema_arith_ext.cpp",
+   "old_line": 523,
+   "new_line": 524,
+   "added": 2,
+   "removed": 1
+  },
+  {
+   "id": "H0294",
+   "slice": "slice-05",
+   "file": "src/front/sema_arith_ext.cpp",
+   "old_line": 1005,
+   "new_line": 1007,
+   "added": 1,
+   "removed": 0
+  },
+  {
+   "id": "H0295",
+   "slice": "slice-05",
+   "file": "src/front/sema_arith_ext.cpp",
+   "old_line": 1145,
+   "new_line": 1148,
+   "added": 1,
+   "removed": 1
+  },
+  {
+   "id": "H0296",
+   "slice": "slice-05",
+   "file": "src/front/sema_arith_ext.cpp",
+   "old_line": 1327,
+   "new_line": 1330,
+   "added": 2,
+   "removed": 0
+  },
+  {
+   "id": "H0297",
+   "slice": "slice-05",
+   "file": "src/front/sema_classes.cpp",
+   "old_line": 143,
+   "new_line": 143,
+   "added": 5,
+   "removed": 2
+  },
+  {
+   "id": "H0298",
+   "slice": "slice-05",
+   "file": "src/front/sema_classes.cpp",
+   "old_line": 184,
+   "new_line": 187,
+   "added": 8,
+   "removed": 0
+  },
+  {
+   "id": "H0299",
+   "slice": "slice-05",
+   "file": "src/front/sema_classes.cpp",
+   "old_line": 205,
+   "new_line": 216,
+   "added": 2,
+   "removed": 2
+  },
+  {
+   "id": "H0300",
+   "slice": "slice-05",
+   "file": "src/front/sema_classes.cpp",
+   "old_line": 221,
+   "new_line": 232,
+   "added": 1,
+   "removed": 1
+  },
+  {
+   "id": "H0301",
+   "slice": "slice-05",
+   "file": "src/front/sema_classes.cpp",
+   "old_line": 246,
+   "new_line": 257,
+   "added": 2,
+   "removed": 0
+  },
+  {
+   "id": "H0302",
+   "slice": "slice-05",
+   "file": "src/front/sema_classes.cpp",
+   "old_line": 300,
+   "new_line": 313,
+   "added": 1,
+   "removed": 0
+  },
+  {
+   "id": "H0303",
+   "slice": "slice-05",
+   "file": "src/front/sema_classes.cpp",
+   "old_line": 483,
+   "new_line": 497,
+   "added": 1,
+   "removed": 0
+  },
+  {
+   "id": "H0304",
+   "slice": "slice-05",
+   "file": "src/front/sema_classes.cpp",
+   "old_line": 1174,
+   "new_line": 1189,
+   "added": 16,
+   "removed": 9
+  },
+  {
+   "id": "H0305",
+   "slice": "slice-05",
+   "file": "src/front/sema_classes.cpp",
+   "old_line": 1416,
+   "new_line": 1438,
+   "added": 5,
+   "removed": 1
+  },
+  {
+   "id": "H0306",
+   "slice": "slice-05",
+   "file": "src/front/sema_classes.cpp",
+   "old_line": 2401,
+   "new_line": 2427,
+   "added": 13,
+   "removed": 7
+  },
+  {
+   "id": "H0307",
+   "slice": "slice-05",
+   "file": "src/front/sema_classes.cpp",
+   "old_line": 2604,
+   "new_line": 2636,
+   "added": 3,
+   "removed": 2
+  },
+  {
+   "id": "H0308",
+   "slice": "slice-05",
+   "file": "src/front/sema_classes.cpp",
+   "old_line": 2633,
+   "new_line": 2666,
+   "added": 6,
+   "removed": 1
+  },
+  {
+   "id": "H0309",
+   "slice": "slice-05",
+   "file": "src/front/sema_classes.cpp",
+   "old_line": 2653,
+   "new_line": 2691,
+   "added": 2,
+   "removed": 1
+  },
+  {
+   "id": "H0310",
+   "slice": "slice-05",
+   "file": "src/front/sema_classes.cpp",
+   "old_line": 2842,
+   "new_line": 2881,
+   "added": 6,
+   "removed": 3
+  },
+  {
+   "id": "H0311",
+   "slice": "slice-05",
+   "file": "src/front/sema_classes.cpp",
+   "old_line": 2996,
+   "new_line": 3038,
+   "added": 3,
+   "removed": 1
+  },
+  {
+   "id": "H0312",
+   "slice": "slice-05",
+   "file": "src/front/sema_classes.cpp",
+   "old_line": 3229,
+   "new_line": 3273,
+   "added": 1,
+   "removed": 1
+  },
+  {
+   "id": "H0313",
+   "slice": "slice-05",
+   "file": "src/front/sema_classes.cpp",
+   "old_line": 3334,
+   "new_line": 3378,
+   "added": 3,
+   "removed": 1
+  },
+  {
+   "id": "H0314",
+   "slice": "slice-05",
+   "file": "src/front/sema_classes.cpp",
+   "old_line": 3411,
+   "new_line": 3457,
+   "added": 2,
+   "removed": 0
+  },
+  {
+   "id": "H0315",
+   "slice": "slice-05",
+   "file": "src/front/sema_classes.cpp",
+   "old_line": 3813,
+   "new_line": 3861,
+   "added": 1,
+   "removed": 0
+  },
+  {
+   "id": "H0316",
+   "slice": "slice-05",
+   "file": "src/front/sema_classes.cpp",
+   "old_line": 4363,
+   "new_line": 4412,
+   "added": 8,
+   "removed": 2
+  },
+  {
+   "id": "H0317",
+   "slice": "slice-05",
+   "file": "src/front/sema_classes.cpp",
+   "old_line": 5286,
+   "new_line": 5341,
+   "added": 3,
+   "removed": 1
+  },
+  {
+   "id": "H0318",
+   "slice": "slice-05",
+   "file": "src/front/sema_classes.cpp",
+   "old_line": 5299,
+   "new_line": 5356,
+   "added": 22,
+   "removed": 0
+  },
+  {
+   "id": "H0319",
+   "slice": "slice-05",
+   "file": "src/front/sema_classes.cpp",
+   "old_line": 5377,
+   "new_line": 5456,
+   "added": 18,
+   "removed": 18
+  },
+  {
+   "id": "H0320",
+   "slice": "slice-05",
+   "file": "src/front/sema_classes.cpp",
+   "old_line": 5512,
+   "new_line": 5591,
+   "added": 20,
+   "removed": 0
+  },
+  {
+   "id": "H0321",
+   "slice": "slice-05",
+   "file": "src/front/sema_classes.cpp",
+   "old_line": 5937,
+   "new_line": 6036,
+   "added": 9,
+   "removed": 0
+  },
+  {
+   "id": "H0322",
+   "slice": "slice-05",
+   "file": "src/front/sema_classes.cpp",
+   "old_line": 6197,
+   "new_line": 6305,
+   "added": 3,
+   "removed": 1
+  },
+  {
+   "id": "H0323",
+   "slice": "slice-05",
+   "file": "src/front/sema_classes.cpp",
+   "old_line": 6285,
+   "new_line": 6395,
+   "added": 22,
+   "removed": 2
+  },
+  {
+   "id": "H0324",
+   "slice": "slice-05",
+   "file": "src/front/sema_classes.cpp",
+   "old_line": 6512,
+   "new_line": 6642,
+   "added": 4,
+   "removed": 3
+  },
+  {
+   "id": "H0325",
+   "slice": "slice-05",
+   "file": "src/front/sema_classes.cpp",
+   "old_line": 6533,
+   "new_line": 6664,
+   "added": 4,
+   "removed": 1
+  },
+  {
+   "id": "H0326",
+   "slice": "slice-05",
+   "file": "src/front/sema_classes.cpp",
+   "old_line": 7031,
+   "new_line": 7165,
+   "added": 1,
+   "removed": 0
+  },
+  {
+   "id": "H0327",
+   "slice": "slice-05",
+   "file": "src/front/sema_classes.cpp",
+   "old_line": 7048,
+   "new_line": 7183,
+   "added": 1,
+   "removed": 0
+  },
+  {
+   "id": "H0328",
+   "slice": "slice-05",
+   "file": "src/front/sema_classes.cpp",
+   "old_line": 7090,
+   "new_line": 7226,
+   "added": 1,
+   "removed": 1
+  },
+  {
+   "id": "H0329",
+   "slice": "slice-05",
+   "file": "src/front/sema_classes.cpp",
+   "old_line": 7155,
+   "new_line": 7291,
+   "added": 1,
+   "removed": 0
+  },
+  {
+   "id": "H0330",
+   "slice": "slice-05",
+   "file": "src/front/sema_classes.cpp",
+   "old_line": 7442,
+   "new_line": 7579,
+   "added": 2,
+   "removed": 1
+  },
+  {
+   "id": "H0331",
+   "slice": "slice-05",
+   "file": "src/front/sema_classes.cpp",
+   "old_line": 7576,
+   "new_line": 7714,
+   "added": 3,
+   "removed": 4
+  },
+  {
+   "id": "H0332",
+   "slice": "slice-05",
+   "file": "src/front/sema_classes.cpp",
+   "old_line": 7636,
+   "new_line": 7773,
+   "added": 8,
+   "removed": 2
+  },
+  {
+   "id": "H0333",
+   "slice": "slice-05",
+   "file": "src/front/sema_classes.cpp",
+   "old_line": 7663,
+   "new_line": 7806,
+   "added": 2,
+   "removed": 0
+  },
+  {
+   "id": "H0334",
+   "slice": "slice-05",
+   "file": "src/front/sema_classes.cpp",
+   "old_line": 8015,
+   "new_line": 8160,
+   "added": 4,
+   "removed": 2
+  },
+  {
+   "id": "H0335",
+   "slice": "slice-05",
+   "file": "src/front/sema_classes.cpp",
+   "old_line": 8135,
+   "new_line": 8282,
+   "added": 2,
+   "removed": 1
+  },
+  {
+   "id": "H0336",
+   "slice": "slice-05",
+   "file": "src/front/sema_classes.cpp",
+   "old_line": 8170,
+   "new_line": 8318,
+   "added": 2,
+   "removed": 1
+  },
+  {
+   "id": "H0337",
+   "slice": "slice-05",
+   "file": "src/front/sema_consteval.cpp",
+   "old_line": 436,
+   "new_line": 436,
+   "added": 2,
+   "removed": 1
+  },
+  {
+   "id": "H0338",
+   "slice": "slice-05",
+   "file": "src/front/sema_consteval.cpp",
+   "old_line": 849,
+   "new_line": 850,
+   "added": 1,
+   "removed": 1
+  },
+  {
+   "id": "H0339",
+   "slice": "slice-05",
+   "file": "src/front/sema_consteval.cpp",
+   "old_line": 1112,
+   "new_line": 1113,
+   "added": 1,
+   "removed": 1
+  },
+  {
+   "id": "H0340",
+   "slice": "slice-05",
+   "file": "src/front/sema_consteval.cpp",
+   "old_line": 1143,
+   "new_line": 1144,
+   "added": 13,
+   "removed": 0
+  },
+  {
+   "id": "H0341",
+   "slice": "slice-05",
+   "file": "src/front/sema_consteval.cpp",
+   "old_line": 1159,
+   "new_line": 1173,
+   "added": 1,
+   "removed": 1
+  },
+  {
+   "id": "H0342",
+   "slice": "slice-05",
+   "file": "src/front/sema_consteval.cpp",
+   "old_line": 1331,
+   "new_line": 1345,
+   "added": 1,
+   "removed": 1
+  },
+  {
+   "id": "H0343",
+   "slice": "slice-05",
+   "file": "src/front/sema_consteval.cpp",
+   "old_line": 1359,
+   "new_line": 1373,
+   "added": 1,
+   "removed": 1
+  },
+  {
+   "id": "H0344",
+   "slice": "slice-05",
+   "file": "src/front/sema_consteval.cpp",
+   "old_line": 2573,
+   "new_line": 2587,
+   "added": 7,
+   "removed": 3
+  },
+  {
+   "id": "H0345",
+   "slice": "slice-05",
+   "file": "src/front/sema_consteval.cpp",
+   "old_line": 2619,
+   "new_line": 2637,
+   "added": 1,
+   "removed": 3
+  },
+  {
+   "id": "H0346",
+   "slice": "slice-05",
+   "file": "src/front/sema_consteval.cpp",
+   "old_line": 2726,
+   "new_line": 2742,
+   "added": 1,
+   "removed": 1
+  },
+  {
+   "id": "H0347",
+   "slice": "slice-05",
+   "file": "src/front/sema_consteval.cpp",
+   "old_line": 2792,
+   "new_line": 2808,
+   "added": 1,
+   "removed": 1
+  },
+  {
+   "id": "H0348",
+   "slice": "slice-05",
+   "file": "src/front/sema_coroutines.cpp",
+   "old_line": 47,
+   "new_line": 47,
+   "added": 1,
+   "removed": 1
+  },
+  {
+   "id": "H0349",
+   "slice": "slice-06",
+   "file": "src/front/sema_coroutines.cpp",
+   "old_line": 107,
+   "new_line": 107,
+   "added": 7,
+   "removed": 2
+  },
+  {
+   "id": "H0350",
+   "slice": "slice-06",
+   "file": "src/front/sema_coroutines.cpp",
+   "old_line": 132,
+   "new_line": 137,
+   "added": 0,
+   "removed": 2
+  },
+  {
+   "id": "H0351",
+   "slice": "slice-06",
+   "file": "src/front/sema_coroutines.cpp",
+   "old_line": 158,
+   "new_line": 161,
+   "added": 1,
+   "removed": 0
+  },
+  {
+   "id": "H0352",
+   "slice": "slice-06",
+   "file": "src/front/sema_coroutines.cpp",
+   "old_line": 244,
+   "new_line": 248,
+   "added": 0,
+   "removed": 9
+  },
+  {
+   "id": "H0353",
+   "slice": "slice-06",
+   "file": "src/front/sema_coroutines.cpp",
+   "old_line": 289,
+   "new_line": 284,
+   "added": 1,
+   "removed": 0
+  },
+  {
+   "id": "H0354",
+   "slice": "slice-06",
+   "file": "src/front/sema_coroutines.cpp",
+   "old_line": 360,
+   "new_line": 356,
+   "added": 6,
+   "removed": 1
+  },
+  {
+   "id": "H0355",
+   "slice": "slice-06",
+   "file": "src/front/sema_deduce.cpp",
+   "old_line": 374,
+   "new_line": 374,
+   "added": 2,
+   "removed": 0
+  },
+  {
+   "id": "H0356",
+   "slice": "slice-06",
+   "file": "src/front/sema_deduce.cpp",
+   "old_line": 476,
+   "new_line": 478,
+   "added": 1,
+   "removed": 1
+  },
+  {
+   "id": "H0357",
+   "slice": "slice-06",
+   "file": "src/front/sema_exceptions.cpp",
+   "old_line": 55,
+   "new_line": 55,
+   "added": 5,
+   "removed": 0
+  },
+  {
+   "id": "H0358",
+   "slice": "slice-06",
+   "file": "src/front/sema_exceptions.cpp",
+   "old_line": 188,
+   "new_line": 193,
+   "added": 1,
+   "removed": 1
+  },
+  {
+   "id": "H0359",
+   "slice": "slice-06",
+   "file": "src/front/sema_exceptions.cpp",
+   "old_line": 369,
+   "new_line": 374,
+   "added": 1,
+   "removed": 1
+  },
+  {
+   "id": "H0360",
+   "slice": "slice-06",
+   "file": "src/front/sema_exceptions.cpp",
+   "old_line": 647,
+   "new_line": 652,
+   "added": 1,
+   "removed": 0
+  },
+  {
+   "id": "H0361",
+   "slice": "slice-06",
+   "file": "src/front/sema_exprs.cpp",
+   "old_line": 298,
+   "new_line": 298,
+   "added": 8,
+   "removed": 0
+  },
+  {
+   "id": "H0362",
+   "slice": "slice-06",
+   "file": "src/front/sema_exprs.cpp",
+   "old_line": 313,
+   "new_line": 321,
+   "added": 1,
+   "removed": 1
+  },
+  {
+   "id": "H0363",
+   "slice": "slice-06",
+   "file": "src/front/sema_exprs.cpp",
+   "old_line": 344,
+   "new_line": 352,
+   "added": 1,
+   "removed": 1
+  },
+  {
+   "id": "H0364",
+   "slice": "slice-06",
+   "file": "src/front/sema_exprs.cpp",
+   "old_line": 1010,
+   "new_line": 1018,
+   "added": 3,
+   "removed": 1
+  },
+  {
+   "id": "H0365",
+   "slice": "slice-06",
+   "file": "src/front/sema_exprs.cpp",
+   "old_line": 1431,
+   "new_line": 1441,
+   "added": 3,
+   "removed": 2
+  },
+  {
+   "id": "H0366",
+   "slice": "slice-06",
+   "file": "src/front/sema_exprs.cpp",
+   "old_line": 1939,
+   "new_line": 1950,
+   "added": 2,
+   "removed": 0
+  },
+  {
+   "id": "H0367",
+   "slice": "slice-06",
+   "file": "src/front/sema_exprs.cpp",
+   "old_line": 2122,
+   "new_line": 2135,
+   "added": 1,
+   "removed": 0
+  },
+  {
+   "id": "H0368",
+   "slice": "slice-06",
+   "file": "src/front/sema_exprs.cpp",
+   "old_line": 2756,
+   "new_line": 2770,
+   "added": 5,
+   "removed": 0
+  },
+  {
+   "id": "H0369",
+   "slice": "slice-06",
+   "file": "src/front/sema_exprs.cpp",
+   "old_line": 3115,
+   "new_line": 3134,
+   "added": 2,
+   "removed": 0
+  },
+  {
+   "id": "H0370",
+   "slice": "slice-06",
+   "file": "src/front/sema_exprs.cpp",
+   "old_line": 3134,
+   "new_line": 3155,
+   "added": 15,
+   "removed": 0
+  },
+  {
+   "id": "H0371",
+   "slice": "slice-06",
+   "file": "src/front/sema_funcptr.cpp",
+   "old_line": 92,
+   "new_line": 92,
+   "added": 6,
+   "removed": 0
+  },
+  {
+   "id": "H0372",
+   "slice": "slice-06",
+   "file": "src/front/sema_funcptr.cpp",
+   "old_line": 108,
+   "new_line": 114,
+   "added": 5,
+   "removed": 1
+  },
+  {
+   "id": "H0373",
+   "slice": "slice-06",
+   "file": "src/front/sema_funcptr.cpp",
+   "old_line": 524,
+   "new_line": 534,
+   "added": 5,
+   "removed": 0
+  },
+  {
+   "id": "H0374",
+   "slice": "slice-06",
+   "file": "src/front/sema_funcptr.cpp",
+   "old_line": 1071,
+   "new_line": 1086,
+   "added": 12,
+   "removed": 0
+  },
+  {
+   "id": "H0375",
+   "slice": "slice-06",
+   "file": "src/front/sema_funcptr.cpp",
+   "old_line": 1428,
+   "new_line": 1455,
+   "added": 1,
+   "removed": 0
+  },
+  {
+   "id": "H0376",
+   "slice": "slice-06",
+   "file": "src/front/sema_funcptr.cpp",
+   "old_line": 1713,
+   "new_line": 1741,
+   "added": 1,
+   "removed": 1
+  },
+  {
+   "id": "H0377",
+   "slice": "slice-06",
+   "file": "src/front/sema_lambdas.cpp",
+   "old_line": 62,
+   "new_line": 62,
+   "added": 3,
+   "removed": 2
+  },
+  {
+   "id": "H0378",
+   "slice": "slice-06",
+   "file": "src/front/sema_lambdas.cpp",
+   "old_line": 227,
+   "new_line": 228,
+   "added": 1,
+   "removed": 0
+  },
+  {
+   "id": "H0379",
+   "slice": "slice-06",
+   "file": "src/front/sema_lambdas.cpp",
+   "old_line": 359,
+   "new_line": 361,
+   "added": 1,
+   "removed": 0
+  },
+  {
+   "id": "H0380",
+   "slice": "slice-06",
+   "file": "src/front/sema_lambdas.cpp",
+   "old_line": 555,
+   "new_line": 558,
+   "added": 1,
+   "removed": 0
+  },
+  {
+   "id": "H0381",
+   "slice": "slice-06",
+   "file": "src/front/sema_lambdas.cpp",
+   "old_line": 894,
+   "new_line": 898,
+   "added": 2,
+   "removed": 1
+  },
+  {
+   "id": "H0382",
+   "slice": "slice-06",
+   "file": "src/front/sema_lambdas.cpp",
+   "old_line": 908,
+   "new_line": 913,
+   "added": 1,
+   "removed": 1
+  },
+  {
+   "id": "H0383",
+   "slice": "slice-06",
+   "file": "src/front/sema_library.cpp",
+   "old_line": 52,
+   "new_line": 52,
+   "added": 1,
+   "removed": 1
+  },
+  {
+   "id": "H0384",
+   "slice": "slice-06",
+   "file": "src/front/sema_library.cpp",
+   "old_line": 3342,
+   "new_line": 3342,
+   "added": 2,
+   "removed": 0
+  },
+  {
+   "id": "H0385",
+   "slice": "slice-06",
+   "file": "src/front/sema_library.cpp",
+   "old_line": 4723,
+   "new_line": 4725,
+   "added": 26,
+   "removed": 0
+  },
+  {
+   "id": "H0386",
+   "slice": "slice-06",
+   "file": "src/front/sema_overload.cpp",
+   "old_line": 280,
+   "new_line": 280,
+   "added": 14,
+   "removed": 0
+  },
+  {
+   "id": "H0387",
+   "slice": "slice-06",
+   "file": "src/front/sema_overload.cpp",
+   "old_line": 452,
+   "new_line": 466,
+   "added": 5,
+   "removed": 1
+  },
+  {
+   "id": "H0388",
+   "slice": "slice-06",
+   "file": "src/front/sema_overload.cpp",
+   "old_line": 550,
+   "new_line": 568,
+   "added": 15,
+   "removed": 0
+  },
+  {
+   "id": "H0389",
+   "slice": "slice-06",
+   "file": "src/front/sema_overload.cpp",
+   "old_line": 679,
+   "new_line": 712,
+   "added": 5,
+   "removed": 1
+  },
+  {
+   "id": "H0390",
+   "slice": "slice-06",
+   "file": "src/front/sema_overload.cpp",
+   "old_line": 998,
+   "new_line": 1035,
+   "added": 1,
+   "removed": 0
+  },
+  {
+   "id": "H0391",
+   "slice": "slice-06",
+   "file": "src/front/sema_overload.cpp",
+   "old_line": 1027,
+   "new_line": 1065,
+   "added": 3,
+   "removed": 0
+  },
+  {
+   "id": "H0392",
+   "slice": "slice-06",
+   "file": "src/front/sema_overload.cpp",
+   "old_line": 1697,
+   "new_line": 1738,
+   "added": 1,
+   "removed": 1
+  },
+  {
+   "id": "H0393",
+   "slice": "slice-06",
+   "file": "src/front/sema_overload.cpp",
+   "old_line": 1886,
+   "new_line": 1927,
+   "added": 2,
+   "removed": 1
+  },
+  {
+   "id": "H0394",
+   "slice": "slice-06",
+   "file": "src/front/sema_overload.cpp",
+   "old_line": 1923,
+   "new_line": 1965,
+   "added": 13,
+   "removed": 0
+  },
+  {
+   "id": "H0395",
+   "slice": "slice-06",
+   "file": "src/front/sema_overload.cpp",
+   "old_line": 2033,
+   "new_line": 2088,
+   "added": 1,
+   "removed": 0
+  },
+  {
+   "id": "H0396",
+   "slice": "slice-06",
+   "file": "src/front/sema_overload.cpp",
+   "old_line": 2672,
+   "new_line": 2728,
+   "added": 23,
+   "removed": 1
+  },
+  {
+   "id": "H0397",
+   "slice": "slice-06",
+   "file": "src/front/sema_overload.cpp",
+   "old_line": 3266,
+   "new_line": 3344,
+   "added": 36,
+   "removed": 0
+  },
+  {
+   "id": "H0398",
+   "slice": "slice-06",
+   "file": "src/front/sema_overload.cpp",
+   "old_line": 3573,
+   "new_line": 3687,
+   "added": 1,
+   "removed": 1
+  },
+  {
+   "id": "H0399",
+   "slice": "slice-06",
+   "file": "src/front/sema_overload.cpp",
+   "old_line": 3613,
+   "new_line": 3727,
+   "added": 35,
+   "removed": 1
+  },
+  {
+   "id": "H0400",
+   "slice": "slice-06",
+   "file": "src/front/sema_overload.cpp",
+   "old_line": 3663,
+   "new_line": 3811,
+   "added": 1,
+   "removed": 1
+  },
+  {
+   "id": "H0401",
+   "slice": "slice-06",
+   "file": "src/front/sema_overload.cpp",
+   "old_line": 3856,
+   "new_line": 4004,
+   "added": 4,
+   "removed": 1
+  },
+  {
+   "id": "H0402",
+   "slice": "slice-06",
+   "file": "src/front/sema_overload.cpp",
+   "old_line": 4079,
+   "new_line": 4230,
+   "added": 11,
+   "removed": 0
+  },
+  {
+   "id": "H0403",
+   "slice": "slice-06",
+   "file": "src/front/sema_overload.cpp",
+   "old_line": 4097,
+   "new_line": 4259,
+   "added": 29,
+   "removed": 0
+  },
+  {
+   "id": "H0404",
+   "slice": "slice-06",
+   "file": "src/front/sema_overload.cpp",
+   "old_line": 4136,
+   "new_line": 4327,
+   "added": 1,
+   "removed": 1
+  },
+  {
+   "id": "H0405",
+   "slice": "slice-06",
+   "file": "src/front/sema_overload.cpp",
+   "old_line": 4525,
+   "new_line": 4716,
+   "added": 2,
+   "removed": 0
+  },
+  {
+   "id": "H0406",
+   "slice": "slice-06",
+   "file": "src/front/sema_overload.cpp",
+   "old_line": 4936,
+   "new_line": 5129,
+   "added": 10,
+   "removed": 1
+  },
+  {
+   "id": "H0407",
+   "slice": "slice-06",
+   "file": "src/front/sema_overload.cpp",
+   "old_line": 5341,
+   "new_line": 5543,
+   "added": 1,
+   "removed": 0
+  },
+  {
+   "id": "H0408",
+   "slice": "slice-06",
+   "file": "src/front/sema_templates.cpp",
+   "old_line": 419,
+   "new_line": 419,
+   "added": 1,
+   "removed": 1
+  },
+  {
+   "id": "H0409",
+   "slice": "slice-06",
+   "file": "src/front/sema_templates.cpp",
+   "old_line": 679,
+   "new_line": 679,
+   "added": 5,
+   "removed": 0
+  },
+  {
+   "id": "H0410",
+   "slice": "slice-06",
+   "file": "src/front/sema_templates.cpp",
+   "old_line": 1054,
+   "new_line": 1059,
+   "added": 4,
+   "removed": 3
+  },
+  {
+   "id": "H0411",
+   "slice": "slice-06",
+   "file": "src/front/sema_templates.cpp",
+   "old_line": 1454,
+   "new_line": 1460,
+   "added": 1,
+   "removed": 0
+  },
+  {
+   "id": "H0412",
+   "slice": "slice-06",
+   "file": "src/front/sema_templates.cpp",
+   "old_line": 1472,
+   "new_line": 1479,
+   "added": 5,
+   "removed": 0
+  },
+  {
+   "id": "H0413",
+   "slice": "slice-06",
+   "file": "src/front/sema_templates.cpp",
+   "old_line": 1501,
+   "new_line": 1513,
+   "added": 1,
+   "removed": 1
+  },
+  {
+   "id": "H0414",
+   "slice": "slice-06",
+   "file": "src/front/sema_templates.cpp",
+   "old_line": 1745,
+   "new_line": 1757,
+   "added": 1,
+   "removed": 0
+  },
+  {
+   "id": "H0415",
+   "slice": "slice-06",
+   "file": "src/front/sema_templates.cpp",
+   "old_line": 1905,
+   "new_line": 1918,
+   "added": 1,
+   "removed": 1
+  },
+  {
+   "id": "H0416",
+   "slice": "slice-06",
+   "file": "src/front/sema_templates.cpp",
+   "old_line": 1982,
+   "new_line": 1995,
+   "added": 16,
+   "removed": 0
+  },
+  {
+   "id": "H0417",
+   "slice": "slice-06",
+   "file": "src/front/sema_templates.cpp",
+   "old_line": 2051,
+   "new_line": 2080,
+   "added": 16,
+   "removed": 1
+  },
+  {
+   "id": "H0418",
+   "slice": "slice-06",
+   "file": "src/front/sema_templates.cpp",
+   "old_line": 2204,
+   "new_line": 2248,
+   "added": 1,
+   "removed": 1
+  },
+  {
+   "id": "H0419",
+   "slice": "slice-06",
+   "file": "src/front/sema_templates.cpp",
+   "old_line": 2398,
+   "new_line": 2442,
+   "added": 7,
+   "removed": 3
+  },
+  {
+   "id": "H0420",
+   "slice": "slice-06",
+   "file": "src/front/sema_templates.cpp",
+   "old_line": 2439,
+   "new_line": 2487,
+   "added": 2,
+   "removed": 1
+  },
+  {
+   "id": "H0421",
+   "slice": "slice-06",
+   "file": "src/front/sema_templates.cpp",
+   "old_line": 2681,
+   "new_line": 2730,
+   "added": 13,
+   "removed": 1
+  },
+  {
+   "id": "H0422",
+   "slice": "slice-06",
+   "file": "src/front/sema_templates.cpp",
+   "old_line": 2741,
+   "new_line": 2802,
+   "added": 10,
+   "removed": 0
+  },
+  {
+   "id": "H0423",
+   "slice": "slice-06",
+   "file": "src/front/sema_templates.cpp",
+   "old_line": 2752,
+   "new_line": 2823,
+   "added": 2,
+   "removed": 0
+  },
+  {
+   "id": "H0424",
+   "slice": "slice-06",
+   "file": "src/front/sema_templates.cpp",
+   "old_line": 2843,
+   "new_line": 2916,
+   "added": 8,
+   "removed": 6
+  },
+  {
+   "id": "H0425",
+   "slice": "slice-06",
+   "file": "src/front/sema_templates.cpp",
+   "old_line": 2917,
+   "new_line": 2992,
+   "added": 13,
+   "removed": 0
+  },
+  {
+   "id": "H0426",
+   "slice": "slice-06",
+   "file": "src/front/sema_templates.cpp",
+   "old_line": 3231,
+   "new_line": 3319,
+   "added": 3,
+   "removed": 1
+  },
+  {
+   "id": "H0427",
+   "slice": "slice-06",
+   "file": "src/front/sema_templates.cpp",
+   "old_line": 3293,
+   "new_line": 3383,
+   "added": 23,
+   "removed": 0
+  },
+  {
+   "id": "H0428",
+   "slice": "slice-06",
+   "file": "src/front/sema_templates.cpp",
+   "old_line": 3371,
+   "new_line": 3484,
+   "added": 0,
+   "removed": 2
+  },
+  {
+   "id": "H0429",
+   "slice": "slice-06",
+   "file": "src/front/sema_templates.cpp",
+   "old_line": 3535,
+   "new_line": 3646,
+   "added": 2,
+   "removed": 1
+  },
+  {
+   "id": "H0430",
+   "slice": "slice-06",
+   "file": "src/front/sema_templates.cpp",
+   "old_line": 3558,
+   "new_line": 3670,
+   "added": 2,
+   "removed": 1
+  },
+  {
+   "id": "H0431",
+   "slice": "slice-06",
+   "file": "src/front/sema_templates.cpp",
+   "old_line": 3582,
+   "new_line": 3695,
+   "added": 1,
+   "removed": 1
+  },
+  {
+   "id": "H0432",
+   "slice": "slice-06",
+   "file": "src/front/sema_templates.cpp",
+   "old_line": 4414,
+   "new_line": 4527,
+   "added": 14,
+   "removed": 0
+  },
+  {
+   "id": "H0433",
+   "slice": "slice-06",
+   "file": "src/front/sema_templates.cpp",
+   "old_line": 5008,
+   "new_line": 5135,
+   "added": 6,
+   "removed": 1
+  },
+  {
+   "id": "H0434",
+   "slice": "slice-06",
+   "file": "src/front/sema_templates.cpp",
+   "old_line": 5020,
+   "new_line": 5152,
+   "added": 8,
+   "removed": 0
+  },
+  {
+   "id": "H0435",
+   "slice": "slice-06",
+   "file": "src/front/sema_templates.cpp",
+   "old_line": 5511,
+   "new_line": 5651,
+   "added": 2,
+   "removed": 1
+  },
+  {
+   "id": "H0436",
+   "slice": "slice-06",
+   "file": "src/front/sema_templates.cpp",
+   "old_line": 6146,
+   "new_line": 6287,
+   "added": 5,
+   "removed": 0
+  },
+  {
+   "id": "H0437",
+   "slice": "slice-06",
+   "file": "src/front/sema_templates.cpp",
+   "old_line": 6168,
+   "new_line": 6314,
+   "added": 6,
+   "removed": 5
+  },
+  {
+   "id": "H0438",
+   "slice": "slice-07",
+   "file": "src/front/sema_templates.cpp",
+   "old_line": 6865,
+   "new_line": 7012,
+   "added": 1,
+   "removed": 0
+  },
+  {
+   "id": "H0439",
+   "slice": "slice-07",
+   "file": "src/front/sema_templates.cpp",
+   "old_line": 7370,
+   "new_line": 7518,
+   "added": 3,
+   "removed": 1
+  },
+  {
+   "id": "H0440",
+   "slice": "slice-07",
+   "file": "src/front/sema_templates.cpp",
+   "old_line": 7673,
+   "new_line": 7823,
+   "added": 6,
+   "removed": 0
+  },
+  {
+   "id": "H0441",
+   "slice": "slice-07",
+   "file": "src/front/sema_templates.cpp",
+   "old_line": 9011,
+   "new_line": 9167,
+   "added": 46,
+   "removed": 0
+  },
+  {
+   "id": "H0442",
+   "slice": "slice-07",
+   "file": "src/front/sema_templates.cpp",
+   "old_line": 9246,
+   "new_line": 9448,
+   "added": 1,
+   "removed": 1
+  },
+  {
+   "id": "H0443",
+   "slice": "slice-07",
+   "file": "src/front/sema_templates.cpp",
+   "old_line": 9612,
+   "new_line": 9814,
+   "added": 3,
+   "removed": 0
+  },
+  {
+   "id": "H0444",
+   "slice": "slice-07",
+   "file": "src/front/sema_templates.cpp",
+   "old_line": 9684,
+   "new_line": 9889,
+   "added": 2,
+   "removed": 2
+  },
+  {
+   "id": "H0445",
+   "slice": "slice-07",
+   "file": "src/front/sema_templates.cpp",
+   "old_line": 10034,
+   "new_line": 10239,
+   "added": 1,
+   "removed": 1
+  },
+  {
+   "id": "H0446",
+   "slice": "slice-07",
+   "file": "src/front/sema_templates.cpp",
+   "old_line": 10047,
+   "new_line": 10252,
+   "added": 1,
+   "removed": 1
+  },
+  {
+   "id": "H0447",
+   "slice": "slice-07",
+   "file": "src/front/sema_templates.cpp",
+   "old_line": 10073,
+   "new_line": 10278,
+   "added": 2,
+   "removed": 0
+  },
+  {
+   "id": "H0448",
+   "slice": "slice-07",
+   "file": "src/front/sema_templates.cpp",
+   "old_line": 10300,
+   "new_line": 10507,
+   "added": 9,
+   "removed": 0
+  },
+  {
+   "id": "H0449",
+   "slice": "slice-07",
+   "file": "src/front/sema_templates.cpp",
+   "old_line": 10726,
+   "new_line": 10942,
+   "added": 2,
+   "removed": 1
+  },
+  {
+   "id": "H0450",
+   "slice": "slice-07",
+   "file": "src/front/sema_templates.cpp",
+   "old_line": 10758,
+   "new_line": 10975,
+   "added": 6,
+   "removed": 0
+  },
+  {
+   "id": "H0451",
+   "slice": "slice-07",
+   "file": "src/front/sema_templates.cpp",
+   "old_line": 11069,
+   "new_line": 11292,
+   "added": 2,
+   "removed": 0
+  },
+  {
+   "id": "H0452",
+   "slice": "slice-07",
+   "file": "src/front/sema_templates.cpp",
+   "old_line": 11427,
+   "new_line": 11652,
+   "added": 16,
+   "removed": 3
+  },
+  {
+   "id": "H0453",
+   "slice": "slice-07",
+   "file": "src/front/sema_templates.cpp",
+   "old_line": 11465,
+   "new_line": 11703,
+   "added": 4,
+   "removed": 0
+  },
+  {
+   "id": "H0454",
+   "slice": "slice-07",
+   "file": "src/front/sema_templates.cpp",
+   "old_line": 11602,
+   "new_line": 11844,
+   "added": 4,
+   "removed": 1
+  },
+  {
+   "id": "H0455",
+   "slice": "slice-07",
+   "file": "src/front/sema_templates.cpp",
+   "old_line": 11687,
+   "new_line": 11932,
+   "added": 2,
+   "removed": 1
+  },
+  {
+   "id": "H0456",
+   "slice": "slice-07",
+   "file": "src/front/type_display.cpp",
+   "old_line": 46,
+   "new_line": 46,
+   "added": 57,
+   "removed": 1
+  },
+  {
+   "id": "H0457",
+   "slice": "slice-07",
+   "file": "src/front/type_display.cpp",
+   "old_line": 114,
+   "new_line": 170,
+   "added": 3,
+   "removed": 1
+  },
+  {
+   "id": "H0458",
+   "slice": "slice-07",
+   "file": "src/front/type_display.cpp",
+   "old_line": 324,
+   "new_line": 382,
+   "added": 10,
+   "removed": 0
+  },
+  {
+   "id": "H0459",
+   "slice": "slice-07",
+   "file": "src/front/unsupported.cpp",
+   "old_line": 33,
+   "new_line": 33,
+   "added": 1,
+   "removed": 1
+  },
+  {
+   "id": "H0460",
+   "slice": "slice-07",
+   "file": "src/front/unsupported.h",
+   "old_line": 29,
+   "new_line": 29,
+   "added": 0,
+   "removed": 1
+  },
+  {
+   "id": "H0461",
+   "slice": "slice-07",
+   "file": "src/front/unsupported.h",
+   "old_line": 44,
+   "new_line": 43,
+   "added": 1,
+   "removed": 0
+  },
+  {
+   "id": "H0462",
+   "slice": "slice-07",
+   "file": "src/ir/constants.cpp",
+   "old_line": 1598,
+   "new_line": 1598,
+   "added": 1,
+   "removed": 0
+  },
+  {
+   "id": "H0463",
+   "slice": "slice-07",
+   "file": "src/ir/ifconvert.cpp",
+   "old_line": 256,
+   "new_line": 256,
+   "added": 2,
+   "removed": 1
+  },
+  {
+   "id": "H0464",
+   "slice": "slice-07",
+   "file": "src/ir/ir.h",
+   "old_line": 449,
+   "new_line": 449,
+   "added": 3,
+   "removed": 0
+  },
+  {
+   "id": "H0465",
+   "slice": "slice-07",
+   "file": "src/ir/ir.h",
+   "old_line": 883,
+   "new_line": 886,
+   "added": 1,
+   "removed": 0
+  },
+  {
+   "id": "H0466",
+   "slice": "slice-07",
+   "file": "src/ir/lower.cpp",
+   "old_line": 474,
+   "new_line": 474,
+   "added": 7,
+   "removed": 0
+  },
+  {
+   "id": "H0467",
+   "slice": "slice-07",
+   "file": "src/ir/lower.cpp",
+   "old_line": 549,
+   "new_line": 556,
+   "added": 60,
+   "removed": 0
+  },
+  {
+   "id": "H0468",
+   "slice": "slice-07",
+   "file": "src/ir/lower.cpp",
+   "old_line": 3460,
+   "new_line": 3527,
+   "added": 16,
+   "removed": 0
+  },
+  {
+   "id": "H0469",
+   "slice": "slice-07",
+   "file": "src/ir/lower.h",
+   "old_line": 5,
+   "new_line": 5,
+   "added": 1,
+   "removed": 0
+  },
+  {
+   "id": "H0470",
+   "slice": "slice-07",
+   "file": "src/ir/lower.h",
+   "old_line": 26,
+   "new_line": 27,
+   "added": 2,
+   "removed": 0
+  },
+  {
+   "id": "H0471",
+   "slice": "slice-07",
+   "file": "src/ir/target_ops.cpp",
+   "old_line": 24,
+   "new_line": 24,
+   "added": 7,
+   "removed": 3
+  },
+  {
+   "id": "H0472",
+   "slice": "slice-07",
+   "file": "src/ir/unroll.cpp",
+   "old_line": 977,
+   "new_line": 977,
+   "added": 1,
+   "removed": 1
+  },
+  {
+   "id": "H0473",
+   "slice": "slice-07",
+   "file": "src/ir/unroll.cpp",
+   "old_line": 1031,
+   "new_line": 1031,
+   "added": 11,
+   "removed": 0
+  },
+  {
+   "id": "H0474",
+   "slice": "slice-07",
+   "file": "src/ir/unroll.cpp",
+   "old_line": 1042,
+   "new_line": 1053,
+   "added": 2,
+   "removed": 1
+  },
+  {
+   "id": "H0475",
+   "slice": "slice-07",
+   "file": "src/ir/value_tables.cpp",
+   "old_line": 508,
+   "new_line": 508,
+   "added": 4,
+   "removed": 0
+  },
+  {
+   "id": "H0476",
+   "slice": "slice-07",
+   "file": "src/ir/vectorize.cpp",
+   "old_line": 4053,
+   "new_line": 4053,
+   "added": 6,
+   "removed": 1
+  },
+  {
+   "id": "H0477",
+   "slice": "slice-07",
+   "file": "src/ir/vectorize.cpp",
+   "old_line": 5510,
+   "new_line": 5515,
+   "added": 4,
+   "removed": 0
+  },
+  {
+   "id": "H0478",
+   "slice": "slice-07",
+   "file": "src/ir/vectorize.cpp",
+   "old_line": 5534,
+   "new_line": 5543,
+   "added": 3,
+   "removed": 1
+  },
+  {
+   "id": "H0479",
+   "slice": "slice-07",
+   "file": "src/os/linux/elf.cpp",
+   "old_line": 207,
+   "new_line": 207,
+   "added": 3,
+   "removed": 1
+  },
+  {
+   "id": "H0480",
+   "slice": "slice-07",
+   "file": "src/os/linux/elf.cpp",
+   "old_line": 224,
+   "new_line": 226,
+   "added": 1,
+   "removed": 1
+  },
+  {
+   "id": "H0481",
+   "slice": "slice-07",
+   "file": "src/os/wasi/wasm.cpp",
+   "old_line": 341,
+   "new_line": 341,
+   "added": 1,
+   "removed": 1
+  },
+  {
+   "id": "H0482",
+   "slice": "slice-07",
+   "file": "src/plugin/derive.cpp",
+   "old_line": 138,
+   "new_line": 138,
+   "added": 2,
+   "removed": 1
+  },
+  {
+   "id": "H0483",
+   "slice": "slice-07",
+   "file": "src/plugin/derive.cpp",
+   "old_line": 273,
+   "new_line": 274,
+   "added": 1,
+   "removed": 1
+  },
+  {
+   "id": "H0484",
+   "slice": "slice-07",
+   "file": "src/plugin/derive.cpp",
+   "old_line": 340,
+   "new_line": 341,
+   "added": 1,
+   "removed": 0
+  },
+  {
+   "id": "H0485",
+   "slice": "slice-07",
+   "file": "src/plugin/derive.cpp",
+   "old_line": 363,
+   "new_line": 365,
+   "added": 1,
+   "removed": 0
+  },
+  {
+   "id": "H0486",
+   "slice": "slice-07",
+   "file": "src/plugin/view.cpp",
+   "old_line": 330,
+   "new_line": 330,
+   "added": 7,
+   "removed": 4
+  },
+  {
+   "id": "H0487",
+   "slice": "slice-07",
+   "file": "src/plugin/view.cpp",
+   "old_line": 482,
+   "new_line": 485,
+   "added": 1,
+   "removed": 1
+  },
+  {
+   "id": "H0488",
+   "slice": "slice-07",
+   "file": "src/rt/os/linux.c",
+   "old_line": 151,
+   "new_line": 151,
+   "added": 1,
+   "removed": 1
+  },
+  {
+   "id": "H0489",
+   "slice": "slice-07",
+   "file": "src/rt/os/linux.c",
+   "old_line": 263,
+   "new_line": 263,
+   "added": 6,
+   "removed": 4
+  },
+  {
+   "id": "H0490",
+   "slice": "slice-07",
+   "file": "src/rt/os/linux.c",
+   "old_line": 287,
+   "new_line": 289,
+   "added": 2,
+   "removed": 2
+  },
+  {
+   "id": "H0491",
+   "slice": "slice-07",
+   "file": "src/rt/os/linux.c",
+   "old_line": 307,
+   "new_line": 309,
+   "added": 5,
+   "removed": 1
+  },
+  {
+   "id": "H0492",
+   "slice": "slice-07",
+   "file": "src/rt/os/linux.c",
+   "old_line": 320,
+   "new_line": 326,
+   "added": 3,
+   "removed": 0
+  },
+  {
+   "id": "H0493",
+   "slice": "slice-07",
+   "file": "src/rt/os/linux.c",
+   "old_line": 379,
+   "new_line": 388,
+   "added": 3,
+   "removed": 2
+  },
+  {
+   "id": "H0494",
+   "slice": "slice-07",
+   "file": "src/rt/os/linux.c",
+   "old_line": 463,
+   "new_line": 473,
+   "added": 5,
+   "removed": 0
+  },
+  {
+   "id": "H0495",
+   "slice": "slice-07",
+   "file": "src/rt/os/linux.c",
+   "old_line": 590,
+   "new_line": 605,
+   "added": 0,
+   "removed": 9
+  },
+  {
+   "id": "H0496",
+   "slice": "slice-07",
+   "file": "src/rt/os/linux.c",
+   "old_line": 764,
+   "new_line": 770,
+   "added": 114,
+   "removed": 0
+  },
+  {
+   "id": "H0497",
+   "slice": "slice-07",
+   "file": "src/rt/os/linux.c",
+   "old_line": 782,
+   "new_line": 902,
+   "added": 47,
+   "removed": 0
+  },
+  {
+   "id": "H0498",
+   "slice": "slice-07",
+   "file": "src/rt/os/linux.c",
+   "old_line": 1109,
+   "new_line": 1276,
+   "added": 1,
+   "removed": 1
+  },
+  {
+   "id": "H0499",
+   "slice": "slice-07",
+   "file": "src/rt/os/linux.c",
+   "old_line": 1196,
+   "new_line": 1363,
+   "added": 10,
+   "removed": 0
+  },
+  {
+   "id": "H0500",
+   "slice": "slice-08",
+   "file": "src/rt/os/linux.c",
+   "old_line": 1243,
+   "new_line": 1420,
+   "added": 28,
+   "removed": 0
+  },
+  {
+   "id": "H0501",
+   "slice": "slice-08",
+   "file": "src/rt/os/linux.c",
+   "old_line": 1263,
+   "new_line": 1468,
+   "added": 1,
+   "removed": 0
+  },
+  {
+   "id": "H0502",
+   "slice": "slice-08",
+   "file": "src/rt/os/macos.c",
+   "old_line": 866,
+   "new_line": 866,
+   "added": 0,
+   "removed": 5
+  },
+  {
+   "id": "H0503",
+   "slice": "slice-08",
+   "file": "src/rt/os/wasi.c",
+   "old_line": 1068,
+   "new_line": 1068,
+   "added": 15,
+   "removed": 4
+  },
+  {
+   "id": "H0504",
+   "slice": "slice-08",
+   "file": "src/rt/os/wasi.c",
+   "old_line": 1094,
+   "new_line": 1105,
+   "added": 1,
+   "removed": 0
+  },
+  {
+   "id": "H0505",
+   "slice": "slice-08",
+   "file": "src/rt/os/wasi.c",
+   "old_line": 1397,
+   "new_line": 1409,
+   "added": 2,
+   "removed": 1
+  },
+  {
+   "id": "H0506",
+   "slice": "slice-08",
+   "file": "src/rt/prelude/algorithm.hpp",
+   "old_line": 212,
+   "new_line": 212,
+   "added": 4,
+   "removed": 0
+  },
+  {
+   "id": "H0507",
+   "slice": "slice-08",
+   "file": "src/rt/prelude/algorithm_more.hpp",
+   "old_line": 20,
+   "new_line": 20,
+   "added": 4,
+   "removed": 4
+  },
+  {
+   "id": "H0508",
+   "slice": "slice-08",
+   "file": "src/rt/prelude/array_optional.hpp",
+   "old_line": 231,
+   "new_line": 231,
+   "added": 3,
+   "removed": 3
+  },
+  {
+   "id": "H0509",
+   "slice": "slice-08",
+   "file": "src/rt/prelude/array_optional.hpp",
+   "old_line": 554,
+   "new_line": 554,
+   "added": 2,
+   "removed": 2
+  },
+  {
+   "id": "H0510",
+   "slice": "slice-08",
+   "file": "src/rt/prelude/array_optional.hpp",
+   "old_line": 907,
+   "new_line": 907,
+   "added": 8,
+   "removed": 2
+  },
+  {
+   "id": "H0511",
+   "slice": "slice-08",
+   "file": "src/rt/prelude/array_optional.hpp",
+   "old_line": 1139,
+   "new_line": 1145,
+   "added": 6,
+   "removed": 6
+  },
+  {
+   "id": "H0512",
+   "slice": "slice-08",
+   "file": "src/rt/prelude/array_optional.hpp",
+   "old_line": 1201,
+   "new_line": 1207,
+   "added": 8,
+   "removed": 8
+  },
+  {
+   "id": "H0513",
+   "slice": "slice-08",
+   "file": "src/rt/prelude/array_optional.hpp",
+   "old_line": 1252,
+   "new_line": 1258,
+   "added": 13,
+   "removed": 13
+  },
+  {
+   "id": "H0514",
+   "slice": "slice-09",
+   "file": "src/rt/prelude/c_headers.hpp",
+   "old_line": 45,
+   "new_line": 45,
+   "added": 454,
+   "removed": 4
+  },
+  {
+   "id": "H0515",
+   "slice": "slice-09",
+   "file": "src/rt/prelude/c_headers.hpp",
+   "old_line": 153,
+   "new_line": 603,
+   "added": 6,
+   "removed": 0
+  },
+  {
+   "id": "H0516",
+   "slice": "slice-09",
+   "file": "src/rt/prelude/chrono.hpp",
+   "old_line": 1198,
+   "new_line": 1198,
+   "added": 3,
+   "removed": 0
+  },
+  {
+   "id": "H0517",
+   "slice": "slice-09",
+   "file": "src/rt/prelude/chrono.hpp",
+   "old_line": 1238,
+   "new_line": 1241,
+   "added": 4,
+   "removed": 1
+  },
+  {
+   "id": "H0518",
+   "slice": "slice-09",
+   "file": "src/rt/prelude/chrono.hpp",
+   "old_line": 1374,
+   "new_line": 1380,
+   "added": 1,
+   "removed": 1
+  },
+  {
+   "id": "H0519",
+   "slice": "slice-09",
+   "file": "src/rt/prelude/chrono.hpp",
+   "old_line": 1429,
+   "new_line": 1435,
+   "added": 1,
+   "removed": 1
+  },
+  {
+   "id": "H0520",
+   "slice": "slice-09",
+   "file": "src/rt/prelude/cmath.hpp",
+   "old_line": 805,
+   "new_line": 805,
+   "added": 4,
+   "removed": 0
+  },
+  {
+   "id": "H0521",
+   "slice": "slice-09",
+   "file": "src/rt/prelude/codecvt.hpp",
+   "old_line": 309,
+   "new_line": 309,
+   "added": 2,
+   "removed": 2
+  },
+  {
+   "id": "H0522",
+   "slice": "slice-09",
+   "file": "src/rt/prelude/coroutine.hpp",
+   "old_line": 276,
+   "new_line": 276,
+   "added": 1,
+   "removed": 0
+  },
+  {
+   "id": "H0523",
+   "slice": "slice-09",
+   "file": "src/rt/prelude/coroutine.hpp",
+   "old_line": 295,
+   "new_line": 296,
+   "added": 2,
+   "removed": 1
+  },
+  {
+   "id": "H0524",
+   "slice": "slice-09",
+   "file": "src/rt/prelude/coroutine.hpp",
+   "old_line": 396,
+   "new_line": 398,
+   "added": 4,
+   "removed": 0
+  },
+  {
+   "id": "H0525",
+   "slice": "slice-09",
+   "file": "src/rt/prelude/exceptions.hpp",
+   "old_line": 367,
+   "new_line": 367,
+   "added": 1,
+   "removed": 0
+  },
+  {
+   "id": "H0526",
+   "slice": "slice-09",
+   "file": "src/rt/prelude/exceptions.hpp",
+   "old_line": 607,
+   "new_line": 608,
+   "added": 12,
+   "removed": 0
+  },
+  {
+   "id": "H0527",
+   "slice": "slice-09",
+   "file": "src/rt/prelude/exceptions.hpp",
+   "old_line": 671,
+   "new_line": 684,
+   "added": 3,
+   "removed": 1
+  },
+  {
+   "id": "H0528",
+   "slice": "slice-09",
+   "file": "src/rt/prelude/filesystem.hpp",
+   "old_line": 596,
+   "new_line": 596,
+   "added": 2,
+   "removed": 1
+  },
+  {
+   "id": "H0529",
+   "slice": "slice-09",
+   "file": "src/rt/prelude/filesystem.hpp",
+   "old_line": 712,
+   "new_line": 713,
+   "added": 9,
+   "removed": 7
+  },
+  {
+   "id": "H0530",
+   "slice": "slice-09",
+   "file": "src/rt/prelude/filesystem.hpp",
+   "old_line": 756,
+   "new_line": 759,
+   "added": 4,
+   "removed": 1
+  },
+  {
+   "id": "H0531",
+   "slice": "slice-09",
+   "file": "src/rt/prelude/filesystem.hpp",
+   "old_line": 786,
+   "new_line": 792,
+   "added": 1,
+   "removed": 3
+  },
+  {
+   "id": "H0532",
+   "slice": "slice-09",
+   "file": "src/rt/prelude/filesystem.hpp",
+   "old_line": 1204,
+   "new_line": 1208,
+   "added": 2,
+   "removed": 1
+  },
+  {
+   "id": "H0533",
+   "slice": "slice-09",
+   "file": "src/rt/prelude/format.hpp",
+   "old_line": 295,
+   "new_line": 295,
+   "added": 8,
+   "removed": 1
+  },
+  {
+   "id": "H0534",
+   "slice": "slice-09",
+   "file": "src/rt/prelude/format.hpp",
+   "old_line": 575,
+   "new_line": 582,
+   "added": 1,
+   "removed": 0
+  },
+  {
+   "id": "H0535",
+   "slice": "slice-09",
+   "file": "src/rt/prelude/format.hpp",
+   "old_line": 908,
+   "new_line": 916,
+   "added": 0,
+   "removed": 17
+  },
+  {
+   "id": "H0536",
+   "slice": "slice-09",
+   "file": "src/rt/prelude/format.hpp",
+   "old_line": 966,
+   "new_line": 957,
+   "added": 21,
+   "removed": 3
+  },
+  {
+   "id": "H0537",
+   "slice": "slice-09",
+   "file": "src/rt/prelude/format.hpp",
+   "old_line": 1035,
+   "new_line": 1044,
+   "added": 2,
+   "removed": 0
+  },
+  {
+   "id": "H0538",
+   "slice": "slice-10",
+   "file": "src/rt/prelude/format.hpp",
+   "old_line": 1047,
+   "new_line": 1058,
+   "added": 8,
+   "removed": 6
+  },
+  {
+   "id": "H0539",
+   "slice": "slice-10",
+   "file": "src/rt/prelude/intrinsics.hpp",
+   "old_line": 617,
+   "new_line": 617,
+   "added": 8,
+   "removed": 0
+  },
+  {
+   "id": "H0540",
+   "slice": "slice-10",
+   "file": "src/rt/prelude/iostream.hpp",
+   "old_line": 378,
+   "new_line": 378,
+   "added": 1,
+   "removed": 0
+  },
+  {
+   "id": "H0541",
+   "slice": "slice-10",
+   "file": "src/rt/prelude/iostream.hpp",
+   "old_line": 627,
+   "new_line": 628,
+   "added": 1,
+   "removed": 1
+  },
+  {
+   "id": "H0542",
+   "slice": "slice-10",
+   "file": "src/rt/prelude/iostream.hpp",
+   "old_line": 1025,
+   "new_line": 1026,
+   "added": 13,
+   "removed": 13
+  },
+  {
+   "id": "H0543",
+   "slice": "slice-10",
+   "file": "src/rt/prelude/iostream.hpp",
+   "old_line": 1060,
+   "new_line": 1061,
+   "added": 4,
+   "removed": 1
+  },
+  {
+   "id": "H0544",
+   "slice": "slice-10",
+   "file": "src/rt/prelude/iostream.hpp",
+   "old_line": 1507,
+   "new_line": 1511,
+   "added": 1,
+   "removed": 1
+  },
+  {
+   "id": "H0545",
+   "slice": "slice-10",
+   "file": "src/rt/prelude/iostream.hpp",
+   "old_line": 1880,
+   "new_line": 1884,
+   "added": 1,
+   "removed": 0
+  },
+  {
+   "id": "H0546",
+   "slice": "slice-10",
+   "file": "src/rt/prelude/locale.hpp",
+   "old_line": 240,
+   "new_line": 240,
+   "added": 3,
+   "removed": 1
+  },
+  {
+   "id": "H0547",
+   "slice": "slice-10",
+   "file": "src/rt/prelude/locale.hpp",
+   "old_line": 559,
+   "new_line": 561,
+   "added": 3,
+   "removed": 2
+  },
+  {
+   "id": "H0548",
+   "slice": "slice-10",
+   "file": "src/rt/prelude/map_set.hpp",
+   "old_line": 902,
+   "new_line": 902,
+   "added": 7,
+   "removed": 1
+  },
+  {
+   "id": "H0549",
+   "slice": "slice-10",
+   "file": "src/rt/prelude/mdspan_flat.hpp",
+   "old_line": 752,
+   "new_line": 752,
+   "added": 4,
+   "removed": 2
+  },
+  {
+   "id": "H0550",
+   "slice": "slice-10",
+   "file": "src/rt/prelude/mdspan_flat.hpp",
+   "old_line": 873,
+   "new_line": 875,
+   "added": 1,
+   "removed": 1
+  },
+  {
+   "id": "H0551",
+   "slice": "slice-10",
+   "file": "src/rt/prelude/mdspan_flat.hpp",
+   "old_line": 953,
+   "new_line": 955,
+   "added": 17,
+   "removed": 4
+  },
+  {
+   "id": "H0552",
+   "slice": "slice-10",
+   "file": "src/rt/prelude/mdspan_flat.hpp",
+   "old_line": 1058,
+   "new_line": 1073,
+   "added": 1,
+   "removed": 1
+  },
+  {
+   "id": "H0553",
+   "slice": "slice-10",
+   "file": "src/rt/prelude/mdspan_flat.hpp",
+   "old_line": 1073,
+   "new_line": 1088,
+   "added": 9,
+   "removed": 0
+  },
+  {
+   "id": "H0554",
+   "slice": "slice-10",
+   "file": "src/rt/prelude/memory.hpp",
+   "old_line": 24,
+   "new_line": 24,
+   "added": 1,
+   "removed": 1
+  },
+  {
+   "id": "H0555",
+   "slice": "slice-10",
+   "file": "src/rt/prelude/memory.hpp",
+   "old_line": 64,
+   "new_line": 64,
+   "added": 1,
+   "removed": 1
+  },
+  {
+   "id": "H0556",
+   "slice": "slice-10",
+   "file": "src/rt/prelude/posix.hpp",
+   "old_line": 409,
+   "new_line": 409,
+   "added": 1,
+   "removed": 1
+  },
+  {
+   "id": "H0557",
+   "slice": "slice-10",
+   "file": "src/rt/prelude/posix.hpp",
+   "old_line": 509,
+   "new_line": 509,
+   "added": 13,
+   "removed": 0
+  },
+  {
+   "id": "H0558",
+   "slice": "slice-10",
+   "file": "src/rt/prelude/posix.hpp",
+   "old_line": 538,
+   "new_line": 551,
+   "added": 2,
+   "removed": 1
+  },
+  {
+   "id": "H0559",
+   "slice": "slice-10",
+   "file": "src/rt/prelude/posix.hpp",
+   "old_line": 737,
+   "new_line": 751,
+   "added": 33,
+   "removed": 9
+  },
+  {
+   "id": "H0560",
+   "slice": "slice-10",
+   "file": "src/rt/prelude/posix.hpp",
+   "old_line": 784,
+   "new_line": 822,
+   "added": 1,
+   "removed": 0
+  },
+  {
+   "id": "H0561",
+   "slice": "slice-10",
+   "file": "src/rt/prelude/posix.hpp",
+   "old_line": 798,
+   "new_line": 837,
+   "added": 4,
+   "removed": 1
+  },
+  {
+   "id": "H0562",
+   "slice": "slice-10",
+   "file": "src/rt/prelude/random.hpp",
+   "old_line": 575,
+   "new_line": 575,
+   "added": 2,
+   "removed": 1
+  },
+  {
+   "id": "H0563",
+   "slice": "slice-10",
+   "file": "src/rt/prelude/random.hpp",
+   "old_line": 588,
+   "new_line": 589,
+   "added": 8,
+   "removed": 0
+  },
+  {
+   "id": "H0564",
+   "slice": "slice-10",
+   "file": "src/rt/prelude/random.hpp",
+   "old_line": 601,
+   "new_line": 610,
+   "added": 1,
+   "removed": 1
+  },
+  {
+   "id": "H0565",
+   "slice": "slice-10",
+   "file": "src/rt/prelude/random.hpp",
+   "old_line": 628,
+   "new_line": 637,
+   "added": 1,
+   "removed": 1
+  },
+  {
+   "id": "H0566",
+   "slice": "slice-10",
+   "file": "src/rt/prelude/random.hpp",
+   "old_line": 770,
+   "new_line": 779,
+   "added": 3,
+   "removed": 3
+  },
+  {
+   "id": "H0567",
+   "slice": "slice-10",
+   "file": "src/rt/prelude/random.hpp",
+   "old_line": 874,
+   "new_line": 883,
+   "added": 1,
+   "removed": 1
+  },
+  {
+   "id": "H0568",
+   "slice": "slice-10",
+   "file": "src/rt/prelude/random.hpp",
+   "old_line": 932,
+   "new_line": 941,
+   "added": 1,
+   "removed": 1
+  },
+  {
+   "id": "H0569",
+   "slice": "slice-10",
+   "file": "src/rt/prelude/random.hpp",
+   "old_line": 991,
+   "new_line": 1000,
+   "added": 1,
+   "removed": 1
+  },
+  {
+   "id": "H0570",
+   "slice": "slice-10",
+   "file": "src/rt/prelude/random.hpp",
+   "old_line": 1440,
+   "new_line": 1449,
+   "added": 1,
+   "removed": 2
+  },
+  {
+   "id": "H0571",
+   "slice": "slice-10",
+   "file": "src/rt/prelude/ranges.hpp",
+   "old_line": 3524,
+   "new_line": 3524,
+   "added": 1,
+   "removed": 1
+  },
+  {
+   "id": "H0572",
+   "slice": "slice-10",
+   "file": "src/rt/prelude/ranges.hpp",
+   "old_line": 4468,
+   "new_line": 4468,
+   "added": 3,
+   "removed": 3
+  },
+  {
+   "id": "H0573",
+   "slice": "slice-10",
+   "file": "src/rt/prelude/streambuf.hpp",
+   "old_line": 343,
+   "new_line": 343,
+   "added": 12,
+   "removed": 6
+  },
+  {
+   "id": "H0574",
+   "slice": "slice-10",
+   "file": "src/rt/prelude/streambuf.hpp",
+   "old_line": 680,
+   "new_line": 686,
+   "added": 16,
+   "removed": 5
+  },
+  {
+   "id": "H0575",
+   "slice": "slice-10",
+   "file": "src/rt/prelude/threads.hpp",
+   "old_line": 53,
+   "new_line": 53,
+   "added": 10,
+   "removed": 0
+  },
+  {
+   "id": "H0576",
+   "slice": "slice-10",
+   "file": "src/rt/prelude/threads.hpp",
+   "old_line": 412,
+   "new_line": 422,
+   "added": 8,
+   "removed": 2
+  },
+  {
+   "id": "H0577",
+   "slice": "slice-10",
+   "file": "src/rt/prelude/threads.hpp",
+   "old_line": 1314,
+   "new_line": 1330,
+   "added": 1,
+   "removed": 0
+  },
+  {
+   "id": "H0578",
+   "slice": "slice-10",
+   "file": "src/rt/prelude/threads.hpp",
+   "old_line": 1354,
+   "new_line": 1371,
+   "added": 26,
+   "removed": 1
+  },
+  {
+   "id": "H0579",
+   "slice": "slice-10",
+   "file": "src/rt/prelude/threads.hpp",
+   "old_line": 1486,
+   "new_line": 1528,
+   "added": 1,
+   "removed": 0
+  },
+  {
+   "id": "H0580",
+   "slice": "slice-10",
+   "file": "src/rt/prelude/threads.hpp",
+   "old_line": 1532,
+   "new_line": 1575,
+   "added": 4,
+   "removed": 0
+  },
+  {
+   "id": "H0581",
+   "slice": "slice-10",
+   "file": "src/rt/prelude/threads.hpp",
+   "old_line": 1581,
+   "new_line": 1628,
+   "added": 2,
+   "removed": 0
+  },
+  {
+   "id": "H0582",
+   "slice": "slice-10",
+   "file": "src/rt/prelude/valarray.hpp",
+   "old_line": 242,
+   "new_line": 242,
+   "added": 25,
+   "removed": 0
+  },
+  {
+   "id": "H0583",
+   "slice": "slice-10",
+   "file": "src/rt/prelude/vocabulary.hpp",
+   "old_line": 73,
+   "new_line": 73,
+   "added": 3,
+   "removed": 1
+  },
+  {
+   "id": "H0584",
+   "slice": "slice-10",
+   "file": "src/rt/prelude/vocabulary.hpp",
+   "old_line": 256,
+   "new_line": 258,
+   "added": 19,
+   "removed": 12
+  },
+  {
+   "id": "H0585",
+   "slice": "slice-10",
+   "file": "src/rt/prelude/vocabulary.hpp",
+   "old_line": 528,
+   "new_line": 537,
+   "added": 3,
+   "removed": 0
+  },
+  {
+   "id": "H0586",
+   "slice": "slice-10",
+   "file": "src/rt/prelude/vocabulary.hpp",
+   "old_line": 1080,
+   "new_line": 1092,
+   "added": 3,
+   "removed": 3
+  },
+  {
+   "id": "H0587",
+   "slice": "slice-10",
+   "file": "src/rt/prelude/vocabulary.hpp",
+   "old_line": 1113,
+   "new_line": 1125,
+   "added": 1,
+   "removed": 1
+  },
+  {
+   "id": "H0588",
+   "slice": "slice-10",
+   "file": "src/rt/prelude/vocabulary.hpp",
+   "old_line": 1240,
+   "new_line": 1252,
+   "added": 2,
+   "removed": 2
+  },
+  {
+   "id": "H0589",
+   "slice": "slice-10",
+   "file": "src/rt/prelude/vocabulary.hpp",
+   "old_line": 1278,
+   "new_line": 1290,
+   "added": 1,
+   "removed": 1
+  },
+  {
+   "id": "H0590",
+   "slice": "slice-10",
+   "file": "src/rt/prelude/wide_streams.hpp",
+   "old_line": 84,
+   "new_line": 84,
+   "added": 1,
+   "removed": 0
+  },
+  {
+   "id": "H0591",
+   "slice": "slice-10",
+   "file": "src/rt/prelude/wide_streams.hpp",
+   "old_line": 142,
+   "new_line": 143,
+   "added": 6,
+   "removed": 2
+  },
+  {
+   "id": "H0592",
+   "slice": "slice-11",
+   "file": "src/rt/runtime/charconv.c",
+   "old_line": 116,
+   "new_line": 116,
+   "added": 1,
+   "removed": 617
+  },
+  {
+   "id": "H0593",
+   "slice": "slice-12",
+   "file": "src/rt/runtime/charconv.c",
+   "old_line": 908,
+   "new_line": 292,
+   "added": 1,
+   "removed": 326
+  },
+  {
+   "id": "H0594",
+   "slice": "slice-12",
+   "file": "src/rt/runtime/cstring.c",
+   "old_line": 278,
+   "new_line": 278,
+   "added": 1,
+   "removed": 1
+  },
+  {
+   "id": "H0595",
+   "slice": "slice-12",
+   "file": "src/rt/runtime/cstring.c",
+   "old_line": 311,
+   "new_line": 311,
+   "added": 2,
+   "removed": 1
+  },
+  {
+   "id": "H0596",
+   "slice": "slice-12",
+   "file": "src/rt/runtime/cstring.c",
+   "old_line": 771,
+   "new_line": 772,
+   "added": 7,
+   "removed": 0
+  },
+  {
+   "id": "H0597",
+   "slice": "slice-12",
+   "file": "src/rt/runtime/cstring.c",
+   "old_line": 923,
+   "new_line": 931,
+   "added": 19,
+   "removed": 0
+  },
+  {
+   "id": "H0598",
+   "slice": "slice-12",
+   "file": "src/rt/runtime/malloc.c",
+   "old_line": 13,
+   "new_line": 13,
+   "added": 5,
+   "removed": 0
+  },
+  {
+   "id": "H0599",
+   "slice": "slice-12",
+   "file": "src/rt/runtime/malloc.c",
+   "old_line": 41,
+   "new_line": 46,
+   "added": 1,
+   "removed": 1
+  },
+  {
+   "id": "H0600",
+   "slice": "slice-12",
+   "file": "src/rt/runtime/malloc.c",
+   "old_line": 337,
+   "new_line": 342,
+   "added": 4,
+   "removed": 1
+  },
+  {
+   "id": "H0601",
+   "slice": "slice-12",
+   "file": "src/rt/runtime/malloc.c",
+   "old_line": 440,
+   "new_line": 448,
+   "added": 2,
+   "removed": 1
+  },
+  {
+   "id": "H0602",
+   "slice": "slice-12",
+   "file": "src/rt/runtime/malloc.c",
+   "old_line": 790,
+   "new_line": 799,
+   "added": 3,
+   "removed": 2
+  },
+  {
+   "id": "H0603",
+   "slice": "slice-12",
+   "file": "src/rt/runtime/math_float.c",
+   "old_line": 579,
+   "new_line": 579,
+   "added": 5,
+   "removed": 0
+  },
+  {
+   "id": "H0604",
+   "slice": "slice-12",
+   "file": "src/rt/runtime/posix.c",
+   "old_line": 93,
+   "new_line": 93,
+   "added": 3,
+   "removed": 3
+  },
+  {
+   "id": "H0605",
+   "slice": "slice-12",
+   "file": "src/rt/runtime/posix.c",
+   "old_line": 225,
+   "new_line": 225,
+   "added": 1,
+   "removed": 0
+  },
+  {
+   "id": "H0606",
+   "slice": "slice-12",
+   "file": "src/rt/runtime/posix.c",
+   "old_line": 468,
+   "new_line": 469,
+   "added": 9,
+   "removed": 0
+  },
+  {
+   "id": "H0607",
+   "slice": "slice-12",
+   "file": "src/rt/runtime/posix.c",
+   "old_line": 561,
+   "new_line": 571,
+   "added": 3,
+   "removed": 1
+  },
+  {
+   "id": "H0608",
+   "slice": "slice-12",
+   "file": "src/rt/runtime/posix.c",
+   "old_line": 573,
+   "new_line": 585,
+   "added": 4,
+   "removed": 0
+  },
+  {
+   "id": "H0609",
+   "slice": "slice-12",
+   "file": "src/rt/runtime/posix.c",
+   "old_line": 602,
+   "new_line": 618,
+   "added": 16,
+   "removed": 1
+  },
+  {
+   "id": "H0610",
+   "slice": "slice-12",
+   "file": "src/rt/runtime/posix.c",
+   "old_line": 778,
+   "new_line": 809,
+   "added": 89,
+   "removed": 4
+  },
+  {
+   "id": "H0611",
+   "slice": "slice-12",
+   "file": "src/rt/runtime/posix.c",
+   "old_line": 804,
+   "new_line": 920,
+   "added": 1,
+   "removed": 1
+  },
+  {
+   "id": "H0612",
+   "slice": "slice-12",
+   "file": "src/rt/runtime/posix.c",
+   "old_line": 817,
+   "new_line": 933,
+   "added": 4,
+   "removed": 1
+  },
+  {
+   "id": "H0613",
+   "slice": "slice-13",
+   "file": "src/rt/runtime/posix.c",
+   "old_line": 837,
+   "new_line": 956,
+   "added": 53,
+   "removed": 24
+  },
+  {
+   "id": "H0614",
+   "slice": "slice-13",
+   "file": "src/rt/runtime/posix.c",
+   "old_line": 917,
+   "new_line": 1065,
+   "added": 29,
+   "removed": 1
+  },
+  {
+   "id": "H0615",
+   "slice": "slice-13",
+   "file": "src/rt/runtime/posix.c",
+   "old_line": 1094,
+   "new_line": 1270,
+   "added": 85,
+   "removed": 2
+  },
+  {
+   "id": "H0616",
+   "slice": "slice-13",
+   "file": "src/rt/runtime/posix.c",
+   "old_line": 1245,
+   "new_line": 1504,
+   "added": 2,
+   "removed": 0
+  },
+  {
+   "id": "H0617",
+   "slice": "slice-13",
+   "file": "src/rt/runtime/posix.c",
+   "old_line": 1423,
+   "new_line": 1684,
+   "added": 2,
+   "removed": 0
+  },
+  {
+   "id": "H0618",
+   "slice": "slice-13",
+   "file": "src/rt/runtime/posix_more.c",
+   "old_line": 1,
+   "new_line": 1,
+   "added": 4,
+   "removed": 3
+  },
+  {
+   "id": "H0619",
+   "slice": "slice-13",
+   "file": "src/rt/runtime/posix_more.c",
+   "old_line": 22,
+   "new_line": 23,
+   "added": 2,
+   "removed": 0
+  },
+  {
+   "id": "H0620",
+   "slice": "slice-13",
+   "file": "src/rt/runtime/posix_more.c",
+   "old_line": 158,
+   "new_line": 161,
+   "added": 8,
+   "removed": 1
+  },
+  {
+   "id": "H0621",
+   "slice": "slice-13",
+   "file": "src/rt/runtime/printf.c",
+   "old_line": 583,
+   "new_line": 583,
+   "added": 1,
+   "removed": 1
+  },
+  {
+   "id": "H0622",
+   "slice": "slice-13",
+   "file": "src/rt/runtime/printf.c",
+   "old_line": 833,
+   "new_line": 833,
+   "added": 172,
+   "removed": 11
+  },
+  {
+   "id": "H0623",
+   "slice": "slice-13",
+   "file": "src/rt/runtime/regex.c",
+   "old_line": 1297,
+   "new_line": 1297,
+   "added": 4,
+   "removed": 2
+  },
+  {
+   "id": "H0624",
+   "slice": "slice-13",
+   "file": "src/rt/runtime/threads.c",
+   "old_line": 11,
+   "new_line": 11,
+   "added": 4,
+   "removed": 0
+  },
+  {
+   "id": "H0625",
+   "slice": "slice-13",
+   "file": "src/rt/runtime/threads.c",
+   "old_line": 45,
+   "new_line": 49,
+   "added": 6,
+   "removed": 5
+  },
+  {
+   "id": "H0626",
+   "slice": "slice-13",
+   "file": "src/rt/runtime/threads.c",
+   "old_line": 80,
+   "new_line": 85,
+   "added": 1,
+   "removed": 1
+  },
+  {
+   "id": "H0627",
+   "slice": "slice-13",
+   "file": "src/rt/runtime/threads.c",
+   "old_line": 182,
+   "new_line": 187,
+   "added": 5,
+   "removed": 0
+  },
+  {
+   "id": "H0628",
+   "slice": "slice-13",
+   "file": "src/rt/runtime/threads.c",
+   "old_line": 406,
+   "new_line": 416,
+   "added": 10,
+   "removed": 1
+  },
+  {
+   "id": "H0629",
+   "slice": "slice-13",
+   "file": "src/rt/runtime/threads.c",
+   "old_line": 572,
+   "new_line": 591,
+   "added": 10,
+   "removed": 1
+  },
+  {
+   "id": "H0630",
+   "slice": "slice-13",
+   "file": "src/rt/runtime/threads.c",
+   "old_line": 594,
+   "new_line": 622,
+   "added": 14,
+   "removed": 1
+  },
+  {
+   "id": "H0631",
+   "slice": "slice-13",
+   "file": "src/rt/runtime/threads.c",
+   "old_line": 609,
+   "new_line": 650,
+   "added": 9,
+   "removed": 1
+  },
+  {
+   "id": "H0632",
+   "slice": "slice-13",
+   "file": "src/rt/runtime/threads.c",
+   "old_line": 799,
+   "new_line": 848,
+   "added": 26,
+   "removed": 4
+  },
+  {
+   "id": "H0633",
+   "slice": "slice-13",
+   "file": "src/rt/runtime/threads.c",
+   "old_line": 823,
+   "new_line": 894,
+   "added": 5,
+   "removed": 2
+  },
+  {
+   "id": "H0634",
+   "slice": "slice-13",
+   "file": "src/rt/runtime/threads.c",
+   "old_line": 878,
+   "new_line": 952,
+   "added": 4,
+   "removed": 4
+  },
+  {
+   "id": "H0635",
+   "slice": "slice-13",
+   "file": "src/rt/runtime/threads.c",
+   "old_line": 973,
+   "new_line": 1047,
+   "added": 1,
+   "removed": 1
+  },
+  {
+   "id": "H0636",
+   "slice": "slice-13",
+   "file": "src/rt/runtime/wchar.c",
+   "old_line": 145,
+   "new_line": 145,
+   "added": 5,
+   "removed": 1
+  },
+  {
+   "id": "H0637",
+   "slice": "slice-13",
+   "file": "src/rt/runtime/wchar.c",
+   "old_line": 441,
+   "new_line": 445,
+   "added": 18,
+   "removed": 0
+  },
+  {
+   "id": "H0638",
+   "slice": "slice-13",
+   "file": "src/support/containers.h",
+   "old_line": 212,
+   "new_line": 212,
+   "added": 1,
+   "removed": 1
+  },
+  {
+   "id": "H0639",
+   "slice": "slice-13",
+   "file": "src/support/containers.h",
+   "old_line": 385,
+   "new_line": 385,
+   "added": 5,
+   "removed": 0
+  },
+  {
+   "id": "H0640",
+   "slice": "slice-13",
+   "file": "src/support/diag.h",
+   "old_line": 105,
+   "new_line": 105,
+   "added": 0,
+   "removed": 1
+  },
+  {
+   "id": "H0641",
+   "slice": "slice-13",
+   "file": "src/support/support.cpp",
+   "old_line": 62,
+   "new_line": 62,
+   "added": 2,
+   "removed": 1
+  },
+  {
+   "id": "H0642",
+   "slice": "slice-13",
+   "file": "src/tools/embed.h",
+   "old_line": 25,
+   "new_line": 25,
+   "added": 40,
+   "removed": 0
+  },
+  {
+   "id": "H0643",
+   "slice": "slice-14",
+   "file": "src/tools/embed.h",
+   "old_line": 103,
+   "new_line": 143,
+   "added": 4,
+   "removed": 0
+  },
+  {
+   "id": "H0644",
+   "slice": "slice-14",
+   "file": "src/tools/train/options.cpp",
+   "old_line": 1,
+   "new_line": 1,
+   "added": 1,
+   "removed": 36
+  },
+  {
+   "id": "H0645",
+   "slice": "slice-14",
+   "file": "src/tools/train/options.h",
+   "old_line": 0,
+   "new_line": 1,
+   "added": 45,
+   "removed": 0
+  },
+  {
+   "id": "H0646",
+   "slice": "slice-14",
+   "file": "src/tools/train/options_threads.cpp",
+   "old_line": 1,
+   "new_line": 1,
+   "added": 2,
+   "removed": 38
+  },
+  {
+   "id": "H0647",
+   "slice": "slice-14",
+   "file": "src/tools/train/registry.cpp",
+   "old_line": 1,
+   "new_line": 1,
+   "added": 1,
+   "removed": 39
+  },
+  {
+   "id": "H0648",
+   "slice": "slice-14",
+   "file": "src/tools/train/registry.h",
+   "old_line": 0,
+   "new_line": 1,
+   "added": 52,
+   "removed": 0
+  },
+  {
+   "id": "H0649",
+   "slice": "slice-14",
+   "file": "src/tools/train/registry_noexc.cpp",
+   "old_line": 1,
+   "new_line": 1,
+   "added": 2,
+   "removed": 37
+  },
+  {
+   "id": "H0650",
+   "slice": "slice-14",
+   "file": "src/tools/train/registry_threads.cpp",
+   "old_line": 1,
+   "new_line": 1,
+   "added": 2,
+   "removed": 41
+  },
+  {
+   "id": "H0651",
+   "slice": "slice-14",
+   "file": "src/version.h",
+   "old_line": 1,
+   "new_line": 1,
+   "added": 1,
+   "removed": 1
+  }
+ ]
+}
