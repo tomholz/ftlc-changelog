@@ -1,0 +1,185 @@
+{
+ "latest": "0.5.7",
+ "tests": [
+  {
+   "entry": "0.4.24-s01-e02",
+   "test": "tests/slice-01/e02",
+   "latest": {
+    "rc": 0,
+    "stdout": "# a.c: FTLC 0.5.7 -O3, the machine code of the program's functions (decoded by objdump; not meant to be re-assembled)\n\t.text\n\n\t.globl\tf\n\t.type\tf, @function\nf:\n\tmovl\t0x1000000(,%rdi,4),%eax\n\tretq\n\t.size\tf, .-f\n",
+    "first_error": ""
+   },
+   "latest_is": "neither"
+  },
+  {
+   "entry": "0.4.24-s01-e03",
+   "test": "tests/slice-01/e03",
+   "latest": {
+    "rc": 0,
+    "stdout": "f:\n\tsubq\t$0x1000,%rsp\n\torl\t$0x0,(%rsp)\n\tsubq\t$0x1000,%rsp\n\torl\t$0x0,(%rsp)\n\tsubq\t$0x1000,%rsp\n\torl\t$0x0,(%rsp)\n\tsubq\t$0x1000,%rsp\n\torl\t$0x0,(%rsp)\n\tsubq\t$0xe28,%rsp\n\tmovslq\t%edi,%rdi\n\tmovb\t$0x1,(%rsp,%rdi,1)\n\tleaq\t(%rsp),%rdi\n\tcall\t.L1\n.L1:\n",
+    "first_error": ""
+   },
+   "latest_is": "as-the-entry's-release"
+  },
+  {
+   "entry": "0.4.24-s01-e04",
+   "test": "tests/slice-01/e04",
+   "latest": {
+    "rc": 0,
+    "stdout": "     16 \"at\": \"a.cpp:7\"\n      8 \"at\": \"a.cpp:6\"\n      7 \"at\": \"a.cpp:8\"\n      1 \"at\": \"a.cpp:5\"\n",
+    "first_error": ""
+   },
+   "latest_is": "neither"
+  },
+  {
+   "entry": "0.4.24-s01-e05",
+   "test": "tests/slice-01/e05",
+   "latest": {
+    "rc": 0,
+    "stdout": "a.cpp:1:1: warning: unused include <bit> [-Winclude]\na.cpp:2:1: warning: unused include <charconv> [-Winclude]\na.cpp:3:1: warning: unused include <expected> [-Winclude]\na.cpp:4:1: warning: unused include <filesystem> [-Winclude]\na.cpp:5:1: warning: unused include <format> [-Winclude]\na.cpp:6:1: warning: unused include <ranges> [-Winclude]\na.cpp:7:1: warning: unused include <span> [-Winclude]\ninclu",
+    "first_error": ""
+   },
+   "latest_is": "as-the-entry's-release"
+  },
+  {
+   "entry": "0.4.24-s01-e08",
+   "test": "tests/slice-01/e08",
+   "latest": {
+    "rc": 0,
+    "stdout": "ftlc: warning: -fprofile-use: none.prof: no profile: the result is the plain build\n",
+    "first_error": ""
+   },
+   "latest_is": "neither"
+  },
+  {
+   "entry": "0.4.24-s01-e08",
+   "test": "tests/slice-01/e08b",
+   "latest": {
+    "rc": 0,
+    "stdout": "",
+    "first_error": ""
+   },
+   "latest_is": "neither"
+  },
+  {
+   "entry": "0.4.24-s01-e11",
+   "test": "tests/slice-01/e11",
+   "latest": {
+    "rc": 0,
+    "stdout": "7\n",
+    "first_error": ""
+   },
+   "latest_is": "as-the-entry's-release"
+  },
+  {
+   "entry": "0.4.24-s01-e17",
+   "test": "tests/slice-01/e17b",
+   "latest": {
+    "rc": 0,
+    "stdout": "a.cpp:2:16: warning: 'constexpr' call flows off the end of the function [-Wconstexpr-off-end]\n",
+    "first_error": ""
+   },
+   "latest_is": "as-the-entry's-release"
+  },
+  {
+   "entry": "0.4.24-s01-e28",
+   "test": "tests/slice-01/e28",
+   "latest": {
+    "rc": 0,
+    "stdout": "\t.text\n\n\t.globl\tf\n\t.type\tf, @function\nf:\n\tmovl\tt(%rip),%eax\n\taddl\t$0x1,%eax\n\tmovl\t%eax,t(%rip)\n\tretq\n\t.size\tf, .-f\n\n\t.globl\tg\n\t.type\tg, @function\ng:\n\taddl\tt(%rip),%edi\n\tmovq\t%rdi,%rax\n\tretq\n\t.size\tg, .-g\n",
+    "first_error": ""
+   },
+   "latest_is": "as-the-entry's-release"
+  },
+  {
+   "entry": "0.4.24-s01-e37",
+   "test": "tests/slice-01/e37.c",
+   "latest": {
+    "rc": 0,
+    "stdout": "0 0 0 1\n",
+    "first_error": ""
+   },
+   "latest_is": "as-the-entry's-release"
+  },
+  {
+   "entry": "0.4.24-s02-e01",
+   "test": "tests/slice-02/extern_var_template.cpp",
+   "latest": {
+    "rc": 0,
+    "stdout": "41 44\n",
+    "first_error": ""
+   },
+   "latest_is": "as-the-entry's-release"
+  },
+  {
+   "entry": "0.4.24-s02-e03",
+   "test": "tests/slice-02/perf_note_place",
+   "latest": {
+    "rc": 0,
+    "stdout": "",
+    "first_error": ""
+   },
+   "latest_is": "as-the-entry's-release"
+  },
+  {
+   "entry": "0.4.24-s02-e04",
+   "test": "tests/slice-02/pad_fixit",
+   "latest": {
+    "rc": 0,
+    "stdout": "    help: order the members value, count, kind, tail, last\n",
+    "first_error": ""
+   },
+   "latest_is": "as-the-entry's-release"
+  },
+  {
+   "entry": "0.4.24-s02-e10",
+   "test": "tests/slice-02/expect_and_asm",
+   "latest": {
+    "rc": 0,
+    "stdout": "3\n",
+    "first_error": ""
+   },
+   "latest_is": "as-the-entry's-release"
+  },
+  {
+   "entry": "0.4.24-s02-e11",
+   "test": "tests/slice-02/profile_use",
+   "latest": {
+    "rc": 0,
+    "stdout": "ftlc: warning: -fprofile-use: p.ftlprof: no profile: the result is the plain build\n",
+    "first_error": ""
+   },
+   "latest_is": "as-the-entry's-release"
+  },
+  {
+   "entry": "0.4.24-s02-e13",
+   "test": "tests/slice-02/symtab_local",
+   "latest": {
+    "rc": 0,
+    "stdout": "FUNC GLOBAL visible\nFUNC LOCAL (anonymous1)::inner\n",
+    "first_error": ""
+   },
+   "latest_is": "as-the-entry's-release"
+  },
+  {
+   "entry": "0.4.24-s02-e16",
+   "test": "tests/slice-02/path_iter.cpp",
+   "latest": {
+    "rc": 0,
+    "stdout": "[][x][lib][usr][/] 1 1\n(//)\n",
+    "first_error": ""
+   },
+   "latest_is": "as-the-entry's-release"
+  },
+  {
+   "entry": "0.4.24-s02-e27",
+   "test": "tests/slice-02/new_warnings",
+   "latest": {
+    "rc": 0,
+    "stdout": "[-Wconstexpr-off-end]\n[-Wincomplete-parameter]\n[-Wrange-for-list-decay]\n[-Wreorder-init-list]\n[-Wreturn-type]\n",
+    "first_error": ""
+   },
+   "latest_is": "as-the-entry's-release"
+  }
+ ]
+}

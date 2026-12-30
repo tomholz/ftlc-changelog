@@ -1,0 +1,29 @@
+{
+ "reference": "clang++ -std=c++23 -stdlib=libc++",
+ "tests": [
+  {
+   "entry": "0.5.1-s01-e01",
+   "test": "tests/slice-01/e01_vector_param.cpp",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "103\n3\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.5.1-s01-e01",
+   "test": "tests/slice-01/e01_string_param.cpp",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "103\n102\n3\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": false
+  }
+ ]
+}

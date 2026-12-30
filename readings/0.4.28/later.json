@@ -1,0 +1,55 @@
+{
+ "latest": "0.5.7",
+ "tests": [
+  {
+   "entry": "0.4.28-s01-e02",
+   "test": "tests/slice-01/avx1",
+   "latest": {
+    "rc": 1,
+    "stdout": "",
+    "first_error": ""
+   },
+   "latest_is": "as-the-entry's-release"
+  },
+  {
+   "entry": "0.4.28-s01-e07",
+   "test": "tests/slice-01/target2",
+   "latest": {
+    "rc": 1,
+    "stdout": "0\n",
+    "first_error": ""
+   },
+   "latest_is": "as-the-entry's-release"
+  },
+  {
+   "entry": "0.4.28-s01-e10",
+   "test": "tests/slice-01/down0.cpp",
+   "latest": {
+    "rc": 1,
+    "stdout": "",
+    "first_error": "down0.cpp:8:29: error: invalid 'static_cast' from type 'std::string' to type 'D&'"
+   },
+   "latest_is": "as-the-entry's-release"
+  },
+  {
+   "entry": "0.4.28-s01-e12",
+   "test": "tests/slice-01/units",
+   "latest": {
+    "rc": 0,
+    "stdout": "1 2\n",
+    "first_error": ""
+   },
+   "latest_is": "as-the-entry's-release"
+  },
+  {
+   "entry": "0.4.28-s01-e13",
+   "test": "tests/slice-01/jump.cpp",
+   "latest": {
+    "rc": 0,
+    "stdout": "5 9\n",
+    "first_error": ""
+   },
+   "latest_is": "as-the-entry's-release"
+  }
+ ]
+}

@@ -1,0 +1,917 @@
+{
+ "reference": "clang++ -std=c++23 -stdlib=libc++",
+ "tests": [
+  {
+   "entry": "0.5.3-s01-e03",
+   "test": "tests/slice-01/vector-size-dependent.cpp",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "4 32 36\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": true
+  },
+  {
+   "entry": "0.5.3-s01-e03",
+   "test": "tests/slice-01/vector-size-dependent2.cpp",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "16 7\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": false,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.5.3-s01-e03",
+   "test": "tests/slice-01/vector-size-dependent3.cpp",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "7 8\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": false,
+   "same_as_new_release": true,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.5.3-s01-e04",
+   "test": "tests/slice-01/friend-after-type.cpp",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "9\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.5.3-s01-e05",
+   "test": "tests/slice-01/new-const-struct.cpp",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "3\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.5.3-s01-e07",
+   "test": "tests/slice-01/functional-cast-stmt.cpp",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "8\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": false,
+   "same_as_new_release": false,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.5.3-s01-e07",
+   "test": "tests/slice-01/functional-cast-stmt2.cpp",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "5\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": true
+  },
+  {
+   "entry": "0.5.3-s01-e07",
+   "test": "tests/slice-01/functional-cast-stmt3.cpp",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "7\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": true
+  },
+  {
+   "entry": "0.5.3-s01-e08",
+   "test": "tests/slice-01/explicit-inst-overload",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "2\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": true
+  },
+  {
+   "entry": "0.5.3-s01-e08",
+   "test": "tests/slice-01/explicit-inst-overload-objects",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "2\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": true
+  },
+  {
+   "entry": "0.5.3-s01-e08",
+   "test": "tests/slice-01/explicit-inst-overload-emitted",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "1\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": false,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.5.3-s01-e09",
+   "test": "tests/slice-01/same-class-file-macro",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "1\n1\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": true
+  },
+  {
+   "entry": "0.5.3-s01-e09",
+   "test": "tests/slice-01/same-template-file-macro",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "4 1 5\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": true
+  },
+  {
+   "entry": "0.5.3-s01-e09",
+   "test": "tests/slice-01/same-inline-file-macro",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "1 1\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.5.3-s01-e09",
+   "test": "tests/slice-01/same-class-bind",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "3 3\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": true
+  },
+  {
+   "entry": "0.5.3-s01-e09",
+   "test": "tests/slice-01/same-inline-bind",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "3 3\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": true
+  },
+  {
+   "entry": "0.5.3-s01-e10",
+   "test": "tests/slice-01/static-enum-brace.cpp",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "5 6 7 8 9\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.5.3-s01-e11",
+   "test": "tests/slice-01/qualified-using-member-template.cpp",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "1 1 2\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.5.3-s01-e12",
+   "test": "tests/slice-01/dependent-value-init.cpp",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "4 3 1\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": true
+  },
+  {
+   "entry": "0.5.3-s01-e12",
+   "test": "tests/slice-01/dependent-value-init2.cpp",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "4 2\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.5.3-s01-e13",
+   "test": "tests/slice-01/member-pointer-templated-qualifier.cpp",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "4 6 4\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.5.3-s01-e14",
+   "test": "tests/slice-01/virtual-member-second-unit",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "4 1\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": true
+  },
+  {
+   "entry": "0.5.3-s01-e14",
+   "test": "tests/slice-01/virtual-member-second-unit2",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "1\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": true
+  },
+  {
+   "entry": "0.5.3-s01-e14",
+   "test": "tests/slice-01/virtual-member-second-unit3",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "4 1\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": true
+  },
+  {
+   "entry": "0.5.3-s01-e16",
+   "test": "tests/slice-01/library-base-rank.cpp",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "2 2 2\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.5.3-s01-e17",
+   "test": "tests/slice-01/friend-specialization-scope.cpp",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "11 12\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": true
+  },
+  {
+   "entry": "0.5.3-s01-e17",
+   "test": "tests/slice-01/friend-specialization-scope2.cpp",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "12\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.5.3-s01-e19",
+   "test": "tests/slice-01/injected-name-definition.cpp",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "3 4\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.5.3-s01-e21",
+   "test": "tests/slice-01/c-name-is-cxx-namespace",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "1 2\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.5.3-s01-e25",
+   "test": "tests/slice-01/local-class-namespace-alias.cpp",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "8\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.5.3-s01-e26",
+   "test": "tests/slice-01/list-ctor-rank.cpp",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "int\nint\nchars\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.5.3-s01-e27",
+   "test": "tests/slice-01/defaulted-compare-library.cpp",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "1 1 0\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": true
+  },
+  {
+   "entry": "0.5.3-s01-e27",
+   "test": "tests/slice-01/defaulted-compare-library2.cpp",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "1 1 0\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": true
+  },
+  {
+   "entry": "0.5.3-s01-e27",
+   "test": "tests/slice-01/defaulted-compare-library3.cpp",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "1 1\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.5.3-s01-e28",
+   "test": "tests/slice-01/dependent-deref-index.cpp",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "5 7 4 3\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": true
+  },
+  {
+   "entry": "0.5.3-s01-e28",
+   "test": "tests/slice-01/dependent-deref-index2.cpp",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "4 3 11\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": false,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.5.3-s01-e28",
+   "test": "tests/slice-01/dependent-deref-index3.cpp",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "4 4\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": true
+  },
+  {
+   "entry": "0.5.3-s01-e29",
+   "test": "tests/slice-01/lambda-decltype-uncaptured.cpp",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "15.5\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": true
+  },
+  {
+   "entry": "0.5.3-s01-e29",
+   "test": "tests/slice-01/lambda-decltype-uncaptured2.cpp",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "4.5 3.5\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": true
+  },
+  {
+   "entry": "0.5.3-s01-e29",
+   "test": "tests/slice-01/lambda-decltype-uncaptured3.cpp",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "4.5 4.25\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.5.3-s01-e30",
+   "test": "tests/slice-01/lambda-return-cv.cpp",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "1 5 1\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": false,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.5.3-s01-e30",
+   "test": "tests/slice-01/lambda-return-cv2.cpp",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "7 6 1 1\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.5.3-s01-e31",
+   "test": "tests/slice-01/generic-lambda-this-copy.cpp",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "18 9 10 7\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": true
+  },
+  {
+   "entry": "0.5.3-s01-e31",
+   "test": "tests/slice-01/generic-lambda-this-copy2.cpp",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "17 27 39 7 7\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": true
+  },
+  {
+   "entry": "0.5.3-s01-e31",
+   "test": "tests/slice-01/generic-lambda-this-copy3.cpp",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "15 22 16 17\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": false,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.5.3-s01-e32",
+   "test": "tests/slice-01/vector-braces-from-range.cpp",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "3 3\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.5.3-s01-e33",
+   "test": "tests/slice-01/extern-c-replaces-library",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "1002 own\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": true
+  },
+  {
+   "entry": "0.5.3-s01-e33",
+   "test": "tests/slice-01/extern-c-replaces-library2",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "77 4\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": true
+  },
+  {
+   "entry": "0.5.3-s01-e33",
+   "test": "tests/slice-01/extern-c-replaces-library3",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "77\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": true
+  },
+  {
+   "entry": "0.5.3-s01-e35",
+   "test": "tests/slice-01/template-arg-generic-lambda.cpp",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "2 7\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": true
+  },
+  {
+   "entry": "0.5.3-s01-e35",
+   "test": "tests/slice-01/template-arg-generic-lambda2.cpp",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "2 5 1 7\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.5.3-s01-e36",
+   "test": "tests/slice-01/conversion-template-explicit-object.cpp",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "2 3\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": false,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.5.3-s01-e36",
+   "test": "tests/slice-01/conversion-template-explicit-object2.cpp",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "3\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": false,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.5.3-s01-e36",
+   "test": "tests/slice-01/conversion-template-explicit-object3.cpp",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "3 4\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": false,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.5.3-s01-e37",
+   "test": "tests/slice-01/member-specialization-objects",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "42\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": true
+  },
+  {
+   "entry": "0.5.3-s01-e37",
+   "test": "tests/slice-01/member-specialization-emitted",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "1\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": false,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.5.3-s01-e37",
+   "test": "tests/slice-01/member-specialization-later-unit",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "42\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": true
+  },
+  {
+   "entry": "0.5.3-s01-e38",
+   "test": "tests/slice-01/member-specialization-class-scope.cpp",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "7 8 9\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.5.3-s01-e39",
+   "test": "tests/slice-01/std-specialization-same-name.cpp",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "5 6 1\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.5.3-s01-e40",
+   "test": "tests/slice-01/member-class-template-two-units",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "4 1\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": true
+  },
+  {
+   "entry": "0.5.3-s01-e40",
+   "test": "tests/slice-01/member-class-template-two-units2",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "4 5\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": true
+  },
+  {
+   "entry": "0.5.3-s01-e40",
+   "test": "tests/slice-01/member-class-template-two-units3",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "6\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": true
+  },
+  {
+   "entry": "0.5.3-s01-e41",
+   "test": "tests/slice-01/extern-variable-template",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "9 9\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": false,
+   "same_as_new_release": true,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.5.3-s01-e42",
+   "test": "tests/slice-01/enable-if-incomplete.cpp",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "1 1\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": false,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.5.3-s01-e42",
+   "test": "tests/slice-01/enable-if-incomplete2.cpp",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "1\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.5.3-s01-e43",
+   "test": "tests/slice-01/generic-lambda-param-class.cpp",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "7\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": false,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.5.3-s01-e43",
+   "test": "tests/slice-01/generic-lambda-param-class2.cpp",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "8\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": true
+  },
+  {
+   "entry": "0.5.3-s01-e43",
+   "test": "tests/slice-01/generic-lambda-param-class3.cpp",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "8\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": true
+  },
+  {
+   "entry": "0.5.3-s01-e44",
+   "test": "tests/slice-01/member-named-as-concept.cpp",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "5\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": true
+  },
+  {
+   "entry": "0.5.3-s01-e44",
+   "test": "tests/slice-01/member-named-as-concept2.cpp",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "8\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.5.3-s01-e45",
+   "test": "tests/slice-01/partial-spec-pointer-value.cpp",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "4 1 4\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.5.3-s01-e46",
+   "test": "tests/slice-01/pack-name-qualified.cpp",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "36 5\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.5.3-s01-e50",
+   "test": "tests/slice-01/sqrt-long-double.cpp",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "1.4142135623730950488 1\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": true
+  },
+  {
+   "entry": "0.5.3-s01-e50",
+   "test": "tests/slice-01/sqrt-long-double2.cpp",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "1.4142135623730950488\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.5.3-s01-e51",
+   "test": "tests/slice-01/own-free-function.cpp",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "0\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.5.3-s01-e52",
+   "test": "tests/slice-01/insert-minus-only-iterator.cpp",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "7 1 2 3 8 1 \n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": false
+  }
+ ]
+}

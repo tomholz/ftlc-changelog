@@ -1,0 +1,161 @@
+{
+ "reference": "clang++ -std=c++23 -stdlib=libc++",
+ "tests": [
+  {
+   "entry": "0.4.27-s01-e02",
+   "test": "tests/slice-01/e02.cpp",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "26004\n31208\n35336\n29580\n26597\n33286\n33943\n30173\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": true
+  },
+  {
+   "entry": "0.4.27-s01-e02",
+   "test": "tests/slice-01/e02b.cpp",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "1517\n1947\n2968\n5573\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": true
+  },
+  {
+   "entry": "0.4.27-s01-e03",
+   "test": "tests/slice-01/e03.cpp",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "0x1.01c2a61268987p+1 0x1.49d6e694619b8p-1 0x1.4207e29c0d5e5p-1 0x1.0ca937be1b9ddp-2\n0x1.01c2a61268986p+1 0x1.49d6e694619b8p-1 0x1.4207e29c0d5e4p-1 0x1.0ca937be1b9dcp-2\n0x1.01c2a61268986p+1 0x1.49d6e694619b8p-1 0x1.4207e29c0d5e4p-1 0x1.0ca937be1b9dcp-2\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.4.27-s01-e04",
+   "test": "tests/slice-01/e04.cpp",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "new 1 vector 1 string 1 map 1\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.4.27-s01-e06",
+   "test": "tests/slice-01/e06.cpp",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "1\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": true
+  },
+  {
+   "entry": "0.4.27-s01-e06",
+   "test": "tests/slice-01/e06b.cpp",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "vector 1\nvector gone 101\nlist and unique_ptr 104\ngone 404\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": false,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.4.27-s01-e06",
+   "test": "tests/slice-01/e06c.cpp",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "1 1 1\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": true
+  },
+  {
+   "entry": "0.4.27-s01-e07",
+   "test": "tests/slice-01/e07.cpp",
+   "libcxx": {
+    "rc": 3,
+    "stdout": "3\nmy abort\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": true
+  },
+  {
+   "entry": "0.4.27-s01-e07",
+   "test": "tests/slice-01/e07b.cpp",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "strdup uses the program's malloc 1 (1), delete calls the program's free 1\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": false,
+   "same_as_new_release": true,
+   "same_as_old_release": true
+  },
+  {
+   "entry": "0.4.27-s01-e07",
+   "test": "tests/slice-01/e07c.cpp",
+   "libcxx": {
+    "rc": 1,
+    "stdout": "",
+    "first_error": "e07c.cpp:5:15: error: static assertion expression is not an integral constant expression"
+   },
+   "same_as_gcc_libstdcxx": false,
+   "same_as_new_release": false,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.4.27-s01-e13",
+   "test": "tests/slice-01/e13.cpp",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "one one one\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": true
+  },
+  {
+   "entry": "0.4.27-s01-e13",
+   "test": "tests/slice-01/e13b.cpp",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "ot\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": false,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.4.27-s01-e13",
+   "test": "tests/slice-01/e13c.cpp",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "ot\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": true
+  }
+ ]
+}

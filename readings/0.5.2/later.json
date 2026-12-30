@@ -1,0 +1,15 @@
+{
+ "latest": "0.5.7",
+ "tests": [
+  {
+   "entry": "0.5.2-s01-e09",
+   "test": "tests/slice-01/constexpr_flex.cpp",
+   "latest": {
+    "rc": 0,
+    "stdout": "98\n",
+    "first_error": ""
+   },
+   "latest_is": "as-the-entry's-release"
+  }
+ ]
+}

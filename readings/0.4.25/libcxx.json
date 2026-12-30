@@ -1,0 +1,329 @@
+{
+ "reference": "clang++ -std=c++23 -stdlib=libc++",
+ "tests": [
+  {
+   "entry": "0.4.25-s01-e03",
+   "test": "tests/slice-01/e03-old-cpu",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "ran\nexit code 0, signal 0\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": false,
+   "same_as_old_release": true
+  },
+  {
+   "entry": "0.4.25-s01-e05",
+   "test": "tests/slice-01/e05-atfile-loop",
+   "libcxx": {
+    "rc": 1,
+    "stdout": "",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": true
+  },
+  {
+   "entry": "0.4.25-s01-e06",
+   "test": "tests/slice-01/e06-help",
+   "libcxx": {
+    "rc": 1,
+    "stdout": "",
+    "first_error": "clang++: error: unknown argument: '--help=language'"
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": false,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.4.25-s01-e09",
+   "test": "tests/slice-01/e09-intsuffix.cpp",
+   "libcxx": {
+    "rc": 1,
+    "stdout": "",
+    "first_error": "e09-intsuffix.cpp:1:28: error: invalid suffix 'lul' on integer constant"
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.4.25-s01-e10",
+   "test": "tests/slice-01/e09-floatsuffix.cpp",
+   "libcxx": {
+    "rc": 1,
+    "stdout": "",
+    "first_error": "e09-floatsuffix.cpp:1:30: error: invalid suffix 'ff' on floating constant"
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.4.25-s01-e11",
+   "test": "tests/slice-01/e10-enum.cpp",
+   "libcxx": {
+    "rc": 1,
+    "stdout": "",
+    "first_error": "e10-enum.cpp:2:12: error: enumeration redeclared with different underlying type 'long' (was 'int')"
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.4.25-s01-e11",
+   "test": "tests/slice-01/e10-enum-none.cpp",
+   "libcxx": {
+    "rc": 1,
+    "stdout": "",
+    "first_error": "e10-enum-none.cpp:2:6: error: enumeration previously declared with fixed underlying type"
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.4.25-s01-e12",
+   "test": "tests/slice-01/e11-ctdelete.cpp",
+   "libcxx": {
+    "rc": 1,
+    "stdout": "",
+    "first_error": "e11-ctdelete.cpp:2:15: error: static assertion expression is not an integral constant expression"
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.4.25-s01-e17",
+   "test": "tests/slice-01/e16-secfinal.cpp",
+   "libcxx": {
+    "rc": 1,
+    "stdout": "",
+    "first_error": "e16-secfinal.cpp:3:24: error: declaration of 'g' overrides a 'final' function"
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.4.25-s01-e17",
+   "test": "tests/slice-01/e16-secreturn.cpp",
+   "libcxx": {
+    "rc": 1,
+    "stdout": "",
+    "first_error": "e16-secreturn.cpp:3:24: error: virtual function 'g' has a different return type ('void') than the function it overrides (which has return type 'int')"
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.4.25-s01-e17",
+   "test": "tests/slice-01/e16-secnoexcept.cpp",
+   "libcxx": {
+    "rc": 1,
+    "stdout": "",
+    "first_error": "e16-secnoexcept.cpp:3:24: error: exception specification of overriding function is more lax than base version"
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.4.25-s01-e18",
+   "test": "tests/slice-01/e17-cttemp.cpp",
+   "libcxx": {
+    "rc": 1,
+    "stdout": "",
+    "first_error": "e17-cttemp.cpp:3:15: error: constexpr variable 'r' must be initialized by a constant expression"
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.4.25-s01-e19",
+   "test": "tests/slice-01/e18-addrneg.cpp",
+   "libcxx": {
+    "rc": 1,
+    "stdout": "",
+    "first_error": "e18-addrneg.cpp:4:21: error: constexpr variable 'neg' must be initialized by a constant expression"
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": false,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.4.25-s01-e19",
+   "test": "tests/slice-01/e18-addrand.cpp",
+   "libcxx": {
+    "rc": 1,
+    "stdout": "",
+    "first_error": "e18-addrand.cpp:4:21: error: constexpr variable 'down' must be initialized by a constant expression"
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": false,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.4.25-s02-e01",
+   "test": "tests/slice-02/e01-ctdelete.cpp",
+   "libcxx": {
+    "rc": 1,
+    "stdout": "",
+    "first_error": "e01-ctdelete.cpp:2:15: error: static assertion expression is not an integral constant expression"
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.4.25-s02-e02",
+   "test": "tests/slice-02/e02-cttemp.cpp",
+   "libcxx": {
+    "rc": 1,
+    "stdout": "",
+    "first_error": "e02-cttemp.cpp:4:15: error: constexpr variable 'k' must be initialized by a constant expression"
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.4.25-s02-e03",
+   "test": "tests/slice-02/e03-ptrdiff-void.cpp",
+   "libcxx": {
+    "rc": 1,
+    "stdout": "",
+    "first_error": "e03-ptrdiff-void.cpp:1:64: error: 'int *' and 'void *' are not pointers to compatible types"
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.4.25-s02-e04",
+   "test": "tests/slice-02/e04-copynull.cpp",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.4.25-s02-e06",
+   "test": "tests/slice-02/e06-statictarg",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "a\nb\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.4.25-s02-e11",
+   "test": "tests/slice-02/e11-getentropy",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "0 0\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.4.25-s02-e13",
+   "test": "tests/slice-02/e13-initgroups",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "member found: 1\nsetgroups with more than one group\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.4.25-s02-e14",
+   "test": "tests/slice-02/e14-leapparse.cpp",
+   "libcxx": {
+    "rc": 1,
+    "stdout": "",
+    "first_error": "e14-leapparse.cpp:7:22: error: no member named 'parse' in namespace 'std::chrono'"
+   },
+   "same_as_gcc_libstdcxx": false,
+   "same_as_new_release": false,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.4.25-s02-e15",
+   "test": "tests/slice-02/e15-listreverse.cpp",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "1\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.4.25-s02-e15",
+   "test": "tests/slice-02/e15-listalloc.cpp",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "0\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": true
+  },
+  {
+   "entry": "0.4.25-s02-e21",
+   "test": "tests/slice-02/e21-regexdeep.cpp",
+   "libcxx": {
+    "rc": 139,
+    "stdout": "",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": false,
+   "same_as_old_release": true
+  },
+  {
+   "entry": "0.4.25-s02-e21",
+   "test": "tests/slice-02/e21-regex5000.cpp",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "accepted\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": false,
+   "same_as_old_release": true
+  },
+  {
+   "entry": "0.4.25-s02-e22",
+   "test": "tests/slice-02/e21-regexbackref.cpp",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "accepted\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": false,
+   "same_as_new_release": false,
+   "same_as_old_release": true
+  }
+ ]
+}

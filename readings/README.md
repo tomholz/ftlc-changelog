@@ -17,11 +17,18 @@ Per release:
 - `rerun.txt`: the result of running every test a second time, independently of the reader
   (`tools/notes/verify.py`), with every test whose result was not the recorded one.
 
-These are the readers' raw entries. They are not merged across slices, and they are not yet compared with
+- `libcxx.json`: every C++ test run once more with Clang and libc++ (`tools/notes/refrun.py`), and whether
+  libc++ gives GCC's result and the new release's. The readers' GCC and Clang both used libstdc++.
+- `later.json`: every test whose result at the entry's release was not GCC's, run with the latest release at
+  the time of writing (`tools/notes/later.py`): is the difference still there?
+
+These are the readers' raw entries. They are not merged across slices, and they are not compared with
 upstream's notes or with the issue table; a change that looks like a new difference from GCC and Clang here may
-be one that upstream announces as intended. The pages under `releases/` are where that comparison is made.
+be one that upstream announces as intended. The pages under `releases/` are where that comparison is made
+(`releases/<release>/changes.json` names the entries each change rests on).
 
 Read so far: 0.4.23 to 0.4.28, 0.5.1 to 0.5.4 and 0.5.7. Not read: 0.5.0, 0.5.5, 0.5.6.
 
 Limits: only the x64-linux compilers could be run; speed changes were not timed; GCC and Clang used the same C
-and C++ libraries (glibc, libstdc++), so for library behaviour they are one reference, not two.
+and C++ libraries (glibc, libstdc++), so for library behaviour they are one reference, not two. `libcxx.json`
+adds a second C++ library; the libc++ used lacks `std::chrono::parse`, `<syncstream>` and `<spanstream>`.

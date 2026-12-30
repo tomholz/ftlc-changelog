@@ -1,0 +1,17 @@
+{
+ "reference": "clang++ -std=c++23 -stdlib=libc++",
+ "tests": [
+  {
+   "entry": "0.5.4-s01-e02",
+   "test": "tests/slice-01/musttail_warn_dtor.cpp",
+   "libcxx": {
+    "rc": 1,
+    "stdout": "",
+    "first_error": "musttail_warn_dtor.cpp:5:51: error: cannot perform a tail call from this return statement"
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": false
+  }
+ ]
+}

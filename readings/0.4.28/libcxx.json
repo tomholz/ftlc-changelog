@@ -1,0 +1,149 @@
+{
+ "reference": "clang++ -std=c++23 -stdlib=libc++",
+ "tests": [
+  {
+   "entry": "0.4.28-s01-e03",
+   "test": "tests/slice-01/foreign.cpp",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "4 1 2\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.4.28-s01-e04",
+   "test": "tests/slice-01/packed.cpp",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "5 5 5\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.4.28-s01-e08",
+   "test": "tests/slice-01/convert.cpp",
+   "libcxx": {
+    "rc": 1,
+    "stdout": "",
+    "first_error": "convert.cpp:6:6: error: cannot initialize a variable of type 'A *' with an rvalue of type 'std::string *' (aka 'basic_string<char> *')"
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.4.28-s01-e09",
+   "test": "tests/slice-01/libbase2.cpp",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "text 7 1 1\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.4.28-s01-e10",
+   "test": "tests/slice-01/libbase.cpp",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "text text 1 1 1 5\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.4.28-s01-e10",
+   "test": "tests/slice-01/down0.cpp",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "5 5\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": false,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.4.28-s01-e11",
+   "test": "tests/slice-01/cmp.cpp",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "1\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.4.28-s01-e12",
+   "test": "tests/slice-01/units",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "1 1\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": false,
+   "same_as_old_release": true
+  },
+  {
+   "entry": "0.4.28-s01-e13",
+   "test": "tests/slice-01/jump2.cpp",
+   "libcxx": {
+    "rc": 1,
+    "stdout": "",
+    "first_error": "jump2.cpp:8:15: error: constexpr variable 'v' must be initialized by a constant expression"
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.4.28-s01-e13",
+   "test": "tests/slice-01/jump.cpp",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "5 9\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": false,
+   "same_as_new_release": true,
+   "same_as_old_release": true
+  },
+  {
+   "entry": "0.4.28-s01-e14",
+   "test": "tests/slice-01/bitfield.cpp",
+   "libcxx": {
+    "rc": 1,
+    "stdout": "",
+    "first_error": "bitfield.cpp:3:12: error: address of bit-field requested"
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": true
+  },
+  {
+   "entry": "0.4.28-s01-e16",
+   "test": "tests/slice-01/purethrow.cpp",
+   "libcxx": {
+    "rc": 134,
+    "stdout": "",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": false,
+   "same_as_new_release": false,
+   "same_as_old_release": false
+  }
+ ]
+}

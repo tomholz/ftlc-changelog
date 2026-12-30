@@ -1,0 +1,45 @@
+{
+ "latest": "0.5.7",
+ "tests": [
+  {
+   "entry": "0.4.23-s01-e08",
+   "test": "tests/slice-01/e08.cpp",
+   "latest": {
+    "rc": 4,
+    "stdout": "",
+    "first_error": "ftlc: internal compiler error (signal 11) while compiling e08.cpp"
+   },
+   "latest_is": "as-the-entry's-release"
+  },
+  {
+   "entry": "0.4.23-s01-e15",
+   "test": "tests/slice-01/e15.cpp",
+   "latest": {
+    "rc": 0,
+    "stdout": "few calls: 1, mean ok: 1\n",
+    "first_error": ""
+   },
+   "latest_is": "as-the-entry's-release"
+  },
+  {
+   "entry": "0.4.23-s01-e15",
+   "test": "tests/slice-01/e15b.cpp",
+   "latest": {
+    "rc": 0,
+    "stdout": "381 382 412 413 406 402 371 361 \n",
+    "first_error": ""
+   },
+   "latest_is": "as-the-entry's-release"
+  },
+  {
+   "entry": "0.4.23-s01-e18",
+   "test": "tests/slice-01/e18b.cpp",
+   "latest": {
+    "rc": 0,
+    "stdout": "",
+    "first_error": ""
+   },
+   "latest_is": "as-the-entry's-release"
+  }
+ ]
+}

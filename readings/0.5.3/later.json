@@ -1,0 +1,145 @@
+{
+ "latest": "0.5.7",
+ "tests": [
+  {
+   "entry": "0.5.3-s01-e03",
+   "test": "tests/slice-01/vector-size-dependent2.cpp",
+   "latest": {
+    "rc": 1,
+    "stdout": "",
+    "first_error": "vector-size-dependent2.cpp:4:23: error: use of undeclared identifier 'splat'"
+   },
+   "latest_is": "as-the-entry's-release"
+  },
+  {
+   "entry": "0.5.3-s01-e03",
+   "test": "tests/slice-01/vector-size-dependent3.cpp",
+   "latest": {
+    "rc": 0,
+    "stdout": "7 8\n",
+    "first_error": ""
+   },
+   "latest_is": "as-the-entry's-release"
+  },
+  {
+   "entry": "0.5.3-s01-e08",
+   "test": "tests/slice-01/explicit-inst-overload-emitted",
+   "latest": {
+    "rc": 1,
+    "stdout": "0\n",
+    "first_error": ""
+   },
+   "latest_is": "as-the-entry's-release"
+  },
+  {
+   "entry": "0.5.3-s01-e23",
+   "test": "tests/slice-01/cpuid-bits.c",
+   "latest": {
+    "rc": 0,
+    "stdout": "2 256 512 2048\n",
+    "first_error": ""
+   },
+   "latest_is": "as-the-entry's-release"
+  },
+  {
+   "entry": "0.5.3-s01-e28",
+   "test": "tests/slice-01/dependent-deref-index2.cpp",
+   "latest": {
+    "rc": 1,
+    "stdout": "",
+    "first_error": "dependent-deref-index2.cpp:6:43: error: indirection requires a pointer operand ('int' invalid)"
+   },
+   "latest_is": "as-the-entry's-release"
+  },
+  {
+   "entry": "0.5.3-s01-e30",
+   "test": "tests/slice-01/lambda-return-cv.cpp",
+   "latest": {
+    "rc": 1,
+    "stdout": "",
+    "first_error": "lambda-return-cv.cpp:6:37: error: too many initializers"
+   },
+   "latest_is": "as-the-entry's-release"
+  },
+  {
+   "entry": "0.5.3-s01-e31",
+   "test": "tests/slice-01/generic-lambda-this-copy3.cpp",
+   "latest": {
+    "rc": 1,
+    "stdout": "",
+    "first_error": "generic-lambda-this-copy3.cpp:8:50: error: no matching member function for call to 'w()'"
+   },
+   "latest_is": "as-the-entry's-release"
+  },
+  {
+   "entry": "0.5.3-s01-e36",
+   "test": "tests/slice-01/conversion-template-explicit-object.cpp",
+   "latest": {
+    "rc": 0,
+    "stdout": "2 3\n",
+    "first_error": ""
+   },
+   "latest_is": "as-gcc"
+  },
+  {
+   "entry": "0.5.3-s01-e36",
+   "test": "tests/slice-01/conversion-template-explicit-object2.cpp",
+   "latest": {
+    "rc": 0,
+    "stdout": "3\n",
+    "first_error": ""
+   },
+   "latest_is": "as-gcc"
+  },
+  {
+   "entry": "0.5.3-s01-e36",
+   "test": "tests/slice-01/conversion-template-explicit-object3.cpp",
+   "latest": {
+    "rc": 0,
+    "stdout": "3 4\n",
+    "first_error": ""
+   },
+   "latest_is": "as-gcc"
+  },
+  {
+   "entry": "0.5.3-s01-e37",
+   "test": "tests/slice-01/member-specialization-emitted",
+   "latest": {
+    "rc": 1,
+    "stdout": "0\n",
+    "first_error": ""
+   },
+   "latest_is": "as-the-entry's-release"
+  },
+  {
+   "entry": "0.5.3-s01-e41",
+   "test": "tests/slice-01/extern-variable-template",
+   "latest": {
+    "rc": 0,
+    "stdout": "9 9\n",
+    "first_error": ""
+   },
+   "latest_is": "as-the-entry's-release"
+  },
+  {
+   "entry": "0.5.3-s01-e42",
+   "test": "tests/slice-01/enable-if-incomplete.cpp",
+   "latest": {
+    "rc": 1,
+    "stdout": "",
+    "first_error": "enable-if-incomplete.cpp:3:47: error: static assertion failed: completed"
+   },
+   "latest_is": "as-the-entry's-release"
+  },
+  {
+   "entry": "0.5.3-s01-e43",
+   "test": "tests/slice-01/generic-lambda-param-class.cpp",
+   "latest": {
+    "rc": 1,
+    "stdout": "",
+    "first_error": "generic-lambda-param-class.cpp:5:51: error: no matching function for call to 'st(int)'"
+   },
+   "latest_is": "as-the-entry's-release"
+  }
+ ]
+}

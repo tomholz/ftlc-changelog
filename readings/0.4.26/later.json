@@ -1,0 +1,195 @@
+{
+ "latest": "0.5.7",
+ "tests": [
+  {
+   "entry": "0.4.26-s01-e02",
+   "test": "tests/slice-01/e02",
+   "latest": {
+    "rc": 0,
+    "stdout": "f:\n\tvptest\t%xmm1,%xmm0\n\tsete\t%sil\n\tmovzbl\t%sil,%esi\n\ttestl\t%esi,%esi\n\tjne\t.L3\n\tmovl\t$0xc,%eax\n\tretq\n",
+    "first_error": ""
+   },
+   "latest_is": "as-the-entry's-release"
+  },
+  {
+   "entry": "0.4.26-s01-e03",
+   "test": "tests/slice-01/e03",
+   "latest": {
+    "rc": 0,
+    "stdout": "f:\n\tmovq\t%rdx,%r8\n\tmovq\t%rdi,%rax\n\tmulq\t%rsi\n\txorq\t%r8,%rdx\n\tshrq\t$0x3,%r8\n\taddq\t%r8,%rdx\n\txorq\t%rax,%rdx\n\tmovq\t%rdx,%rax\n\tretq\n",
+    "first_error": ""
+   },
+   "latest_is": "as-the-entry's-release"
+  },
+  {
+   "entry": "0.4.26-s01-e04",
+   "test": "tests/slice-01/e04",
+   "latest": {
+    "rc": 0,
+    "stdout": "f:\n\tvpcmpistri\t$0xc,%xmm1,%xmm0\n\tmovq\t%rcx,%rax\n\tretq\n",
+    "first_error": ""
+   },
+   "latest_is": "as-the-entry's-release"
+  },
+  {
+   "entry": "0.4.26-s01-e05",
+   "test": "tests/slice-01/e05",
+   "latest": {
+    "rc": 0,
+    "stdout": "f:\n\tsubq\t$0x28,%rsp\n\tmovq\t%rsi,(%rsp)\n\tmovq\t%rdx,0x8(%rsp)\n\tmovq\t%rcx,0x10(%rsp)\n\tmovq\t%r8,0x18(%rsp)\n\tvmovdqu\t(%rsp),%ymm0\n\tvpmulld\t(%r9),%ymm0,%ymm0\n\tvmovdqu\t%xmm0,(%rdi)\n\tvextracti128\t$0x1,%ymm0,%xmm0\n\tvmovdqu\t%xmm0,0x10(%rdi)\n\tvzeroupper\n\taddq\t$0x28,%rsp\n\tretq\n",
+    "first_error": ""
+   },
+   "latest_is": "as-the-entry's-release"
+  },
+  {
+   "entry": "0.4.26-s01-e06",
+   "test": "tests/slice-01/e06",
+   "latest": {
+    "rc": 0,
+    "stdout": "f:\n\tpushq\t%rbx\n\tpushq\t%r12\n\tpushq\t%r13\n\tpushq\t%r14\n\tpushq\t%r15\n\tpushq\t%rbp\n\tsubq\t$0x18,%rsp\n\tmovq\t(%rdi),%r8\n\tmovabsq\t$0x9e3779b97f4a7c15,%r9\n\txorq\t%r9,%r8\n\tmovq\t0x8(%rdi),%r9\n\tmovq\t0x10(%rdi),%r10\n\tmovq\t0x18(%rdi),%rcx\n\tmovq\t0x20(%rdi),%rdx\n\tmovq\t0x28(%rdi),%rax\n\tmovq\t0x30(%rdi),%r11\n\tmovq\t0x38(%rdi),%rbx\n\tmovq\t0x40(%rdi),%r12\n\tmovq\t0x48(%rdi),%r13\n\tmovq\t0x50(%rdi),%r14\n\tmovq\t0x58(%rdi),%r15\n\ttes",
+    "first_error": ""
+   },
+   "latest_is": "as-the-entry's-release"
+  },
+  {
+   "entry": "0.4.26-s01-e07",
+   "test": "tests/slice-01/e07",
+   "latest": {
+    "rc": 0,
+    "stdout": "f:\n\tsubq\t$0x30,%rsp\n\tvmovdqu\t%xmm0,0x10(%rsp)\n\tmovq\t$0x1,0x20(%rsp)\n\tleaq\t(%rsp),%rax\n\tmovq\t%rax,%rdi\n\tvmovups\t0x10(%rdi),%xmm1\n\tmovq\t0x20(%rdi),%rax\n\tvpaddd\t%xmm1,%xmm1,%xmm0\n\taddq\t$0x1,%rax\n\tvmovups\t%xmm0,(%rdi)\n\tvmovups\t%xmm1,0x10(%rdi)\n\tmovq\t%rax,0x20(%rdi)\n\tvmovdqu\t(%rsp),%xmm0\n\taddq\t$0x30,%rsp\n\tretq\n",
+    "first_error": ""
+   },
+   "latest_is": "as-the-entry's-release"
+  },
+  {
+   "entry": "0.4.26-s01-e09",
+   "test": "tests/slice-01/e09",
+   "latest": {
+    "rc": 0,
+    "stdout": "f:\n\tcmpq\t$0x3,%rdi\n\tmovl\t$0x4,%eax\n\tsbbq\t$0xffffffffffffffff,%rax\n\tretq\n",
+    "first_error": ""
+   },
+   "latest_is": "as-the-entry's-release"
+  },
+  {
+   "entry": "0.4.26-s01-e13",
+   "test": "tests/slice-01/e13.c",
+   "latest": {
+    "rc": 2,
+    "stdout": "",
+    "first_error": "ftlc: error: '-nostdlib++': FTLC does not support it: every program gets FTLC's own C and C++ runtime"
+   },
+   "latest_is": "as-the-entry's-release"
+  },
+  {
+   "entry": "0.4.26-s01-e34",
+   "test": "tests/slice-01/e34.cpp",
+   "latest": {
+    "rc": 0,
+    "stdout": "1 4\n",
+    "first_error": ""
+   },
+   "latest_is": "as-the-entry's-release"
+  },
+  {
+   "entry": "0.4.26-s01-e43",
+   "test": "tests/slice-01/e43",
+   "latest": {
+    "rc": 0,
+    "stdout": "67 0\n",
+    "first_error": ""
+   },
+   "latest_is": "as-the-entry's-release"
+  },
+  {
+   "entry": "0.4.26-s01-e44",
+   "test": "tests/slice-01/e44",
+   "latest": {
+    "rc": 0,
+    "stdout": "end\n1\n",
+    "first_error": ""
+   },
+   "latest_is": "as-the-entry's-release"
+  },
+  {
+   "entry": "0.4.26-s02-e11",
+   "test": "tests/slice-02/e11",
+   "latest": {
+    "rc": 0,
+    "stdout": "1\n",
+    "first_error": ""
+   },
+   "latest_is": "as-the-entry's-release"
+  },
+  {
+   "entry": "0.4.26-s02-e19",
+   "test": "tests/slice-02/e18",
+   "latest": {
+    "rc": 0,
+    "stdout": "2\n",
+    "first_error": ""
+   },
+   "latest_is": "as-the-entry's-release"
+  },
+  {
+   "entry": "0.4.26-s02-e33",
+   "test": "tests/slice-02/e31.cpp",
+   "latest": {
+    "rc": 0,
+    "stdout": "const char* f() [with int P = (& s.S::a)]\nconst char* f() [with int P = (& s.S::i.I::q)]\n",
+    "first_error": ""
+   },
+   "latest_is": "as-the-entry's-release"
+  },
+  {
+   "entry": "0.4.26-s02-e35",
+   "test": "tests/slice-02/e33",
+   "latest": {
+    "rc": 0,
+    "stdout": "vpslld\t$0x5,%zmm0,%zmm0\nvpsrlq\t$0x3,%zmm0,%zmm0\nvpslld\t$0x7,%xmm0,%xmm0\n",
+    "first_error": ""
+   },
+   "latest_is": "as-the-entry's-release"
+  },
+  {
+   "entry": "0.4.26-s03-e13",
+   "test": "tests/slice-03/e13",
+   "latest": {
+    "rc": 0,
+    "stdout": "\tvpcmpistri\t$0x0,%xmm1,%xmm0\n\tvpcmpestril\t$0x0,%xmm1,%xmm0\n13\n",
+    "first_error": ""
+   },
+   "latest_is": "as-the-entry's-release"
+  },
+  {
+   "entry": "0.4.26-s03-e16",
+   "test": "tests/slice-03/e16",
+   "latest": {
+    "rc": 0,
+    "stdout": "0\n10\n",
+    "first_error": ""
+   },
+   "latest_is": "as-the-entry's-release"
+  },
+  {
+   "entry": "0.4.26-s03-e18",
+   "test": "tests/slice-03/e18",
+   "latest": {
+    "rc": 0,
+    "stdout": "2\n",
+    "first_error": ""
+   },
+   "latest_is": "as-the-entry's-release"
+  },
+  {
+   "entry": "0.4.26-s03-e19",
+   "test": "tests/slice-03/e19",
+   "latest": {
+    "rc": 0,
+    "stdout": "65\n",
+    "first_error": ""
+   },
+   "latest_is": "as-the-entry's-release"
+  }
+ ]
+}

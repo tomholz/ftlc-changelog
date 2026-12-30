@@ -1,0 +1,701 @@
+{
+ "reference": "clang++ -std=c++23 -stdlib=libc++",
+ "tests": [
+  {
+   "entry": "0.4.24-s01-e04",
+   "test": "tests/slice-01/e04",
+   "libcxx": {
+    "rc": 1,
+    "stdout": "",
+    "first_error": "clang++: error: unknown argument: '--facts=f.json'"
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": false,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.4.24-s01-e05",
+   "test": "tests/slice-01/e05",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": false,
+   "same_as_old_release": true
+  },
+  {
+   "entry": "0.4.24-s01-e10",
+   "test": "tests/slice-01/e10",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.4.24-s01-e12",
+   "test": "tests/slice-01/e12",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "2 2\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.4.24-s01-e13",
+   "test": "tests/slice-01/e13.cpp",
+   "libcxx": {
+    "rc": 1,
+    "stdout": "",
+    "first_error": "e13.cpp:2:33: error: cannot initialize a variable of type 'E' with an rvalue of type 'int'"
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.4.24-s01-e14",
+   "test": "tests/slice-01/e14.cpp",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "5 4 9\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.4.24-s01-e15",
+   "test": "tests/slice-01/e15.cpp",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "3\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.4.24-s01-e17",
+   "test": "tests/slice-01/e17",
+   "libcxx": {
+    "rc": 1,
+    "stdout": "",
+    "first_error": "a.cpp:2:15: error: constexpr variable 'v' must be initialized by a constant expression"
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.4.24-s01-e17",
+   "test": "tests/slice-01/e17b",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "a.cpp:2:15: error: static assertion expression is not an integral constant expression\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": false,
+   "same_as_new_release": false,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.4.24-s01-e18",
+   "test": "tests/slice-01/e18",
+   "libcxx": {
+    "rc": 1,
+    "stdout": "",
+    "first_error": "a.cpp:2:9: error: variable has incomplete type 'S'"
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.4.24-s01-e19",
+   "test": "tests/slice-01/e19.cpp",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "4 5\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.4.24-s01-e20",
+   "test": "tests/slice-01/e20.cpp",
+   "libcxx": {
+    "rc": 1,
+    "stdout": "",
+    "first_error": "e20.cpp:2:11: error: redefinition of 'thing' as different kind of symbol"
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.4.24-s01-e21",
+   "test": "tests/slice-01/e21.cpp",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "40 60 70 1\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": true
+  },
+  {
+   "entry": "0.4.24-s01-e22",
+   "test": "tests/slice-01/e22.cpp",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "3 2\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.4.24-s01-e23",
+   "test": "tests/slice-01/e23.cpp",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "2 5\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.4.24-s01-e24",
+   "test": "tests/slice-01/e24",
+   "libcxx": {
+    "rc": 1,
+    "stdout": "",
+    "first_error": "a.cpp:2:31: error: ISO C++ requires field designators to be specified in declaration order; field 'b' will be initialized after field 'a' [-Werror,-Wreorder-init-list]"
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.4.24-s01-e25",
+   "test": "tests/slice-01/e25.cpp",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "f 3\ng\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.4.24-s01-e26",
+   "test": "tests/slice-01/e26.cpp",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "4 3 3 341\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.4.24-s01-e27",
+   "test": "tests/slice-01/e27",
+   "libcxx": {
+    "rc": 1,
+    "stdout": "",
+    "first_error": "a.cpp:3:32: error: no viable conversion from 'const char *const' to 'W'"
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.4.24-s01-e28",
+   "test": "tests/slice-01/e28",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "\t.att_syntax\n\t.file\t\"a.cpp\"\n\t.text\n\t.globl\t_Z1fv                           # -- Begin function _Z1fv\n\t.prefalign\t4, .Lfunc_end0, nop\n\t.type\t_Z1fv,@function\n_Z1fv:                                  # @_Z1fv\n\t.cfi_startproc\n\tmovl\t%fs:t@TPOFF, %eax\n\tincl\t%eax\n\tmovl\t%eax, %fs:t@TPOFF\n\tretq\n.Lfunc_end0:\n\t.size\t_Z1fv, .Lfunc_end0-_Z1fv\n\t.cfi_endproc\n                                        # -- End functi",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": false,
+   "same_as_new_release": false,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.4.24-s01-e30",
+   "test": "tests/slice-01/e30.cpp",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "1 1 1 1\n0 0 32\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.4.24-s01-e31",
+   "test": "tests/slice-01/e31.cpp",
+   "libcxx": {
+    "rc": 1,
+    "stdout": "",
+    "first_error": "e31.cpp:6:26: error: use of overloaded operator '==' is ambiguous (with operand types 'L' and 'int')"
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.4.24-s01-e31",
+   "test": "tests/slice-01/e31b.cpp",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "1\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": true
+  },
+  {
+   "entry": "0.4.24-s01-e32",
+   "test": "tests/slice-01/e32",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "42 42\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.4.24-s01-e34",
+   "test": "tests/slice-01/e34.cpp",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "8 9\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.4.24-s01-e38",
+   "test": "tests/slice-01/e38.cpp",
+   "libcxx": {
+    "rc": 1,
+    "stdout": "",
+    "first_error": "e38.cpp:2:21: error: cannot initialize a variable of type 'void (*)()' with an rvalue of type 'void (S::*)()'"
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.4.24-s01-e38",
+   "test": "tests/slice-01/e38b.cpp",
+   "libcxx": {
+    "rc": 1,
+    "stdout": "",
+    "first_error": "e38b.cpp:2:32: error: address of overloaded function 'm' does not match required type 'void (int)'"
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.4.24-s01-e39",
+   "test": "tests/slice-01/e39.cpp",
+   "libcxx": {
+    "rc": 1,
+    "stdout": "",
+    "first_error": "e39.cpp:2:32: error: address of overloaded function 'f' does not match required type 'int (long)'"
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.4.24-s01-e40",
+   "test": "tests/slice-01/e40.cpp",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "3 3 3 3\n3\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.4.24-s01-e41",
+   "test": "tests/slice-01/e41.cpp",
+   "libcxx": {
+    "rc": 1,
+    "stdout": "",
+    "first_error": "e41.cpp:1:20: error: use of undeclared identifier 'undeclared_name'"
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.4.24-s01-e42",
+   "test": "tests/slice-01/e42.cpp",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "2\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.4.24-s01-e43",
+   "test": "tests/slice-01/e43.cpp",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "9 4 8\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.4.24-s01-e44",
+   "test": "tests/slice-01/e44.cpp",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "40000000 memory stayed\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": true
+  },
+  {
+   "entry": "0.4.24-s01-e44",
+   "test": "tests/slice-01/e44b.cpp",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "0\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": true
+  },
+  {
+   "entry": "0.4.24-s01-e45",
+   "test": "tests/slice-01/e45.cpp",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "1\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.4.24-s01-e46",
+   "test": "tests/slice-01/e46.cpp",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "13\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.4.24-s01-e47",
+   "test": "tests/slice-01/e47.cpp",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "2\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.4.24-s01-e48",
+   "test": "tests/slice-01/e48.cpp",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "2\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.4.24-s01-e49",
+   "test": "tests/slice-01/e49.cpp",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "12\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.4.24-s01-e50",
+   "test": "tests/slice-01/e50.cpp",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "2 2 1\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.4.24-s01-e51",
+   "test": "tests/slice-01/e51.cpp",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "1 2\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.4.24-s01-e52",
+   "test": "tests/slice-01/e52",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "4 6\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": true
+  },
+  {
+   "entry": "0.4.24-s02-e01",
+   "test": "tests/slice-02/extern_var_template.cpp",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "41 44\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": false,
+   "same_as_new_release": true,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.4.24-s02-e02",
+   "test": "tests/slice-02/enum_fnptr",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "101 202 6\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": true
+  },
+  {
+   "entry": "0.4.24-s02-e03",
+   "test": "tests/slice-02/perf_note_place",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "warning: unknown warning option '-Wperf' [-Wunknown-warning-option]\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": false,
+   "same_as_new_release": false,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.4.24-s02-e04",
+   "test": "tests/slice-02/pad_fixit",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": false,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.4.24-s02-e06",
+   "test": "tests/slice-02/recursive_wrapper.cpp",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "23\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": true
+  },
+  {
+   "entry": "0.4.24-s02-e11",
+   "test": "tests/slice-02/profile_use",
+   "libcxx": {
+    "rc": 1,
+    "stdout": "clang++: error: Error in reading profile default.profdata: No such file or directory\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": false,
+   "same_as_new_release": false,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.4.24-s02-e13",
+   "test": "tests/slice-02/symtab_local",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "FUNC GLOBAL _Z7visiblei\nFUNC LOCAL _ZN12_GLOBAL__N_15innerEi\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": false,
+   "same_as_new_release": false,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.4.24-s02-e14",
+   "test": "tests/slice-02/adl_addressof.cpp",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "1 2 3 4\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.4.24-s02-e14",
+   "test": "tests/slice-02/adl_addressof2.cpp",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "1 2 3 4\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.4.24-s02-e15",
+   "test": "tests/slice-02/elf64_rel.cpp",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "16 23\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.4.24-s02-e16",
+   "test": "tests/slice-02/path_iter.cpp",
+   "libcxx": {
+    "rc": 1,
+    "stdout": "",
+    "first_error": "path_iter.cpp:13:16: error: non-const lvalue reference to type 'reference' (aka 'path') cannot bind to a temporary of type 'reference' (aka 'path')"
+   },
+   "same_as_gcc_libstdcxx": false,
+   "same_as_new_release": false,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.4.24-s02-e16",
+   "test": "tests/slice-02/path_iter_alloc.cpp",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "9 elements, allocations: none\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": true
+  },
+  {
+   "entry": "0.4.24-s02-e17",
+   "test": "tests/slice-02/is_empty.cpp",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "1 0 0 13\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": true
+  },
+  {
+   "entry": "0.4.24-s02-e18",
+   "test": "tests/slice-02/span_ptr.cpp",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "7 7\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.4.24-s02-e26",
+   "test": "tests/slice-02/quiet_objects",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "1\n0\n1\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.4.24-s02-e27",
+   "test": "tests/slice-02/new_warnings",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "[-Wreorder-init-list]\nerror: cannot deduce type of initializer list because std::initializer_list was not found; include <initializer_list>\nerror: constexpr variable 'bad' must be initialized by a constant expression\nerror: variable has incomplete type 'Later'\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": false,
+   "same_as_new_release": false,
+   "same_as_old_release": false
+  }
+ ]
+}

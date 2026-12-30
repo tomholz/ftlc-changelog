@@ -1,0 +1,45 @@
+{
+ "latest": "0.5.7",
+ "tests": [
+  {
+   "entry": "0.4.27-s01-e06",
+   "test": "tests/slice-01/e06b.cpp",
+   "latest": {
+    "rc": 0,
+    "stdout": "vector 0\nvector gone 0\nlist and unique_ptr 0\ngone 0\n",
+    "first_error": ""
+   },
+   "latest_is": "neither"
+  },
+  {
+   "entry": "0.4.27-s01-e07",
+   "test": "tests/slice-01/e07b.cpp",
+   "latest": {
+    "rc": 0,
+    "stdout": "strdup uses the program's malloc 1 (1), delete calls the program's free 1\n",
+    "first_error": ""
+   },
+   "latest_is": "as-the-entry's-release"
+  },
+  {
+   "entry": "0.4.27-s01-e07",
+   "test": "tests/slice-01/e07c.cpp",
+   "latest": {
+    "rc": 0,
+    "stdout": "hello\n1\n",
+    "first_error": ""
+   },
+   "latest_is": "as-the-entry's-release"
+  },
+  {
+   "entry": "0.4.27-s01-e13",
+   "test": "tests/slice-01/e13b.cpp",
+   "latest": {
+    "rc": 0,
+    "stdout": "oo\n",
+    "first_error": ""
+   },
+   "latest_is": "as-the-entry's-release"
+  }
+ ]
+}

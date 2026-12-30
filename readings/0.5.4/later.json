@@ -1,0 +1,35 @@
+{
+ "latest": "0.5.7",
+ "tests": [
+  {
+   "entry": "0.5.4-s01-e02",
+   "test": "tests/slice-01/musttail_warn_stack.c",
+   "latest": {
+    "rc": 1,
+    "stdout": "",
+    "first_error": "musttail_warn_stack.c:3:134: error: FTLC does not make this 'musttail' call a tail call: some of its arguments are passed on the stack [-Werror=musttail]"
+   },
+   "latest_is": "as-the-entry's-release"
+  },
+  {
+   "entry": "0.5.4-s01-e02",
+   "test": "tests/slice-01/musttail_warn_pointer_o0.c",
+   "latest": {
+    "rc": 1,
+    "stdout": "",
+    "first_error": "musttail_warn_pointer_o0.c:4:70: error: FTLC does not make this 'musttail' call a tail call: a call through a function pointer is a jump only with optimization on (-O1 or higher) [-Werror=musttail]"
+   },
+   "latest_is": "as-the-entry's-release"
+  },
+  {
+   "entry": "0.5.4-s01-e03",
+   "test": "tests/slice-01/link_level",
+   "latest": {
+    "rc": 0,
+    "stdout": "15\n15\ndifferent\n",
+    "first_error": ""
+   },
+   "latest_is": "as-the-entry's-release"
+  }
+ ]
+}
