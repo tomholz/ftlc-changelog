@@ -1,0 +1,745 @@
+{
+ "old": "0.5.7",
+ "new": "0.5.8",
+ "paths": [
+  "src",
+  "plugins",
+  ".github"
+ ],
+ "max_changed_lines_per_slice": 600,
+ "slices": [
+  {
+   "slice": "slice-01",
+   "hunks": 65,
+   "files": [
+    ".github/workflows/release.yml",
+    "src/arch/a64/codegen.cpp",
+    "src/arch/x64/codegen.cpp",
+    "src/backend/backend.h",
+    "src/driver/main.cpp",
+    "src/front/ast.h",
+    "src/front/parse_exprs.cpp",
+    "src/front/parser.cpp",
+    "src/front/parser_impl.h",
+    "src/front/predef.cpp",
+    "src/front/preprocess.cpp",
+    "src/front/sema_funcptr.cpp",
+    "src/front/sema_library.cpp",
+    "src/front/sema_templates.cpp",
+    "src/ir/constants.cpp",
+    "src/ir/inline.cpp",
+    "src/ir/ir.h",
+    "src/ir/lower.cpp",
+    "src/os/linux/elf.cpp",
+    "src/os/linux/glibc_bridge.h",
+    "src/rt/os/linux.c",
+    "src/rt/prelude/mdspan_flat.hpp"
+   ],
+   "added": 544,
+   "removed": 53
+  },
+  {
+   "slice": "slice-02",
+   "hunks": 11,
+   "files": [
+    "src/rt/runtime/dlopen.c",
+    "src/rt/runtime/glibc_bridge.c",
+    "src/rt/runtime/order.txt",
+    "src/rt/runtime/posix_more.c",
+    "src/rt/runtime/stdio_out.c",
+    "src/rt/runtime/threads.c",
+    "src/support/common.h",
+    "src/targets.h",
+    "src/version.h"
+   ],
+   "added": 498,
+   "removed": 14
+  }
+ ],
+ "hunks": [
+  {
+   "id": "H0001",
+   "slice": "slice-01",
+   "file": ".github/workflows/release.yml",
+   "old_line": 161,
+   "new_line": 161,
+   "added": 4,
+   "removed": 2
+  },
+  {
+   "id": "H0002",
+   "slice": "slice-01",
+   "file": "src/arch/a64/codegen.cpp",
+   "old_line": 4463,
+   "new_line": 4463,
+   "added": 36,
+   "removed": 0
+  },
+  {
+   "id": "H0003",
+   "slice": "slice-01",
+   "file": "src/arch/a64/codegen.cpp",
+   "old_line": 4580,
+   "new_line": 4616,
+   "added": 3,
+   "removed": 1
+  },
+  {
+   "id": "H0004",
+   "slice": "slice-01",
+   "file": "src/arch/a64/codegen.cpp",
+   "old_line": 4624,
+   "new_line": 4662,
+   "added": 4,
+   "removed": 1
+  },
+  {
+   "id": "H0005",
+   "slice": "slice-01",
+   "file": "src/arch/a64/codegen.cpp",
+   "old_line": 4698,
+   "new_line": 4739,
+   "added": 6,
+   "removed": 0
+  },
+  {
+   "id": "H0006",
+   "slice": "slice-01",
+   "file": "src/arch/x64/codegen.cpp",
+   "old_line": 8421,
+   "new_line": 8421,
+   "added": 34,
+   "removed": 2
+  },
+  {
+   "id": "H0007",
+   "slice": "slice-01",
+   "file": "src/arch/x64/codegen.cpp",
+   "old_line": 8696,
+   "new_line": 8728,
+   "added": 4,
+   "removed": 4
+  },
+  {
+   "id": "H0008",
+   "slice": "slice-01",
+   "file": "src/arch/x64/codegen.cpp",
+   "old_line": 8733,
+   "new_line": 8765,
+   "added": 6,
+   "removed": 2
+  },
+  {
+   "id": "H0009",
+   "slice": "slice-01",
+   "file": "src/arch/x64/codegen.cpp",
+   "old_line": 9431,
+   "new_line": 9467,
+   "added": 11,
+   "removed": 0
+  },
+  {
+   "id": "H0010",
+   "slice": "slice-01",
+   "file": "src/backend/backend.h",
+   "old_line": 159,
+   "new_line": 159,
+   "added": 1,
+   "removed": 1
+  },
+  {
+   "id": "H0011",
+   "slice": "slice-01",
+   "file": "src/driver/main.cpp",
+   "old_line": 218,
+   "new_line": 218,
+   "added": 1,
+   "removed": 0
+  },
+  {
+   "id": "H0012",
+   "slice": "slice-01",
+   "file": "src/driver/main.cpp",
+   "old_line": 244,
+   "new_line": 245,
+   "added": 3,
+   "removed": 0
+  },
+  {
+   "id": "H0013",
+   "slice": "slice-01",
+   "file": "src/driver/main.cpp",
+   "old_line": 408,
+   "new_line": 412,
+   "added": 2,
+   "removed": 2
+  },
+  {
+   "id": "H0014",
+   "slice": "slice-01",
+   "file": "src/driver/main.cpp",
+   "old_line": 536,
+   "new_line": 540,
+   "added": 3,
+   "removed": 0
+  },
+  {
+   "id": "H0015",
+   "slice": "slice-01",
+   "file": "src/driver/main.cpp",
+   "old_line": 877,
+   "new_line": 884,
+   "added": 1,
+   "removed": 0
+  },
+  {
+   "id": "H0016",
+   "slice": "slice-01",
+   "file": "src/driver/main.cpp",
+   "old_line": 979,
+   "new_line": 987,
+   "added": 2,
+   "removed": 2
+  },
+  {
+   "id": "H0017",
+   "slice": "slice-01",
+   "file": "src/driver/main.cpp",
+   "old_line": 1031,
+   "new_line": 1039,
+   "added": 5,
+   "removed": 0
+  },
+  {
+   "id": "H0018",
+   "slice": "slice-01",
+   "file": "src/driver/main.cpp",
+   "old_line": 1101,
+   "new_line": 1114,
+   "added": 4,
+   "removed": 2
+  },
+  {
+   "id": "H0019",
+   "slice": "slice-01",
+   "file": "src/driver/main.cpp",
+   "old_line": 1246,
+   "new_line": 1261,
+   "added": 1,
+   "removed": 1
+  },
+  {
+   "id": "H0020",
+   "slice": "slice-01",
+   "file": "src/driver/main.cpp",
+   "old_line": 1274,
+   "new_line": 1289,
+   "added": 6,
+   "removed": 0
+  },
+  {
+   "id": "H0021",
+   "slice": "slice-01",
+   "file": "src/driver/main.cpp",
+   "old_line": 1305,
+   "new_line": 1326,
+   "added": 3,
+   "removed": 1
+  },
+  {
+   "id": "H0022",
+   "slice": "slice-01",
+   "file": "src/driver/main.cpp",
+   "old_line": 1925,
+   "new_line": 1948,
+   "added": 2,
+   "removed": 1
+  },
+  {
+   "id": "H0023",
+   "slice": "slice-01",
+   "file": "src/driver/main.cpp",
+   "old_line": 3087,
+   "new_line": 3111,
+   "added": 1,
+   "removed": 0
+  },
+  {
+   "id": "H0024",
+   "slice": "slice-01",
+   "file": "src/driver/main.cpp",
+   "old_line": 3504,
+   "new_line": 3529,
+   "added": 1,
+   "removed": 1
+  },
+  {
+   "id": "H0025",
+   "slice": "slice-01",
+   "file": "src/driver/main.cpp",
+   "old_line": 4169,
+   "new_line": 4194,
+   "added": 7,
+   "removed": 0
+  },
+  {
+   "id": "H0026",
+   "slice": "slice-01",
+   "file": "src/front/ast.h",
+   "old_line": 803,
+   "new_line": 803,
+   "added": 1,
+   "removed": 0
+  },
+  {
+   "id": "H0027",
+   "slice": "slice-01",
+   "file": "src/front/parse_exprs.cpp",
+   "old_line": 3911,
+   "new_line": 3911,
+   "added": 3,
+   "removed": 1
+  },
+  {
+   "id": "H0028",
+   "slice": "slice-01",
+   "file": "src/front/parse_exprs.cpp",
+   "old_line": 3950,
+   "new_line": 3952,
+   "added": 2,
+   "removed": 1
+  },
+  {
+   "id": "H0029",
+   "slice": "slice-01",
+   "file": "src/front/parser.cpp",
+   "old_line": 103,
+   "new_line": 103,
+   "added": 1,
+   "removed": 0
+  },
+  {
+   "id": "H0030",
+   "slice": "slice-01",
+   "file": "src/front/parser_impl.h",
+   "old_line": 1960,
+   "new_line": 1960,
+   "added": 16,
+   "removed": 2
+  },
+  {
+   "id": "H0031",
+   "slice": "slice-01",
+   "file": "src/front/parser_impl.h",
+   "old_line": 3564,
+   "new_line": 3578,
+   "added": 1,
+   "removed": 0
+  },
+  {
+   "id": "H0032",
+   "slice": "slice-01",
+   "file": "src/front/predef.cpp",
+   "old_line": 72,
+   "new_line": 72,
+   "added": 1,
+   "removed": 1
+  },
+  {
+   "id": "H0033",
+   "slice": "slice-01",
+   "file": "src/front/preprocess.cpp",
+   "old_line": 5756,
+   "new_line": 5756,
+   "added": 2,
+   "removed": 2
+  },
+  {
+   "id": "H0034",
+   "slice": "slice-01",
+   "file": "src/front/preprocess.cpp",
+   "old_line": 5785,
+   "new_line": 5785,
+   "added": 1,
+   "removed": 1
+  },
+  {
+   "id": "H0035",
+   "slice": "slice-01",
+   "file": "src/front/preprocess.cpp",
+   "old_line": 5798,
+   "new_line": 5798,
+   "added": 5,
+   "removed": 0
+  },
+  {
+   "id": "H0036",
+   "slice": "slice-01",
+   "file": "src/front/sema_funcptr.cpp",
+   "old_line": 1007,
+   "new_line": 1007,
+   "added": 48,
+   "removed": 0
+  },
+  {
+   "id": "H0037",
+   "slice": "slice-01",
+   "file": "src/front/sema_funcptr.cpp",
+   "old_line": 1077,
+   "new_line": 1125,
+   "added": 2,
+   "removed": 0
+  },
+  {
+   "id": "H0038",
+   "slice": "slice-01",
+   "file": "src/front/sema_funcptr.cpp",
+   "old_line": 1468,
+   "new_line": 1518,
+   "added": 152,
+   "removed": 5
+  },
+  {
+   "id": "H0039",
+   "slice": "slice-01",
+   "file": "src/front/sema_funcptr.cpp",
+   "old_line": 1651,
+   "new_line": 1848,
+   "added": 1,
+   "removed": 0
+  },
+  {
+   "id": "H0040",
+   "slice": "slice-01",
+   "file": "src/front/sema_funcptr.cpp",
+   "old_line": 1742,
+   "new_line": 1940,
+   "added": 1,
+   "removed": 1
+  },
+  {
+   "id": "H0041",
+   "slice": "slice-01",
+   "file": "src/front/sema_funcptr.cpp",
+   "old_line": 1841,
+   "new_line": 2039,
+   "added": 3,
+   "removed": 3
+  },
+  {
+   "id": "H0042",
+   "slice": "slice-01",
+   "file": "src/front/sema_funcptr.cpp",
+   "old_line": 1893,
+   "new_line": 2091,
+   "added": 10,
+   "removed": 2
+  },
+  {
+   "id": "H0043",
+   "slice": "slice-01",
+   "file": "src/front/sema_funcptr.cpp",
+   "old_line": 2020,
+   "new_line": 2226,
+   "added": 1,
+   "removed": 0
+  },
+  {
+   "id": "H0044",
+   "slice": "slice-01",
+   "file": "src/front/sema_library.cpp",
+   "old_line": 3973,
+   "new_line": 3973,
+   "added": 22,
+   "removed": 0
+  },
+  {
+   "id": "H0045",
+   "slice": "slice-01",
+   "file": "src/front/sema_templates.cpp",
+   "old_line": 2537,
+   "new_line": 2537,
+   "added": 7,
+   "removed": 2
+  },
+  {
+   "id": "H0046",
+   "slice": "slice-01",
+   "file": "src/ir/constants.cpp",
+   "old_line": 500,
+   "new_line": 500,
+   "added": 1,
+   "removed": 0
+  },
+  {
+   "id": "H0047",
+   "slice": "slice-01",
+   "file": "src/ir/inline.cpp",
+   "old_line": 2957,
+   "new_line": 2957,
+   "added": 2,
+   "removed": 0
+  },
+  {
+   "id": "H0048",
+   "slice": "slice-01",
+   "file": "src/ir/ir.h",
+   "old_line": 890,
+   "new_line": 890,
+   "added": 1,
+   "removed": 0
+  },
+  {
+   "id": "H0049",
+   "slice": "slice-01",
+   "file": "src/ir/lower.cpp",
+   "old_line": 471,
+   "new_line": 471,
+   "added": 8,
+   "removed": 2
+  },
+  {
+   "id": "H0050",
+   "slice": "slice-01",
+   "file": "src/ir/lower.cpp",
+   "old_line": 3225,
+   "new_line": 3231,
+   "added": 2,
+   "removed": 1
+  },
+  {
+   "id": "H0051",
+   "slice": "slice-01",
+   "file": "src/ir/lower.cpp",
+   "old_line": 3280,
+   "new_line": 3287,
+   "added": 1,
+   "removed": 0
+  },
+  {
+   "id": "H0052",
+   "slice": "slice-01",
+   "file": "src/os/linux/elf.cpp",
+   "old_line": 165,
+   "new_line": 165,
+   "added": 2,
+   "removed": 0
+  },
+  {
+   "id": "H0053",
+   "slice": "slice-01",
+   "file": "src/os/linux/elf.cpp",
+   "old_line": 220,
+   "new_line": 222,
+   "added": 2,
+   "removed": 2
+  },
+  {
+   "id": "H0054",
+   "slice": "slice-01",
+   "file": "src/os/linux/elf.cpp",
+   "old_line": 323,
+   "new_line": 325,
+   "added": 2,
+   "removed": 0
+  },
+  {
+   "id": "H0055",
+   "slice": "slice-01",
+   "file": "src/os/linux/elf.cpp",
+   "old_line": 371,
+   "new_line": 375,
+   "added": 1,
+   "removed": 0
+  },
+  {
+   "id": "H0056",
+   "slice": "slice-01",
+   "file": "src/os/linux/elf.cpp",
+   "old_line": 401,
+   "new_line": 406,
+   "added": 1,
+   "removed": 0
+  },
+  {
+   "id": "H0057",
+   "slice": "slice-01",
+   "file": "src/os/linux/elf.cpp",
+   "old_line": 414,
+   "new_line": 420,
+   "added": 3,
+   "removed": 3
+  },
+  {
+   "id": "H0058",
+   "slice": "slice-01",
+   "file": "src/os/linux/elf.cpp",
+   "old_line": 543,
+   "new_line": 549,
+   "added": 1,
+   "removed": 0
+  },
+  {
+   "id": "H0059",
+   "slice": "slice-01",
+   "file": "src/os/linux/glibc_bridge.h",
+   "old_line": 0,
+   "new_line": 1,
+   "added": 58,
+   "removed": 0
+  },
+  {
+   "id": "H0060",
+   "slice": "slice-01",
+   "file": "src/rt/os/linux.c",
+   "old_line": 11,
+   "new_line": 11,
+   "added": 1,
+   "removed": 0
+  },
+  {
+   "id": "H0061",
+   "slice": "slice-01",
+   "file": "src/rt/os/linux.c",
+   "old_line": 201,
+   "new_line": 202,
+   "added": 2,
+   "removed": 0
+  },
+  {
+   "id": "H0062",
+   "slice": "slice-01",
+   "file": "src/rt/os/linux.c",
+   "old_line": 229,
+   "new_line": 232,
+   "added": 4,
+   "removed": 0
+  },
+  {
+   "id": "H0063",
+   "slice": "slice-01",
+   "file": "src/rt/os/linux.c",
+   "old_line": 281,
+   "new_line": 288,
+   "added": 1,
+   "removed": 0
+  },
+  {
+   "id": "H0064",
+   "slice": "slice-01",
+   "file": "src/rt/os/linux.c",
+   "old_line": 611,
+   "new_line": 619,
+   "added": 3,
+   "removed": 1
+  },
+  {
+   "id": "H0065",
+   "slice": "slice-01",
+   "file": "src/rt/prelude/mdspan_flat.hpp",
+   "old_line": 1344,
+   "new_line": 1344,
+   "added": 17,
+   "removed": 0
+  },
+  {
+   "id": "H0066",
+   "slice": "slice-02",
+   "file": "src/rt/runtime/dlopen.c",
+   "old_line": 0,
+   "new_line": 1,
+   "added": 254,
+   "removed": 0
+  },
+  {
+   "id": "H0067",
+   "slice": "slice-02",
+   "file": "src/rt/runtime/glibc_bridge.c",
+   "old_line": 0,
+   "new_line": 1,
+   "added": 221,
+   "removed": 0
+  },
+  {
+   "id": "H0068",
+   "slice": "slice-02",
+   "file": "src/rt/runtime/order.txt",
+   "old_line": 27,
+   "new_line": 27,
+   "added": 2,
+   "removed": 0
+  },
+  {
+   "id": "H0069",
+   "slice": "slice-02",
+   "file": "src/rt/runtime/posix_more.c",
+   "old_line": 927,
+   "new_line": 927,
+   "added": 0,
+   "removed": 11
+  },
+  {
+   "id": "H0070",
+   "slice": "slice-02",
+   "file": "src/rt/runtime/stdio_out.c",
+   "old_line": 225,
+   "new_line": 225,
+   "added": 11,
+   "removed": 1
+  },
+  {
+   "id": "H0071",
+   "slice": "slice-02",
+   "file": "src/rt/runtime/threads.c",
+   "old_line": 18,
+   "new_line": 18,
+   "added": 4,
+   "removed": 1
+  },
+  {
+   "id": "H0072",
+   "slice": "slice-02",
+   "file": "src/rt/runtime/threads.c",
+   "old_line": 600,
+   "new_line": 603,
+   "added": 1,
+   "removed": 0
+  },
+  {
+   "id": "H0073",
+   "slice": "slice-02",
+   "file": "src/rt/runtime/threads.c",
+   "old_line": 678,
+   "new_line": 682,
+   "added": 1,
+   "removed": 0
+  },
+  {
+   "id": "H0074",
+   "slice": "slice-02",
+   "file": "src/support/common.h",
+   "old_line": 260,
+   "new_line": 260,
+   "added": 1,
+   "removed": 0
+  },
+  {
+   "id": "H0075",
+   "slice": "slice-02",
+   "file": "src/targets.h",
+   "old_line": 141,
+   "new_line": 141,
+   "added": 2,
+   "removed": 0
+  },
+  {
+   "id": "H0076",
+   "slice": "slice-02",
+   "file": "src/version.h",
+   "old_line": 1,
+   "new_line": 1,
+   "added": 1,
+   "removed": 1
+  }
+ ]
+}

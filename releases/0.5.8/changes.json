@@ -1,0 +1,434 @@
+{
+ "release": "0.5.8",
+ "previous": "0.5.7",
+ "editor": "Claude Opus 5.6",
+ "changes": [
+  {
+   "id": "0.5.8-c01",
+   "summary": "On Linux, the new experimental option -fdlopen builds a program that starts through glibc's loader and in which dlopen, dlsym, dlclose, dlerror and dladdr work on shared libraries, and the functions found this way can be called.",
+   "kind": "new",
+   "effect": "compile-accepts",
+   "area": "driver-and-options",
+   "entries": [
+    "0.5.8-s01-e01",
+    "0.5.8-s02-e01"
+   ],
+   "issues": [
+    {
+     "issue": 1061,
+     "link": "certain",
+     "why": "The request for this facility; the maintainer's comment names 0.5.8 and the option. The issue's own command has -ldl and not -fdlopen, so its example still ends with 1 on 0.5.8 and 0.5.9, with a message that now names the option."
+    },
+    {
+     "issue": 1714,
+     "link": "certain",
+     "why": "The report names the option and __ftl_glibc_bridge_start, the function the reader names for the start of such a program; it describes a crash on arm64 kernels with 16 KB pages. The example's result changes at 0.5.8 only because older releases do not know the option; on x64-linux it prints what the report expects. It is an open report about the new facility; this change does not settle it."
+    },
+    {
+     "issue": 1733,
+     "link": "certain",
+     "why": "The report calls a glibc function through dlsym in a program built with the option and compares the sizes of C types such as pthread_attr_t with glibc's. The example's result changes at 0.5.8 only because older releases do not know the option. It is an open report about the new facility; this change does not settle it."
+    },
+    {
+     "issue": 1910,
+     "link": "certain",
+     "why": "The report calls glibc's vsnprintf through dlsym in a program built with the option and passes it a va_list. The example's result changes at 0.5.8 because older releases do not know the option; on 0.5.8 and 0.5.9 it ends with a segmentation fault at -O3 and prints a wrong number at -O0, as reported. It is an open report about the new facility; this change does not settle it."
+    }
+   ],
+   "upstream": [
+    1,
+    4
+   ],
+   "docs": [
+    "docs/shared-libraries.md",
+    "docs/command-line.md",
+    "docs/differences.md",
+    "docs/targets/x64-linux.md",
+    "docs/targets/a64-linux.md"
+   ],
+   "note": "The option also takes effect when it was given for an object file that is linked; -fno-dlopen at the link turns it off. The second visible effect is that dlopen in such a program succeeds where it always failed before (effect wrong-code in the second reader's entry). The program is a dynamic executable at a fixed address and needs glibc at run time. Calls can pass up to 15 integer or pointer arguments and 8 floating-point ones. Upstream marks the facility as experimental and lists its limits in docs/shared-libraries.md. Upstream also states that programs that do not load libraries are unchanged; see the change about narrow results for one that does not need the option. The arm64 part was read only."
+  },
+  {
+   "id": "0.5.8-c02",
+   "summary": "In a program built with -fdlopen on Linux, a function of the program can be passed as an argument to a loaded library's function and called back by it, for example a comparison function given to glibc's qsort.",
+   "kind": "new",
+   "effect": "compile-accepts",
+   "area": "driver-and-options",
+   "entries": [
+    "0.5.8-s01-e02",
+    "0.5.8-s02-e02"
+   ],
+   "issues": [],
+   "upstream": [
+    2
+   ],
+   "docs": [
+    "docs/shared-libraries.md"
+   ],
+   "note": "Arguments whose type is a function pointer are converted at the call, and so is a function pointer that a callback returns; for other pointers there is __builtin_ftl_callback. By the source, an exception that leaves a callback ends the program; docs/shared-libraries.md says the same. The arm64 part was read only."
+  },
+  {
+   "id": "0.5.8-c03",
+   "summary": "In a program built with -fdlopen on Linux, variadic functions of a loaded library, such as snprintf, can be called through a pointer of variadic type.",
+   "kind": "new",
+   "effect": "compile-accepts",
+   "area": "driver-and-options",
+   "entries": [
+    "0.5.8-s01-e03"
+   ],
+   "issues": [],
+   "upstream": [],
+   "docs": [
+    "docs/shared-libraries.md"
+   ],
+   "note": "Every argument and the result have to be scalars of up to 8 bytes. The same code serves macOS and Windows, where it was read only; docs/shared-libraries.md gives a limit of 7 arguments after the fixed ones for macOS."
+  },
+  {
+   "id": "0.5.8-c04",
+   "summary": "The new built-in function __builtin_ftl_callback converts a function pointer into one that a loaded library can call, for pointers that are not passed directly as arguments, such as one stored in a struct; on Linux, a library's call through an unconverted pointer ends the program with a message that names the built-in.",
+   "kind": "new",
+   "effect": "missing-name",
+   "area": "c-library",
+   "entries": [
+    "0.5.8-s01-e04",
+    "0.5.8-s02-e03"
+   ],
+   "issues": [
+    {
+     "issue": 1592,
+     "link": "certain",
+     "why": "The request is for a way to give machine code a callable address of a function; its text names __builtin_ftl_callback of 0.5.8 as covering a part of that. The issue is not in the digest, because its example does not use the built-in and gives the same result on 0.5.7, 0.5.8 and 0.5.9. The issue is open; this change does not settle it."
+    }
+   ],
+   "upstream": [
+    2
+   ],
+   "docs": [
+    "docs/shared-libraries.md"
+   ],
+   "note": "The readers gave the areas other and c-library and the effects compile-accepts and missing-name; missing-name was taken because the new thing is a name. The built-in is FTLC's own and also works without -fdlopen. The message was run on x64-linux; its code is for Linux only."
+  },
+  {
+   "id": "0.5.8-c05",
+   "summary": "In a program built with -fdlopen on Linux, threads are created by the system's glibc, so loaded libraries can be used from the program's threads, and a library can call the program from threads that the library created.",
+   "kind": "new",
+   "effect": "wrong-code",
+   "area": "c-library",
+   "entries": [
+    "0.5.8-s02-e04"
+   ],
+   "issues": [],
+   "upstream": [
+    2
+   ],
+   "docs": [
+    "docs/shared-libraries.md"
+   ],
+   "note": "Before, the libraries could not be loaded at all. The arm64 part was read only."
+  },
+  {
+   "id": "0.5.8-c06",
+   "summary": "In a program built with -fdlopen on Linux, exit and fork go through the system's glibc, so exit handlers that a loaded library registered run at the end of the program and of a forked child, along with the program's own.",
+   "kind": "new",
+   "effect": "wrong-code",
+   "area": "c-library",
+   "entries": [
+    "0.5.8-s02-e06"
+   ],
+   "issues": [
+    {
+     "issue": 1761,
+     "link": "certain",
+     "why": "The report is about fork in a program built with the option: a library's pthread_atfork handler calls back into the program, which then waits in fflush. That glibc's fork is used is what the reader describes. The example's result changes at 0.5.8 only because older releases do not know the option, and the run for this record stopped earlier, because the example's own library was not built there. It is an open report about the new facility; this change does not settle it."
+    }
+   ],
+   "upstream": [],
+   "docs": [
+    "docs/shared-libraries.md"
+   ],
+   "note": "The test shows the exit handlers; that glibc's fork is used was read from the source."
+  },
+  {
+   "id": "0.5.8-c07",
+   "summary": "A program that calls a loaded library's function, or gives a library one of its own functions, with a type that FTLC cannot pass to code of other compilers, for example a struct by value, stops with a message on standard error.",
+   "kind": "behaviour",
+   "effect": "wrong-code",
+   "area": "c-library",
+   "entries": [
+    "0.5.8-s02-e07"
+   ],
+   "issues": [],
+   "upstream": [],
+   "docs": [
+    "docs/shared-libraries.md"
+   ],
+   "note": "The reader's kind is new; behaviour was taken because GCC and Clang run both tests to the end and docs/shared-libraries.md states the limit as intended: a struct or union by value, __int128, long double (except on macOS) or a reference result ends the program with a message. Up to 0.5.7 the libraries could not be loaded at all. On 0.5.9 the tests give the same result. Run on x64-linux only."
+  },
+  {
+   "id": "0.5.8-c08",
+   "summary": "On macOS and Windows, dlopen, dlsym, dlclose, dlerror and dladdr now use the system's functions and work in every program without an option, and functions of the program can be passed to a loaded library as callbacks.",
+   "kind": "new",
+   "effect": "wrong-code",
+   "area": "c-library",
+   "entries": [
+    "0.5.8-s01-e13",
+    "0.5.8-s02-e08",
+    "0.5.8-s02-e09"
+   ],
+   "issues": [
+    {
+     "issue": 1205,
+     "link": "certain",
+     "why": "The report is about dlopen on a64-macos, which always failed; the maintainer's comment names 0.5.8, says that dlopen now calls the system's own and that this was tested under emulation only. The example cannot show it here: on x64-linux only the text of the message changes, and GCC and Clang do not find the macOS framework either."
+    },
+    {
+     "issue": 1165,
+     "link": "probable",
+     "why": "Upstream names the issue as partly covered. It proposes, among other things, callbacks from system libraries into the program on macOS; linking with .dylib and .tbd files, its first item, is not part of this release. No example could be run."
+    },
+    {
+     "issue": 496,
+     "link": "probable",
+     "why": "Upstream names the issue as partly covered. Its first item is about narrow integer results and callback arguments at the border to Windows DLLs, which the new code for calls and callbacks also cuts to their width; the issue's example declares its imports with attributes instead of using dlsym. Its other items concern the attributes, assembly and file paths. No example could be run."
+    },
+    {
+     "issue": 1889,
+     "link": "certain",
+     "why": "Reported after the release and not in the digest. The text says that calls through pointers from <dlfcn.h>'s dlsym give the right result in 0.5.8 on macOS, and that pointers from a dlsym imported with an attribute do not; it names loads_libraries, the function the reader names. The report is open; this change does not settle it."
+    }
+   ],
+   "upstream": [
+    1,
+    2,
+    3
+   ],
+   "docs": [
+    "docs/shared-libraries.md",
+    "docs/targets/a64-macos.md",
+    "docs/targets/x64-windows.md",
+    "docs/targets/wasm.md"
+   ],
+   "note": "Read in the source only; neither system could be run here. The option -fdlopen is accepted on both and not needed; targets that cannot load libraries reject it. The effect of the first entry was unknown; the other two give wrong-code, because the functions always failed before. docs/targets/wasm.md states that dlopen returns null on WebAssembly."
+  },
+  {
+   "id": "0.5.8-c09",
+   "summary": "In a program built without -fdlopen on Linux, the text from dlerror after a failed dlopen, dlsym or dlclose is now \"FTLC loads shared libraries only in a program built with -fdlopen\" instead of \"FTLC does not support dynamic loading\".",
+   "kind": "behaviour",
+   "effect": "diagnostic",
+   "area": "c-library",
+   "entries": [
+    "0.5.8-s02-e05"
+   ],
+   "issues": [
+    {
+     "issue": 1061,
+     "link": "certain",
+     "why": "The example prints dlerror's text, which changes from the old to the new wording at 0.5.8; it is built without the option."
+    },
+    {
+     "issue": 1205,
+     "link": "certain",
+     "why": "On x64-linux the example prints dlerror's text, which changes in this way at 0.5.8. The report itself is about macOS."
+    }
+   ],
+   "upstream": [],
+   "docs": [
+    "docs/shared-libraries.md",
+    "docs/command-line.md"
+   ],
+   "note": "The functions still fail without the option, which docs/shared-libraries.md states as intended; GCC and Clang load the library."
+  },
+  {
+   "id": "0.5.8-c10",
+   "summary": "The driver now notes that -static and -pie have no effect together with -fdlopen, also when -fdlopen comes from an input object file.",
+   "kind": "new",
+   "effect": "diagnostic",
+   "area": "driver-and-options",
+   "entries": [
+    "0.5.8-s01-e12"
+   ],
+   "issues": [],
+   "upstream": [],
+   "docs": [
+    "docs/shared-libraries.md"
+   ],
+   "note": ""
+  },
+  {
+   "id": "0.5.8-c11",
+   "summary": "The error messages for -shared and for a .so or .dylib input now say that FTLC does not build or link shared libraries, and for such an input name dlopen (on Linux with -fdlopen) as the way to open one at run time.",
+   "kind": "behaviour",
+   "effect": "diagnostic",
+   "area": "diagnostics",
+   "entries": [
+    "0.5.8-s01-e05"
+   ],
+   "issues": [
+    {
+     "issue": 669,
+     "link": "certain",
+     "why": "Not in the digest: the example uses -shared, and only its error message changes at 0.5.8, from the old to the new wording the reader describes. The issue asks for shared library output, which this change does not add; it is open."
+    }
+   ],
+   "upstream": [],
+   "docs": [
+    "docs/shared-libraries.md"
+   ],
+   "note": "Both releases reject these inputs."
+  },
+  {
+   "id": "0.5.8-c12",
+   "summary": "A call through a pointer to machine code that is not part of the program, for example code written into mmap memory, now uses only the low bits of a char, short or other narrow integer result.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c/front-end",
+   "entries": [
+    "0.5.8-s01-e11"
+   ],
+   "issues": [],
+   "upstream": [
+    3
+   ],
+   "note": "No -fdlopen is needed, so this also reaches programs that load no libraries, which upstream describes as unchanged. Upstream's bullet also names float arguments, for which no reader has an entry of their own in this release; the change for them is recorded at 0.5.7 (#1035). Tested on x64-linux only."
+  },
+  {
+   "id": "0.5.8-c13",
+   "summary": "With several source files, a static variable template in a header is now a separate variable in each source file that includes the header.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "several-files",
+   "entries": [
+    "0.5.8-s01-e08"
+   ],
+   "issues": [
+    {
+     "issue": 1759,
+     "link": "certain",
+     "why": "The first of the three builds, with two C++ files, gives the expected 12 since 0.5.8 (11 up to 0.5.7), which is this change. The other two builds add a C file and give 11 and 22 on all releases, where GCC and Clang give 12; the issue is open for them."
+    },
+    {
+     "issue": 1760,
+     "link": "certain",
+     "why": "A static variable template whose declaration contains decltype. Both file orders built and exited with 0 up to 0.5.7; on 0.5.8 and 0.5.9 the second file is rejected with \"use of undeclared identifier 'cell_width'\". The report points at the same two places in the source as the reader: the scan that decides whether a header is read again, and the declaration of a static variable template."
+    }
+   ],
+   "upstream": [
+    5
+   ],
+   "note": "#1760: the example was accepted and gave the expected result up to 0.5.7, and is rejected by 0.5.8 and 0.5.9; GCC and Clang accept it. The issue is open. The reader's test, whose template has a plain type, gives the result of GCC and Clang."
+  },
+  {
+   "id": "0.5.8-c14",
+   "summary": "With several source files, a local class, union, enumeration or lambda inside a static function of a header is now a distinct type in each source file, and so are the template instances made with it.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "several-files",
+   "entries": [
+    "0.5.8-s01-e09"
+   ],
+   "issues": [
+    {
+     "issue": 1999,
+     "link": "certain",
+     "why": "The header of the example has a static function with a lambda, and the report names token_state, the function the reader names: such a header is now read again for each file. Up to 0.5.7 the example built and exited with 5; on 0.5.8 and 0.5.9 it is rejected with \"multiple definition of 'f(int)'\"."
+    }
+   ],
+   "upstream": [
+    5
+   ],
+   "note": "#1999: the example was accepted and gave the expected result up to 0.5.7, and is rejected by 0.5.8 and 0.5.9; GCC and Clang accept it. It concerns another function of such a header, one that is declared inline and defined without repeating inline. The issue is open."
+  },
+  {
+   "id": "0.5.8-c15",
+   "summary": "With several source files, naming a function template as a value, for example taking its address, no longer considers overloads of that template that only another source file declares.",
+   "kind": "fix",
+   "effect": "unknown",
+   "area": "several-files",
+   "entries": [
+    "0.5.8-s01-e10"
+   ],
+   "issues": [],
+   "upstream": [
+    5
+   ],
+   "note": "Upstream states that the address of a static function template now belongs to each file; the reader read the code as leaving out templates that the current file does not see. The reader's three attempts showed no difference between the two releases; the last one is rejected by 0.5.7, 0.5.8 and 0.5.9 (use of undeclared identifier 'pack') and accepted by GCC and Clang."
+  },
+  {
+   "id": "0.5.8-c16",
+   "summary": "Class template argument deduction now works for std::flat_map, flat_multimap, flat_set and flat_multiset from an iterator pair, a range with std::from_range, and an initializer list such as flat_set{3, 1, 2}.",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "c++-library",
+   "entries": [
+    "0.5.8-s01-e06"
+   ],
+   "issues": [],
+   "upstream": [
+    6
+   ],
+   "note": "One of the three tests, flat_set from an iterator pair, is rejected inside the header by GCC and Clang with libstdc++ 16; Clang with libc++ accepts it and agrees with 0.5.8, as all references do for the other two."
+  },
+  {
+   "id": "0.5.8-c17",
+   "summary": "The feature-test macros __cpp_lib_flat_map and __cpp_lib_flat_set are no longer defined; the headers <flat_map> and <flat_set> are still there.",
+   "kind": "behaviour",
+   "effect": "wrong-code",
+   "area": "c++-library",
+   "entries": [
+    "0.5.8-s01-e07"
+   ],
+   "issues": [
+    {
+     "issue": 701,
+     "link": "certain",
+     "why": "Not in the digest: the issue lists feature-test macros that were not defined, these two among them. They were defined at 0.5.7 and are not defined from 0.5.8 on."
+    }
+   ],
+   "upstream": [
+    6
+   ],
+   "note": "The reader's kind is removed; behaviour was taken because upstream states it as intended and gives the reason: the macros are not defined until the containers take container parameters. GCC and Clang define both, with libstdc++ and with libc++. Code that chooses by these macros takes its other branch. The two macros were new in 0.5.7."
+  },
+  {
+   "id": "0.5.8-c18",
+   "summary": "The release workflow now uses the version's own notes file as the text of the GitHub release instead of a fixed text with links.",
+   "kind": "internal",
+   "effect": "none-visible",
+   "area": "build-and-release",
+   "entries": [
+    "0.5.8-s01-e14"
+   ],
+   "issues": [],
+   "upstream": [],
+   "docs": [
+    "docs/changes/v0.5.8.md",
+    "docs/start-here.md"
+   ],
+   "note": "Upstream's notes are in one file per release under docs/changes/ from this release on, in place of docs/changes.md."
+  },
+  {
+   "id": "0.5.8-c19",
+   "summary": "Internal: the version number is 0.5.8.",
+   "kind": "internal",
+   "effect": "none-visible",
+   "area": "build-and-release",
+   "entries": [
+    "0.5.8-s02-e10"
+   ],
+   "issues": [],
+   "upstream": [],
+   "note": ""
+  }
+ ],
+ "issues_without_change": [
+  {
+   "issue": 295,
+   "why": "An open report about memory use. Its result is marked as changing here only because the program prints a measured memory figure (208 MB, then 207 MB); no entry concerns it."
+  },
+  {
+   "issue": 898,
+   "why": "An open report about run time on a64. Its result is marked as changing here only because the program prints a measured time; no entry concerns it."
+  }
+ ],
+ "remarks": "This release was read in two slices, and one editor joined the entries. It is mainly about loading shared libraries at run time: on Linux with the new experimental option -fdlopen, on macOS and Windows in every program; the facility is split here by what a user sees. The other changes concern static items of headers with several source files, and std::flat_map and std::flat_set. Two examples that were as expected up to 0.5.7 are rejected from 0.5.8 on, and still by 0.5.9: #1760 and #1999. The examples of #1714, #1733, #1761 and #1910 change here because older releases do not know -fdlopen; these are open reports about the new facility. Only the x64-linux compilers could be run: what is said about macOS, Windows, arm64 and WebAssembly was read in the source."
+}

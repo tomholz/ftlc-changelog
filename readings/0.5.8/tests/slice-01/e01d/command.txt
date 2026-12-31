@@ -1,0 +1,1 @@
+$FTLC -fdlopen -c a.c -o a.o && $FTLC a.o -o p && ./p; $FTLC -fno-dlopen a.o -o q && ./q

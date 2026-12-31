@@ -1,0 +1,1 @@
+case "$FTLC" in *ftlc*) F=-fdlopen;; esac; $FTLC $F a.cpp -o p && ./p

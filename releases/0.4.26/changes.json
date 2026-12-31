@@ -273,9 +273,15 @@
     "0.4.26-s01-e18",
     "0.4.26-s02-e08"
    ],
-   "issues": [],
+   "issues": [
+    {
+     "issue": 2002,
+     "link": "certain",
+     "why": "The example assigns to and from an _Atomic variable of a 16-byte structure whose typedef lowers the alignment; the type and the copy of such objects are what this change adds."
+    }
+   ],
    "upstream": [],
-   "note": "Two slices saw the two halves: the type, and the copies. The test of the type uses _Generic, whose matching of atomic types also changes at this release (0.4.26-s02-e13). The test of the copies depends on timing in the old release."
+   "note": "Two slices saw the two halves: the type, and the copies. The test of the type uses _Generic, whose matching of atomic types also changes at this release (0.4.26-s02-e13). The test of the copies depends on timing in the old release. The example of #2002, an _Atomic 16-byte structure with a lowered alignment, compiles and exits 0 up to 0.4.25; from 0.4.26 on the compiler stops with an internal error (signal 11)."
   },
   {
    "id": "0.4.26-c19",
@@ -1800,5 +1806,5 @@
    "why": "A report about run time on a64 that starts at 0.5.0. Its result is marked as changing here only because the program prints a measured time; no entry concerns it."
   }
  ],
- "remarks": "Upstream's notes for this release have only the general bullet, which is linked to nothing. The changes rest on the source difference, on issues that the maintainer closed as fixed in 0.4.26, and on two changed statements in docs/differences.md (scanf, and name resolution by getaddrinfo). Three issues that were filed later describe behaviour that starts at this release: #705 (--embed-directory with several objects), #724 (scanf with '0x') and #1450 (typeof_unqual of an atomic type, shown by _Generic). For #252, #275 and #276 the examples are accepted from this release; the maintainer names 0.5.0 for the last two. Speed and memory changes were not measured, and changes for macOS and Windows were not run."
+ "remarks": "Upstream's notes for this release have only the general bullet, which is linked to nothing. The changes rest on the source difference, on issues that the maintainer closed as fixed in 0.4.26, and on two changed statements in docs/differences.md (scanf, and name resolution by getaddrinfo). Four issues that were filed later describe behaviour that starts at this release: #705 (--embed-directory with several objects), #724 (scanf with '0x'), #1450 (typeof_unqual of an atomic type, shown by _Generic) and #2002 (an atomic structure with a lowered alignment). For #252, #275 and #276 the examples are accepted from this release; the maintainer names 0.5.0 for the last two. Speed and memory changes were not measured, and changes for macOS and Windows were not run."
 }

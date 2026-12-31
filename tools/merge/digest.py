@@ -59,16 +59,18 @@ def main():
                                "yes" if chg else "no", mt.get("fixed_in") or "-", "yes" if named else "no", clean(r["title"])[:150],
                                clean(outcome(c, a.prev)) if c else "-", clean(outcome(c, a.rel)) if c else "-",
                                clean(last.get(r["number"], ""))[:300] or "-"]) + "\n"); m += 1
-    text = subprocess.run(["git", "-C", a.upstream, "show", a.rel + ":docs/changes.md"], capture_output=True, text=True).stdout
+    for notes in ("docs/changes.md", "docs/changes/v%s.md" % a.rel):          # one file per release from 0.5.8 on
+        text = subprocess.run(["git", "-C", a.upstream, "show", a.rel + ":" + notes], capture_output=True, text=True).stdout
+        if text: break
     sec, on = [], False
     for line in text.split("\n"):
         if line.startswith("## "): on = line.startswith("## " + a.rel + " ")
         elif on: sec.append(line)
-    k = 0; out = ["# Upstream's notes for %s (docs/changes.md of the tag), bullets numbered" % a.rel, ""]
+    k = 0; out = ["# Upstream's notes for %s (%s of the tag), bullets numbered" % (a.rel, notes), ""]
     for line in sec:
         if line.startswith("- "): k += 1; out.append("[U%d] %s" % (k, line[2:]))
         elif line.strip(): out.append("     " + line.strip())
-    d = subprocess.run(["git", "-C", a.upstream, "diff", "-U0", a.prev, a.rel, "--", "docs", "readme.md", ":!docs/changes.md"], capture_output=True, text=True).stdout
+    d = subprocess.run(["git", "-C", a.upstream, "diff", "-U0", a.prev, a.rel, "--", "docs", "readme.md", ":!docs/changes.md", ":!docs/changes/"], capture_output=True, text=True).stdout
     out += ["", "# Other changes under docs/ and in readme.md (added and removed lines)", ""] + [x for x in d.split("\n") if (x[:1] in "+-" and x[:1] and not x.startswith(("+++ ", "--- "))) or x.startswith("diff ")]
     open(os.path.join(a.out, "upstream.md"), "w").write("\n".join(out) + "\n")
     print(a.rel, "entries", n, "issues", m, "upstream bullets", k)

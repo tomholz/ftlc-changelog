@@ -1,0 +1,620 @@
+{
+ "release": "0.5.8",
+ "previous": "0.5.7",
+ "slice": "slice-02",
+ "reader": "Claude Opus 5.6",
+ "entries": [
+  {
+   "id": "0.5.8-s02-e01",
+   "summary": "On Linux, a program built with the new option -fdlopen can load shared libraries with dlopen and call their functions through dlsym; dlclose, dlerror and dladdr work too.",
+   "kind": "new",
+   "effect": "wrong-code",
+   "area": "c-library",
+   "targets": [
+    "x64-linux",
+    "a64-linux"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0066",
+    "H0067",
+    "H0068",
+    "H0069",
+    "H0074",
+    "H0075"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/runtime/dlopen.c",
+     "function": "dlopen, dlsym, dlclose, dlerror, dladdr",
+     "what": "With the option these pass the call to the system's glibc; before, dlopen and dlsym always returned null, dlclose returned -1 and dladdr returned 0."
+    },
+    {
+     "file": "src/rt/runtime/glibc_bridge.c",
+     "function": "__ftl_glibc_bridge_start",
+     "what": "The program is started through glibc's loader, looks up the glibc functions it needs with dlsym, and lets glibc's __libc_start_main call main."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-02/e01",
+     "command": "($FTLC -fdlopen t.c -o p 2>/dev/null || $FTLC t.c -o p) && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "stdout": "not loaded, message: 1\n",
+      "first_error": "",
+      "stderr_head": ""
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "cbrt(27)=3.0\ndladdr found: 1\nmissing symbol: 1 message: 1\nmissing library: 1\nclosed: 0\n",
+      "first_error": "",
+      "stderr_head": ""
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "cbrt(27)=3.0\ndladdr found: 1\nmissing symbol: 1 message: 1\nmissing library: 1\nclosed: 0\n",
+      "first_error": "",
+      "stderr_head": ""
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "cbrt(27)=3.0\ndladdr found: 1\nmissing symbol: 1 message: 1\nmissing library: 1\nclosed: 0\n",
+      "first_error": "",
+      "stderr_head": ""
+     }
+    }
+   ],
+   "notes": "The option itself, the program header for the loader and the calls through foreign pointers are outside this slice (src/driver/main.cpp, src/os/linux/glibc_bridge.h, src/front/sema_funcptr.cpp, read at the tag). There, such a program is a dynamic executable at a fixed address, and -static and -pie are reported as having no effect with it. A program that finds a needed name missing in the system's C library stops at the start with a message. GCC and Clang use the same glibc here, so they are one reference. The test command falls back to a build without -fdlopen where a compiler does not know the option (0.5.7, GCC and Clang)."
+  },
+  {
+   "id": "0.5.8-s02-e02",
+   "summary": "In a program built with -fdlopen on Linux, a function pointer passed as an argument to a loaded library's function can be called by the library, for example a comparison function given to the library's qsort.",
+   "kind": "new",
+   "effect": "wrong-code",
+   "area": "c-library",
+   "targets": [
+    "x64-linux",
+    "a64-linux"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0066",
+    "H0067"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/runtime/dlopen.c",
+     "function": "__ftl_callback_prepare, __ftl_callback_enter",
+     "what": "The support functions that run when a function is handed to a library and when the library calls it are new."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-02/e02a",
+     "command": "($FTLC -fdlopen t.c -o p 2>/dev/null || $FTLC t.c -o p) && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "stdout": "not loaded\n",
+      "first_error": "",
+      "stderr_head": ""
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "9 7 5 3 1 called back: 1\n",
+      "first_error": "",
+      "stderr_head": ""
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "9 7 5 3 1 called back: 1\n",
+      "first_error": "",
+      "stderr_head": ""
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "9 7 5 3 1 called back: 1\n",
+      "first_error": "",
+      "stderr_head": ""
+     }
+    }
+   ],
+   "notes": "The conversion of the argument is in the front end (src/front/sema_funcptr.cpp, fp_raw_call and callback_converter, read at the tag), outside this slice. The test command falls back to a build without -fdlopen where a compiler does not know the option (0.5.7, GCC and Clang)."
+  },
+  {
+   "id": "0.5.8-s02-e03",
+   "summary": "The new built-in function __builtin_ftl_callback turns a function pointer into one that a loaded library can call, for pointers that are not passed directly as arguments, such as one stored in a struct; on Linux, a library's call through an unconverted pointer ends the program with a message that names the built-in.",
+   "kind": "new",
+   "effect": "missing-name",
+   "area": "c-library",
+   "targets": [
+    "x64-linux",
+    "a64-linux",
+    "a64-macos",
+    "x64-windows"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0067",
+    "H0066"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/runtime/glibc_bridge.c",
+     "function": "__ftl_glibc_bridge_segv",
+     "what": "A handler for SIGSEGV, installed by dlopen or dlsym when the program has none, prints the message when the fault is a jump to an address below 0x10000."
+    },
+    {
+     "file": "src/rt/runtime/dlopen.c",
+     "function": "__ftl_callback_enter",
+     "what": "The runtime library uses the same built-in for its own thread-end function on macOS and Windows."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-02/e03a",
+     "command": "($FTLC -fdlopen t.c -o p 2>/dev/null || $FTLC t.c -o p) && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "t.c:19:18: error: use of undeclared identifier '__builtin_ftl_callback'",
+      "stderr_head": "t.c:19:18: error: use of undeclared identifier '__builtin_ftl_callback'\n 19 │   a.sa_handler = CB(handler);\n    │                  ^^\n    note: in expansion of macro 'CB', defined here\n  9 │ #define CB(f) (f)\n    │         --\n\n1 error\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "handler ran: 1\n",
+      "first_error": "",
+      "stderr_head": ""
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "handler ran: 1\n",
+      "first_error": "",
+      "stderr_head": ""
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "handler ran: 1\n",
+      "first_error": "",
+      "stderr_head": ""
+     }
+    },
+    {
+     "path": "tests/slice-02/e03b",
+     "command": "($FTLC -fdlopen -DUSE_PLAIN t.c -o p 2>/dev/null || $FTLC -DUSE_PLAIN t.c -o p) && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "stdout": "not loaded\n",
+      "first_error": "",
+      "stderr_head": ""
+     },
+     "new": {
+      "rc": 139,
+      "stdout": "",
+      "first_error": "",
+      "stderr_head": "ftlc: a library called the program through a function pointer FTLC did not convert for it (one in a struct, such as sa_sigaction): pass it through __builtin_ftl_callback\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "handler ran: 1\n",
+      "first_error": "",
+      "stderr_head": ""
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "handler ran: 1\n",
+      "first_error": "",
+      "stderr_head": ""
+     }
+    }
+   ],
+   "notes": "e03a uses the built-in; e03b leaves it out and shows the message (the program then ends with SIGSEGV, exit code 139). The message was run on x64-linux only and its code is for Linux only. The built-in is defined in src/front/sema_library.cpp, outside this slice (read at the tag). GCC and Clang need no conversion. The test command falls back to a build without -fdlopen where a compiler does not know the option (0.5.7, GCC and Clang)."
+  },
+  {
+   "id": "0.5.8-s02-e04",
+   "summary": "In a program built with -fdlopen on Linux, threads are created by the system's glibc, so loaded libraries can be used from the program's threads, and a library can call the program from threads that the library created.",
+   "kind": "new",
+   "effect": "wrong-code",
+   "area": "c-library",
+   "targets": [
+    "x64-linux",
+    "a64-linux"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0067",
+    "H0071",
+    "H0072",
+    "H0073",
+    "H0066"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/runtime/glibc_bridge.c",
+     "function": "__ftl_glibc_bridge_create",
+     "what": "pthread_create of the program goes through glibc's pthread_create, with the requested stack and size."
+    },
+    {
+     "file": "src/rt/runtime/glibc_bridge.c",
+     "function": "__ftl_glibc_bridge_enter",
+     "what": "A thread that the library created gets the program's thread data and thread_local variables at its first call into the program, and they are ended with the thread."
+    },
+    {
+     "file": "src/rt/runtime/threads.c",
+     "function": "__ftl_self_tp, pthread_getattr_np, __ftl_thread_tid",
+     "what": "These ask the new code for the current thread, its stack and its thread id when the option is on; without it they do what they did before."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-02/e04a",
+     "command": "($FTLC -fdlopen t.c -o p 2>/dev/null || $FTLC t.c -o p) && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "stdout": "not loaded\n",
+      "first_error": "",
+      "stderr_head": ""
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "42 40 1\n",
+      "first_error": "",
+      "stderr_head": ""
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "42 40 1\n",
+      "first_error": "",
+      "stderr_head": ""
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "42 40 1\n",
+      "first_error": "",
+      "stderr_head": ""
+     }
+    },
+    {
+     "path": "tests/slice-02/e04b",
+     "command": "($FTLC -fdlopen t.c -o p 2>/dev/null || $FTLC t.c -o p) && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "stdout": "not loaded\n",
+      "first_error": "",
+      "stderr_head": ""
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "library errno in the thread: 34, in main: 0, separate: 1\n",
+      "first_error": "",
+      "stderr_head": ""
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "library errno in the thread: 34, in main: 0, separate: 1\n",
+      "first_error": "",
+      "stderr_head": ""
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "library errno in the thread: 34, in main: 0, separate: 1\n",
+      "first_error": "",
+      "stderr_head": ""
+     }
+    }
+   ],
+   "notes": "e04a: a thread made by the library's pthread_create runs a function of the program that uses a thread_local variable. e04b: a thread made by the program's pthread_create has its own errno in the loaded C library. The creation and end of threads continue in src/rt/os/linux.c, outside this slice. The test command falls back to a build without -fdlopen where a compiler does not know the option (0.5.7, GCC and Clang)."
+  },
+  {
+   "id": "0.5.8-s02-e05",
+   "summary": "On Linux, in a program built without -fdlopen, the text from dlerror after a failed dlopen, dlsym or dlclose now names the option: \"FTLC loads shared libraries only in a program built with -fdlopen\"; before it was \"FTLC does not support dynamic loading\".",
+   "kind": "behaviour",
+   "effect": "diagnostic",
+   "area": "c-library",
+   "targets": [
+    "x64-linux",
+    "a64-linux"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0066",
+    "H0069"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/runtime/dlopen.c",
+     "function": "dlerror",
+     "what": "The text is chosen by target; the functions themselves still fail as before without the option. Targets other than Linux, macOS and Windows keep the earlier text."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-02/e05",
+     "command": "$FTLC t.c -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "FTLC does not support dynamic loading\n",
+      "first_error": "",
+      "stderr_head": ""
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "FTLC loads shared libraries only in a program built with -fdlopen\n",
+      "first_error": "",
+      "stderr_head": ""
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "loaded\n",
+      "first_error": "",
+      "stderr_head": ""
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "loaded\n",
+      "first_error": "",
+      "stderr_head": ""
+     }
+    }
+   ],
+   "notes": "GCC and Clang load the library."
+  },
+  {
+   "id": "0.5.8-s02-e06",
+   "summary": "In a program built with -fdlopen on Linux, exit and fork go through the system's glibc, so exit handlers that a loaded library registered run at the end of the program and of a forked child, along with the program's own.",
+   "kind": "new",
+   "effect": "wrong-code",
+   "area": "c-library",
+   "targets": [
+    "x64-linux",
+    "a64-linux"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0067",
+    "H0070"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/runtime/stdio_out.c",
+     "function": "exit",
+     "what": "With the option, exit calls glibc's exit; the program's own atexit functions and the flushing of its streams are registered there with __cxa_atexit."
+    },
+    {
+     "file": "src/rt/runtime/glibc_bridge.c",
+     "function": "__ftl_glibc_bridge_fork",
+     "what": "fork calls glibc's fork instead of the system call."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-02/e06",
+     "command": "($FTLC -fdlopen t.c -o p 2>/dev/null || $FTLC t.c -o p) && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "stdout": "not loaded\n",
+      "first_error": "",
+      "stderr_head": ""
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "on_exit of the library: 3 7\natexit of the program\nchild: 3\non_exit of the library: 0 7\natexit of the program\n",
+      "first_error": "",
+      "stderr_head": ""
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "on_exit of the library: 3 7\natexit of the program\nchild: 3\non_exit of the library: 0 7\natexit of the program\n",
+      "first_error": "",
+      "stderr_head": ""
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "on_exit of the library: 3 7\natexit of the program\nchild: 3\non_exit of the library: 0 7\natexit of the program\n",
+      "first_error": "",
+      "stderr_head": ""
+     }
+    }
+   ],
+   "notes": "The test shows the exit handlers in both processes; that glibc's own fork is used is read from the code (the caller is in src/rt/os/linux.c, outside this slice). The test command falls back to a build without -fdlopen where a compiler does not know the option (0.5.7, GCC and Clang)."
+  },
+  {
+   "id": "0.5.8-s02-e07",
+   "summary": "A program that calls a loaded library's function, or gives a library one of its own functions, with a type that FTLC cannot pass to code of other compilers (for example a struct result or parameter) stops with a message on standard error.",
+   "kind": "new",
+   "effect": "wrong-code",
+   "area": "c-library",
+   "targets": [
+    "x64-linux",
+    "a64-linux",
+    "a64-macos",
+    "x64-windows"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0066"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/runtime/dlopen.c",
+     "function": "__ftl_foreign_bad_call",
+     "what": "Prints the message for a call to a library function and aborts."
+    },
+    {
+     "file": "src/rt/runtime/dlopen.c",
+     "function": "__ftl_callback_other",
+     "what": "Prints the message for a function given to a library and aborts."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-02/e07a",
+     "command": "($FTLC -fdlopen t.c -o p 2>/dev/null || $FTLC t.c -o p) && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "stdout": "not loaded\n",
+      "first_error": "",
+      "stderr_head": ""
+     },
+     "new": {
+      "rc": 134,
+      "stdout": "calling\n",
+      "first_error": "",
+      "stderr_head": "ftlc: a call to a loaded library's function whose type FTLC cannot pass to other compilers' code\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "calling\n3 2\n",
+      "first_error": "",
+      "stderr_head": ""
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "calling\n3 2\n",
+      "first_error": "",
+      "stderr_head": ""
+     }
+    },
+    {
+     "path": "tests/slice-02/e07b",
+     "command": "gcc -shared -fPIC lib.c -o liba.so && ($FTLC -fdlopen t.c -o p 2>/dev/null || $FTLC t.c -o p) && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "stdout": "not loaded\n",
+      "first_error": "",
+      "stderr_head": ""
+     },
+     "new": {
+      "rc": 134,
+      "stdout": "calling\n",
+      "first_error": "",
+      "stderr_head": "ftlc: a library was given a function that it cannot call, because of the function's type\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "calling\n9\n",
+      "first_error": "",
+      "stderr_head": ""
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "calling\n9\n",
+      "first_error": "",
+      "stderr_head": ""
+     }
+    }
+   ],
+   "notes": "This describes the limits of the new facility; with 0.5.7 the library could not be loaded at all. GCC and Clang run both tests to the end. Which types can be passed is decided in src/front/sema_funcptr.cpp, outside this slice (read at the tag): scalar results and parameters of up to 8 bytes, and up to 8 floating-point parameters on Linux. Run on x64-linux only. The test command falls back to a build without -fdlopen where a compiler does not know the option (0.5.7, GCC and Clang)."
+  },
+  {
+   "id": "0.5.8-s02-e08",
+   "summary": "On macOS, dlopen, dlsym, dlclose, dlerror and dladdr now call the system's functions, without an option; before, they always failed.",
+   "kind": "new",
+   "effect": "wrong-code",
+   "area": "c-library",
+   "targets": [
+    "a64-macos"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0066",
+    "H0069",
+    "H0070",
+    "H0075"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/runtime/dlopen.c",
+     "function": "dlopen, dlsym, dlclose, dlerror, dladdr",
+     "what": "The RTLD_ flags are translated to the system's values and the call is passed on; before, one definition for all targets returned failure."
+    },
+    {
+     "file": "src/rt/runtime/dlopen.c",
+     "function": "__ftl_callback_enter",
+     "what": "A thread that the library created gets the program's thread data at its first call into the program."
+    },
+    {
+     "file": "src/rt/runtime/stdio_out.c",
+     "function": "__ftl_exit",
+     "what": "After a dlopen, the program ends through the system's exit instead of the system call."
+    }
+   ],
+   "tests": [],
+   "notes": "Cannot be run here."
+  },
+  {
+   "id": "0.5.8-s02-e09",
+   "summary": "On Windows, dlopen, dlsym, dlclose, dlerror and dladdr now work on DLLs, without an option; before, they always failed.",
+   "kind": "new",
+   "effect": "wrong-code",
+   "area": "c-library",
+   "targets": [
+    "x64-windows"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0066",
+    "H0069",
+    "H0075"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/runtime/dlopen.c",
+     "function": "dlopen",
+     "what": "A name with a slash or backslash is made a full path and loaded from there; a plain name is searched for in the default folders of LoadLibraryExW (flag 0x1000)."
+    },
+    {
+     "file": "src/rt/runtime/dlopen.c",
+     "function": "dlsym",
+     "what": "A null handle or RTLD_NEXT searches all modules of the process."
+    },
+    {
+     "file": "src/rt/runtime/dlopen.c",
+     "function": "dlerror, dladdr",
+     "what": "dlerror gives the name, the error number and the system's text in UTF-8; dladdr fills in the file and the base address and leaves the symbol fields null."
+    },
+    {
+     "file": "src/rt/runtime/dlopen.c",
+     "function": "__ftl_callback_enter",
+     "what": "A thread that the library created gets the program's thread data at its first call into the program."
+    }
+   ],
+   "tests": [],
+   "notes": "Cannot be run here."
+  },
+  {
+   "id": "0.5.8-s02-e10",
+   "summary": "The version number changes to 0.5.8.",
+   "kind": "internal",
+   "effect": "none-visible",
+   "area": "build-and-release",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0076"
+   ],
+   "evidence": [
+    {
+     "file": "src/version.h",
+     "function": "ftlc_public_version",
+     "what": "The version string is 0.5.8; it was 0.5.7."
+    }
+   ],
+   "tests": [],
+   "notes": ""
+  }
+ ],
+ "not_explained": []
+}

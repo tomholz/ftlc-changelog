@@ -760,6 +760,158 @@
      "sha256": "79d7614c17275d8e26f7c386169e65f3073bfcf583757b84bcda201134e628b4"
     }
    ]
+  },
+  {
+   "tag": "0.5.8",
+   "name": "FTLC 0.5.8",
+   "prerelease": false,
+   "target_commitish": "5028e2fc99af1d34d73efc2f833dcba5f1f20f1d",
+   "created_at": "2026-12-30T18:46:25Z",
+   "published_at": "2026-12-30T18:48:11Z",
+   "body": "## 0.5.8 (2026-12-30)\n\n- `dlopen`, `dlsym`, `dlclose`, `dlerror` and `dladdr` load shared libraries, experimental: on Linux in a program built with `-fdlopen`, which starts through glibc's loader (the approach is Jeff McGlynn's), and on macOS and Windows in every program (#1061, #1205; partly #1165, #496).\n- Loaded libraries can call the program back, also from threads of their own; `__builtin_ftl_callback` converts a function pointer that the library gets inside a struct or as a `void*`.\n- Calls into outside code pass `float` arguments and small return values right, and mixed integer and floating-point arguments on Windows.\n- Programs that do not load libraries are unchanged.\n- Several source files in one command: a header's `static` variable template, a local class or lambda in a header's `static` function, and the address of a `static` function template belong to each file.\n- `std::flat_map` and `std::flat_set` deduce their arguments from iterators, ranges and initializer lists. `__cpp_lib_flat_map` and `__cpp_lib_flat_set` are not defined until the containers take container parameters.\n",
+   "assets": [
+    {
+     "name": "LICENSE",
+     "size": 2233,
+     "sha256": "c5bb7ace7bcf5b8c29c12907ddb747d1b1ca687f2c904df1a271a2310236ac9d"
+    },
+    {
+     "name": "apache-2.0.txt",
+     "size": 11068,
+     "sha256": "2397b88c94279a8b202a122e0f231bbdb8d82b520a70cdb06beabc6463e90211"
+    },
+    {
+     "name": "checksums.txt",
+     "size": 502,
+     "sha256": "3533ed03fb542757ef741a35b4dc76aa562784779fc9821edfd8ae6caf480bc2"
+    },
+    {
+     "name": "ftlc-a64-linux",
+     "size": 23525824,
+     "sha256": "93f466fb7fbd2170b3361705d5b5789d646d35664149f1e6f01c856b752917c5"
+    },
+    {
+     "name": "ftlc-a64-macos",
+     "size": 24427824,
+     "sha256": "9c4ed0d4d2916148e1f1af5b191258977996af3f847cd7ef46f40708289e4b62"
+    },
+    {
+     "name": "ftlc-wasm32-wasi.wasm",
+     "size": 25317689,
+     "sha256": "e590bd4e79833fa3abf349a42b577a46c7a9f5dddf1d60cfad9086ab3b609b54"
+    },
+    {
+     "name": "ftlc-wasm64-wasi.wasm",
+     "size": 24541037,
+     "sha256": "97dbff4e9299ed76879654d3482363a7b95f18bbf282428d6fef0d533a6429e0"
+    },
+    {
+     "name": "ftlc-x64-linux",
+     "size": 30288192,
+     "sha256": "7a42053ffcecd6fb8678ac6d4de20aae0207e3a4b525f4bb9abcbdeaf09efe13"
+    },
+    {
+     "name": "ftlc-x64-windows",
+     "size": 29490688,
+     "sha256": "67d191100873d6ad97afebd7a41844f22b2e168c989da719547048993ac2dc54"
+    },
+    {
+     "name": "latest.txt",
+     "size": 6,
+     "sha256": "9a5e04d55ade7d167d2c3717946fb945d2036ac644486074f77df2bf1942b9db"
+    }
+   ]
+  },
+  {
+   "tag": "0.5.9",
+   "name": "FTLC 0.5.9",
+   "prerelease": false,
+   "target_commitish": "299d60406e75694077feeba827a2e2b1acdf859a",
+   "created_at": "2026-12-30T23:28:10Z",
+   "published_at": "2026-12-30T23:42:45Z",
+   "body": "## 0.5.9 (2026-12-30)\n\n- `ftlc install ts` installs FTL TS (`ftl-ts`), a TypeScript compiler, beside ftlc; `ftlc upgrade` keeps installed tools at the compiler's version.\n- `--from-source` builds from the release's source instead of downloading: `ftlc install ts --from-source` builds the tool with the running ftlc, and `ftlc upgrade --from-source` builds the compiler, which must build itself to the same bytes, then the installed tools with it. Each release carries its source as `ftlc-<version>-src.tar.gz`, listed in `checksums.txt`.\n- The installer takes tools as arguments: `curl -fsSL https://ftlc.sh | bash -s -- ts`.\n- FTL TS 0.25.2 (`ftl-ts`) is in this repository under `ts/`: a TypeScript compiler in C++ that takes the place of `tsc`, built by FTLC in two seconds. Each release carries `ftl-ts-<target>` and the source archive `ftlc-<version>-src.tar.gz`, listed in `checksums.txt`.\n- macOS: a program that loads libraries no longer crashes when a thread the system or a library started ends after calling into the program.\n",
+   "assets": [
+    {
+     "name": "LICENSE",
+     "size": 2233,
+     "sha256": "c5bb7ace7bcf5b8c29c12907ddb747d1b1ca687f2c904df1a271a2310236ac9d"
+    },
+    {
+     "name": "apache-2.0.txt",
+     "size": 11068,
+     "sha256": "2397b88c94279a8b202a122e0f231bbdb8d82b520a70cdb06beabc6463e90211"
+    },
+    {
+     "name": "checksums.txt",
+     "size": 1014,
+     "sha256": "c8b551603b33176c089da3b355d560950eee0b85e40c48a506495d8f39af20bb"
+    },
+    {
+     "name": "ftl-ts-a64-linux",
+     "size": 21954616,
+     "sha256": "c1ca597002ec9ee2d7e83212f88c26018ccdda1237fd34ef0f6bad136ffcdf13"
+    },
+    {
+     "name": "ftl-ts-a64-macos",
+     "size": 10249600,
+     "sha256": "76c685ca5f1f5e487e7c2664383985e5177aa0f5db3c02ca3aaaea145096d9d1"
+    },
+    {
+     "name": "ftl-ts-wasm32-wasi.wasm",
+     "size": 11909378,
+     "sha256": "43bb5365c6465586ed27aa1c11ea8b304b3d96eace563a8c6f325bf3462fd826"
+    },
+    {
+     "name": "ftl-ts-x64-linux",
+     "size": 23724088,
+     "sha256": "8453a4febe703f74abce7e2d0553ebe5112c234311e3b855bd0622d6d42a7b09"
+    },
+    {
+     "name": "ftl-ts-x64-windows",
+     "size": 10812928,
+     "sha256": "2fe3c887bf760cf1f70f2f588bfdfb0f84b2cb5fb3048db41c0a8375bf8b2cab"
+    },
+    {
+     "name": "ftlc-0.5.9-src.tar.gz",
+     "size": 5121171,
+     "sha256": "89dede24cfcf4906c3deadc418c1183430e720a08777a3700fdd348c7fbbf186"
+    },
+    {
+     "name": "ftlc-a64-linux",
+     "size": 23614208,
+     "sha256": "bac7dfcc8ebd01217f8e002634db1c745b67eeeadf9df2eaa3e2cf6b6e0f0eef"
+    },
+    {
+     "name": "ftlc-a64-macos",
+     "size": 24526960,
+     "sha256": "71eab335ec5b3bbb4eaaf2a30d8b0dd761892a4c21e5e1df530fdffff7f7f52a"
+    },
+    {
+     "name": "ftlc-wasm32-wasi.wasm",
+     "size": 25342269,
+     "sha256": "fd3c5be06ee7ad08a41015d64b56b261db4a22b86d483693f4592603b9d302d0"
+    },
+    {
+     "name": "ftlc-wasm64-wasi.wasm",
+     "size": 24564912,
+     "sha256": "a04b3b029769369767dddd4febaf722dd593311784e9acf3098dcbb3f45dcead"
+    },
+    {
+     "name": "ftlc-x64-linux",
+     "size": 30397952,
+     "sha256": "e80741b5bb7e77bcecc54f1d6fbe25e79a3f8346f81d8655707805db6c42d30d"
+    },
+    {
+     "name": "ftlc-x64-windows",
+     "size": 29506560,
+     "sha256": "615cca9c5744792ecf2c5fa00f5432965ff235d240d0fbbf1d98393a693185d2"
+    },
+    {
+     "name": "latest.txt",
+     "size": 6,
+     "sha256": "dcdecbc7866cc9413935ee7a76b92beba1e4494f63aa0df5d8b5afe979d16260"
+    }
+   ]
   }
  ]
 }

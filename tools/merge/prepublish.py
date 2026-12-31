@@ -3,7 +3,7 @@
 
 Two checks before anything is pushed to the public repository.
 
-1. Local details: no tracked file, and no commit of the history, may contain this machine's name, a path
+1. Local details: no file git tracks or would add, and no commit of the history, may contain this machine's name, a path
    under /home or /Users, or an e-mail address other than the no-reply addresses of the commits.
 2. Reporters' text: the editors' free text in releases/*/changes.json is compared with every issue body and
    comment that is not the maintainer's. Every run of nine or more words that both share is printed, for a
@@ -17,7 +17,7 @@ def main():
     a = ap.parse_args(); bad = 0
     host = socket.gethostname(); names = {host, host.split(".")[0]} - {"", "localhost"}
     pats = [re.compile(re.escape(n)) for n in names if len(n) > 3] + [re.compile(r"/(home|Users)/(?!you/)[A-Za-z0-9_.-]+/"), re.compile(r"[A-Za-z0-9._+-]+@(?!users\.noreply\.github\.com|anthropic\.com|example\.)[A-Za-z0-9-]+\.[a-z]{2,}")]
-    files = subprocess.run(["git", "-C", a.repo, "ls-files", "-z"], capture_output=True, text=True).stdout.split("\0")
+    files = subprocess.run(["git", "-C", a.repo, "ls-files", "-z", "--cached", "--others", "--exclude-standard"], capture_output=True, text=True).stdout.split("\0")
     for f in filter(None, files):
         try: t = open(os.path.join(a.repo, f), encoding="utf-8").read()
         except (UnicodeDecodeError, IsADirectoryError): continue
@@ -28,7 +28,7 @@ def main():
     log = subprocess.run(["git", "-C", a.repo, "log", "--all", "--format=%an <%ae> %cn <%ce>%n%B"], capture_output=True, text=True).stdout
     for p in pats:
         for m in p.finditer(log): print("local detail in a commit message or author: %s" % m.group(0)); bad += 1
-    print("check 1: %d tracked files, %d finding(s)" % (len(files) - 1, bad))
+    print("check 1: %d files, %d finding(s)" % (len(files) - 1, bad))
     if a.snapshot:
         words = lambda s: re.findall(r"[A-Za-z0-9_']+", (s or "").lower()); N = 9; grams = {}
         for l in open(a.snapshot):

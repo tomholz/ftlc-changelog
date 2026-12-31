@@ -1384,6 +1384,10 @@
   {
    "issue": 929,
    "why": "An open report about run time on a64. Its result is marked as changing here only because the program prints a measured time; no entry concerns it."
+  },
+  {
+   "issue": 1796,
+   "why": "Of its five examples only the fifth changes here: it compiled up to 0.5.5 and is rejected from 0.5.6 on with \"no matching constructor for call to 'Box<int>(Box<S>)'\", while GCC and Clang accept it. No reader's entry could be connected with it."
   }
  ],
  "remarks": "Most of the release is one change seen from several sides: the members of std::string and std::vector became ordinary overloaded member functions and their iterators class types. It is split here by what a user sees. Upstream's bullets 1 to 7 are linked; the general one is linked to nothing. Two examples that began to differ at 0.5.5 are as expected again (#1040 and #1087); one that was as expected up to 0.5.5 differs from 0.5.6 on (#1663). GCC and Clang were run with the same library, libstdc++; the notes say where libc++ was also compared. docs/differences.md also has a new line that std::formatter for std::vector<bool>::reference needs <format>; no reader entry corresponds to it, and whether the behaviour is new in this release was not established. Speed changes were not timed."

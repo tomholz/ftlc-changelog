@@ -1,0 +1,1 @@
+$FTLC upgrade --from-source --bogus 2>&1 | head -1

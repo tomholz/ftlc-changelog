@@ -1,0 +1,1 @@
+$FTLC upgrade --help | grep -A1 -e --from-source

@@ -172,9 +172,15 @@
    "entries": [
     "0.4.25-s01-e13"
    ],
-   "issues": [],
+   "issues": [
+    {
+     "issue": 1955,
+     "link": "certain",
+     "why": "A function is now looked up by its assembly name when file-level assembly defines a symbol; the example has a static function with such a name and a label of the same name in another file's assembly."
+    }
+   ],
    "upstream": [],
-   "note": ""
+   "note": "The example of #1955, where the label is in another file, printed 10 10 up to 0.4.24 (GCC and Clang print 10 4) and is rejected with 'multiple definition' from 0.4.25 to 0.5.6; it builds again from 0.5.7 on (0.5.7-c031)."
   },
   {
    "id": "0.4.25-c14",
@@ -613,11 +619,15 @@
   },
   {
    "issue": 883,
-   "why": "An open report about a64-macos. Its result is marked as changing here only because the program prints addresses; no entry concerns it."
+   "why": "A report about a64-macos. Its result is marked as changing here only because the program prints addresses; no entry concerns it."
   },
   {
    "issue": 928,
    "why": "An open report about run time on a64 that starts at 0.5.0. Its result is marked as changing here only because the program prints a measured time. The entry on jump tables is not connected: on x64-linux the example takes about the same time from 0.4.24 to 0.4.28."
+  },
+  {
+   "issue": 1942,
+   "why": "The example prints an address as its second number, and only that number changes here. The first number is the same on both releases."
   }
  ],
  "remarks": "Upstream's notes for this release have only the general bullet, which is linked to nothing, and no issue names this release as the one with its fix: the maintainer's comments that mention 0.4.25 confirm reports that are still open in it. The changes therefore rest on the source difference, the CPU check also on docs/targets/x64-linux.md. The release also documents 23 existing limits and differences from GCC and Clang in docs/differences.md; the source difference shows no change of behaviour for them. docs/build.md now describes the other cross compilers, docs/install.md the install folder and the cache folder."

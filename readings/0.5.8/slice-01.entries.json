@@ -1,0 +1,844 @@
+{
+ "release": "0.5.8",
+ "previous": "0.5.7",
+ "slice": "slice-01",
+ "reader": "Claude Opus 5.6",
+ "entries": [
+  {
+   "id": "0.5.8-s01-e01",
+   "summary": "On Linux, the new option -fdlopen (marked experimental in the help) builds a dynamic executable that glibc's loader starts, in which dlopen, dlsym, dlclose and calls to the functions found this way work.",
+   "kind": "new",
+   "effect": "compile-accepts",
+   "area": "driver-and-options",
+   "targets": [
+    "x64-linux",
+    "a64-linux"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0002",
+    "H0003",
+    "H0004",
+    "H0006",
+    "H0007",
+    "H0008",
+    "H0010",
+    "H0011",
+    "H0012",
+    "H0013",
+    "H0014",
+    "H0017",
+    "H0022",
+    "H0023",
+    "H0024",
+    "H0029",
+    "H0030",
+    "H0031",
+    "H0037",
+    "H0038",
+    "H0040",
+    "H0041",
+    "H0042",
+    "H0043",
+    "H0044",
+    "H0046",
+    "H0047",
+    "H0050",
+    "H0051",
+    "H0052",
+    "H0053",
+    "H0054",
+    "H0055",
+    "H0056",
+    "H0057",
+    "H0058",
+    "H0059",
+    "H0060",
+    "H0061",
+    "H0062",
+    "H0063",
+    "H0064"
+   ],
+   "evidence": [
+    {
+     "file": "src/driver/main.cpp",
+     "function": "parse_args",
+     "what": "The driver now accepts -fdlopen and -fno-dlopen; the flag is stored in object files, so a link of such an object uses it unless -fno-dlopen is given."
+    },
+    {
+     "file": "src/os/linux/glibc_bridge.h",
+     "function": "GlibcBridge",
+     "what": "New: writes the interpreter, dynamic and TLS segments, with libc.so.6, libdl.so.2 and libpthread.so.0 as needed libraries and dlsym as the one imported symbol."
+    },
+    {
+     "file": "src/front/sema_funcptr.cpp",
+     "function": "Parser::build_fn_dispatchers, Parser::foreign_call",
+     "what": "With the option, a call through any function pointer or std::function also handles a real code address, with up to 15 integer or pointer and 8 floating-point parameters."
+    },
+    {
+     "file": "src/rt/os/linux.c",
+     "function": "__ftl_thread_create_stack, __ftl_thread_exit, __ftl_fork_signal",
+     "what": "With the option, threads and fork go through glibc's functions."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-01/e01",
+     "command": "case \"$FTLC\" in *ftlc*) F=-fdlopen;; esac; $FTLC $F a.c -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 2,
+      "stdout": "",
+      "first_error": "ftlc: error: '-fdlopen': not an option FTLC knows (FTLC accepts the -f options it implements and those that change nothing in its output)"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "1.0\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "1.0\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "1.0\n"
+     }
+    },
+    {
+     "path": "tests/slice-01/e01b",
+     "command": "case \"$FTLC\" in *ftlc*) F=-fdlopen;; esac; $FTLC $F a.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 2,
+      "stdout": "",
+      "first_error": "ftlc: error: '-fdlopen': not an option FTLC knows (FTLC accepts the -f options it implements and those that change nothing in its output)"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "3 1234\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "3 1234\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "3 1234\n"
+     }
+    },
+    {
+     "path": "tests/slice-01/e01c",
+     "command": "case \"$FTLC\" in *ftlc*) F=-fdlopen;; esac; $FTLC $F a.c -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 2,
+      "stdout": "",
+      "first_error": "ftlc: error: '-fdlopen': not an option FTLC knows (FTLC accepts the -f options it implements and those that change nothing in its output)"
+     },
+     "new": {
+      "rc": 134,
+      "stdout": "",
+      "stderr_head": "ftlc: a call to a loaded library's function whose type FTLC cannot pass to other compilers' code\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "3 1\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "3 1\n"
+     }
+    },
+    {
+     "path": "tests/slice-01/e01d",
+     "command": "$FTLC -fdlopen -c a.c -o a.o && $FTLC a.o -o p && ./p; $FTLC -fno-dlopen a.o -o q && ./q",
+     "shows_difference": true,
+     "old": {
+      "rc": 2,
+      "stdout": "",
+      "first_error": "ftlc: error: '-fdlopen': not an option FTLC knows (FTLC accepts the -f options it implements and those that change nothing in its output)"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "opened\nnot opened\n"
+     },
+     "gcc": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "gcc: error: unrecognized command-line option ‘-fdlopen’"
+     },
+     "clang": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "clang: error: unknown argument: '-fdlopen'"
+     }
+    }
+   ],
+   "notes": "The arm64 part is read only. The runtime side is in src/rt/runtime/glibc_bridge.c and dlopen.c, read at the tag and outside this slice. Values are limited to scalars of up to 8 bytes: test e01c calls div, which returns a struct; the 0.5.8 program then stops with a message, while GCC and Clang print the result. Test e01d uses an option that GCC and Clang do not have, so they are no reference there. The program always loads at a fixed address."
+  },
+  {
+   "id": "0.5.8-s01-e02",
+   "summary": "In a program built with -fdlopen on Linux, a function of the program can be passed as a callback to a function of a loaded library, for example a comparison function to glibc's qsort.",
+   "kind": "new",
+   "effect": "compile-accepts",
+   "area": "driver-and-options",
+   "targets": [
+    "x64-linux",
+    "a64-linux"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0005",
+    "H0009",
+    "H0026",
+    "H0030",
+    "H0038",
+    "H0039",
+    "H0047",
+    "H0048",
+    "H0049"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/sema_funcptr.cpp",
+     "function": "Parser::fp_raw_call, Parser::callback_entry, Parser::build_callbacks",
+     "what": "An argument of function pointer type is now converted, at a call to a real address, from FTLC's internal function number to the address of a generated entry."
+    },
+    {
+     "file": "src/arch/x64/codegen.cpp",
+     "function": "Executable::write",
+     "what": "Writes one entry with a real address for each such function."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-01/e02",
+     "command": "case \"$FTLC\" in *ftlc*) F=-fdlopen;; esac; $FTLC $F a.c -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 2,
+      "stdout": "",
+      "first_error": "ftlc: error: '-fdlopen': not an option FTLC knows (FTLC accepts the -f options it implements and those that change nothing in its output)"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "5 4 2 1\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "5 4 2 1\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "5 4 2 1\n"
+     }
+    }
+   ],
+   "notes": "Part of the same facility as e01. Only function pointers passed directly as arguments, or returned by a callback, are converted; for one stored in a struct see e04. The generated entries are noexcept."
+  },
+  {
+   "id": "0.5.8-s01-e03",
+   "summary": "In a program built with -fdlopen on Linux, variadic functions of a loaded library, such as snprintf, can be called through a pointer of variadic type.",
+   "kind": "new",
+   "effect": "compile-accepts",
+   "area": "driver-and-options",
+   "targets": [
+    "x64-linux",
+    "a64-linux"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0006",
+    "H0030",
+    "H0036",
+    "H0037"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/sema_funcptr.cpp",
+     "function": "Parser::call_variadic_pointer",
+     "what": "New: such a call tests at run time whether the pointer is a real address and then passes the promoted arguments as the platform's C calling convention requires."
+    },
+    {
+     "file": "src/arch/x64/codegen.cpp",
+     "function": "generate",
+     "what": "The call stub now sets AL to 8, the upper bound of vector registers used, which x86-64 variadic functions read."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-01/e03",
+     "command": "case \"$FTLC\" in *ftlc*) F=-fdlopen;; esac; $FTLC $F a.c -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 2,
+      "stdout": "",
+      "first_error": "ftlc: error: '-fdlopen': not an option FTLC knows (FTLC accepts the -f options it implements and those that change nothing in its output)"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "7 x 1.50 8 9 10 (15)\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "7 x 1.50 8 9 10 (15)\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "7 x 1.50 8 9 10 (15)\n"
+     }
+    }
+   ],
+   "notes": "Part of the same facility as e01. All arguments and the result must be scalars of up to 8 bytes."
+  },
+  {
+   "id": "0.5.8-s01-e04",
+   "summary": "The new builtin __builtin_ftl_callback(f) returns a function pointer whose value is a real code address that code from other compilers can call.",
+   "kind": "new",
+   "effect": "compile-accepts",
+   "area": "other",
+   "targets": [
+    "x64-linux",
+    "a64-linux",
+    "a64-macos",
+    "x64-windows"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0005",
+    "H0009",
+    "H0038",
+    "H0044"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/sema_library.cpp",
+     "function": "Parser::builtin_call",
+     "what": "The name is now recognised; it takes one pointer to a function and returns the converted pointer."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-01/e04.c",
+     "command": "$FTLC  e04.c -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e04.c:4:19: error: use of undeclared identifier '__builtin_ftl_callback'"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "1 42\n"
+     },
+     "gcc": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e04.c:4:19: error: implicit declaration of function ‘__builtin_ftl_callback’; did you mean ‘__builtin_calloc’? [-Wimplicit-function-declaration]"
+     },
+     "clang": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e04.c:4:19: error: use of undeclared identifier '__builtin_ftl_callback'"
+     }
+    }
+   ],
+   "notes": "The builtin is FTLC's own, so GCC and Clang reject the test. It works without -fdlopen. It is meant for pointers that are not converted automatically, such as those stored in a struct (a run-time message in glibc_bridge.c, outside this slice, says so)."
+  },
+  {
+   "id": "0.5.8-s01-e05",
+   "summary": "The error messages for -shared and for a .so or .dylib input now say that FTLC does not build or link shared libraries, and for a .so input name -fdlopen and dlopen as the way to open one at run time.",
+   "kind": "behaviour",
+   "effect": "diagnostic",
+   "area": "diagnostics",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0013",
+    "H0016",
+    "H0019",
+    "H0021"
+   ],
+   "evidence": [
+    {
+     "file": "src/driver/main.cpp",
+     "function": "parse_args",
+     "what": "The texts changed from 'does not support shared libraries'; the hint after the .so message depends on the target. The help texts for -static and -l were adapted too."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-01/e05",
+     "command": "$FTLC -shared a.c -o a.so 2>&1 | grep -c \"does not build shared libraries\"; : > x.so; $FTLC a.c x.so -o p 2>&1 | grep -c \"does not link shared libraries\"",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "stdout": "0\n0\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "1\n1\n"
+     },
+     "gcc": {
+      "rc": 1,
+      "stdout": "0\n0\n"
+     },
+     "clang": {
+      "rc": 1,
+      "stdout": "0\n0\n"
+     }
+    }
+   ],
+   "notes": "Both releases reject these inputs. The test searches the messages for the new wording, so GCC and Clang are no reference."
+  },
+  {
+   "id": "0.5.8-s01-e06",
+   "summary": "Class template argument deduction now works for flat_map, flat_multimap, flat_set and flat_multiset from an iterator pair, a range with from_range, and (for example flat_set{3, 1, 2}) an initializer list.",
+   "kind": "fix",
+   "effect": "compile-accepts",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0065"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/prelude/mdspan_flat.hpp",
+     "function": "__FTL_FLAT_GUIDES",
+     "what": "New deduction guides for the four containers, each also with a comparison object; before, only the constructors took part in deduction."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-01/e06a.cpp",
+     "command": "$FTLC  e06a.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e06a.cpp:8:22: error: no matching constructor for call to 'std::pair<std::vector<std::pair<int, char>>::iterator, std::vector<std::pair<int, char>>::iterator>(std::pair<int, char>)'"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "2 a 3\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "2 a 3\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "2 a 3\n"
+     }
+    },
+    {
+     "path": "tests/slice-01/e06b.cpp",
+     "command": "$FTLC  e06b.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e06b.cpp:6:17: error: no matching member function for call to 'push_back(int)'"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "2 4\n"
+     },
+     "gcc": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "/usr/include/c++/16/flat_set:87:13: error: no type named ‘size_type’ in ‘class __gnu_cxx::__normal_iterator<int*, std::vector<int> >’"
+     },
+     "clang": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "/usr/bin/../lib/gcc/x86_64-redhat-linux/16/../../../../include/c++/16/flat_set:87:63: error: no type named 'size_type' in '__gnu_cxx::__normal_iterator<int *, std::vector<int>>'"
+     }
+    },
+    {
+     "path": "tests/slice-01/e06c.cpp",
+     "command": "$FTLC  e06c.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "e06c.cpp:12:27: error: called object is not a function"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "2 2 3\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "2 2 3\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "2 2 3\n"
+     }
+    }
+   ],
+   "notes": "In e06b (flat_set from an iterator pair) GCC and Clang, both with libstdc++ 16, reject the program inside the library's header; in e06a and e06c they agree with 0.5.8. They share one library and are one reference."
+  },
+  {
+   "id": "0.5.8-s01-e07",
+   "summary": "The feature-test macros __cpp_lib_flat_map and __cpp_lib_flat_set are no longer defined; the headers <flat_map> and <flat_set> are still there.",
+   "kind": "removed",
+   "effect": "wrong-code",
+   "area": "c++-library",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0032"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/predef.cpp",
+     "function": "cxx_feature_macros",
+     "what": "The two entries (202207) are gone from the table, and no other file under src defines them at 0.5.8."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-01/e07.cpp",
+     "command": "$FTLC  e07.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "flat_map defined\nflat_set defined\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "flat_map not defined\nflat_set not defined\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "flat_map defined\nflat_set defined\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "flat_map defined\nflat_set defined\n"
+     }
+    }
+   ],
+   "notes": "GCC and Clang, both with libstdc++, define both macros. Code that chooses by these macros now takes its other branch."
+  },
+  {
+   "id": "0.5.8-s01-e08",
+   "summary": "In a program of several files, a static variable template in a header is now a separate variable in each source file that includes the header.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "several-files",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0033",
+    "H0034",
+    "H0035",
+    "H0045"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/sema_templates.cpp",
+     "function": "Parser::template_decl",
+     "what": "A variable template declared static in a header is now local to the translation unit; before, all units shared one."
+    },
+    {
+     "file": "src/front/preprocess.cpp",
+     "function": "token_state",
+     "what": "A header with such a declaration is now marked as one to be read again for each unit."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-01/e08",
+     "command": "$FTLC a.cpp b.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "11 11\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "10 1\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "10 1\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "10 1\n"
+     }
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "0.5.8-s01-e09",
+   "summary": "In a program of several files, a local class, union, enumeration or lambda inside a static function of a header is now a distinct type in each source file, so templates instantiated with it are distinct too.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "several-files",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0033",
+    "H0035"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/preprocess.cpp",
+     "function": "token_state",
+     "what": "A header whose static function contains struct, class, enum, union or a lambda is now marked as one to be read again for each unit (C++ only)."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-01/e09",
+     "command": "$FTLC a.cpp b.cpp -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "22 33\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "11 22\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "11 22\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "11 22\n"
+     }
+    }
+   ],
+   "notes": "The test covers a struct and a lambda."
+  },
+  {
+   "id": "0.5.8-s01-e10",
+   "summary": "In a program of several files, naming a function template as a value (for example taking its address) no longer considers overloads of that template that only another source file declares.",
+   "kind": "fix",
+   "effect": "unknown",
+   "area": "several-files",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0027",
+    "H0028"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/parse_exprs.cpp",
+     "function": "Parser::fn_template_value",
+     "what": "Template declarations not visible in the current unit are now skipped, both with and without explicit template arguments."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-01/e10",
+     "command": "$FTLC a.cpp b.cpp -o p && ./p",
+     "shows_difference": false,
+     "old": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "b.cpp:7:12: error: use of undeclared identifier 'pack'"
+     },
+     "new": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "b.cpp:7:12: error: use of undeclared identifier 'pack'"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "5 6 5 6 30\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "5 6 5 6 30\n"
+     }
+    }
+   ],
+   "notes": "Three attempts showed no difference. The last form is kept: both releases stop at 'pack' (use of undeclared identifier), a template that a.cpp overloads before it includes the shared header; GCC and Clang accept the program."
+  },
+  {
+   "id": "0.5.8-s01-e11",
+   "summary": "A call through a pointer to machine code that is not part of the program (for example code written into mmap memory) now uses only the low bits of a char, short or other narrow integer result.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c/front-end",
+   "targets": [
+    "x64-linux",
+    "a64-linux",
+    "a64-macos",
+    "x64-windows"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0038"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/sema_funcptr.cpp",
+     "function": "Parser::fp_raw_call",
+     "what": "The result is now taken as a 64-bit value and cut to the width of the return type; before, it was used as if the callee had already extended it."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-01/e11.c",
+     "command": "$FTLC  e11.c -o p && ./p",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "12345678 12345678\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "78 5678\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "78 5678\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "78 5678\n"
+     }
+    }
+   ],
+   "notes": "No -fdlopen is needed. Tested on x64-linux only."
+  },
+  {
+   "id": "0.5.8-s01-e12",
+   "summary": "The driver now notes that -static and -pie have no effect together with -fdlopen, also when -fdlopen comes from an input object file.",
+   "kind": "new",
+   "effect": "diagnostic",
+   "area": "driver-and-options",
+   "targets": [
+    "x64-linux",
+    "a64-linux"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0012",
+    "H0015",
+    "H0016",
+    "H0018",
+    "H0020",
+    "H0025"
+   ],
+   "evidence": [
+    {
+     "file": "src/driver/main.cpp",
+     "function": "parse_args, compile_main",
+     "what": "The driver remembers whether -static or a -pie option was given and prints a note when -fdlopen is in force."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-01/e12",
+     "command": "$FTLC -fdlopen -static a.c -o p 2>&1 | grep -c \"static has no effect with -fdlopen\"; $FTLC -fdlopen -pie a.c -o p 2>&1 | grep -c \"pie has no effect with -fdlopen\"; $FTLC -fdlopen -c a.c -o a.o; $FTLC -static a.o -o p 2>&1 | grep -c \"from an input object\"",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "stdout": "0\n0\n0\n",
+      "first_error": "ftlc: error: '-fdlopen': not an option FTLC knows (FTLC accepts the -f options it implements and those that change nothing in its output)"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "1\n1\n1\n"
+     },
+     "gcc": {
+      "rc": 1,
+      "stdout": "0\n0\n0\n",
+      "first_error": "gcc: error: unrecognized command-line option ‘-fdlopen’"
+     },
+     "clang": {
+      "rc": 1,
+      "stdout": "0\n0\n0\n",
+      "first_error": "clang: error: unknown argument: '-fdlopen'"
+     }
+    }
+   ],
+   "notes": "-fdlopen itself is new (e01); GCC and Clang do not have it and are no reference."
+  },
+  {
+   "id": "0.5.8-s01-e13",
+   "summary": "On macOS and Windows, function pointers obtained from a loaded library can be called, and the program's functions can be passed to it as callbacks; -fdlopen is accepted there and not needed.",
+   "kind": "new",
+   "effect": "unknown",
+   "area": "other",
+   "targets": [
+    "a64-macos",
+    "x64-windows"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0005",
+    "H0009",
+    "H0017",
+    "H0021",
+    "H0036",
+    "H0037",
+    "H0038",
+    "H0041",
+    "H0042"
+   ],
+   "evidence": [
+    {
+     "file": "src/front/sema_funcptr.cpp",
+     "function": "Parser::loads_libraries, Parser::foreign_call",
+     "what": "On these targets the handling of real addresses is switched on when the program uses dlsym."
+    },
+    {
+     "file": "src/driver/main.cpp",
+     "function": "parse_args",
+     "what": "The option is accepted on targets that load libraries without it, and rejected on the others."
+    }
+   ],
+   "tests": [],
+   "notes": "The working dlopen for these targets is in src/rt/runtime/dlopen.c, read at the tag and outside this slice. Cannot be run here."
+  },
+  {
+   "id": "0.5.8-s01-e14",
+   "summary": "The release workflow now uses the version's own notes file as the text of the GitHub release instead of a fixed text with links.",
+   "kind": "internal",
+   "effect": "none-visible",
+   "area": "build-and-release",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0001"
+   ],
+   "evidence": [
+    {
+     "file": ".github/workflows/release.yml",
+     "function": "jobs",
+     "what": "gh release create now gets --notes-file; without such a file the text is the version name."
+    }
+   ],
+   "tests": [],
+   "notes": ""
+  }
+ ],
+ "not_explained": []
+}

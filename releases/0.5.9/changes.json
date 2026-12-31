@@ -1,0 +1,242 @@
+{
+ "release": "0.5.9",
+ "previous": "0.5.8",
+ "editor": "Claude Opus 5.6",
+ "changes": [
+  {
+   "id": "0.5.9-c01",
+   "summary": "`ftlc install` and `ftlc uninstall` are new commands with their own help: `ftlc install` without a name lists the available tools and marks the installed ones, and an unknown tool or argument gets a message; the one tool is `ts` (FTL TS, a TypeScript compiler and type checker).",
+   "kind": "new",
+   "effect": "unknown",
+   "area": "driver-and-options",
+   "entries": [
+    "0.5.9-s01-e01",
+    "0.5.9-s02-e01"
+   ],
+   "issues": [],
+   "upstream": [
+    1,
+    4
+   ],
+   "docs": [
+    "docs/command-line.md",
+    "docs/start-here.md",
+    "readme.md"
+   ],
+   "note": "An input file named exactly `install` or `uninstall` can no longer be the first argument (write ./install). The listing works without a network. FTL TS itself, under ts/ in upstream's repository, was not read."
+  },
+  {
+   "id": "0.5.9-c02",
+   "summary": "`ftlc install ts` downloads the FTL TS program `ftl-ts` of ftlc's own version, checks its SHA-256 and puts it in ftlc's folder; with `--from-source` it builds the program from the release's source archive with the installed ftlc.",
+   "kind": "new",
+   "effect": "unknown",
+   "area": "driver-and-options",
+   "entries": [
+    "0.5.9-s02-e02"
+   ],
+   "issues": [],
+   "upstream": [
+    1,
+    2,
+    4
+   ],
+   "docs": [
+    "docs/command-line.md",
+    "docs/install.md"
+   ],
+   "note": "The installation needs a network and was not run; it was read in the source. The reader's test shows only that 0.5.9 tries to download, reports that it cannot, and leaves no file behind."
+  },
+  {
+   "id": "0.5.9-c03",
+   "summary": "`ftlc uninstall ts` removes the `ftl-ts` program from ftlc's folder, and says so when it is not installed.",
+   "kind": "new",
+   "effect": "unknown",
+   "area": "driver-and-options",
+   "entries": [
+    "0.5.9-s02-e03"
+   ],
+   "issues": [],
+   "upstream": [],
+   "docs": [
+    "docs/command-line.md"
+   ],
+   "note": "Tested with a placeholder file in place of the program."
+  },
+  {
+   "id": "0.5.9-c04",
+   "summary": "`ftlc upgrade` also brings each installed tool to the same release, `--check` names those tools, and a release that has no program of an installed tool for this system is refused with the advice to run `ftlc uninstall <tool>` first.",
+   "kind": "new",
+   "effect": "unknown",
+   "area": "driver-and-options",
+   "entries": [
+    "0.5.9-s02-e04"
+   ],
+   "issues": [],
+   "upstream": [
+    1
+   ],
+   "docs": [
+    "docs/command-line.md",
+    "docs/install.md"
+   ],
+   "note": "An upgrade needs a network and was not run; this was read in the source. By the source, going back to 0.5.8 or older with `ts` installed is refused in this way, and `ftlc upgrade` without --force ends before it looks at the tools when ftlc is already at the newest version."
+  },
+  {
+   "id": "0.5.9-c05",
+   "summary": "`ftlc upgrade` accepts the new option `--from-source`, and its help describes it.",
+   "kind": "new",
+   "effect": "unknown",
+   "area": "driver-and-options",
+   "entries": [
+    "0.5.9-s01-e02"
+   ],
+   "issues": [],
+   "upstream": [
+    2
+   ],
+   "docs": [
+    "docs/command-line.md"
+   ],
+   "note": "The tests show that the option is accepted and described. What it does is the next change."
+  },
+  {
+   "id": "0.5.9-c06",
+   "summary": "With `--from-source`, `ftlc upgrade` builds ftlc and then each installed tool from the release's source archive instead of downloading the programs, and with `--check` it says when the release has no source archive.",
+   "kind": "new",
+   "effect": "unknown",
+   "area": "driver-and-options",
+   "entries": [
+    "0.5.9-s02-e05"
+   ],
+   "issues": [],
+   "upstream": [
+    2
+   ],
+   "docs": [
+    "docs/command-line.md"
+   ],
+   "note": "The build needs a network and was not run; it was read in the source. By the source, the compiler is built in three stages and the upgrade stops if the last two do not have the same bytes, as upstream states; it also says whether the result has the bytes of the released program. 0.5.9 is the first release with a source archive."
+  },
+  {
+   "id": "0.5.9-c07",
+   "summary": "When a downloaded file does not have the listed SHA-256, `ftlc upgrade` now names the file in its message.",
+   "kind": "behaviour",
+   "effect": "diagnostic",
+   "area": "driver-and-options",
+   "entries": [
+    "0.5.9-s01-e03"
+   ],
+   "issues": [],
+   "upstream": [],
+   "note": "It needs a download and was not run; it was read in the source."
+  },
+  {
+   "id": "0.5.9-c08",
+   "summary": "On Windows and in the WebAssembly build, `ftlc install` and `ftlc uninstall` check their arguments and then say that they are not available there.",
+   "kind": "new",
+   "effect": "diagnostic",
+   "area": "driver-and-options",
+   "entries": [
+    "0.5.9-s02-e06"
+   ],
+   "issues": [],
+   "upstream": [],
+   "docs": [
+    "docs/command-line.md"
+   ],
+   "note": "Read in the source only. docs/command-line.md states the same for Windows and refers to the installer there."
+  },
+  {
+   "id": "0.5.9-c09",
+   "summary": "A release now also has a source archive (ftlc-<version>-src.tar.gz) and the FTL TS programs for x64-linux, a64-linux, a64-macos, x64-windows and wasm32-wasi (ftl-ts-<target>), each listed in checksums.txt.",
+   "kind": "new",
+   "effect": "unknown",
+   "area": "build-and-release",
+   "entries": [
+    "0.5.9-s01-e04"
+   ],
+   "issues": [],
+   "upstream": [
+    2,
+    4
+   ],
+   "docs": [
+    "docs/command-line.md"
+   ],
+   "note": "Read in the release workflow and in checksums.txt; the files were not downloaded for this record. FTL TS (0.25.2 by upstream's notes) is in upstream's repository under ts/ from this release on; its source was not read and its programs were not run."
+  },
+  {
+   "id": "0.5.9-c10",
+   "summary": "The installer script takes names of tools as arguments and installs them after ftlc.",
+   "kind": "new",
+   "effect": "unknown",
+   "area": "build-and-release",
+   "entries": [],
+   "issues": [],
+   "upstream": [
+    3
+   ],
+   "docs": [
+    "docs/install.md",
+    "docs/command-line.md"
+   ],
+   "note": "Rests on upstream's notes and documentation alone: the script is not in the source difference and was not run."
+  },
+  {
+   "id": "0.5.9-c11",
+   "summary": "On macOS, when a thread that the system or a loaded library started has called into the program and then ends, its cleanup (thread_local destructors, freeing the thread's block) now uses the thread-local block that the calls used, also when the system has already cleared the key that holds it.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c-library",
+   "entries": [
+    "0.5.9-s02-e07"
+   ],
+   "issues": [],
+   "upstream": [
+    5
+   ],
+   "note": "Upstream states that such a program crashed before; the reader could not establish from the source what a program saw. Read in the source only; macOS could not be run here. Loading libraries on macOS is new in 0.5.8."
+  },
+  {
+   "id": "0.5.9-c12",
+   "summary": "Internal: the upgrade code is split into functions shared by `upgrade`, `install` and `uninstall`, and up to 16 temporary files instead of one are tracked for removal on a signal.",
+   "kind": "internal",
+   "effect": "none-visible",
+   "area": "driver-and-options",
+   "entries": [
+    "0.5.9-s01-e05"
+   ],
+   "issues": [],
+   "upstream": [],
+   "note": ""
+  },
+  {
+   "id": "0.5.9-c13",
+   "summary": "Internal: the version number is 0.5.9.",
+   "kind": "internal",
+   "effect": "none-visible",
+   "area": "build-and-release",
+   "entries": [
+    "0.5.9-s02-e08"
+   ],
+   "issues": [],
+   "upstream": [],
+   "note": ""
+  }
+ ],
+ "issues_without_change": [
+  {
+   "issue": 898,
+   "why": "An open report about run time on a64. Its result is marked as changing here only because the program prints a measured time; no entry concerns it."
+  },
+  {
+   "issue": 928,
+   "why": "An open report about run time on a64. Its result is marked as changing here only because the program prints a measured time; no entry concerns it."
+  },
+  {
+   "issue": 1858,
+   "why": "An open report about getrusage on macOS. Its result is marked as changing here only because the program prints a measured memory figure; no entry concerns it."
+  }
+ ],
+ "remarks": "This release was read in two slices, and one editor joined the entries. It is mainly about tools that are installed beside ftlc: the commands `ftlc install` and `ftlc uninstall`, building from source, and more files in each release. Upstream also adds the folder ts/ with FTL TS, a TypeScript compiler (about 193,000 lines); it was not read and its programs were not run for this record. Outside ts/, the one change to compiled programs is a fix for macOS; no issue's example began to differ from what is expected, and the two that did at 0.5.8 (#1760 and #1999) still do. Installing, upgrading and building from source need a network and were read in the source only. Changes for macOS, Windows, arm64 and WebAssembly could not be run either."
+}

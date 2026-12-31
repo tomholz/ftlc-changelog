@@ -1,0 +1,1 @@
+$FTLC -fdlopen -static a.c -o p 2>&1 | grep -c "static has no effect with -fdlopen"; $FTLC -fdlopen -pie a.c -o p 2>&1 | grep -c "pie has no effect with -fdlopen"; $FTLC -fdlopen -c a.c -o a.o; $FTLC -static a.o -o p 2>&1 | grep -c "from an input object"

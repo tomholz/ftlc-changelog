@@ -17,12 +17,17 @@
      "issue": 408,
      "link": "certain",
      "why": "The issue is about this attribute and lists the case at -O0 that the reader's test shows; the maintainer's comment describes this change for 0.5.4."
+    },
+    {
+     "issue": 1839,
+     "link": "certain",
+     "why": "The example returns a call through a function pointer with six integer arguments and the musttail attribute, which this release reads for the first time."
     }
    ],
    "upstream": [
     1
    ],
-   "note": "The issue stays open: its example passes seven arguments, one of them on the stack; that call is still an ordinary call, and the example's result is the same on both releases. Shown by a test at -O0 on x64-linux; the effect on inlining and the WebAssembly part were read. Upstream's docs/differences.md adds the condition that nothing in the caller's frame can reach the callee.",
+   "note": "The issue stays open: its example passes seven arguments, one of them on the stack; that call is still an ordinary call, and the example's result is the same on both releases. Shown by a test at -O0 on x64-linux; the effect on inlining and the WebAssembly part were read. Upstream's docs/differences.md adds the condition that nothing in the caller's frame can reach the callee. The example of #1839, such a call through a function pointer with six integer arguments, prints 30000001 at -O2 up to 0.5.3; from 0.5.4 on it builds without a warning and ends with a segmentation fault.",
    "docs": [
     "docs/differences.md"
    ]
@@ -120,7 +125,7 @@
   },
   {
    "issue": 526,
-   "why": "An open report about run time. The maintainer's comment names 0.5.4 only as the release to which 0.5.5 is compared; no entry could be connected."
+   "why": "A report about run time. The maintainer names 0.5.4 only as the release to which 0.5.5 is compared, and 0.5.7 for the fix; no entry could be connected."
   },
   {
    "issue": 549,
@@ -133,6 +138,10 @@
   {
    "issue": 928,
    "why": "An open report about run time on a64 that starts at 0.5.0. Its result is marked as changing here only because the program prints a measured time, which varies from run to run; no entry concerns it."
+  },
+  {
+   "issue": 1942,
+   "why": "The example prints an address as its second number, and only that number changes here. The first number is the same on both releases."
   }
  ],
  "remarks": "Both specific bullets of upstream's notes are linked; the general one is linked to nothing. Every change with a visible effect is connected with an issue."

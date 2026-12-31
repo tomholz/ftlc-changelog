@@ -1,0 +1,1 @@
+gcc -shared -fPIC lib.c -o liba.so && ($FTLC -fdlopen t.c -o p 2>/dev/null || $FTLC t.c -o p) && ./p

@@ -1,0 +1,184 @@
+Output:
+  -o <file>             write the program to <file> (default: a.out)
+  -c                    compile only: one .o file per source file
+  -S                    write an assembly listing (.s)
+  -g                    add debug information (-O0 unless -O is given)
+  -E                    preprocess only, to standard output
+  -P                    with -E: no line markers
+  -dM                   with -E: print the macros defined at the end
+  -fsyntax-only         check the program, write nothing
+  -MD, -MMD             also write make dependencies (.d), as gcc does
+  -MF -MT -MQ -MP       the dependency file's name, targets, phony rules
+  -l<name>, -L<dir>     link lib<name>.a, made by ftlc, from <dir>; -lm,
+                        -lpthread, -ldl, -lstdc++ need nothing
+  -Wl,<options>         linker options: -l, -L and, on Linux, -pie, -no-pie
+  -static, -s           have no effect (static unless -fdlopen)
+  -pie                  load the program at a random address (Linux)
+  --cache               reuse the results of unchanged compiles
+                        (FTLC_CACHE=1: always)
+  --cache=off           do not use the cache (wins over FTLC_CACHE=1)
+  --cache=stats         show where the cache is and how large
+  --cache=clear         empty the cache
+  --version, -V         print the version
+
+Language:
+  -x <lang>             treat the next inputs as c, c++, assembler or
+                        assembler-with-cpp (default: by extension)
+  -std=<std>            language standard (default: gnu23, gnu++23)
+  -ansi                 C90 in C; __STRICT_ANSI__ in both languages
+  -I <dir>              search <dir> for #include files
+  -isystem <dir>        search <dir> for system headers
+  -iquote <dir>         search <dir> for #include "..." files only
+  -idirafter <dir>      search <dir> after the system headers
+  -include <file>       include <file> before the source
+  -D <name>[=<value>]   define a macro (default value: 1)
+  -U <name>             undefine a macro
+  -funsigned-char       plain char is unsigned
+  -fwrapv               signed overflow wraps around
+  -fno-strict-aliasing  accesses through other types may alias
+  -fstrict-std          give libstdc++'s hash values and glibc's random
+                        number sequence (the standard leaves both open)
+  -fno-gnuc-macros      do not define __GNUC__ and the other GCC macros
+  -fcontracts           C++26 contracts (experimental)
+  -pthread              define _REENTRANT (threads need nothing else)
+
+Warnings:
+  -Wall                 more warnings
+  -Wextra               -Wunused-parameter (C: also -Wsign-compare)
+  -Wunused              the unused-... warnings
+  -Wperf                warnings on slow code (copies, calls not inlined)
+  -Winclude             #include lines not needed, or headers used
+                        without one
+  -Weverything          every warning but -Wperf and -Winclude
+  -W<name>, -Wno-<name> turn one warning on or off (its name is shown
+                        after it: [-W<name>])
+  -Werror               make warnings errors
+  -Werror=<name>        make one warning an error
+  -w                    no warnings
+  --all-warnings        show every warning (by default 3 of each kind
+                        once there are more than 20)
+  #pragma               GCC diagnostic ignored, warning, error, push and
+                        pop, as gcc does
+
+On by default:
+    unused-variable return-type parentheses unused-result
+    deprecated-declarations asm-function-pointer odr return-local-addr
+    dangling iterator-invalidation use-after-move resource-copy
+    delete-non-virtual-dtor enum-compare format switch unused-raii
+    type-limits int-division sizeof-pointer reorder infinite-recursion
+    uninitialized joinable-thread self-assign duplicated-cond
+    static-assert-unchecked catch-value virtual-in-ctor bad-comparator
+    array-bounds cpp template-string deprecated-enum-enum-conversion
+    deprecated-enum-float-conversion array-compare shift-count-overflow
+    shift-count-negative write-strings function-pointer-cast narrowing
+    discarded-qualifiers packed-bitfield-layout invalid-number-literal
+    invalid-paste read-only-assignment rvalue-reference-to-lvalue
+    reorder-init-list constexpr-off-end incomplete-parameter
+    range-for-list-decay integer-complex musttail
+    incompatible-pointer-types
+
+-Wall adds:
+    sign-compare unreachable-code unused-function unused-private-field
+    padding attributes duplicated-branches redundant-expr missing-override
+    noexcept-move range-loop-copy implicit-fallthrough container-size-empty
+    use-contains unused-field
+
+-Wextra adds:
+    unused-parameter
+
+-Wperf adds:
+    double-lookup string-concat-loop pointless-move trivial-dtor
+
+By name only:
+    include switch-enum format-security
+
+Diagnostics:
+  --color=<when>        colors: auto (the default: on a terminal),
+                        always, never (also -fdiagnostics-color=<when>;
+                        NO_COLOR and FORCE_COLOR are honored)
+  --diagnostics-format=json
+                        print diagnostics as JSON, one object per line
+  -ferror-limit=<n>     stop after <n> errors (default: 20; 0: no limit;
+                        also -fmax-errors=<n>)
+  --fix                 apply the fixes the diagnostics suggest
+  --fix-dry-run         print those fixes as a diff
+  --all-candidates      list every overload candidate in errors
+  --lib-frames          show the standard library's frames in errors
+  --raw-diagnostics     show errors as first reported, without the
+                        rewrites that explain library and plugin errors
+
+Exit status:
+  0                     success (warnings allowed)
+  1                     errors in the program (compile, link, -Werror)
+  2                     a wrong command line
+  4                     an internal compiler error: please report it
+
+Speed:
+  -O0                   no optimization: the fastest build
+  -O3                   full optimization (the default; -O1, -O2, -Ofast
+                        and -Og are -O3)
+  -Os, -Oz              optimize for size: -O3 without loop unrolling,
+                        large inlining or alignment padding
+  -j <n>                use <n> threads (default: one per core)
+  --pgo-train=<cmd>     profile-guided build: build, run <cmd> ({exe}
+                        is the program), rebuild with what it measured
+  -fprofile-generate    build a program that records its profile
+  -fprofile-use         build with the recorded profile
+  --time                print how long each phase took
+  --diff-opt <file> [args]
+                        build at -O0 and -O3, run both, compare their
+                        output (different output usually means undefined
+                        behavior)
+  --facts=<file>        write the optimizer's decisions (inlining,
+                        vectorizing) to <file> as JSON
+
+Target:
+  -march=<cpu>          the CPU to compile for (default: haswell;
+                        native: this machine)
+  -m<ext>, -mno-<ext>   turn one x86 extension on or off (any -mavx512
+                        option turns on F, BW, DQ and VL)
+  -mprefer-vector-width=<n>
+                        the widest vectors the optimizer uses
+  -fx87-long-double     long double is the x87 80-bit type
+  -fdlopen              start through glibc's loader, so that dlopen works
+                        (experimental)
+  -fsanitize=undefined  check for undefined behavior while the program
+                        runs (gcc's checks and names)
+  -ftrapv               signed overflow ends the program
+  -fstack-protector     add stack canaries as gcc does (also -strong, -all)
+  -fhardened            gcc's hardening: -fstack-protector-strong and
+                        the library's checks
+
+Targets:
+  x86-64 Linux          ftlc (stable)
+  arm64 Linux           ftlc-a64-linux (experimental)
+  arm64 macOS           ftlc-a64-macos (experimental)
+  x86-64 Windows        ftlc-x64-windows (experimental)
+  WebAssembly           ftlc-wasm64-wasi, ftlc-wasm32-wasi (experimental)
+
+Plugins:
+  --plugins             list the plugins built into this ftlc
+  --plugin-trace        print what each plugin generates
+  --plugin-out=<dir>    where plugins write their files
+                        (default: <output>.out)
+  -Wplugin-<name>       turn on a plugin's warnings (-Wno-plugin-<name>:
+                        off)
+  --emit-vscode=<dir>   write VS Code grammars for the plugins' syntax
+
+Environment:
+  NO_COLOR, FORCE_COLOR colors off, or on through a pipe
+  FTLC_CACHE=1          use the cache for every compile
+  FTLC_CACHE_DIR        the cache's directory (default: ~/.cache/ftlc,
+                        or under $XDG_CACHE_HOME)
+  FTLC_CACHE_SIZE       the cache's largest size (default: 2G)
+  FTLC_JOBS             the default thread count (as -j)
+  FTLC_UNIT_JOBS        how many sources of -c or -fsyntax-only compile
+                        at once (Linux; default: 1)
+  FTLC_RUN_CACHE_MAX    how many programs 'ftlc run' keeps (default: 256)
+  FTLC_DIFF_TIMEOUT     seconds each --diff-opt run may take
+  SOURCE_DATE_EPOCH     sets __DATE__ and __TIME__
+  TMPDIR                where temporary files go
+
+Read by the programs FTLC builds:
+  FTLC_THREADS          the most threads the parallel algorithms use
+  FTLC_PROFILE          where -fprofile-generate's profile goes

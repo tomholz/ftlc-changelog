@@ -63,6 +63,17 @@ class Upstream:
         return sorted(p for p in self.tree(tag)
                       if p.startswith(prefix) and (suffixes is None or p.endswith(tuple(suffixes))))
 
+    def notes(self, tag):
+        """(where, text) of upstream's release notes at a tag, newest release first. Up to 0.5.7 they are one file,
+        docs/changes.md; from 0.5.8 on docs/changes/v<version>.md, one file per release, joined here."""
+        one = "docs/changes.md"
+        if one in self.tree(tag):
+            return one, self.read(tag, one)
+        files = [p for p in self.paths(tag, "docs/changes/v", (".md",)) if _is_version(p[len("docs/changes/v"):-3])]
+        files.sort(key=lambda p: version_key(p[len("docs/changes/v"):-3]), reverse=True)
+        texts = self.read_many(tag, files)
+        return "docs/changes/", "\n".join(texts[p].rstrip("\n") + "\n" for p in files) if files else None
+
     def forget(self, tag):
         self._trees.pop(tag, None)
         for key in [k for k in self._texts if k[0] == tag]:

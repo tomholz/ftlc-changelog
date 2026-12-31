@@ -1,0 +1,336 @@
+{
+ "release": "0.5.9",
+ "previous": "0.5.8",
+ "slice": "slice-02",
+ "reader": "Claude Opus 5.6",
+ "entries": [
+  {
+   "id": "0.5.9-s02-e01",
+   "summary": "`ftlc install` without a tool lists the available tools and marks those that are installed beside ftlc.",
+   "kind": "new",
+   "effect": "unknown",
+   "area": "driver-and-options",
+   "targets": [
+    "x64-linux",
+    "a64-linux",
+    "a64-macos"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0012"
+   ],
+   "evidence": [
+    {
+     "file": "src/driver/upgrade.cpp",
+     "function": "install_main",
+     "what": "With no tool named, prints the table of tools, with \"(installed)\" when a regular file of the program's name is in ftlc's folder; no download is needed."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-02/e01a",
+     "command": "$FTLC install",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "ftlc: error: cannot open 'install': No such file or directory"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "Tools (ftlc install <tool>; each of ftlc's version, beside it):\n  ts    ftl-ts   FTL TS, a TypeScript compiler and type checker\n"
+     },
+     "gcc": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "collect2: error: ld returned 1 exit status"
+     },
+     "clang": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "clang: error: no such file or directory: 'install'"
+     }
+    },
+    {
+     "path": "tests/slice-02/e01b",
+     "command": "cp $FTLC ./ftlc && printf x > ftl-ts && ./ftlc install",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "ftlc: error: cannot open 'install': No such file or directory"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "Tools (ftlc install <tool>; each of ftlc's version, beside it):\n  ts    ftl-ts   FTL TS, a TypeScript compiler and type checker (installed)\n"
+     },
+     "gcc": {
+      "rc": 1,
+      "stdout": ""
+     },
+     "clang": {
+      "rc": 1,
+      "stdout": ""
+     }
+    }
+   ],
+   "notes": "GCC and Clang have no such command and are no reference here. In e01b the `cp` fails for them. The command's parsing and help are in slice-01."
+  },
+  {
+   "id": "0.5.9-s02-e02",
+   "summary": "`ftlc install ts` downloads the FTL TS program `ftl-ts` of ftlc's own version, checks its SHA-256 and puts it in ftlc's folder; with `--from-source` it builds the program from the release's source archive with the installed ftlc.",
+   "kind": "new",
+   "effect": "unknown",
+   "area": "driver-and-options",
+   "targets": [
+    "x64-linux",
+    "a64-linux",
+    "a64-macos"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0012"
+   ],
+   "evidence": [
+    {
+     "file": "src/driver/upgrade.cpp",
+     "function": "install_main",
+     "what": "Reads checksums.txt of the running version, downloads or builds each named tool into a temporary file in ftlc's folder, and renames all of them into place at the end."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-02/e02",
+     "command": "cp $FTLC ./ftlc && ./ftlc install ts; echo \"rc $?\"; ls -A",
+     "shows_difference": true,
+     "message_only": true,
+     "old": {
+      "rc": 0,
+      "stdout": "rc 1\nftlc\nmain.c\n",
+      "first_error": "ftlc: error: cannot open 'install': No such file or directory"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "rc 1\nftlc\nmain.c\n",
+      "first_error": "ftlc: error: install: cannot reach https://rysana.com/ftlc/releases/0.5.9/checksums.txt (no network?): nothing installed"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "rc 1\nmain.c\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "rc 1\nmain.c\n"
+     }
+    }
+   ],
+   "notes": "The test runs without a network: it shows only that the new release tries to download, says \"nothing installed\", exits with 1 and leaves no file behind. The installation itself was only read. GCC and Clang have no such command and are no reference here."
+  },
+  {
+   "id": "0.5.9-s02-e03",
+   "summary": "`ftlc uninstall ts` removes the `ftl-ts` program from ftlc's folder, and says so when it is not installed.",
+   "kind": "new",
+   "effect": "unknown",
+   "area": "driver-and-options",
+   "targets": [
+    "x64-linux",
+    "a64-linux",
+    "a64-macos"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0012"
+   ],
+   "evidence": [
+    {
+     "file": "src/driver/upgrade.cpp",
+     "function": "uninstall_main",
+     "what": "Deletes the program of each named tool from ftlc's folder; a tool that is not there gives a message and exit code 0."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-02/e03",
+     "command": "cp $FTLC ./ftlc && printf x > ftl-ts && ./ftlc uninstall ts; echo \"rc $?\"; ls -A; ./ftlc uninstall ts; echo \"rc $?\"",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "rc 1\nftl-ts\nftlc\nmain.c\nrc 1\n",
+      "first_error": "ftlc: error: cannot open 'uninstall': No such file or directory"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "ftl-ts removed: <case>/ftl-ts\nrc 0\nftlc\nmain.c\nftl-ts is not installed: nothing to do\nrc 0\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "rc 1\nmain.c\nrc 127\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "rc 1\nmain.c\nrc 127\n"
+     }
+    }
+   ],
+   "notes": "The test uses a copy of ftlc and a placeholder file named ftl-ts in the test's folder. GCC and Clang have no such command and are no reference here. The `cp` fails for them."
+  },
+  {
+   "id": "0.5.9-s02-e04",
+   "summary": "`ftlc upgrade` also brings each installed tool to the same release, `--check` names those tools, and a release that has no program of an installed tool for this system is refused with the advice to run `ftlc uninstall <tool>` first.",
+   "kind": "new",
+   "effect": "unknown",
+   "area": "driver-and-options",
+   "targets": [
+    "x64-linux",
+    "a64-linux",
+    "a64-macos"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0012"
+   ],
+   "evidence": [
+    {
+     "file": "src/driver/upgrade.cpp",
+     "function": "main",
+     "what": "Collects the tools found beside ftlc, looks up their checksums before anything is downloaded, fetches all files and only then renames them into place; before, only ftlc itself was replaced."
+    },
+    {
+     "file": "src/driver/upgrade.cpp",
+     "function": "place_all",
+     "what": "If a file cannot be replaced after others were, the message says which are in place and which `ftlc install` command adds the rest (this function is in slice-01)."
+    }
+   ],
+   "tests": [],
+   "notes": "Needs a download, so not tested. By the code, going back to 0.5.8 or older with `ts` installed is refused in this way, because those releases list no ftl-ts. With --from-source the missing program is not a reason to refuse; the tool is built instead. When ftlc is already at the latest version, `upgrade` without --force ends before it looks at the tools."
+  },
+  {
+   "id": "0.5.9-s02-e05",
+   "summary": "`ftlc upgrade --from-source` builds ftlc, and each installed tool, from the release's source archive and installs the result; with `--check` it says when the release has no source archive.",
+   "kind": "new",
+   "effect": "unknown",
+   "area": "driver-and-options",
+   "targets": [
+    "x64-linux",
+    "a64-linux",
+    "a64-macos"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0012"
+   ],
+   "evidence": [
+    {
+     "file": "src/driver/upgrade.cpp",
+     "function": "main",
+     "what": "With the option, unpacks the source, builds the compiler with the running one and the tools with the new one, and puts them in place together; the binary's own checksum is then not required."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-02/e05",
+     "command": "cp $FTLC ./ftlc && ./ftlc upgrade 0.5.9 --force --from-source; echo \"rc $?\"; ls -A",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "rc 2\nftlc\nmain.c\n",
+      "first_error": "ftlc: error: upgrade: unknown argument '--from-source'"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "rc 1\nftlc\nmain.c\n",
+      "first_error": "ftlc: error: upgrade: cannot reach https://rysana.com/ftlc/releases/0.5.9/checksums.txt (no network?): ftlc is unchanged"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "rc 1\nmain.c\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "rc 1\nmain.c\n"
+     }
+    }
+   ],
+   "notes": "The test runs without a network: the old release rejects the option (exit code 2), the new one accepts it and stops at the download (exit code 1), leaving ftlc as it was. The build was only read. Continues 0.5.9-s01-e02."
+  },
+  {
+   "id": "0.5.9-s02-e06",
+   "summary": "On Windows and in the WebAssembly build, `ftlc install` and `ftlc uninstall` check their arguments and then say that they are not available there.",
+   "kind": "new",
+   "effect": "diagnostic",
+   "area": "driver-and-options",
+   "targets": [
+    "x64-windows",
+    "wasm"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0012"
+   ],
+   "evidence": [
+    {
+     "file": "src/driver/upgrade.cpp",
+     "function": "install_main, uninstall_main",
+     "what": "The versions for these targets parse the arguments and end with \"is not available on Windows yet\" or \"is not available in the WebAssembly ftlc\"; `upgrade` there accepts --from-source and still ends with its earlier message."
+    }
+   ],
+   "tests": [],
+   "notes": ""
+  },
+  {
+   "id": "0.5.9-s02-e07",
+   "summary": "On macOS, when a thread that a loaded library started has called back into the program and then ends, its thread-local block is found again even if the system has already cleared the key that holds it, so the thread's cleanup (thread_local destructors, freeing the block) uses the block the callbacks used.",
+   "kind": "fix",
+   "effect": "wrong-code",
+   "area": "c-library",
+   "targets": [
+    "a64-macos"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0013",
+    "H0014",
+    "H0015",
+    "H0016"
+   ],
+   "evidence": [
+    {
+     "file": "src/rt/runtime/dlopen.c",
+     "function": "__ftl_visitor_key_set, __ftl_visitor_end, __ftl_visitor_back",
+     "what": "The second thread key now stores the address of the thread-local block, and the end function puts it back before the cleanup; before, it stored another pointer and the cleanup read the block from the first key only."
+    },
+    {
+     "file": "src/rt/runtime/dlopen.c",
+     "function": "__ftl_visitor_attach",
+     "what": "A callback that finds the first key empty now takes the block from the second key if there is one; before, it always made a new block."
+    }
+   ],
+   "tests": [],
+   "notes": "Cannot be run here. The code shows the two keys, not in which order macOS clears them; what a program saw before (a fault, or destructors not run) was not established. For Windows the added function does nothing; the flag that says the key exists is now written with an atomic store there too."
+  },
+  {
+   "id": "0.5.9-s02-e08",
+   "summary": "Internal: the version number is 0.5.9.",
+   "kind": "internal",
+   "effect": "none-visible",
+   "area": "build-and-release",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0017"
+   ],
+   "evidence": [
+    {
+     "file": "src/version.h",
+     "function": "ftlc_public_version",
+     "what": "The string is \"0.5.9\", was \"0.5.8\"."
+    }
+   ],
+   "tests": [],
+   "notes": ""
+  }
+ ],
+ "not_explained": []
+}

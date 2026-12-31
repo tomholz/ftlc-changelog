@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """analyze.py: cells -> verdict per issue and release, timelines, flags; writes the repository's data.
 
-  analyze.py <snapshot-dir> <cells.jsonl> <data-dir> [--rerun cells-rerun.jsonl] [--changes docs/changes.md]
+  analyze.py <snapshot-dir> <cells.jsonl> <data-dir> [--rerun cells-rerun.jsonl] [--changes docs/changes]
              [--versions versions.json] [--select-reruns out.json]
 
 <snapshot-dir> holds issues.jsonl and snapshot.json from fetch.py. Writes <data-dir>/issues.jsonl and
@@ -360,10 +360,11 @@ def closed_by(it):
 
 
 def read_changes(path):
-    """upstream's docs/changes.md -> {issue number: [releases whose section names it]}"""
+    """upstream's notes (docs/changes.md, or the folder docs/changes/ of 0.5.8 and later) -> {issue number: [releases whose section names it]}"""
     out = collections.defaultdict(list); cur = None
     if not path: return out
-    for l in open(path):
+    files = [os.path.join(path, f) for f in sorted(os.listdir(path)) if f.endswith('.md')] if os.path.isdir(path) else [path]
+    for l in (l for f in files for l in open(f)):
         m = re.match(r'^##\s+v?(\d+\.\d+\.\d+)', l)
         if m: cur = m[1]; continue
         if cur:

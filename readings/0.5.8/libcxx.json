@@ -1,0 +1,101 @@
+{
+ "reference": "clang++ -std=c++23 -stdlib=libc++",
+ "tests": [
+  {
+   "entry": "0.5.8-s01-e01",
+   "test": "tests/slice-01/e01b",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "3 1234\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.5.8-s01-e06",
+   "test": "tests/slice-01/e06a.cpp",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "2 a 3\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.5.8-s01-e06",
+   "test": "tests/slice-01/e06b.cpp",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "2 4\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": false,
+   "same_as_new_release": true,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.5.8-s01-e06",
+   "test": "tests/slice-01/e06c.cpp",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "2 2 3\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.5.8-s01-e07",
+   "test": "tests/slice-01/e07.cpp",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "flat_map defined\nflat_set defined\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": false,
+   "same_as_old_release": true
+  },
+  {
+   "entry": "0.5.8-s01-e08",
+   "test": "tests/slice-01/e08",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "10 1\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.5.8-s01-e09",
+   "test": "tests/slice-01/e09",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "11 22\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": true,
+   "same_as_old_release": false
+  },
+  {
+   "entry": "0.5.8-s01-e10",
+   "test": "tests/slice-01/e10",
+   "libcxx": {
+    "rc": 0,
+    "stdout": "5 6 5 6 30\n",
+    "first_error": ""
+   },
+   "same_as_gcc_libstdcxx": true,
+   "same_as_new_release": false,
+   "same_as_old_release": false
+  }
+ ]
+}

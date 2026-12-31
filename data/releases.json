@@ -12415,6 +12415,2447 @@
    "github_folder": {
     "files_changed": []
    }
+  },
+  {
+   "version": "0.5.8",
+   "previous": "0.5.7",
+   "release": {
+    "tag": "0.5.8",
+    "commit": "5028e2fc99af1d34d73efc2f833dcba5f1f20f1d",
+    "tree": "f8b618834e2899982e3c14514aa90be5febc36aa",
+    "parents": [
+     "b4d0130073301882fcef1bbd54048f210fa94761"
+    ],
+    "subject": "ftlc 0.5.8",
+    "commit_time": "2026-12-30T18:46:25Z",
+    "author_time": "2026-12-30T18:46:25Z",
+    "published_at": "2026-12-30T18:48:11Z",
+    "seconds_from_commit_to_publication": 106,
+    "seconds_since_previous_commit": 12222,
+    "seconds_since_previous_publication": 12228,
+    "github_name": "FTLC 0.5.8",
+    "github_body": "## 0.5.8 (2026-12-30)\n\n- `dlopen`, `dlsym`, `dlclose`, `dlerror` and `dladdr` load shared libraries, experimental: on Linux in a program built with `-fdlopen`, which starts through glibc's loader (the approach is Jeff McGlynn's), and on macOS and Windows in every program (#1061, #1205; partly #1165, #496).\n- Loaded libraries can call the program back, also from threads of their own; `__builtin_ftl_callback` converts a function pointer that the library gets inside a struct or as a `void*`.\n- Calls into outside code pass `float` arguments and small return values right, and mixed integer and floating-point arguments on Windows.\n- Programs that do not load libraries are unchanged.\n- Several source files in one command: a header's `static` variable template, a local class or lambda in a header's `static` function, and the address of a `static` function template belong to each file.\n- `std::flat_map` and `std::flat_set` deduce their arguments from iterators, ranges and initializer lists. `__cpp_lib_flat_map` and `__cpp_lib_flat_set` are not defined until the containers take container parameters.\n",
+    "assets": [
+     {
+      "name": "LICENSE",
+      "size": 2233,
+      "sha256": "c5bb7ace7bcf5b8c29c12907ddb747d1b1ca687f2c904df1a271a2310236ac9d"
+     },
+     {
+      "name": "apache-2.0.txt",
+      "size": 11068,
+      "sha256": "2397b88c94279a8b202a122e0f231bbdb8d82b520a70cdb06beabc6463e90211"
+     },
+     {
+      "name": "checksums.txt",
+      "size": 502,
+      "sha256": "3533ed03fb542757ef741a35b4dc76aa562784779fc9821edfd8ae6caf480bc2"
+     },
+     {
+      "name": "ftlc-a64-linux",
+      "size": 23525824,
+      "sha256": "93f466fb7fbd2170b3361705d5b5789d646d35664149f1e6f01c856b752917c5"
+     },
+     {
+      "name": "ftlc-a64-macos",
+      "size": 24427824,
+      "sha256": "9c4ed0d4d2916148e1f1af5b191258977996af3f847cd7ef46f40708289e4b62"
+     },
+     {
+      "name": "ftlc-wasm32-wasi.wasm",
+      "size": 25317689,
+      "sha256": "e590bd4e79833fa3abf349a42b577a46c7a9f5dddf1d60cfad9086ab3b609b54"
+     },
+     {
+      "name": "ftlc-wasm64-wasi.wasm",
+      "size": 24541037,
+      "sha256": "97dbff4e9299ed76879654d3482363a7b95f18bbf282428d6fef0d533a6429e0"
+     },
+     {
+      "name": "ftlc-x64-linux",
+      "size": 30288192,
+      "sha256": "7a42053ffcecd6fb8678ac6d4de20aae0207e3a4b525f4bb9abcbdeaf09efe13"
+     },
+     {
+      "name": "ftlc-x64-windows",
+      "size": 29490688,
+      "sha256": "67d191100873d6ad97afebd7a41844f22b2e168c989da719547048993ac2dc54"
+     },
+     {
+      "name": "latest.txt",
+      "size": 6,
+      "sha256": "9a5e04d55ade7d167d2c3717946fb945d2036ac644486074f77df2bf1942b9db"
+     }
+    ],
+    "targets_with_binaries": [
+     "a64-linux",
+     "a64-macos",
+     "wasm32-wasi",
+     "wasm64-wasi",
+     "x64-linux",
+     "x64-windows"
+    ],
+    "checksums_txt": [
+     {
+      "file": "ftlc-x64-linux",
+      "sha256": "7a42053ffcecd6fb8678ac6d4de20aae0207e3a4b525f4bb9abcbdeaf09efe13"
+     },
+     {
+      "file": "ftlc-a64-linux",
+      "sha256": "93f466fb7fbd2170b3361705d5b5789d646d35664149f1e6f01c856b752917c5"
+     },
+     {
+      "file": "ftlc-a64-macos",
+      "sha256": "9c4ed0d4d2916148e1f1af5b191258977996af3f847cd7ef46f40708289e4b62"
+     },
+     {
+      "file": "ftlc-x64-windows",
+      "sha256": "67d191100873d6ad97afebd7a41844f22b2e168c989da719547048993ac2dc54"
+     },
+     {
+      "file": "ftlc-wasm64-wasi.wasm",
+      "sha256": "97dbff4e9299ed76879654d3482363a7b95f18bbf282428d6fef0d533a6429e0"
+     },
+     {
+      "file": "ftlc-wasm32-wasi.wasm",
+      "sha256": "e590bd4e79833fa3abf349a42b577a46c7a9f5dddf1d60cfad9086ab3b609b54"
+     }
+    ],
+    "assets_added": [],
+    "assets_removed": []
+   },
+   "consistency": {
+    "version_header": "0.5.8",
+    "version_header_is_tag": true,
+    "changes_first_heading": {
+     "version": "0.5.8",
+     "date": "2026-12-30"
+    },
+    "changes_first_heading_is_tag": true,
+    "changes_date_is_commit_date_utc": true,
+    "github_target_is_tag_commit": true,
+    "checksums_txt_matches_assets": true,
+    "binaries_not_in_checksums_txt": [],
+    "binary_version_line": "ftlc 0.5.8 (x64-linux)",
+    "binary_version_line_names_tag": true,
+    "probed_binary_sha256": "7a42053ffcecd6fb8678ac6d4de20aae0207e3a4b525f4bb9abcbdeaf09efe13",
+    "probed_binary_is_asset": true,
+    "warning_names_only_in_table": [
+     "perf"
+    ],
+    "warning_names_only_in_help": [],
+    "help_environment_names_not_read_in_source": []
+   },
+   "totals": {
+    "files": 383,
+    "lines": 286981,
+    "bytes": 13759770,
+    "by_subsystem": [
+     {
+      "subsystem": "front-end",
+      "files": 51,
+      "lines": 105937,
+      "bytes": 5224254
+     },
+     {
+      "subsystem": "optimizer",
+      "files": 58,
+      "lines": 51919,
+      "bytes": 2321760
+     },
+     {
+      "subsystem": "code-generators",
+      "files": 33,
+      "lines": 25030,
+      "bytes": 1157063
+     },
+     {
+      "subsystem": "object-formats",
+      "files": 6,
+      "lines": 2076,
+      "bytes": 93344
+     },
+     {
+      "subsystem": "driver",
+      "files": 9,
+      "lines": 7155,
+      "bytes": 333835
+     },
+     {
+      "subsystem": "plugin-support",
+      "files": 10,
+      "lines": 4354,
+      "bytes": 178476
+     },
+     {
+      "subsystem": "support",
+      "files": 16,
+      "lines": 5735,
+      "bytes": 218667
+     },
+     {
+      "subsystem": "library-cxx",
+      "files": 42,
+      "lines": 46179,
+      "bytes": 2483923
+     },
+     {
+      "subsystem": "library-c-runtime",
+      "files": 41,
+      "lines": 30962,
+      "bytes": 1416663
+     },
+     {
+      "subsystem": "training-programs",
+      "files": 53,
+      "lines": 1430,
+      "bytes": 47572
+     },
+     {
+      "subsystem": "build-tools",
+      "files": 3,
+      "lines": 452,
+      "bytes": 19744
+     },
+     {
+      "subsystem": "source-top",
+      "files": 3,
+      "lines": 355,
+      "bytes": 13791
+     },
+     {
+      "subsystem": "plugins",
+      "files": 19,
+      "lines": 3922,
+      "bytes": 165956
+     },
+     {
+      "subsystem": "docs",
+      "files": 33,
+      "lines": 1187,
+      "bytes": 71192
+     },
+     {
+      "subsystem": "github",
+      "files": 3,
+      "lines": 205,
+      "bytes": 9415
+     },
+     {
+      "subsystem": "top-level",
+      "files": 3,
+      "lines": 83,
+      "bytes": 4115
+     }
+    ]
+   },
+   "size": {
+    "files_changed": 57,
+    "lines_added": 1247,
+    "lines_removed": 165,
+    "by_subsystem": [
+     {
+      "subsystem": "front-end",
+      "files_changed": 9,
+      "lines_added": 280,
+      "lines_removed": 21
+     },
+     {
+      "subsystem": "optimizer",
+      "files_changed": 4,
+      "lines_added": 15,
+      "lines_removed": 3
+     },
+     {
+      "subsystem": "code-generators",
+      "files_changed": 3,
+      "lines_added": 105,
+      "lines_removed": 11
+     },
+     {
+      "subsystem": "object-formats",
+      "files_changed": 2,
+      "lines_added": 70,
+      "lines_removed": 5
+     },
+     {
+      "subsystem": "driver",
+      "files_changed": 1,
+      "lines_added": 42,
+      "lines_removed": 10
+     },
+     {
+      "subsystem": "support",
+      "files_changed": 1,
+      "lines_added": 1,
+      "lines_removed": 0
+     },
+     {
+      "subsystem": "library-cxx",
+      "files_changed": 1,
+      "lines_added": 17,
+      "lines_removed": 0
+     },
+     {
+      "subsystem": "library-c-runtime",
+      "files_changed": 7,
+      "lines_added": 505,
+      "lines_removed": 14
+     },
+     {
+      "subsystem": "source-top",
+      "files_changed": 2,
+      "lines_added": 3,
+      "lines_removed": 1
+     },
+     {
+      "subsystem": "docs",
+      "files_changed": 25,
+      "lines_added": 199,
+      "lines_removed": 92
+     },
+     {
+      "subsystem": "github",
+      "files_changed": 1,
+      "lines_added": 4,
+      "lines_removed": 2
+     },
+     {
+      "subsystem": "top-level",
+      "files_changed": 1,
+      "lines_added": 6,
+      "lines_removed": 6
+     }
+    ],
+    "files_added": [
+     "docs/changes/v0.4.22.md",
+     "docs/changes/v0.4.23.md",
+     "docs/changes/v0.4.24.md",
+     "docs/changes/v0.4.25.md",
+     "docs/changes/v0.4.26.md",
+     "docs/changes/v0.4.27.md",
+     "docs/changes/v0.4.28.md",
+     "docs/changes/v0.5.0.md",
+     "docs/changes/v0.5.1.md",
+     "docs/changes/v0.5.2.md",
+     "docs/changes/v0.5.3.md",
+     "docs/changes/v0.5.4.md",
+     "docs/changes/v0.5.5.md",
+     "docs/changes/v0.5.6.md",
+     "docs/changes/v0.5.8.md",
+     "docs/shared-libraries.md",
+     "src/os/linux/glibc_bridge.h",
+     "src/rt/runtime/dlopen.c",
+     "src/rt/runtime/glibc_bridge.c"
+    ],
+    "files_removed": [],
+    "files_renamed": [
+     {
+      "from": "docs/changes.md",
+      "to": "docs/changes/v0.5.7.md",
+      "similarity": 51
+     }
+    ],
+    "largest": [
+     {
+      "path": "src/rt/runtime/dlopen.c",
+      "lines_added": 254,
+      "lines_removed": 0
+     },
+     {
+      "path": "src/front/sema_funcptr.cpp",
+      "lines_added": 218,
+      "lines_removed": 11
+     },
+     {
+      "path": "src/rt/runtime/glibc_bridge.c",
+      "lines_added": 221,
+      "lines_removed": 0
+     },
+     {
+      "path": "docs/shared-libraries.md",
+      "lines_added": 109,
+      "lines_removed": 0
+     },
+     {
+      "path": "docs/changes/v0.5.7.md",
+      "lines_added": 0,
+      "lines_removed": 86
+     },
+     {
+      "path": "src/arch/x64/codegen.cpp",
+      "lines_added": 55,
+      "lines_removed": 8
+     },
+     {
+      "path": "src/os/linux/glibc_bridge.h",
+      "lines_added": 58,
+      "lines_removed": 0
+     },
+     {
+      "path": "src/driver/main.cpp",
+      "lines_added": 42,
+      "lines_removed": 10
+     },
+     {
+      "path": "src/arch/a64/codegen.cpp",
+      "lines_added": 49,
+      "lines_removed": 2
+     },
+     {
+      "path": "src/front/sema_library.cpp",
+      "lines_added": 22,
+      "lines_removed": 0
+     }
+    ]
+   },
+   "command_line": {
+    "accepted_f_options": {
+     "total": 107,
+     "added": [],
+     "removed": [],
+     "warns_changed": []
+    },
+    "driver_option_literals": {
+     "total": 253,
+     "added": [],
+     "removed": []
+    },
+    "environment_read": {
+     "total": 43,
+     "added": [],
+     "removed": [],
+     "changed": []
+    },
+    "environment_mentioned": {
+     "total": 4,
+     "added": [],
+     "removed": []
+    },
+    "help": {
+     "lines": 184,
+     "lines_added": [
+      "                        -lpthread, -ldl, -lstdc++ need nothing",
+      "  -static, -s           have no effect (static unless -fdlopen)",
+      "  -fdlopen              start through glibc's loader, so that dlopen works",
+      "                        (experimental)"
+     ],
+     "lines_removed": [
+      "                        -lpthread, -lstdc++ need nothing",
+      "  -static, -s           have no effect: FTLC's programs are static"
+     ],
+     "short_help": {
+      "lines_added": [],
+      "lines_removed": []
+     }
+    },
+    "help_options": {
+     "total": 89,
+     "added": [
+      "-fdlopen"
+     ],
+     "removed": []
+    },
+    "help_environment": {
+     "total": 13,
+     "added": [],
+     "removed": []
+    },
+    "option_probe": {
+     "candidates": 320,
+     "by_exit_status": {
+      "0": 248,
+      "2": 71,
+      "4": 1
+     },
+     "status_changed": [],
+     "message_changed": [
+      {
+       "option": "-shared",
+       "exit_status": 2,
+       "before": "ftlc: error: '-shared': FTLC does not support shared libraries (it writes static executables)",
+       "after": "ftlc: error: '-shared': FTLC does not build shared libraries (it writes executables only)"
+      }
+     ]
+    }
+   },
+   "diagnostics": {
+    "warnings": {
+     "total": 78,
+     "added": [],
+     "removed": [],
+     "table_entries": 79,
+     "group_changes": [],
+     "ids_added": [],
+     "ids_removed": []
+    },
+    "messages": {
+     "total": 1710,
+     "by_class": {
+      "error": 1331,
+      "note": 252,
+      "warning": 127
+     },
+     "calls": 2105,
+     "calls_with_text": 1989,
+     "added": [
+      {
+       "class": "error",
+       "text": "'%s': FTLC does not build shared libraries (it writes executables only)"
+      },
+      {
+       "class": "error",
+       "text": "'%s': FTLC does not link shared libraries%s"
+      },
+      {
+       "class": "error",
+       "text": "'__builtin_ftl_callback' takes one pointer to a function"
+      },
+      {
+       "class": "error",
+       "text": "FTLC does not support '%s' on this target"
+      },
+      {
+       "class": "error",
+       "text": "internal: no runtime function for '{}'"
+      }
+     ],
+     "removed": [
+      {
+       "class": "error",
+       "text": "'%s': FTLC does not support shared libraries"
+      },
+      {
+       "class": "error",
+       "text": "'%s': FTLC does not support shared libraries (it writes static executables)"
+      }
+     ],
+     "reclassified": []
+    }
+   },
+   "library": {
+    "header_tables": {
+     "known_system_header": {
+      "total": 204,
+      "added": [],
+      "removed": []
+     },
+     "cxx_standard_header": {
+      "total": 111,
+      "added": [],
+      "removed": []
+     }
+    },
+    "prelude_section_names": {
+     "total": 160,
+     "added": [],
+     "removed": []
+    },
+    "runtime_functions": {
+     "total": 2203,
+     "total_without_underscore": 1387,
+     "files": [
+      {
+       "file": "src/rt/runtime/dlopen.c",
+       "added": [
+        "dladdr",
+        "dlclose",
+        "dlerror",
+        "dlopen",
+        "dlsym"
+       ],
+       "removed": [],
+       "underscore_added": 4,
+       "underscore_removed": 0
+      },
+      {
+       "file": "src/rt/runtime/glibc_bridge.c",
+       "added": [],
+       "removed": [],
+       "underscore_added": 15,
+       "underscore_removed": 0
+      },
+      {
+       "file": "src/rt/runtime/posix_more.c",
+       "added": [],
+       "removed": [
+        "dladdr",
+        "dlclose",
+        "dlerror",
+        "dlopen",
+        "dlsym"
+       ],
+       "underscore_added": 0,
+       "underscore_removed": 0
+      }
+     ]
+    },
+    "identifiers": {
+     "cxx": {
+      "total": 4903,
+      "added": [],
+      "removed": []
+     },
+     "c": {
+      "total": 3870,
+      "added": [
+       "dfl",
+       "gone",
+       "main",
+       "rtld_fini",
+       "unc"
+      ],
+      "removed": []
+     }
+    },
+    "header_probe": {
+     "candidates": 440,
+     "controls": 18,
+     "include_c": {
+      "total": 284,
+      "controls_accepted": [
+       "arpa/zz-no-such-header.h",
+       "asm/zz-no-such-header.h",
+       "bits/zz-no-such-header.h",
+       "linux/zz-no-such-header.h",
+       "net/zz-no-such-header.h",
+       "netinet/zz-no-such-header.h",
+       "sys/zz-no-such-header.h"
+      ],
+      "gained": [],
+      "lost": [],
+      "controls_gained": [],
+      "controls_lost": []
+     },
+     "include_cxx": {
+      "total": 400,
+      "controls_accepted": [
+       "arpa/zz-no-such-header.h",
+       "asm/zz-no-such-header.h",
+       "bits/zz-no-such-header.h",
+       "linux/zz-no-such-header.h",
+       "net/zz-no-such-header.h",
+       "netinet/zz-no-such-header.h",
+       "sys/zz-no-such-header.h"
+      ],
+      "gained": [],
+      "lost": [],
+      "controls_gained": [],
+      "controls_lost": []
+     },
+     "has_include_c": {
+      "total": 227,
+      "controls_accepted": [],
+      "gained": [],
+      "lost": [],
+      "controls_gained": [],
+      "controls_lost": []
+     },
+     "has_include_cxx": {
+      "total": 344,
+      "controls_accepted": [],
+      "gained": [],
+      "lost": [],
+      "controls_gained": [],
+      "controls_lost": []
+     }
+    }
+   },
+   "language": {
+    "feature_macro_table": {
+     "total": 211,
+     "added": [],
+     "removed": [
+      {
+       "name": "__cpp_lib_flat_map",
+       "value": "202207"
+      },
+      {
+       "name": "__cpp_lib_flat_set",
+       "value": "202207"
+      }
+     ],
+     "changed": []
+    },
+    "unsupported_features": {
+     "total": 39,
+     "added": [],
+     "removed": [],
+     "changed": []
+    },
+    "predefined_macros": {
+     "c": {
+      "total": 431,
+      "added": [],
+      "removed": [],
+      "changed": [
+       {
+        "name": "__FTLC_PATCHLEVEL__",
+        "before": "7",
+        "after": "8"
+       },
+       {
+        "name": "__VERSION__",
+        "before": "\"ftlc 0.5.7\"",
+        "after": "\"ftlc 0.5.8\""
+       }
+      ]
+     },
+     "cxx": {
+      "total": 864,
+      "added": [],
+      "removed": [
+       {
+        "name": "__cpp_lib_flat_map",
+        "value": "202207L"
+       },
+       {
+        "name": "__cpp_lib_flat_set",
+        "value": "202207L"
+       }
+      ],
+      "changed": [
+       {
+        "name": "__FTLC_PATCHLEVEL__",
+        "before": "7",
+        "after": "8"
+       },
+       {
+        "name": "__VERSION__",
+        "before": "\"ftlc 0.5.7\"",
+        "after": "\"ftlc 0.5.8\""
+       }
+      ]
+     }
+    }
+   },
+   "docs": {
+    "changes_section": {
+     "heading": "## 0.5.8 (2026-12-30)",
+     "text": "- `dlopen`, `dlsym`, `dlclose`, `dlerror` and `dladdr` load shared libraries, experimental: on Linux in a program built with `-fdlopen`, which starts through glibc's loader (the approach is Jeff McGlynn's), and on macOS and Windows in every program (#1061, #1205; partly #1165, #496).\n- Loaded libraries can call the program back, also from threads of their own; `__builtin_ftl_callback` converts a function pointer that the library gets inside a struct or as a `void*`.\n- Calls into outside code pass `float` arguments and small return values right, and mixed integer and floating-point arguments on Windows.\n- Programs that do not load libraries are unchanged.\n- Several source files in one command: a header's `static` variable template, a local class or lambda in a header's `static` function, and the address of a `static` function template belong to each file.\n- `std::flat_map` and `std::flat_set` deduce their arguments from iterators, ranges and initializer lists. `__cpp_lib_flat_map` and `__cpp_lib_flat_set` are not defined until the containers take container parameters.",
+     "issue_references": [
+      496,
+      1061,
+      1165,
+      1205
+     ]
+    },
+    "earlier_sections_changed": [
+     "0.4.22"
+    ],
+    "earlier_sections_removed": [],
+    "files_changed": [
+     {
+      "path": "docs/changes.md",
+      "status": "removed",
+      "added": 0,
+      "removed": 100,
+      "lines_added": [],
+      "lines_removed": [
+       "# Changes",
+       "",
+       "## 0.5.7 (2026-12-30)",
+       "",
+       "- **Breaking, wasm32-wasi:** pointer parameters and return values of exported and imported functions are `i32`, no longer `i64`. JavaScript passes and receives them as Number: remove `BigInt(...)` around pointers and the `n` of pointer literals. `long long` values stay BigInt, and wasm64-wasi is unchanged (#542).",
+       "- Several source files in one command: headers, macros, unnamed namespaces, statics and templates of one file no longer leak into another or get lost (#214, #247, #288, #386, #388, #389, #405, #406, #443, #456, #497, #518, #519, #520, #578, #680, #682, #698, #883, #884, #885, #917, #922, #923, #953, #955, #957, #1006, #1063, #1074, #1082, #1083, #1087, #1090, #1092, #1094, #1105, #1106, #1110, #1152, #1153).",
+       "- More loops and straight-line code are vectorized, and many library functions are faster: byte loops, reductions, `!=` exits, `std::clamp`, `memmove`, `strcspn`, `ranges::copy`, `split`, `list::merge`, wide strings (#231, #233, #234, #483, #526, #539, #556, #797).",
+       "- More Linux, macOS and Windows names: all arm64 `SYS_` numbers, `<linux/joystick.h>`, `mount`, source-specific multicast, AVX-512 intrinsics (#85, #279, #280, #281, #283, #294, #710, #744, #872, #875, #911, #931, #939, #940, #971, #1076, #1113, #1159).",
+       "- Feature-test macros have the values of the features that the library provides (#701).",
+       "- Where GCC and the C++ standard disagree, FTLC follows the standard. New in this release: a bit-field in `?:` is promoted first, so with `unsigned a : 3`, `c ? b.a : -1` is an `int`; `a[i++] += i` evaluates the right side first; `std::format_to_n` with a negative size writes nothing; a negative duration's sign comes before the first conversion of its format; a failed `osyncstream::emit` sets `badbit`; `layout_stride::is_exhaustive`; `variant::swap` with a valueless side. `-fstrict-std` keeps libstdc++'s library behavior (#755, #756, #809, #826, #828, #850, #860, #985, #988).",
+       "- Invalid programs that compiled before and are now errors: copying a class whose copy is deleted, as in `H b = std::move(a);` with a destructor and a `std::unique_ptr` member (#1167); a missing `;` after a default member initializer, reported when the class is used (#979); an ambiguous unqualified `swap` (#983); `decltype` and `sizeof` of an overloaded function (#414); `std::variant` access by a type it holds twice (#1003); a concept defined as `a ? b : c` without parentheses (#488); `-mno-sse` on x86-64 (#84).",
+       "- Fixed from 0.5.6: iterators of strings and vectors of a program's own character or element type no longer pick up the program's operator templates.",
+       "- A class with a deleted copy constructor is passed and returned in memory; a delegating constructor that throws destroys a virtual base once; `[[assume(e)]]` inside a lambda keeps its captures; `std::format` of `stack`, `queue` and `priority_queue`.",
+       "- Plugins that share a function tell themselves apart by `out.plugin` or `in.plugin`; `.userdata` holds their own data.",
+       "- `remainder`, `remquo`, `ilogb`, `logb`, `ldexp` and their `float` forms are 1.5 to 3 times faster, and `fmod` with a large exponent gap 1.6 times.",
+       "- Various bug fixes and performance improvements (#54, #88, #96, #99, #113, #260, #307, #315, #316, #344, #367, #369, #374, #419, #464, #465, #481, #489, #517, #525, #606, #617, #629, #637, #643, #647, #648, #655, #656, #658, #677, #712, #735, #740, #745, #747, #751, #752, #753, #760, #763, #764, #765, #766, #767, #768, #775, #778, #779, #780, #804, #805, #807, #808, #820, #825, #827, #830, #833, #835, #844, #845, #848, #878, #888, #904, #907, #908, #909, #913, #915, #916, #921, #924, #926, #933, #935, #948, #949, #951, #954, #958, #959, #962, #963, #974, #975, #977, #978, #981, #982, #990, #991, #992, #993, #994, #997, #998, #1000, #1001, #1002, #1032, #1034, #1035, #1036, #1042, #1043, #1044, #1045, #1046, #1047, #1048, #1049, #1050, #1052, #1053, #1054, #1056, #1058, #1060, #1064, #1068, #1070, #1071, #1073, #1075, #1078, #1079, #1080, #1081, #1084, #1085, #1086, #1088, #1091, #1093, #1095, #1097, #1100, #1104, #1107, #1108, #1109, #1112, #1116, #1117, #1118, #1119, #1120, #1121, #1122, #1124, #1125, #1126, #1127, #1128, #1129, #1130, #1131, #1132, #1133, #1136, #1137, #1139, #1141, #1142, #1143, #1144, #1145, #1146, #1149, #1151, #1158, #1160, #1161, #1163).",
+       "",
+       "## 0.5.6 (2026-12-30)",
+       "",
+       "- `std::string` (every character type) and `std::vector` members are ordinary overloaded member functions: a derived class's own overloads, `using` declarations, conversions and constraints choose as in GCC and Clang.",
+       "- Their iterators are class types, no longer pointers: `char* p = s.begin();` becomes `char* p = s.data();`, and `v.erase(v.data() + i)` becomes `v.erase(v.begin() + i)`. Rebuild objects and libraries that exchange iterators.",
+       "- `rbegin()` returns `std::reverse_iterator<iterator>` for every container (#32).",
+       "- A false or ill-formed `static_assert` condition outside a template is an error (some were skipped) (#410). A condition FTLC cannot evaluate is still only a warning, `-Wstatic-assert-unchecked`; `-Werror=static-assert-unchecked` makes it an error.",
+       "- Fewer copies when containers grow, insert and move; `std::cbrt` of the largest `long double` (#853); `wcwidth` and `wcswidth` give glibc 2.39's widths in UTF-8 locales.",
+       "- A deleted member of a class derived from `std::vector` or `std::string` is an error when called; a string built from a range of class elements converts each one.",
+       "- `-MF -` works with the build cache.",
+       "- Various bug fixes and performance improvements.",
+       "",
+       "## 0.5.5 (2026-12-29)",
+       "",
+       "- Many more Linux library names: the `<linux/input.h>`, netlink, capability and `<linux/hidraw.h>` definitions, the extended-attribute calls, `dup3`, `waitid`, `copy_file_range`, `setns`, `unshare`, the `*64` file functions and others. `__has_include` finds the Linux headers the library provides.",
+       "- `__builtin_clear_padding`, `__cxa_demangle`.",
+       "- `std::print` and `std::println` are declared only with `<print>`.",
+       "- A `switch` on a floating-point or pointer value is an error, as in GCC and Clang (it was a warning).",
+       "- The release has FTLC itself as a WebAssembly module (experimental): `ftlc-wasm64-wasi.wasm` and `ftlc-wasm32-wasi.wasm`.",
+       "- Various bug fixes and performance improvements.",
+       "",
+       "## 0.5.4 (2026-12-29)",
+       "",
+       "- `musttail` (`__attribute__((musttail))`, `[[gnu::musttail]]`, `[[clang::musttail]]`): the call is a jump when all its arguments are passed in registers, at `-O0` too on x86-64 and WebAssembly; any other `musttail` call gets a `-Wmusttail` warning that says why.",
+       "- An explicit `-O` on a command that links object files is the level of that link.",
+       "- Various bug fixes and performance improvements.",
+       "",
+       "## 0.5.3 (2026-12-28)",
+       "",
+       "- More Linux library names: `close_range`, `mkdirat`, `fchmodat`, `preadv`, `pwritev`, `splice`, `sendfile`, `<linux/openat2.h>` and others.",
+       "- Various bug fixes and performance improvements.",
+       "",
+       "## 0.5.2 (2026-12-28)",
+       "",
+       "- Various bug fixes and performance improvements.",
+       "",
+       "## 0.5.1 (2026-12-28)",
+       "",
+       "- Various bug fixes and performance improvements.",
+       "",
+       "## 0.5.0 (2026-12-28)",
+       "",
+       "- Static position-independent executables with `-pie`.",
+       "- The C++17 Bessel functions (`std::cyl_bessel_j` and the others).",
+       "- `[[likely]]` and `[[unlikely]]` on `case` labels, and `__builtin_expect` on a `switch` value, are honored.",
+       "- arm64 Linux: `ftlc` and the programs it builds run on ARMv8.0 CPUs (Raspberry Pi 3 and 4); inline assembly for hints, barriers and system registers.",
+       "- Various bug fixes and performance improvements.",
+       "",
+       "## 0.4.28 (2026-12-27)",
+       "",
+       "- Various bug fixes and performance improvements.",
+       "",
+       "## 0.4.27 (2026-12-27)",
+       "",
+       "- An executable for x64-windows.",
+       "- Various bug fixes and performance improvements.",
+       "",
+       "## 0.4.26 (2026-12-26)",
+       "",
+       "- Various bug fixes and performance improvements.",
+       "",
+       "## 0.4.25 (2026-12-26)",
+       "",
+       "- Various bug fixes and performance improvements.",
+       "",
+       "## 0.4.24 (2026-12-26)",
+       "",
+       "- Various bug fixes and performance improvements.",
+       "",
+       "## 0.4.23 (2026-12-26)",
+       "",
+       "- Executables for a64-linux and a64-macos.",
+       "- Various bug fixes and performance improvements.",
+       "",
+       "## 0.4.22 (2026-12-25)",
+       "",
+       "The first release.",
+       "",
+       "- A C23 and C++23 compiler with its own C and C++ libraries, in one static binary.",
+       "- C23 with GNU extensions by default; C99, C11 and C17 with `-std=`. C++23; older `-std=c++` values compile as",
+       "  C++23.",
+       "- x86-64 Linux; arm64 Linux, macOS, Windows and WebAssembly (WASI) are experimental and built from source.",
+       "",
+       "News and later releases: https://rysana.com/ftlc/news"
+      ]
+     },
+     {
+      "path": "docs/changes/v0.4.22.md",
+      "status": "added",
+      "added": 8,
+      "removed": 0,
+      "lines_added": [
+       "## 0.4.22 (2026-12-25)",
+       "",
+       "The first release.",
+       "",
+       "- A C23 and C++23 compiler with its own C and C++ libraries, in one static binary.",
+       "- C23 with GNU extensions by default; C99, C11 and C17 with `-std=`. C++23; older `-std=c++` values compile as",
+       "  C++23.",
+       "- x86-64 Linux; arm64 Linux, macOS, Windows and WebAssembly (WASI) are experimental and built from source."
+      ],
+      "lines_removed": []
+     },
+     {
+      "path": "docs/changes/v0.4.23.md",
+      "status": "added",
+      "added": 4,
+      "removed": 0,
+      "lines_added": [
+       "## 0.4.23 (2026-12-26)",
+       "",
+       "- Executables for a64-linux and a64-macos.",
+       "- Various bug fixes and performance improvements."
+      ],
+      "lines_removed": []
+     },
+     {
+      "path": "docs/changes/v0.4.24.md",
+      "status": "added",
+      "added": 3,
+      "removed": 0,
+      "lines_added": [
+       "## 0.4.24 (2026-12-26)",
+       "",
+       "- Various bug fixes and performance improvements."
+      ],
+      "lines_removed": []
+     },
+     {
+      "path": "docs/changes/v0.4.25.md",
+      "status": "added",
+      "added": 3,
+      "removed": 0,
+      "lines_added": [
+       "## 0.4.25 (2026-12-26)",
+       "",
+       "- Various bug fixes and performance improvements."
+      ],
+      "lines_removed": []
+     },
+     {
+      "path": "docs/changes/v0.4.26.md",
+      "status": "added",
+      "added": 3,
+      "removed": 0,
+      "lines_added": [
+       "## 0.4.26 (2026-12-26)",
+       "",
+       "- Various bug fixes and performance improvements."
+      ],
+      "lines_removed": []
+     },
+     {
+      "path": "docs/changes/v0.4.27.md",
+      "status": "added",
+      "added": 4,
+      "removed": 0,
+      "lines_added": [
+       "## 0.4.27 (2026-12-27)",
+       "",
+       "- An executable for x64-windows.",
+       "- Various bug fixes and performance improvements."
+      ],
+      "lines_removed": []
+     },
+     {
+      "path": "docs/changes/v0.4.28.md",
+      "status": "added",
+      "added": 3,
+      "removed": 0,
+      "lines_added": [
+       "## 0.4.28 (2026-12-27)",
+       "",
+       "- Various bug fixes and performance improvements."
+      ],
+      "lines_removed": []
+     },
+     {
+      "path": "docs/changes/v0.5.0.md",
+      "status": "added",
+      "added": 7,
+      "removed": 0,
+      "lines_added": [
+       "## 0.5.0 (2026-12-28)",
+       "",
+       "- Static position-independent executables with `-pie`.",
+       "- The C++17 Bessel functions (`std::cyl_bessel_j` and the others).",
+       "- `[[likely]]` and `[[unlikely]]` on `case` labels, and `__builtin_expect` on a `switch` value, are honored.",
+       "- arm64 Linux: `ftlc` and the programs it builds run on ARMv8.0 CPUs (Raspberry Pi 3 and 4); inline assembly for hints, barriers and system registers.",
+       "- Various bug fixes and performance improvements."
+      ],
+      "lines_removed": []
+     },
+     {
+      "path": "docs/changes/v0.5.1.md",
+      "status": "added",
+      "added": 3,
+      "removed": 0,
+      "lines_added": [
+       "## 0.5.1 (2026-12-28)",
+       "",
+       "- Various bug fixes and performance improvements."
+      ],
+      "lines_removed": []
+     },
+     {
+      "path": "docs/changes/v0.5.2.md",
+      "status": "added",
+      "added": 3,
+      "removed": 0,
+      "lines_added": [
+       "## 0.5.2 (2026-12-28)",
+       "",
+       "- Various bug fixes and performance improvements."
+      ],
+      "lines_removed": []
+     },
+     {
+      "path": "docs/changes/v0.5.3.md",
+      "status": "added",
+      "added": 4,
+      "removed": 0,
+      "lines_added": [
+       "## 0.5.3 (2026-12-28)",
+       "",
+       "- More Linux library names: `close_range`, `mkdirat`, `fchmodat`, `preadv`, `pwritev`, `splice`, `sendfile`, `<linux/openat2.h>` and others.",
+       "- Various bug fixes and performance improvements."
+      ],
+      "lines_removed": []
+     },
+     {
+      "path": "docs/changes/v0.5.4.md",
+      "status": "added",
+      "added": 5,
+      "removed": 0,
+      "lines_added": [
+       "## 0.5.4 (2026-12-29)",
+       "",
+       "- `musttail` (`__attribute__((musttail))`, `[[gnu::musttail]]`, `[[clang::musttail]]`): the call is a jump when all its arguments are passed in registers, at `-O0` too on x86-64 and WebAssembly; any other `musttail` call gets a `-Wmusttail` warning that says why.",
+       "- An explicit `-O` on a command that links object files is the level of that link.",
+       "- Various bug fixes and performance improvements."
+      ],
+      "lines_removed": []
+     },
+     {
+      "path": "docs/changes/v0.5.5.md",
+      "status": "added",
+      "added": 8,
+      "removed": 0,
+      "lines_added": [
+       "## 0.5.5 (2026-12-29)",
+       "",
+       "- Many more Linux library names: the `<linux/input.h>`, netlink, capability and `<linux/hidraw.h>` definitions, the extended-attribute calls, `dup3`, `waitid`, `copy_file_range`, `setns`, `unshare`, the `*64` file functions and others. `__has_include` finds the Linux headers the library provides.",
+       "- `__builtin_clear_padding`, `__cxa_demangle`.",
+       "- `std::print` and `std::println` are declared only with `<print>`.",
+       "- A `switch` on a floating-point or pointer value is an error, as in GCC and Clang (it was a warning).",
+       "- The release has FTLC itself as a WebAssembly module (experimental): `ftlc-wasm64-wasi.wasm` and `ftlc-wasm32-wasi.wasm`.",
+       "- Various bug fixes and performance improvements."
+      ],
+      "lines_removed": []
+     },
+     {
+      "path": "docs/changes/v0.5.6.md",
+      "status": "added",
+      "added": 10,
+      "removed": 0,
+      "lines_added": [
+       "## 0.5.6 (2026-12-30)",
+       "",
+       "- `std::string` (every character type) and `std::vector` members are ordinary overloaded member functions: a derived class's own overloads, `using` declarations, conversions and constraints choose as in GCC and Clang.",
+       "- Their iterators are class types, no longer pointers: `char* p = s.begin();` becomes `char* p = s.data();`, and `v.erase(v.data() + i)` becomes `v.erase(v.begin() + i)`. Rebuild objects and libraries that exchange iterators.",
+       "- `rbegin()` returns `std::reverse_iterator<iterator>` for every container (#32).",
+       "- A false or ill-formed `static_assert` condition outside a template is an error (some were skipped) (#410). A condition FTLC cannot evaluate is still only a warning, `-Wstatic-assert-unchecked`; `-Werror=static-assert-unchecked` makes it an error.",
+       "- Fewer copies when containers grow, insert and move; `std::cbrt` of the largest `long double` (#853); `wcwidth` and `wcswidth` give glibc 2.39's widths in UTF-8 locales.",
+       "- A deleted member of a class derived from `std::vector` or `std::string` is an error when called; a string built from a range of class elements converts each one.",
+       "- `-MF -` works with the build cache.",
+       "- Various bug fixes and performance improvements."
+      ],
+      "lines_removed": []
+     },
+     {
+      "path": "docs/changes/v0.5.7.md",
+      "status": "added",
+      "added": 14,
+      "removed": 0,
+      "lines_added": [
+       "## 0.5.7 (2026-12-30)",
+       "",
+       "- **Breaking, wasm32-wasi:** pointer parameters and return values of exported and imported functions are `i32`, no longer `i64`. JavaScript passes and receives them as Number: remove `BigInt(...)` around pointers and the `n` of pointer literals. `long long` values stay BigInt, and wasm64-wasi is unchanged (#542).",
+       "- Several source files in one command: headers, macros, unnamed namespaces, statics and templates of one file no longer leak into another or get lost (#214, #247, #288, #386, #388, #389, #405, #406, #443, #456, #497, #518, #519, #520, #578, #680, #682, #698, #883, #884, #885, #917, #922, #923, #953, #955, #957, #1006, #1063, #1074, #1082, #1083, #1087, #1090, #1092, #1094, #1105, #1106, #1110, #1152, #1153).",
+       "- More loops and straight-line code are vectorized, and many library functions are faster: byte loops, reductions, `!=` exits, `std::clamp`, `memmove`, `strcspn`, `ranges::copy`, `split`, `list::merge`, wide strings (#231, #233, #234, #483, #526, #539, #556, #797).",
+       "- More Linux, macOS and Windows names: all arm64 `SYS_` numbers, `<linux/joystick.h>`, `mount`, source-specific multicast, AVX-512 intrinsics (#85, #279, #280, #281, #283, #294, #710, #744, #872, #875, #911, #931, #939, #940, #971, #1076, #1113, #1159).",
+       "- Feature-test macros have the values of the features that the library provides (#701).",
+       "- Where GCC and the C++ standard disagree, FTLC follows the standard. New in this release: a bit-field in `?:` is promoted first, so with `unsigned a : 3`, `c ? b.a : -1` is an `int`; `a[i++] += i` evaluates the right side first; `std::format_to_n` with a negative size writes nothing; a negative duration's sign comes before the first conversion of its format; a failed `osyncstream::emit` sets `badbit`; `layout_stride::is_exhaustive`; `variant::swap` with a valueless side. `-fstrict-std` keeps libstdc++'s library behavior (#755, #756, #809, #826, #828, #850, #860, #985, #988).",
+       "- Invalid programs that compiled before and are now errors: copying a class whose copy is deleted, as in `H b = std::move(a);` with a destructor and a `std::unique_ptr` member (#1167); a missing `;` after a default member initializer, reported when the class is used (#979); an ambiguous unqualified `swap` (#983); `decltype` and `sizeof` of an overloaded function (#414); `std::variant` access by a type it holds twice (#1003); a concept defined as `a ? b : c` without parentheses (#488); `-mno-sse` on x86-64 (#84).",
+       "- Fixed from 0.5.6: iterators of strings and vectors of a program's own character or element type no longer pick up the program's operator templates.",
+       "- A class with a deleted copy constructor is passed and returned in memory; a delegating constructor that throws destroys a virtual base once; `[[assume(e)]]` inside a lambda keeps its captures; `std::format` of `stack`, `queue` and `priority_queue`.",
+       "- Plugins that share a function tell themselves apart by `out.plugin` or `in.plugin`; `.userdata` holds their own data.",
+       "- `remainder`, `remquo`, `ilogb`, `logb`, `ldexp` and their `float` forms are 1.5 to 3 times faster, and `fmod` with a large exponent gap 1.6 times.",
+       "- Various bug fixes and performance improvements (#54, #88, #96, #99, #113, #260, #307, #315, #316, #344, #367, #369, #374, #419, #464, #465, #481, #489, #517, #525, #606, #617, #629, #637, #643, #647, #648, #655, #656, #658, #677, #712, #735, #740, #745, #747, #751, #752, #753, #760, #763, #764, #765, #766, #767, #768, #775, #778, #779, #780, #804, #805, #807, #808, #820, #825, #827, #830, #833, #835, #844, #845, #848, #878, #888, #904, #907, #908, #909, #913, #915, #916, #921, #924, #926, #933, #935, #948, #949, #951, #954, #958, #959, #962, #963, #974, #975, #977, #978, #981, #982, #990, #991, #992, #993, #994, #997, #998, #1000, #1001, #1002, #1032, #1034, #1035, #1036, #1042, #1043, #1044, #1045, #1046, #1047, #1048, #1049, #1050, #1052, #1053, #1054, #1056, #1058, #1060, #1064, #1068, #1070, #1071, #1073, #1075, #1078, #1079, #1080, #1081, #1084, #1085, #1086, #1088, #1091, #1093, #1095, #1097, #1100, #1104, #1107, #1108, #1109, #1112, #1116, #1117, #1118, #1119, #1120, #1121, #1122, #1124, #1125, #1126, #1127, #1128, #1129, #1130, #1131, #1132, #1133, #1136, #1137, #1139, #1141, #1142, #1143, #1144, #1145, #1146, #1149, #1151, #1158, #1160, #1161, #1163)."
+      ],
+      "lines_removed": []
+     },
+     {
+      "path": "docs/changes/v0.5.8.md",
+      "status": "added",
+      "added": 8,
+      "removed": 0,
+      "lines_added": [
+       "## 0.5.8 (2026-12-30)",
+       "",
+       "- `dlopen`, `dlsym`, `dlclose`, `dlerror` and `dladdr` load shared libraries, experimental: on Linux in a program built with `-fdlopen`, which starts through glibc's loader (the approach is Jeff McGlynn's), and on macOS and Windows in every program (#1061, #1205; partly #1165, #496).",
+       "- Loaded libraries can call the program back, also from threads of their own; `__builtin_ftl_callback` converts a function pointer that the library gets inside a struct or as a `void*`.",
+       "- Calls into outside code pass `float` arguments and small return values right, and mixed integer and floating-point arguments on Windows.",
+       "- Programs that do not load libraries are unchanged.",
+       "- Several source files in one command: a header's `static` variable template, a local class or lambda in a header's `static` function, and the address of a `static` function template belong to each file.",
+       "- `std::flat_map` and `std::flat_set` deduce their arguments from iterators, ranges and initializer lists. `__cpp_lib_flat_map` and `__cpp_lib_flat_set` are not defined until the containers take container parameters."
+      ],
+      "lines_removed": []
+     },
+     {
+      "path": "docs/command-line.md",
+      "status": "modified",
+      "added": 3,
+      "removed": 1,
+      "lines_added": [
+       "ftlc -fdlopen -o app main.c # Linux: a program that can open shared libraries (experimental)",
+       "`-lm`, `-lpthread`, `-ldl`, `-lstdc++` need nothing; any other library: add its sources. `-ldl` alone does not",
+       "make `dlopen` work on Linux: that takes `-fdlopen` ([shared-libraries.md](shared-libraries.md))."
+      ],
+      "lines_removed": [
+       "`-lm`, `-lpthread`, `-lstdc++` need nothing; any other library: add its sources."
+      ]
+     },
+     {
+      "path": "docs/differences.md",
+      "status": "modified",
+      "added": 2,
+      "removed": 1,
+      "lines_added": [
+       "  No shared libraries at link time; `dlopen` works on macOS and Windows, and on Linux with `-fdlopen`",
+       "  ([shared-libraries.md](shared-libraries.md), experimental)."
+      ],
+      "lines_removed": [
+       "  No shared libraries; `dlopen` returns null."
+      ]
+     },
+     {
+      "path": "docs/shared-libraries.md",
+      "status": "added",
+      "added": 109,
+      "removed": 0,
+      "lines_added": [
+       "# Shared libraries (experimental)",
+       "",
+       "A program can open a shared library with `dlopen` and call its functions: a graphics driver, BLAS, a plugin, a library",
+       "that exists only as a binary. `<dlfcn.h>` has `dlopen`, `dlsym`, `dlclose`, `dlerror` and `dladdr` on every target.",
+       "",
+       "    void* lib = dlopen(\"libopenblas.so.0\", RTLD_NOW);",
+       "    auto ddot = (double (*)(int, const double*, int, const double*, int))dlsym(lib, \"cblas_ddot\");",
+       "",
+       "| | Flag | How it works |",
+       "|---|---|---|",
+       "| Linux (x86-64, arm64) | `-fdlopen` | The program starts through glibc's loader and needs glibc, not musl (Alpine) |",
+       "| macOS | none | `dlopen` is the system's; a framework is opened by its path (`/System/Library/Frameworks/Accelerate.framework/Accelerate`) |",
+       "| Windows | none | `LoadLibraryExW` and `GetProcAddress`; `RTLD_DEFAULT` searches the modules that are loaded |",
+       "| WebAssembly | none | No loading: `dlopen` returns null and `dlerror` says why |",
+       "",
+       "This is new and experimental. It has not been extensively tested across many machines.",
+       "",
+       "Without `-fdlopen` a Linux program stays static, `dlopen` returns null and `dlerror` says why. `-ldl` alone changes",
+       "nothing. Give the flag when compiling or when linking; `-fno-dlopen` at the link turns it off. With it, `-pie` and",
+       "`-static` have no effect (the compiler warns): the program is a dynamic executable at a fixed address.",
+       "",
+       "## What a call can pass",
+       "",
+       "Numbers and pointers: up to 8 floating-point arguments and up to 15 others on Linux and macOS, any number on Windows.",
+       "`printf`-style functions (`curl_easy_setopt`) work too; on macOS they take up to 7 arguments after the fixed ones. On",
+       "macOS, arguments after the eighth integer must each fall on an 8-byte boundary, as they do in `cblas_dgemm`.",
+       "",
+       "A call to a loaded function that takes or returns a struct or union by value (`div`, `ldiv`), `__int128`,",
+       "`long double` (except on macOS) or a reference result ends the program with a message.",
+       "",
+       "## Callbacks",
+       "",
+       "A library can call the program's functions, also from threads of its own. A function pointer of FTLC's holds a small",
+       "number, not an address; an argument whose type is a function pointer is converted on its way to the library:",
+       "",
+       "    qsort_of_the_library(v, n, sizeof *v, compare);",
+       "",
+       "Where the type does not show it, in a struct or as a `void*`, convert it with `__builtin_ftl_callback`:",
+       "",
+       "    info.pfnUserCallback = __builtin_ftl_callback(on_message);",
+       "    act.sa_sigaction = __builtin_ftl_callback(on_signal);  // a struct sigaction given to the library's sigaction",
+       "    register_handler((void*)__builtin_ftl_callback(on_event));",
+       "",
+       "A table of function pointers that a library fills in or reads is the same case. A program that embeds SQLite and",
+       "loads a stock extension wraps the entries the extension calls, for example",
+       "`api.create_function = __builtin_ftl_callback(my_create_function);`: without that, the extension's first call through",
+       "the table ends the program as described next.",
+       "",
+       "Without it the library jumps to the small number and the program ends with SIGSEGV. On Linux it first prints",
+       "",
+       "    ftlc: a library called the program through a function pointer FTLC did not convert for it (one in a struct, such as sa_sigaction): pass it through __builtin_ftl_callback",
+       "",
+       "unless the program has a SIGSEGV handler of its own.",
+       "",
+       "A callback takes and returns what a call can. It cannot be variadic, and an exception that leaves it ends the program.",
+       "If the library hands the pointer back, it is an address: it can be called, but does not compare equal to the",
+       "function. `thread_local` objects work in it, also on a thread that the library made: their destructors run when it",
+       "ends.",
+       "",
+       "## Two C libraries in one process",
+       "",
+       "The library sees the system's C library, the program FTLC's. Each keeps its own state:",
+       "",
+       "- **Memory goes back to the side that gave it.** A string from the library's `strdup` is freed with the library's",
+       "  `free`, found with `dlsym`; FTLC's `free` ignores it (a leak), and glibc's `free` of FTLC's memory ends the program.",
+       "",
+       "      char* (*lib_strdup)(const char*) = dlsym(RTLD_DEFAULT, \"strdup\");",
+       "      void (*lib_free)(void*) = dlsym(RTLD_DEFAULT, \"free\");",
+       "      char* s = lib_strdup(\"x\");",
+       "      lib_free(s);",
+       "",
+       "- A `FILE*` cannot cross: the program's `stdout` given to the library's `fprintf` crashes it.",
+       "- `dlsym(RTLD_DEFAULT, \"printf\")` (or `\"malloc\"`) finds the system's, not FTLC's: that `printf` writes through its own",
+       "  `stdout` buffer, so its output can come out of order with the program's.",
+       "- `errno`, the locale (`setlocale`) and the environment are separate: the program's `setenv` is not seen by the",
+       "  library's `getenv`, nor by a process that the library starts.",
+       "- Library destructors and `atexit` handlers run at exit.",
+       "",
+       "## Linux",
+       "",
+       "- `LD_LIBRARY_PATH`, `LD_PRELOAD` and the other loader variables act as for any glibc program: a preloaded library",
+       "  can replace the functions the program reaches through glibc, `dlopen` and `exit` included.",
+       "- A `-fdlopen` program is less hardened than a static one: it is not a PIE, has no read-only relocations (RELRO), and",
+       "  keeps glibc's addresses in memory at fixed places.",
+       "- At exit the program's `atexit` handlers and static destructors run as one block: a library's handler registered",
+       "  after start-up runs before all of them, and library destructors run after.",
+       "- A thread given its own stack (`pthread_attr_setstack`) needs room there for the program's `thread_local` data.",
+       "- `-fprofile-generate` writes no profile from a `-fdlopen` program.",
+       "- glibc only: on musl systems the program does not start.",
+       "",
+       "## Windows",
+       "",
+       "- Names are DLL names (`\"zlib1.dll\"`, `\"user32.dll\"`), not `libfoo.so`.",
+       "- A name without a slash or backslash is looked for in the program's directory, System32 and the directories added",
+       "  with `AddDllDirectory`; not in the current directory or `PATH`. To load from elsewhere give a path:",
+       "  `dlopen(\"./foo.dll\", ...)` or a full path.",
+       "- `dlopen(NULL)` gives the program's own module, so `dlsym` on it finds only the program's exports. `RTLD_NEXT` acts",
+       "  as `RTLD_DEFAULT`, and `dladdr` gives the file and base but no symbol name.",
+       "- `long` is 64 bits in an FTLC program on Windows and 32 bits in a native DLL: declare a DLL's `long` parameters and",
+       "  results as `int` (or `int32_t`) on the FTLC side.",
+       "- Windows 7 or later (Windows 7 with update KB2533623, for the search order above).",
+       "",
+       "## Limits",
+       "",
+       "- C functions only: no C++ classes, and no exception crosses the border.",
+       "- Libraries that expect symbols from the program (`-rdynamic`: a Lua C module in a program with Lua built in) do not",
+       "  load.",
+       "- FTLC does not link shared libraries: `-lfoo` and `libfoo.so` on the command line still need the library's source,",
+       "  and FTLC writes no shared libraries (`-shared`)."
+      ],
+      "lines_removed": []
+     },
+     {
+      "path": "docs/start-here.md",
+      "status": "modified",
+      "added": 2,
+      "removed": 1,
+      "lines_added": [
+       "- [Shared libraries](shared-libraries.md): `dlopen` (experimental).",
+       "- [For coding agents](agents.md), [changes](changes/)"
+      ],
+      "lines_removed": [
+       "- [For coding agents](agents.md), [changes](changes.md)"
+      ]
+     },
+     {
+      "path": "docs/targets/a64-linux.md",
+      "status": "modified",
+      "added": 2,
+      "removed": 1,
+      "lines_added": [
+       "- Output: a static ELF executable; with `-pie` a static PIE, loaded at a random address; with `-fdlopen`",
+       "  (experimental) one that can open [shared libraries](../shared-libraries.md)."
+      ],
+      "lines_removed": [
+       "- Output: a static ELF executable; with `-pie` a static PIE, loaded at a random address."
+      ]
+     },
+     {
+      "path": "docs/targets/a64-macos.md",
+      "status": "modified",
+      "added": 1,
+      "removed": 1,
+      "lines_added": [
+       "- No `-S`, no linking with dylibs ([`dlopen`](../shared-libraries.md) opens them), no other compilers' objects."
+      ],
+      "lines_removed": [
+       "- No `-S`, no dylibs, no other compilers' objects."
+      ]
+     },
+     {
+      "path": "docs/targets/wasm.md",
+      "status": "modified",
+      "added": 1,
+      "removed": 0,
+      "lines_added": [
+       "- No [shared libraries](../shared-libraries.md): `dlopen` returns null."
+      ],
+      "lines_removed": []
+     },
+     {
+      "path": "docs/targets/x64-linux.md",
+      "status": "modified",
+      "added": 2,
+      "removed": 1,
+      "lines_added": [
+       "- Output: a static ELF executable; with `-pie` a static PIE, which the kernel loads at a random address; with `-fdlopen`",
+       "  (experimental) one that can open [shared libraries](../shared-libraries.md)."
+      ],
+      "lines_removed": [
+       "- Output: a static ELF executable; with `-pie` a static PIE, which the kernel loads at a random address."
+      ]
+     },
+     {
+      "path": "docs/targets/x64-windows.md",
+      "status": "modified",
+      "added": 1,
+      "removed": 0,
+      "lines_added": [
+       "- `dlopen` and `dlsym` open DLLs ([shared-libraries.md](../shared-libraries.md))."
+      ],
+      "lines_removed": []
+     }
+    ]
+   },
+   "training_programs": {
+    "total": 53,
+    "added": [],
+    "removed": [],
+    "changed": []
+   },
+   "plugins": {
+    "total": 19,
+    "added": [],
+    "removed": [],
+    "changed": [],
+    "folders": [
+     "data",
+     "layout",
+     "regex",
+     "si",
+     "soa",
+     "sql"
+    ],
+    "folders_added": [],
+    "folders_removed": [],
+    "built_in": []
+   },
+   "github_folder": {
+    "files_changed": [
+     {
+      "path": ".github/workflows/release.yml",
+      "status": "modified",
+      "added": 4,
+      "removed": 2,
+      "lines_added": [
+       "          # The notes are exactly this version's file, docs/changes/v<version>.md.",
+       "          notes=docs/changes/v$VERSION.md",
+       "          if [ ! -f \"$notes\" ]; then notes=notes.md; echo \"FTLC $VERSION\" > notes.md; fi",
+       "            --title \"FTLC $VERSION\" $pre --notes-file \"$notes\""
+      ],
+      "lines_removed": [
+       "            --title \"FTLC $VERSION\" $pre \\",
+       "            --notes \"Install: \\`curl -fsSL https://ftlc.sh | bash\\`. News: https://rysana.com/ftlc/news. Licenses: LICENSE, apache-2.0.txt (third-party parts of the runtime).\""
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "version": "0.5.9",
+   "previous": "0.5.8",
+   "release": {
+    "tag": "0.5.9",
+    "commit": "299d60406e75694077feeba827a2e2b1acdf859a",
+    "tree": "cd53d3ec5346abcf184004fc536fc36ad9e80b81",
+    "parents": [
+     "5028e2fc99af1d34d73efc2f833dcba5f1f20f1d"
+    ],
+    "subject": "ftlc 0.5.9",
+    "commit_time": "2026-12-30T23:28:10Z",
+    "author_time": "2026-12-30T23:28:10Z",
+    "published_at": "2026-12-30T23:42:45Z",
+    "seconds_from_commit_to_publication": 875,
+    "seconds_since_previous_commit": 16905,
+    "seconds_since_previous_publication": 17674,
+    "github_name": "FTLC 0.5.9",
+    "github_body": "## 0.5.9 (2026-12-30)\n\n- `ftlc install ts` installs FTL TS (`ftl-ts`), a TypeScript compiler, beside ftlc; `ftlc upgrade` keeps installed tools at the compiler's version.\n- `--from-source` builds from the release's source instead of downloading: `ftlc install ts --from-source` builds the tool with the running ftlc, and `ftlc upgrade --from-source` builds the compiler, which must build itself to the same bytes, then the installed tools with it. Each release carries its source as `ftlc-<version>-src.tar.gz`, listed in `checksums.txt`.\n- The installer takes tools as arguments: `curl -fsSL https://ftlc.sh | bash -s -- ts`.\n- FTL TS 0.25.2 (`ftl-ts`) is in this repository under `ts/`: a TypeScript compiler in C++ that takes the place of `tsc`, built by FTLC in two seconds. Each release carries `ftl-ts-<target>` and the source archive `ftlc-<version>-src.tar.gz`, listed in `checksums.txt`.\n- macOS: a program that loads libraries no longer crashes when a thread the system or a library started ends after calling into the program.\n",
+    "assets": [
+     {
+      "name": "LICENSE",
+      "size": 2233,
+      "sha256": "c5bb7ace7bcf5b8c29c12907ddb747d1b1ca687f2c904df1a271a2310236ac9d"
+     },
+     {
+      "name": "apache-2.0.txt",
+      "size": 11068,
+      "sha256": "2397b88c94279a8b202a122e0f231bbdb8d82b520a70cdb06beabc6463e90211"
+     },
+     {
+      "name": "checksums.txt",
+      "size": 1014,
+      "sha256": "c8b551603b33176c089da3b355d560950eee0b85e40c48a506495d8f39af20bb"
+     },
+     {
+      "name": "ftl-ts-a64-linux",
+      "size": 21954616,
+      "sha256": "c1ca597002ec9ee2d7e83212f88c26018ccdda1237fd34ef0f6bad136ffcdf13"
+     },
+     {
+      "name": "ftl-ts-a64-macos",
+      "size": 10249600,
+      "sha256": "76c685ca5f1f5e487e7c2664383985e5177aa0f5db3c02ca3aaaea145096d9d1"
+     },
+     {
+      "name": "ftl-ts-wasm32-wasi.wasm",
+      "size": 11909378,
+      "sha256": "43bb5365c6465586ed27aa1c11ea8b304b3d96eace563a8c6f325bf3462fd826"
+     },
+     {
+      "name": "ftl-ts-x64-linux",
+      "size": 23724088,
+      "sha256": "8453a4febe703f74abce7e2d0553ebe5112c234311e3b855bd0622d6d42a7b09"
+     },
+     {
+      "name": "ftl-ts-x64-windows",
+      "size": 10812928,
+      "sha256": "2fe3c887bf760cf1f70f2f588bfdfb0f84b2cb5fb3048db41c0a8375bf8b2cab"
+     },
+     {
+      "name": "ftlc-0.5.9-src.tar.gz",
+      "size": 5121171,
+      "sha256": "89dede24cfcf4906c3deadc418c1183430e720a08777a3700fdd348c7fbbf186"
+     },
+     {
+      "name": "ftlc-a64-linux",
+      "size": 23614208,
+      "sha256": "bac7dfcc8ebd01217f8e002634db1c745b67eeeadf9df2eaa3e2cf6b6e0f0eef"
+     },
+     {
+      "name": "ftlc-a64-macos",
+      "size": 24526960,
+      "sha256": "71eab335ec5b3bbb4eaaf2a30d8b0dd761892a4c21e5e1df530fdffff7f7f52a"
+     },
+     {
+      "name": "ftlc-wasm32-wasi.wasm",
+      "size": 25342269,
+      "sha256": "fd3c5be06ee7ad08a41015d64b56b261db4a22b86d483693f4592603b9d302d0"
+     },
+     {
+      "name": "ftlc-wasm64-wasi.wasm",
+      "size": 24564912,
+      "sha256": "a04b3b029769369767dddd4febaf722dd593311784e9acf3098dcbb3f45dcead"
+     },
+     {
+      "name": "ftlc-x64-linux",
+      "size": 30397952,
+      "sha256": "e80741b5bb7e77bcecc54f1d6fbe25e79a3f8346f81d8655707805db6c42d30d"
+     },
+     {
+      "name": "ftlc-x64-windows",
+      "size": 29506560,
+      "sha256": "615cca9c5744792ecf2c5fa00f5432965ff235d240d0fbbf1d98393a693185d2"
+     },
+     {
+      "name": "latest.txt",
+      "size": 6,
+      "sha256": "dcdecbc7866cc9413935ee7a76b92beba1e4494f63aa0df5d8b5afe979d16260"
+     }
+    ],
+    "targets_with_binaries": [
+     "a64-linux",
+     "a64-macos",
+     "wasm32-wasi",
+     "wasm64-wasi",
+     "x64-linux",
+     "x64-windows"
+    ],
+    "checksums_txt": [
+     {
+      "file": "ftlc-x64-linux",
+      "sha256": "e80741b5bb7e77bcecc54f1d6fbe25e79a3f8346f81d8655707805db6c42d30d"
+     },
+     {
+      "file": "ftlc-a64-linux",
+      "sha256": "bac7dfcc8ebd01217f8e002634db1c745b67eeeadf9df2eaa3e2cf6b6e0f0eef"
+     },
+     {
+      "file": "ftlc-a64-macos",
+      "sha256": "71eab335ec5b3bbb4eaaf2a30d8b0dd761892a4c21e5e1df530fdffff7f7f52a"
+     },
+     {
+      "file": "ftlc-x64-windows",
+      "sha256": "615cca9c5744792ecf2c5fa00f5432965ff235d240d0fbbf1d98393a693185d2"
+     },
+     {
+      "file": "ftlc-wasm64-wasi.wasm",
+      "sha256": "a04b3b029769369767dddd4febaf722dd593311784e9acf3098dcbb3f45dcead"
+     },
+     {
+      "file": "ftlc-wasm32-wasi.wasm",
+      "sha256": "fd3c5be06ee7ad08a41015d64b56b261db4a22b86d483693f4592603b9d302d0"
+     },
+     {
+      "file": "ftl-ts-x64-linux",
+      "sha256": "8453a4febe703f74abce7e2d0553ebe5112c234311e3b855bd0622d6d42a7b09"
+     },
+     {
+      "file": "ftl-ts-a64-linux",
+      "sha256": "c1ca597002ec9ee2d7e83212f88c26018ccdda1237fd34ef0f6bad136ffcdf13"
+     },
+     {
+      "file": "ftl-ts-a64-macos",
+      "sha256": "76c685ca5f1f5e487e7c2664383985e5177aa0f5db3c02ca3aaaea145096d9d1"
+     },
+     {
+      "file": "ftl-ts-x64-windows",
+      "sha256": "2fe3c887bf760cf1f70f2f588bfdfb0f84b2cb5fb3048db41c0a8375bf8b2cab"
+     },
+     {
+      "file": "ftl-ts-wasm32-wasi.wasm",
+      "sha256": "43bb5365c6465586ed27aa1c11ea8b304b3d96eace563a8c6f325bf3462fd826"
+     },
+     {
+      "file": "ftlc-0.5.9-src.tar.gz",
+      "sha256": "89dede24cfcf4906c3deadc418c1183430e720a08777a3700fdd348c7fbbf186"
+     }
+    ],
+    "assets_added": [
+     "ftl-ts-a64-linux",
+     "ftl-ts-a64-macos",
+     "ftl-ts-wasm32-wasi.wasm",
+     "ftl-ts-x64-linux",
+     "ftl-ts-x64-windows",
+     "ftlc-0.5.9-src.tar.gz"
+    ],
+    "assets_removed": []
+   },
+   "consistency": {
+    "version_header": "0.5.9",
+    "version_header_is_tag": true,
+    "changes_first_heading": {
+     "version": "0.5.9",
+     "date": "2026-12-30"
+    },
+    "changes_first_heading_is_tag": true,
+    "changes_date_is_commit_date_utc": true,
+    "github_target_is_tag_commit": true,
+    "checksums_txt_matches_assets": true,
+    "binaries_not_in_checksums_txt": [],
+    "binary_version_line": "ftlc 0.5.9 (x64-linux)",
+    "binary_version_line_names_tag": true,
+    "probed_binary_sha256": "e80741b5bb7e77bcecc54f1d6fbe25e79a3f8346f81d8655707805db6c42d30d",
+    "probed_binary_is_asset": true,
+    "warning_names_only_in_table": [
+     "perf"
+    ],
+    "warning_names_only_in_help": [],
+    "help_environment_names_not_read_in_source": []
+   },
+   "totals": {
+    "files": 574,
+    "lines": 481688,
+    "bytes": 24788084,
+    "by_subsystem": [
+     {
+      "subsystem": "front-end",
+      "files": 51,
+      "lines": 105937,
+      "bytes": 5224254
+     },
+     {
+      "subsystem": "optimizer",
+      "files": 58,
+      "lines": 51919,
+      "bytes": 2321760
+     },
+     {
+      "subsystem": "code-generators",
+      "files": 33,
+      "lines": 25030,
+      "bytes": 1157063
+     },
+     {
+      "subsystem": "object-formats",
+      "files": 6,
+      "lines": 2076,
+      "bytes": 93344
+     },
+     {
+      "subsystem": "driver",
+      "files": 9,
+      "lines": 7627,
+      "bytes": 356258
+     },
+     {
+      "subsystem": "plugin-support",
+      "files": 10,
+      "lines": 4354,
+      "bytes": 178476
+     },
+     {
+      "subsystem": "support",
+      "files": 16,
+      "lines": 5735,
+      "bytes": 218667
+     },
+     {
+      "subsystem": "library-cxx",
+      "files": 42,
+      "lines": 46179,
+      "bytes": 2483923
+     },
+     {
+      "subsystem": "library-c-runtime",
+      "files": 41,
+      "lines": 30969,
+      "bytes": 1417097
+     },
+     {
+      "subsystem": "training-programs",
+      "files": 53,
+      "lines": 1430,
+      "bytes": 47572
+     },
+     {
+      "subsystem": "build-tools",
+      "files": 3,
+      "lines": 452,
+      "bytes": 19744
+     },
+     {
+      "subsystem": "source-top",
+      "files": 3,
+      "lines": 355,
+      "bytes": 13791
+     },
+     {
+      "subsystem": "plugins",
+      "files": 19,
+      "lines": 3922,
+      "bytes": 165956
+     },
+     {
+      "subsystem": "docs",
+      "files": 34,
+      "lines": 1234,
+      "bytes": 74487
+     },
+     {
+      "subsystem": "github",
+      "files": 3,
+      "lines": 241,
+      "bytes": 11649
+     },
+     {
+      "subsystem": "top-level",
+      "files": 193,
+      "lines": 194228,
+      "bytes": 11004043
+     }
+    ]
+   },
+   "size": {
+    "files_changed": 201,
+    "lines_added": 193581,
+    "lines_removed": 103,
+    "by_subsystem": [
+     {
+      "subsystem": "driver",
+      "files_changed": 2,
+      "lines_added": 562,
+      "lines_removed": 90
+     },
+     {
+      "subsystem": "library-c-runtime",
+      "files_changed": 1,
+      "lines_added": 9,
+      "lines_removed": 2
+     },
+     {
+      "subsystem": "source-top",
+      "files_changed": 1,
+      "lines_added": 1,
+      "lines_removed": 1
+     },
+     {
+      "subsystem": "docs",
+      "files_changed": 4,
+      "lines_added": 49,
+      "lines_removed": 2
+     },
+     {
+      "subsystem": "github",
+      "files_changed": 1,
+      "lines_added": 38,
+      "lines_removed": 2
+     },
+     {
+      "subsystem": "top-level",
+      "files_changed": 192,
+      "lines_added": 192922,
+      "lines_removed": 6
+     }
+    ],
+    "files_added": [
+     ".gitattributes",
+     "docs/changes/v0.5.9.md",
+     "ts/LICENSE",
+     "ts/NOTICE.md",
+     "ts/docs/benchmarks.md",
+     "ts/docs/build.md",
+     "ts/docs/usage.md",
+     "ts/readme.md",
+     "ts/src/ast/ast.cpp",
+     "ts/src/ast/ast.h",
+     "ts/src/ast/diagnostic.cpp",
+     "ts/src/ast/fields.h",
+     "ts/src/ast/fwd.h",
+     "ts/src/ast/parse_options.cpp",
+     "ts/src/ast/places.cpp",
+     "ts/src/ast/precedence.cpp",
+     "ts/src/ast/symbol.cpp",
+     "ts/src/ast/utilities.cpp",
+     "ts/src/ast/vars.cpp",
+     "ts/src/binder/binder.cpp",
+     "ts/src/binder/binder.h",
+     "ts/src/binder/lazy.cpp",
+     "ts/src/binder/name_resolver.cpp",
+     "ts/src/checker/checker.cpp",
+     "ts/src/checker/checker.h",
+     "ts/src/checker/class.h",
+     "ts/src/checker/flow.cpp",
+     "ts/src/checker/helpers/checker.cpp",
+     "ts/src/checker/helpers/emit_support.cpp",
+     "ts/src/checker/helpers/flow.cpp",
+     "ts/src/checker/helpers/grammar_checks.cpp",
+     "ts/src/checker/helpers/inference.cpp",
+     "ts/src/checker/helpers/jsdoc.cpp",
+     "ts/src/checker/helpers/jsx.cpp",
+     "ts/src/checker/helpers/lib_check.cpp",
+     "ts/src/checker/helpers/mapper.cpp",
+     "ts/src/checker/helpers/printer.cpp",
+     "ts/src/checker/helpers/relater.cpp",
+     "ts/src/checker/helpers/sharing.cpp",
+     "ts/src/checker/helpers/symbol_accessibility.cpp",
+     "ts/src/checker/helpers/types.cpp",
+     "ts/src/checker/helpers/utilities.cpp",
+     "ts/src/checker/inference.cpp",
+     "ts/src/checker/mapper.cpp",
+     "ts/src/checker/members/checker.cpp",
+     "ts/src/checker/members/emit_support.cpp",
+     "ts/src/checker/members/flow.cpp",
+     "ts/src/checker/members/grammar_checks.cpp",
+     "ts/src/checker/members/inference.cpp",
+     "ts/src/checker/members/jsdoc.cpp",
+     "ts/src/checker/members/jsx.cpp",
+     "ts/src/checker/members/lib_check.cpp",
+     "ts/src/checker/members/mapper.cpp",
+     "ts/src/checker/members/printer.cpp",
+     "ts/src/checker/members/relater.cpp",
+     "ts/src/checker/members/sharing.cpp",
+     "ts/src/checker/members/symbol_accessibility.cpp",
+     "ts/src/checker/members/utilities.cpp",
+     "ts/src/checker/node_builder.cpp",
+     "ts/src/checker/node_copy.cpp",
+     "ts/src/checker/printer.cpp",
+     "ts/src/checker/pseudo_type_node_builder.cpp",
+     "ts/src/checker/relater.cpp",
+     "ts/src/checker/sharing.cpp",
+     "ts/src/checker/symbol_accessibility.cpp",
+     "ts/src/checker/types.cpp",
+     "ts/src/checker/utilities.cpp",
+     "ts/src/checker/vars.cpp",
+     "ts/src/cli/build.cpp",
+     "ts/src/cli/driver.cpp",
+     "ts/src/cli/main.cpp",
+     "ts/src/cli/saved.cpp",
+     "ts/src/cli/snapshot.cpp",
+     "ts/src/cli/watch.cpp",
+     "ts/src/collections/collections.h",
+     "ts/src/compiler/check_keys.cpp",
+     "ts/src/compiler/checker_pool.cpp",
+     "ts/src/compiler/compiler.h",
+     "ts/src/compiler/file_include.cpp",
+     "ts/src/compiler/file_loader.cpp",
+     "ts/src/compiler/files_parser.cpp",
+     "ts/src/compiler/include_processor.cpp",
+     "ts/src/compiler/processing_diagnostic.cpp",
+     "ts/src/compiler/program.cpp",
+     "ts/src/compiler/project_reference_file_mapper.cpp",
+     "ts/src/compiler/vars.cpp",
+     "ts/src/core/compiler_options.cpp",
+     "ts/src/core/core.cpp",
+     "ts/src/core/core.h",
+     "ts/src/core/vars.cpp",
+     "ts/src/declarations/check.cpp",
+     "ts/src/declarations/declarations.h",
+     "ts/src/declarations/errors.cpp",
+     "ts/src/diagnostics/diagnostic_writer.h",
+     "ts/src/diagnostics/diagnostics.cpp",
+     "ts/src/diagnostics/diagnostics.h",
+     "ts/src/diagnostics/locale.cpp",
+     "ts/src/diagnostics/messages.inc",
+     "ts/src/diagnostics/writer.cpp",
+     "ts/src/emit/classes.cpp",
+     "ts/src/emit/declarations.cpp",
+     "ts/src/emit/declarations.h",
+     "ts/src/emit/edits.cpp",
+     "ts/src/emit/edits.h",
+     "ts/src/emit/files.cpp",
+     "ts/src/emit/files.h",
+     "ts/src/emit/js.cpp",
+     "ts/src/emit/js.h",
+     "ts/src/emit/jsx.cpp",
+     "ts/src/emit/lower.cpp",
+     "ts/src/emit/modules.cpp",
+     "ts/src/evaluator/evaluator.cpp",
+     "ts/src/evaluator/evaluator.h",
+     "ts/src/jsnum/jsnum.cpp",
+     "ts/src/jsnum/jsnum.h",
+     "ts/src/jsnum/string.cpp",
+     "ts/src/lib/entities.txt",
+     "ts/src/lib/helpers.js",
+     "ts/src/lib/libs.txt",
+     "ts/src/lib/locales.txt",
+     "ts/src/lib/options.txt",
+     "ts/src/licenses/Go-LICENSE.txt",
+     "ts/src/licenses/TypeScript-LICENSE.txt",
+     "ts/src/licenses/TypeScript-NOTICE.txt",
+     "ts/src/licenses/Unicode-LICENSE.txt",
+     "ts/src/licenses/tsc-rs-LICENSE.txt",
+     "ts/src/licenses/tsrs-LICENSE.txt",
+     "ts/src/licenses/tsrs-NOTICE.txt",
+     "ts/src/module/module.h",
+     "ts/src/module/resolver.cpp",
+     "ts/src/module/util.cpp",
+     "ts/src/modulespecifiers/modulespecifiers.h",
+     "ts/src/modulespecifiers/preferences.cpp",
+     "ts/src/modulespecifiers/specifiers.cpp",
+     "ts/src/modulespecifiers/util.cpp",
+     "ts/src/outputpaths/outputpaths.cpp",
+     "ts/src/outputpaths/outputpaths.h",
+     "ts/src/packagejson/cache.cpp",
+     "ts/src/packagejson/packagejson.cpp",
+     "ts/src/packagejson/packagejson.h",
+     "ts/src/parser/class.h",
+     "ts/src/parser/helpers.cpp",
+     "ts/src/parser/members/jsdoc.cpp",
+     "ts/src/parser/members/parser.cpp",
+     "ts/src/parser/members/reparser.cpp",
+     "ts/src/parser/parse.cpp",
+     "ts/src/parser/parser.h",
+     "ts/src/parser/skim.cpp",
+     "ts/src/parser/utilities.cpp",
+     "ts/src/printer/printer.h",
+     "ts/src/printer/type_printer.cpp",
+     "ts/src/pseudochecker/lookup.cpp",
+     "ts/src/pseudochecker/pseudochecker.h",
+     "ts/src/rt/rt.cpp",
+     "ts/src/rt/rt.h",
+     "ts/src/rt/std.h",
+     "ts/src/scanner/regexp.cpp",
+     "ts/src/scanner/scanner.cpp",
+     "ts/src/scanner/scanner.h",
+     "ts/src/scanner/utilities.cpp",
+     "ts/src/scanner/vars.cpp",
+     "ts/src/semver/semver.h",
+     "ts/src/semver/version.cpp",
+     "ts/src/stringutil/stringutil.h",
+     "ts/src/stringutil/util.cpp",
+     "ts/src/stringutil/vars.cpp",
+     "ts/src/support/support.cpp",
+     "ts/src/support/support.h",
+     "ts/src/symlinks/known_symlinks.cpp",
+     "ts/src/symlinks/symlinks.h",
+     "ts/src/tools/layout.cpp",
+     "ts/src/tools/order.bin",
+     "ts/src/tsoptions/command_line_parser.cpp",
+     "ts/src/tsoptions/options.cpp",
+     "ts/src/tsoptions/parsed_command_line.cpp",
+     "ts/src/tsoptions/parsing_helpers.cpp",
+     "ts/src/tsoptions/show_config.cpp",
+     "ts/src/tsoptions/tsconfig_parsing.cpp",
+     "ts/src/tsoptions/tsoptions.h",
+     "ts/src/tsoptions/vars.cpp",
+     "ts/src/tspath/extension.cpp",
+     "ts/src/tspath/path.cpp",
+     "ts/src/tspath/rooted_path.cpp",
+     "ts/src/tspath/tspath.h",
+     "ts/src/tspath/vars.cpp",
+     "ts/src/unity.cpp",
+     "ts/src/version.h",
+     "ts/src/vfs/cached_vfs.h",
+     "ts/src/vfs/vfs.h",
+     "ts/src/vfs/vfs_match.cpp",
+     "ts/src/vfs/vfs_match.h"
+    ],
+    "files_removed": [],
+    "files_renamed": [],
+    "largest": [
+     {
+      "path": "ts/src/lib/libs.txt",
+      "lines_added": 77019,
+      "lines_removed": 0
+     },
+     {
+      "path": "ts/src/checker/members/checker.cpp",
+      "lines_added": 24529,
+      "lines_removed": 0
+     },
+     {
+      "path": "ts/src/lib/locales.txt",
+      "lines_added": 18590,
+      "lines_removed": 0
+     },
+     {
+      "path": "ts/src/parser/members/parser.cpp",
+      "lines_added": 5117,
+      "lines_removed": 0
+     },
+     {
+      "path": "ts/src/ast/utilities.cpp",
+      "lines_added": 2625,
+      "lines_removed": 0
+     },
+     {
+      "path": "ts/src/checker/node_builder.cpp",
+      "lines_added": 2534,
+      "lines_removed": 0
+     },
+     {
+      "path": "ts/src/binder/binder.cpp",
+      "lines_added": 2357,
+      "lines_removed": 0
+     },
+     {
+      "path": "ts/src/ast/ast.h",
+      "lines_added": 2273,
+      "lines_removed": 0
+     },
+     {
+      "path": "ts/src/checker/members/flow.cpp",
+      "lines_added": 2213,
+      "lines_removed": 0
+     },
+     {
+      "path": "ts/src/checker/members/relater.cpp",
+      "lines_added": 2084,
+      "lines_removed": 0
+     }
+    ]
+   },
+   "command_line": {
+    "accepted_f_options": {
+     "total": 107,
+     "added": [],
+     "removed": [],
+     "warns_changed": []
+    },
+    "driver_option_literals": {
+     "total": 253,
+     "added": [],
+     "removed": []
+    },
+    "environment_read": {
+     "total": 43,
+     "added": [],
+     "removed": [],
+     "changed": []
+    },
+    "environment_mentioned": {
+     "total": 4,
+     "added": [],
+     "removed": []
+    },
+    "help": {
+     "lines": 184,
+     "lines_added": [],
+     "lines_removed": [],
+     "short_help": {
+      "lines_added": [
+       "        ftlc install <tool>...        add a tool: ts (TypeScript, FTL TS)"
+      ],
+      "lines_removed": []
+     }
+    },
+    "help_options": {
+     "total": 89,
+     "added": [],
+     "removed": []
+    },
+    "help_environment": {
+     "total": 13,
+     "added": [],
+     "removed": []
+    },
+    "option_probe": {
+     "candidates": 320,
+     "by_exit_status": {
+      "0": 248,
+      "2": 71,
+      "4": 1
+     },
+     "status_changed": [],
+     "message_changed": []
+    }
+   },
+   "diagnostics": {
+    "warnings": {
+     "total": 78,
+     "added": [],
+     "removed": [],
+     "table_entries": 79,
+     "group_changes": [],
+     "ids_added": [],
+     "ids_removed": []
+    },
+    "messages": {
+     "total": 1729,
+     "by_class": {
+      "error": 1350,
+      "note": 252,
+      "warning": 127
+     },
+     "calls": 2129,
+     "calls_with_text": 2012,
+     "added": [
+      {
+       "class": "error",
+       "text": "%s has no %s for %s"
+      },
+      {
+       "class": "error",
+       "text": "%s has no %s for %s: ftlc and its tools are unchanged (`ftlc uninstall %s` first upgrades without it)"
+      },
+      {
+       "class": "error",
+       "text": "%s has no ftlc-%s/src/unity.cpp"
+      },
+      {
+       "class": "error",
+       "text": "%s has no source archive (%s): --from-source needs a release from 0.5.9 on"
+      },
+      {
+       "class": "error",
+       "text": "--from-source needs tar on PATH (to unpack %s)"
+      },
+      {
+       "class": "error",
+       "text": "building %s from source made no rtmemo.inc"
+      },
+      {
+       "class": "error",
+       "text": "building %s from source: `%s` failed (%s)"
+      },
+      {
+       "class": "error",
+       "text": "building %s from source: stage 2 built itself to different bytes (stage 3): not installed"
+      },
+      {
+       "class": "error",
+       "text": "building from source made no %s"
+      },
+      {
+       "class": "error",
+       "text": "cannot create a temporary directory in %s"
+      },
+      {
+       "class": "error",
+       "text": "cannot find the running compiler's file: %s; reinstall with\n%s"
+      },
+      {
+       "class": "error",
+       "text": "cannot remove %s: %s"
+      },
+      {
+       "class": "error",
+       "text": "cannot replace %s: %s (%s of release %s in place; `ftlc install%s` installs the rest)"
+      },
+      {
+       "class": "error",
+       "text": "cannot write %s (a full disk?)"
+      },
+      {
+       "class": "error",
+       "text": "cannot write to %s: %s; reinstall without sudo:\n%s"
+      },
+      {
+       "class": "error",
+       "text": "checksums.txt of %s is not a checksum list (two lines for %s)"
+      },
+      {
+       "class": "error",
+       "text": "is not available in the WebAssembly ftlc"
+      },
+      {
+       "class": "error",
+       "text": "is not available on Windows yet: see https://rysana.com/ftlc"
+      },
+      {
+       "class": "error",
+       "text": "no recipe to build %s from source"
+      },
+      {
+       "class": "error",
+       "text": "tar cannot unpack %s"
+      },
+      {
+       "class": "error",
+       "text": "the %s built from source does not run (%s --version)"
+      },
+      {
+       "class": "error",
+       "text": "the download of %s: its SHA-256 is %s, not %s as listed"
+      },
+      {
+       "class": "error",
+       "text": "the ftlc built from source says '%s', not ftlc %s"
+      },
+      {
+       "class": "error",
+       "text": "the source of %s has no ts/src/cli/main.cpp"
+      }
+     ],
+     "removed": [
+      {
+       "class": "error",
+       "text": "%s has no ftlc for %s"
+      },
+      {
+       "class": "error",
+       "text": "cannot find the running compiler's file: ftlc is unchanged; reinstall with\n%s"
+      },
+      {
+       "class": "error",
+       "text": "cannot write to %s: ftlc is unchanged; reinstall without sudo:\n%s"
+      },
+      {
+       "class": "error",
+       "text": "the download's SHA-256 is %s, not %s as listed: ftlc is unchanged"
+      },
+      {
+       "class": "error",
+       "text": "the server returned an error for %s: ftlc is unchanged; try again later"
+      }
+     ],
+     "reclassified": []
+    }
+   },
+   "library": {
+    "header_tables": {
+     "known_system_header": {
+      "total": 204,
+      "added": [],
+      "removed": []
+     },
+     "cxx_standard_header": {
+      "total": 111,
+      "added": [],
+      "removed": []
+     }
+    },
+    "prelude_section_names": {
+     "total": 160,
+     "added": [],
+     "removed": []
+    },
+    "runtime_functions": {
+     "total": 2203,
+     "total_without_underscore": 1387,
+     "files": []
+    },
+    "identifiers": {
+     "cxx": {
+      "total": 4903,
+      "added": [],
+      "removed": []
+     },
+     "c": {
+      "total": 3870,
+      "added": [],
+      "removed": []
+     }
+    },
+    "header_probe": {
+     "candidates": 440,
+     "controls": 18,
+     "include_c": {
+      "total": 284,
+      "controls_accepted": [
+       "arpa/zz-no-such-header.h",
+       "asm/zz-no-such-header.h",
+       "bits/zz-no-such-header.h",
+       "linux/zz-no-such-header.h",
+       "net/zz-no-such-header.h",
+       "netinet/zz-no-such-header.h",
+       "sys/zz-no-such-header.h"
+      ],
+      "gained": [],
+      "lost": [],
+      "controls_gained": [],
+      "controls_lost": []
+     },
+     "include_cxx": {
+      "total": 400,
+      "controls_accepted": [
+       "arpa/zz-no-such-header.h",
+       "asm/zz-no-such-header.h",
+       "bits/zz-no-such-header.h",
+       "linux/zz-no-such-header.h",
+       "net/zz-no-such-header.h",
+       "netinet/zz-no-such-header.h",
+       "sys/zz-no-such-header.h"
+      ],
+      "gained": [],
+      "lost": [],
+      "controls_gained": [],
+      "controls_lost": []
+     },
+     "has_include_c": {
+      "total": 227,
+      "controls_accepted": [],
+      "gained": [],
+      "lost": [],
+      "controls_gained": [],
+      "controls_lost": []
+     },
+     "has_include_cxx": {
+      "total": 344,
+      "controls_accepted": [],
+      "gained": [],
+      "lost": [],
+      "controls_gained": [],
+      "controls_lost": []
+     }
+    }
+   },
+   "language": {
+    "feature_macro_table": {
+     "total": 211,
+     "added": [],
+     "removed": [],
+     "changed": []
+    },
+    "unsupported_features": {
+     "total": 39,
+     "added": [],
+     "removed": [],
+     "changed": []
+    },
+    "predefined_macros": {
+     "c": {
+      "total": 431,
+      "added": [],
+      "removed": [],
+      "changed": [
+       {
+        "name": "__FTLC_PATCHLEVEL__",
+        "before": "8",
+        "after": "9"
+       },
+       {
+        "name": "__VERSION__",
+        "before": "\"ftlc 0.5.8\"",
+        "after": "\"ftlc 0.5.9\""
+       }
+      ]
+     },
+     "cxx": {
+      "total": 864,
+      "added": [],
+      "removed": [],
+      "changed": [
+       {
+        "name": "__FTLC_PATCHLEVEL__",
+        "before": "8",
+        "after": "9"
+       },
+       {
+        "name": "__VERSION__",
+        "before": "\"ftlc 0.5.8\"",
+        "after": "\"ftlc 0.5.9\""
+       }
+      ]
+     }
+    }
+   },
+   "docs": {
+    "changes_section": {
+     "heading": "## 0.5.9 (2026-12-30)",
+     "text": "- `ftlc install ts` installs FTL TS (`ftl-ts`), a TypeScript compiler, beside ftlc; `ftlc upgrade` keeps installed tools at the compiler's version.\n- `--from-source` builds from the release's source instead of downloading: `ftlc install ts --from-source` builds the tool with the running ftlc, and `ftlc upgrade --from-source` builds the compiler, which must build itself to the same bytes, then the installed tools with it. Each release carries its source as `ftlc-<version>-src.tar.gz`, listed in `checksums.txt`.\n- The installer takes tools as arguments: `curl -fsSL https://ftlc.sh | bash -s -- ts`.\n- FTL TS 0.25.2 (`ftl-ts`) is in this repository under `ts/`: a TypeScript compiler in C++ that takes the place of `tsc`, built by FTLC in two seconds. Each release carries `ftl-ts-<target>` and the source archive `ftlc-<version>-src.tar.gz`, listed in `checksums.txt`.\n- macOS: a program that loads libraries no longer crashes when a thread the system or a library started ends after calling into the program.",
+     "issue_references": []
+    },
+    "earlier_sections_changed": [],
+    "earlier_sections_removed": [],
+    "files_changed": [
+     {
+      "path": "docs/changes/v0.5.9.md",
+      "status": "added",
+      "added": 7,
+      "removed": 0,
+      "lines_added": [
+       "## 0.5.9 (2026-12-30)",
+       "",
+       "- `ftlc install ts` installs FTL TS (`ftl-ts`), a TypeScript compiler, beside ftlc; `ftlc upgrade` keeps installed tools at the compiler's version.",
+       "- `--from-source` builds from the release's source instead of downloading: `ftlc install ts --from-source` builds the tool with the running ftlc, and `ftlc upgrade --from-source` builds the compiler, which must build itself to the same bytes, then the installed tools with it. Each release carries its source as `ftlc-<version>-src.tar.gz`, listed in `checksums.txt`.",
+       "- The installer takes tools as arguments: `curl -fsSL https://ftlc.sh | bash -s -- ts`.",
+       "- FTL TS 0.25.2 (`ftl-ts`) is in this repository under `ts/`: a TypeScript compiler in C++ that takes the place of `tsc`, built by FTLC in two seconds. Each release carries `ftl-ts-<target>` and the source archive `ftlc-<version>-src.tar.gz`, listed in `checksums.txt`.",
+       "- macOS: a program that loads libraries no longer crashes when a thread the system or a library started ends after calling into the program."
+      ],
+      "lines_removed": []
+     },
+     {
+      "path": "docs/command-line.md",
+      "status": "modified",
+      "added": 30,
+      "removed": 1,
+      "lines_added": [
+       "ftlc upgrade [<version>] [--check] [--force] [--from-source]",
+       "ftlc install [<tool>...] [--from-source]",
+       "ftlc uninstall <tool>...",
+       "",
+       "## Tools",
+       "",
+       "Tools ship in each FTLC release and are installed beside `ftlc`, in the same directory (`~/.ftlc/bin`):",
+       "",
+       "```sh",
+       "ftlc install                    # list the tools, and which are installed",
+       "ftlc install ts                 # FTL TS (ftl-ts), a TypeScript compiler and type checker",
+       "ftlc uninstall ts",
+       "```",
+       "",
+       "A tool is always the one of the running `ftlc`'s release: `ftlc install` does not look for a newer one, and",
+       "`ftlc upgrade` brings every installed tool to the new version with the compiler. Each file is checked against the",
+       "release's `checksums.txt` (its SHA-256) before anything is replaced, and all of them are downloaded and checked",
+       "first: when a tool cannot be fetched, the compiler is not upgraded either, and the message names the tool. A",
+       "release that has no build of an installed tool for this machine is not installed (`ftlc uninstall` the tool",
+       "first). The installer installs tools after `ftlc`: `curl -fsSL https://ftlc.sh | bash -s -- ts`. On Windows,",
+       "`ftlc install` is not available yet: the installer takes the tools",
+       "(`& ([scriptblock]::Create((irm https://ftlc.sh/install.ps1))) ts`).",
+       "",
+       "`--from-source` builds instead of downloading: `ftlc install ts --from-source` builds the tool with the running",
+       "`ftlc`, and `ftlc upgrade --from-source` builds the compiler as [build from source](build.md) says (it must build",
+       "itself to the same bytes) and then the installed tools with it. The source is the release's",
+       "`ftlc-<version>-src.tar.gz` (the public repository's files under `ftlc-<version>/`, all but `checksums.txt`, which",
+       "lists it), checked like the binaries and unpacked with `tar`; releases from 0.5.9 on have it.",
+       "On x86-64 Linux `ftlc upgrade --from-source` takes about 10 seconds and says whether the result has the released",
+       "binary's bytes."
+      ],
+      "lines_removed": [
+       "ftlc upgrade [<version>] [--check] [--force]"
+      ]
+     },
+     {
+      "path": "docs/install.md",
+      "status": "modified",
+      "added": 2,
+      "removed": 1,
+      "lines_added": [
+       "ftlc upgrade   # the newest release (ftlc upgrade 0.5.5: that version), with the installed tools",
+       "ftlc install ts   # a tool, beside ftlc (curl -fsSL https://ftlc.sh | bash -s -- ts: both at once)"
+      ],
+      "lines_removed": [
+       "ftlc upgrade   # the newest release (ftlc upgrade 0.5.5: that version)"
+      ]
+     },
+     {
+      "path": "docs/start-here.md",
+      "status": "modified",
+      "added": 10,
+      "removed": 0,
+      "lines_added": [
+       "## Tools",
+       "",
+       "Tools come with each release and are installed beside `ftlc`, at its version:",
+       "",
+       "```sh",
+       "ftlc install ts   # FTL TS (ftl-ts): a TypeScript compiler and type checker",
+       "```",
+       "",
+       "`ftlc install` lists them; `ftlc upgrade` upgrades them with the compiler. See [tools](command-line.md#tools).",
+       ""
+      ],
+      "lines_removed": []
+     },
+     {
+      "path": "readme.md",
+      "status": "modified",
+      "added": 1,
+      "removed": 0,
+      "lines_added": [
+       "- Tools: [FTL TS](ts/readme.md), a fast TypeScript compiler built with FTLC: `ftlc install ts`"
+      ],
+      "lines_removed": []
+     }
+    ]
+   },
+   "training_programs": {
+    "total": 53,
+    "added": [],
+    "removed": [],
+    "changed": []
+   },
+   "plugins": {
+    "total": 19,
+    "added": [],
+    "removed": [],
+    "changed": [],
+    "folders": [
+     "data",
+     "layout",
+     "regex",
+     "si",
+     "soa",
+     "sql"
+    ],
+    "folders_added": [],
+    "folders_removed": [],
+    "built_in": []
+   },
+   "github_folder": {
+    "files_changed": [
+     {
+      "path": ".github/workflows/release.yml",
+      "status": "modified",
+      "added": 38,
+      "removed": 2,
+      "lines_added": [
+       "# none or it fails); FTLC must then build itself to the same bytes, then the tools (FTL TS, ts/), and match every",
+       "# SHA-256 in checksums.txt.",
+       "      # The source: the repository's files but checksums.txt (which lists this archive), each as a plain file (no",
+       "      # time, owner or git data) under ftlc-<version>/, so that every checkout gives the same bytes.",
+       "      - name: Source archive",
+       "        run: |",
+       "          mkdir -p dist",
+       "          git ls-files -z | grep -zvx checksums.txt | LC_ALL=C sort -z \\",
+       "            | tar --null --no-recursion -T - --mtime=@0 --owner=0 --group=0 --numeric-owner --mode=u+rw,go+r,go-w \\",
+       "                --format=ustar --transform=\"flags=r;s|^|ftlc-$VERSION/|\" -cf - \\",
+       "            | gzip -9n > \"dist/ftlc-$VERSION-src.tar.gz\"",
+       "            name=${name#\\*}",
+       "            case $name in *.tar.gz) continue ;; ftlc-*) ;; *) continue ;; esac  # (the source's, the tools': their own steps)",
+       "            target=${name#ftlc-} target=${target%.exe} target=${target%.wasm}",
+       "      # The arm64 Linux FTL TS stores its lib files by running once, here under qemu (as the build of each: its memory).",
+       "      - name: qemu",
+       "        run: command -v qemu-aarch64-static > /dev/null || { sudo apt-get update -q && sudo apt-get install -y -q qemu-user-static; }",
+       "      # FTL TS (ts/), as ts/docs/build.md says, by this release's compilers: stage 2 for x86-64 Linux (its code",
+       "      # reordered, its lib files stored inside), the cross compilers above for the others (macOS, Windows and",
+       "      # WebAssembly parse the lib files at each run).",
+       "      - name: FTL TS",
+       "        run: |",
+       "          cd ts && mkdir -p build",
+       "          ../build/stage2 -O3 src/tools/layout.cpp -o build/layout",
+       "          while read -r sum name; do",
+       "            name=${name#\\*}",
+       "            case $name in ftl-ts-*) ;; *) continue ;; esac",
+       "            target=${name#ftl-ts-} target=${target%.wasm}",
+       "            if [ \"$target\" = x64-linux ]; then cc=../build/stage2; else cc=../build/cross-$target; fi",
+       "            \"$cc\" -w -O3 -Isrc src/cli/main.cpp -o \"build/bare-$target\"",
+       "            case $target in",
+       "              x64-linux)",
+       "                build/layout apply \"build/bare-$target\" src/tools/order.bin build/moved",
+       "                build/moved --embed-libs \"../dist/$name\" ;;",
+       "              a64-linux) qemu-aarch64-static \"build/bare-$target\" --embed-libs \"../dist/$name\" ;;",
+       "              *) cp \"build/bare-$target\" \"../dist/$name\" ;;",
+       "            esac",
+       "          done < ../checksums.txt"
+      ],
+      "lines_removed": [
+       "# none or it fails); FTLC must then build itself to the same bytes and match every SHA-256 in checksums.txt.",
+       "            name=${name#\\*} target=${name#ftlc-} target=${target%.exe} target=${target%.wasm}"
+      ]
+     }
+    ]
+   }
   }
  ]
 }

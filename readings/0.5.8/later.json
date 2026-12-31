@@ -1,0 +1,125 @@
+{
+ "latest": "0.5.9",
+ "tests": [
+  {
+   "entry": "0.5.8-s01-e01",
+   "test": "tests/slice-01/e01c",
+   "latest": {
+    "rc": 134,
+    "stdout": "",
+    "first_error": ""
+   },
+   "latest_is": "as-the-entry's-release"
+  },
+  {
+   "entry": "0.5.8-s01-e01",
+   "test": "tests/slice-01/e01d",
+   "latest": {
+    "rc": 0,
+    "stdout": "opened\nnot opened\n",
+    "first_error": ""
+   },
+   "latest_is": "as-the-entry's-release"
+  },
+  {
+   "entry": "0.5.8-s01-e04",
+   "test": "tests/slice-01/e04.c",
+   "latest": {
+    "rc": 0,
+    "stdout": "1 42\n",
+    "first_error": ""
+   },
+   "latest_is": "as-the-entry's-release"
+  },
+  {
+   "entry": "0.5.8-s01-e05",
+   "test": "tests/slice-01/e05",
+   "latest": {
+    "rc": 0,
+    "stdout": "1\n1\n",
+    "first_error": ""
+   },
+   "latest_is": "as-the-entry's-release"
+  },
+  {
+   "entry": "0.5.8-s01-e06",
+   "test": "tests/slice-01/e06b.cpp",
+   "latest": {
+    "rc": 0,
+    "stdout": "2 4\n",
+    "first_error": ""
+   },
+   "latest_is": "as-the-entry's-release"
+  },
+  {
+   "entry": "0.5.8-s01-e07",
+   "test": "tests/slice-01/e07.cpp",
+   "latest": {
+    "rc": 0,
+    "stdout": "flat_map not defined\nflat_set not defined\n",
+    "first_error": ""
+   },
+   "latest_is": "as-the-entry's-release"
+  },
+  {
+   "entry": "0.5.8-s01-e10",
+   "test": "tests/slice-01/e10",
+   "latest": {
+    "rc": 1,
+    "stdout": "",
+    "first_error": "b.cpp:7:12: error: use of undeclared identifier 'pack'"
+   },
+   "latest_is": "as-the-entry's-release"
+  },
+  {
+   "entry": "0.5.8-s01-e12",
+   "test": "tests/slice-01/e12",
+   "latest": {
+    "rc": 0,
+    "stdout": "1\n1\n1\n",
+    "first_error": ""
+   },
+   "latest_is": "as-the-entry's-release"
+  },
+  {
+   "entry": "0.5.8-s02-e03",
+   "test": "tests/slice-02/e03b",
+   "latest": {
+    "rc": 139,
+    "stdout": "",
+    "first_error": ""
+   },
+   "latest_is": "as-the-entry's-release"
+  },
+  {
+   "entry": "0.5.8-s02-e05",
+   "test": "tests/slice-02/e05",
+   "latest": {
+    "rc": 0,
+    "stdout": "FTLC loads shared libraries only in a program built with -fdlopen\n",
+    "first_error": ""
+   },
+   "latest_is": "as-the-entry's-release"
+  },
+  {
+   "entry": "0.5.8-s02-e07",
+   "test": "tests/slice-02/e07a",
+   "latest": {
+    "rc": 134,
+    "stdout": "calling\n",
+    "first_error": ""
+   },
+   "latest_is": "as-the-entry's-release"
+  },
+  {
+   "entry": "0.5.8-s02-e07",
+   "test": "tests/slice-02/e07b",
+   "latest": {
+    "rc": 134,
+    "stdout": "calling\n",
+    "first_error": ""
+   },
+   "latest_is": "as-the-entry's-release"
+  }
+ ]
+}

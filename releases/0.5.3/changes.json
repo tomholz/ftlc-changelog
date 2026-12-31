@@ -717,7 +717,7 @@
     }
    ],
    "upstream": [],
-   "note": "The reader's three test programs are rejected by both releases and accepted by GCC and Clang, while the maintainer's comment on #347 states the case as fixed in 0.5.3. Both are recorded; whether the example in the issue's comment changes at 0.5.3 needs a run. The measured example of #347 is its title case, which changed at 0.5.2. The maintainer keeps the issue open for one more case."
+   "note": "The reader's three test programs are rejected by both releases and accepted by GCC and Clang, while the maintainer's comment on #347 states the case as fixed in 0.5.3. Both are recorded; whether the example in the issue's comment changes at 0.5.3 needs a run. The measured example of #347 is its title case, which changed at 0.5.2. The maintainer then kept the issue open for one more case and closed it after a retest with 0.5.7."
   },
   {
    "id": "0.5.3-c37",

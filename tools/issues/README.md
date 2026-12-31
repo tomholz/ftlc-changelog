@@ -44,7 +44,7 @@ Nothing with a reporter's text is written into this repository. Everything raw s
 
     # 5. the data
     python3 -I $T/analyze.py $FTLC_WORK/issues/snap $FTLC_WORK/cells.jsonl data \
-        --rerun $FTLC_WORK/cells-rerun.jsonl --versions $FTLC_WORK/versions.json --changes <ftlc source>/docs/changes.md
+        --rerun $FTLC_WORK/cells-rerun.jsonl --versions $FTLC_WORK/versions.json --changes <ftlc source>/docs/changes
     python3 -I $T/report.py data
 
 A new release: put its binary into `$FTLC_BIN/<version>/`, add the version and the time of its tag to `VERSIONS`
@@ -61,13 +61,13 @@ the cells that are missing.
 | `driver.py` | runs inside the sandbox: writes the example's files and runs the steps of one cell in the same sandbox, so they share the folder and `/tmp`; one result line per step |
 | `refshim.py` | stands in for `ftlc` in the reference cells: `g++`/`clang++` for C++, `gcc`/`clang` for C, each language on its own when a command mixes them; `-std=gnu++23`/`-std=gnu23` when the command names none (ftlc's documented defaults); `-fstrict-std` → `-pedantic-errors`; options only ftlc has are dropped |
 | `run.py` | one sandbox call per cell (case × target), one at a time; targets are the releases and `gcc`, `gcc-pedantic`, `clang`, `clang-pedantic` |
-| `analyze.py` | verdicts, timelines, the comparison with the maintainer's comments and with upstream's `docs/changes.md`, review flags → `data/` |
+| `analyze.py` | verdicts, timelines, the comparison with the maintainer's comments and with upstream's notes (`docs/changes/`), review flags → `data/` |
 | `report.py` | counts read off `data/` |
 | `show.py` | one issue in full for a reader: its text from the snapshot, every cell, the verdicts (prints reporters' text: for the work folder, not for this repository) |
 
 ## Which cells run a second time
 
-An outcome seen once may be chance (a race in the example, an address in the output, a time limit). All 15 ftlc
+An outcome seen once may be chance (a race in the example, an address in the output, a time limit). All ftlc
 cells of a case run a second time when one of these holds for the case:
 
 1. its outcome changes at two or more releases (this includes every "as expected, then differs, then as expected");
@@ -77,7 +77,7 @@ cells of a case run a second time when one of these holds for the case:
 5. a cell did not finish inside the sandbox's time limit.
 
 A cell whose two runs differ is `unstable`: its verdict becomes `unclear` and the case is flagged. A case with a
-single change point runs once; an example that fails by chance less often than once in 15 runs can pass as stable.
+single change point runs once; an example that fails by chance less often than once in as many runs as there are releases can pass as stable.
 
 ## Limits
 

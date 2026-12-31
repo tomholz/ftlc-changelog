@@ -1,0 +1,1 @@
+$FTLC -shared a.c -o a.so 2>&1 | grep -c "does not build shared libraries"; : > x.so; $FTLC a.c x.so -o p 2>&1 | grep -c "does not link shared libraries"

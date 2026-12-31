@@ -4,6 +4,11 @@ import re
 FOLD = 12  # lists longer than this are folded
 
 
+def notes_file(v):
+    """Upstream's notes for release v: one file for all releases up to 0.5.7, one file per release from 0.5.8 on."""
+    return "docs/changes.md" if [int(x) for x in v.split(".")] <= [0, 5, 7] else "docs/changes/v%s.md" % v
+
+
 def code(s):
     s = str(s)
     if "`" not in s:
@@ -136,7 +141,7 @@ def page(r):
     c = r["consistency"]
     checks = [
         ("`src/version.h` has the tag's version", c["version_header_is_tag"]),
-        ("First heading of `docs/changes.md` is the tag's version", c["changes_first_heading_is_tag"]),
+        ("First heading of `%s` is the tag's version" % notes_file(v), c["changes_first_heading_is_tag"]),
         ("Its date is the commit's date in UTC", c["changes_date_is_commit_date_utc"]),
         ("GitHub's release points at the tag's commit", c["github_target_is_tag_commit"]),
         ("Every line of `checksums.txt` equals the digest of the release file", c["checksums_txt_matches_assets"]),
@@ -151,8 +156,8 @@ def page(r):
     w(table(("Check", "Result"), [(a, yes_no(b)) for a, b in checks]))
     notes = []
     if c.get("changes_first_heading") and c["changes_date_is_commit_date_utc"] is False:
-        notes.append("- `docs/changes.md` dates the release %s; the commit's UTC date is %s.\n"
-                     % (c["changes_first_heading"]["date"], rel["commit_time"][:10]))
+        notes.append("- `%s` dates the release %s; the commit's UTC date is %s.\n"
+                     % (notes_file(v), c["changes_first_heading"]["date"], rel["commit_time"][:10]))
     if c.get("binaries_not_in_checksums_txt"):
         notes.append("- Release binaries without a line in `checksums.txt`: %s\n"
                      % ", ".join(code(n) for n in c["binaries_not_in_checksums_txt"]))
@@ -442,12 +447,12 @@ def page(r):
     w("### Upstream's notes for this release\n")
     cs = docs["changes_section"]
     if cs is None:
-        w("`docs/changes.md` of tag `%s` has no section for %s.\n" % (v, v))
+        w("`%s` of tag `%s` has no section for %s.\n" % (notes_file(v), v, v))
     else:
-        w("Quoted in full from `docs/changes.md` of tag `%s` ([upstream file](https://github.com/rysana-os/ftlc/blob/"
-          "%s/docs/changes.md), MIT licence, Copyright (c) 2026 Rysana, Inc.). In this page's Markdown `#` before a "
+        w("Quoted in full from `%s` of tag `%s` ([upstream file](https://github.com/rysana-os/ftlc/blob/"
+          "%s/%s), MIT licence, Copyright (c) 2026 Rysana, Inc.). In this page's Markdown `#` before a "
           "number is written `\\#`, so that issue numbers do not link to this repository; the text is otherwise "
-          "unchanged.\n" % (v, v))
+          "unchanged.\n" % (notes_file(v), v, v, notes_file(v)))
         w("> **%s**\n>\n" % cs["heading"].lstrip("# ") + "\n".join(
             ("> " + re.sub(r"#(?=\d)", r"\\#", line)).rstrip() for line in cs["text"].split("\n")) + "\n")
         refs = cs["issue_references"]

@@ -197,6 +197,12 @@
   "finding": "timeline-right-with-remark",
   "note": "The example compiles from 0.5.0 on. The maintainer's comment says that it no longer reproduces as of 0.5.5, which says when it was tried, not when it changed; the two agree."
  },
+ "260": {
+  "by": "ai-agent: targeted check",
+  "on": "2026-12-31",
+  "finding": "timeline-right-with-remark",
+  "note": "The example fails with the reported message up to 0.5.4 and compiles from 0.5.5. The maintainer's first comment says the same for 0.5.5 and keeps the issue open for a variant with alignas before the member, which a comment had added; the closing comment names 0.5.7 for every order of the specifiers. Both hold: the example here is the original one, and the alignas variant was not run."
+ },
  "275": {
   "by": "ai-agent: targeted check",
   "on": "2026-12-30",
@@ -208,6 +214,12 @@
   "on": "2026-12-30",
   "finding": "timeline-right-with-remark",
   "note": "The two-file example builds from 0.4.26 on, earlier than 0.5.0, the release the maintainer's comment names for the fix. The comment describes the fix for a function that takes a struct from the same header; this example may be covered by an earlier change, or the fix covers more than the example."
+ },
+ "281": {
+  "by": "ai-agent: targeted check",
+  "on": "2026-12-31",
+  "finding": "timeline-right-with-remark",
+  "note": "The example holds only the valignq line; it is rejected with the reported message up to 0.5.4 and assembles from 0.5.5. The maintainer's first comment places the four assembler items in 0.5.5 and says that two intrinsics are still missing; the closing comment names 0.5.7 for the whole report. The measurement agrees with the comments read together; the intrinsics are not part of the example."
  },
  "330": {
   "by": "ai-agent: random sample",
@@ -233,6 +245,12 @@
   "finding": "timeline-wrong",
   "note": "The report asks that the error message of a failing static_assert shows the text of its message object. From 0.5.5 the first error line reads 'static assertion failed: the size is wrong', and the maintainer's comment names 0.5.5 for the fix. The tool took the expected compiler message for program output, which a failing compile cannot meet, so it recorded 'differs' on every release. Read this issue as: differs up to 0.5.4, as expected from 0.5.5."
  },
+ "369": {
+  "by": "ai-agent: targeted check",
+  "on": "2026-12-31",
+  "finding": "timeline-right-with-remark",
+  "note": "The issue text was edited: the present example has a char array in the object and exits with the reported 250 on all 17 releases, where gcc and clang give 0. An earlier run of the first example, which has no such array, gave 250 up to 0.5.6 and 0 on 0.5.7. The maintainer's comment naming 0.5.7 describes that first example, so both hold; a later comment also reports the present example as unchanged on 0.5.8."
+ },
  "393": {
   "by": "ai-agent: random sample",
   "on": "2026-12-30",
@@ -244,6 +262,12 @@
   "on": "2026-12-30",
   "finding": "timeline-right",
   "note": "A feature request with a patch; labelled feature-request, not judged."
+ },
+ "414": {
+  "by": "ai-agent: targeted check",
+  "on": "2026-12-31",
+  "finding": "timeline-right-with-remark",
+  "note": "The example, which tests decltype(&T::f), exits with the reported 1 up to 0.5.4 and with 0 from 0.5.5. The maintainer's first comment names 0.5.5 for this form and says that the sizeof form, which the report mentions in a sentence, was still open; the closing comment names 0.5.7 for both. The measurement agrees with the comments read together; the sizeof form is not part of the example."
  },
  "492": {
   "by": "ai-agent: random sample",
@@ -377,6 +401,12 @@
   "finding": "timeline-right",
   "note": "Closed by its reporter about 40 minutes after it was opened, with no comment from the maintainer. All 15 releases print the reported error for iconv_t; gcc and clang build the example and it exits 0."
  },
+ "735": {
+  "by": "ai-agent: targeted check",
+  "on": "2026-12-31",
+  "finding": "timeline-misleading",
+  "note": "Up to 0.5.6 the nested format spec is ignored for map, pair and tuple, as reported; from 0.5.7 the program ends with std::format_error at the first of these calls. The maintainer's comment names 0.5.7 and explains that such a spec is invalid for these types; gcc and clang also reject the example, but at compile time, and that difference is why the timeline still reads 'differs'. Read this issue as: the reported behaviour changes at 0.5.7, to a rejection at run time instead of the output the report expected."
+ },
  "741": {
   "by": "ai-agent: targeted check",
   "on": "2026-12-30",
@@ -394,6 +424,24 @@
   "on": "2026-12-30",
   "finding": "timeline-right",
   "note": "All 15 releases print the reported error; gcc and clang accept the example. Open issue."
+ },
+ "753": {
+  "by": "ai-agent: targeted check",
+  "on": "2026-12-31",
+  "finding": "timeline-misleading",
+  "note": "The reported behaviour changes at 0.5.7, the release the maintainer's comment names: %5F gives 2023-5-6, and %5S gives 120 ms and leaves 3456 in the stream (next=51 left=3, where the report's expected block has next=52 left=3). The row still reads differs because the comparison is with gcc and clang here, which print 123 ms and next=52 left=2 for %5S, not the 120 ms the report asks for. The %S line also changed at 0.5.0, from a failed read to the line gcc and clang print."
+ },
+ "756": {
+  "by": "ai-agent: targeted check",
+  "on": "2026-12-31",
+  "finding": "timeline-misleading",
+  "note": "From 0.5.7 the example prints exactly the two lines the report expects ('q=[-s]' and 'pct=[-%02]'), and the maintainer's comment names 0.5.7 for the fix. The C++ library used with gcc and clang here prints the same text as ftlc up to 0.5.6, so the comparison with it reads 'unclear' before 0.5.7 and 'differs' after. Read this issue as: differs from the report's expectation up to 0.5.6, as expected from 0.5.7."
+ },
+ "764": {
+  "by": "ai-agent: targeted check",
+  "on": "2026-12-31",
+  "finding": "timeline-misleading",
+  "note": "From 0.5.7, the release the maintainer's comment names, the example prints exactly the line the report expects; up to 0.5.6 it prints the reported one. The row still reads differs because gcc and clang on this machine print facet_widen=[ ] for the direct facet call, where the report expects [_]; the two stream members the report is about give the same result as gcc and clang from 0.5.7."
  },
  "773": {
   "by": "ai-agent: targeted check",
@@ -539,6 +587,12 @@
   "finding": "timeline-right",
   "note": "The example builds up to 0.4.28, shows the reported error from 0.5.0 to 0.5.6, and builds again on 0.5.7. The report (for a64-macos) says 0.4.25 compiles it and 0.5.4 and 0.5.5 do not; the same shows on x64-linux. The issue is open and upstream's notes for 0.5.7 do not name it."
  },
+ "1205": {
+  "by": "ai-agent: targeted check",
+  "on": "2026-12-31",
+  "finding": "timeline-wrong",
+  "note": "The report is about dlopen of a macOS system framework on a64-macos, which the x64-linux binaries cannot show: the framework does not exist here, and the gcc and clang builds exit with 1 as well. What changes on x64-linux is the message, which from 0.5.8 says that shared libraries are loaded only in a program built with -fdlopen; the maintainer's comment names 0.5.8 for the macOS fix. Read this issue as: not judged here."
+ },
  "1239": {
   "by": "ai-agent: random sample",
   "on": "2026-12-30",
@@ -670,5 +724,125 @@
   "on": "2026-12-30",
   "finding": "timeline-right",
   "note": "The example builds up to 0.5.5 and shows the reported error on 0.5.6 and 0.5.7, as the report says; gcc and clang build it."
+ },
+ "1670": {
+  "by": "ai-agent: targeted check",
+  "on": "2026-12-31",
+  "finding": "timeline-right",
+  "note": "The two-file example builds and exits with the expected 4 up to 0.5.6; from 0.5.7 to 0.5.9 it is rejected with the reported \"use of undeclared identifier '(anonymous2)::twice'\". This matches the report, which names 0.5.7 as the first release with the error."
+ },
+ "1671": {
+  "by": "ai-agent: targeted check",
+  "on": "2026-12-31",
+  "finding": "timeline-right",
+  "note": "The two-file example builds and exits with the expected 1 up to 0.4.28; from 0.5.0 to 0.5.9 it fails with the reported message. The report names 0.5.5 to 0.5.7 as failing, which agrees; gcc and clang build it."
+ },
+ "1672": {
+  "by": "ai-agent: targeted check",
+  "on": "2026-12-31",
+  "finding": "timeline-right",
+  "note": "The two-file example builds and exits with the expected 1 up to 0.5.6; from 0.5.7 to 0.5.9 it is rejected with the reported \"redefinition of 'erase'\". This matches the report, which names 0.5.7 as the first release with the error."
+ },
+ "1673": {
+  "by": "ai-agent: targeted check",
+  "on": "2026-12-31",
+  "finding": "timeline-right",
+  "note": "The two-file example builds and exits with the expected 6 up to 0.5.6; from 0.5.7 to 0.5.9 the call is rejected as ambiguous with the reported message. This agrees with the report, which names 0.5.7 as the first release with the error; gcc and clang build it."
+ },
+ "1674": {
+  "by": "ai-agent: targeted check",
+  "on": "2026-12-31",
+  "finding": "timeline-right",
+  "note": "The two-file example builds and exits with 0 up to 0.5.6; from 0.5.7 to 0.5.9 it is rejected with the reported \"use of undeclared identifier 'width'\". This matches the report, which names 0.5.7 as the first release with the error."
+ },
+ "1675": {
+  "by": "ai-agent: targeted check",
+  "on": "2026-12-31",
+  "finding": "timeline-right",
+  "note": "The two C files build and the program exits with 0 up to 0.5.6 (with a warning about incompatible pointer types in impl.c); from 0.5.7 to 0.5.9 the compile fails with the reported 'conflicting types' message. This agrees with the report, which names 0.5.7 as the first release with the error; gcc and clang build it."
+ },
+ "1676": {
+  "by": "ai-agent: targeted check",
+  "on": "2026-12-31",
+  "finding": "timeline-right",
+  "note": "The two-file example builds and exits with 0 up to 0.5.6; from 0.5.7 to 0.5.9 it is rejected with the reported \"function used as a value\". This matches the report, which names 0.5.7 as the first release with the error."
+ },
+ "1699": {
+  "by": "ai-agent: targeted check",
+  "on": "2026-12-31",
+  "finding": "timeline-right",
+  "note": "Reported for a64-linux, and x64-linux shows the same: the example compiles and exits with 0 up to 0.4.28, and from 0.5.0 to 0.5.9 it fails with the reported \"use of undeclared identifier 'use'\". The report names only 0.5.9; gcc and clang build it."
+ },
+ "1760": {
+  "by": "ai-agent: targeted check",
+  "on": "2026-12-31",
+  "finding": "timeline-right-with-remark",
+  "note": "Both file orders build and exit with 0 up to 0.5.7; on 0.5.8 and 0.5.9 both are rejected with the reported \"use of undeclared identifier 'cell_width'\", each time in the second file (reported for arm64 macOS, the same on x64-linux). The macro variant and the comparison of addresses, which the report also describes, were not run."
+ },
+ "1765": {
+  "by": "ai-agent: targeted check",
+  "on": "2026-12-31",
+  "finding": "timeline-right",
+  "note": "Reported for arm64 macOS, and x64-linux shows the same: the example compiles and exits with 0 up to 0.5.6, and from 0.5.7 to 0.5.9 it fails with the first message the report quotes (\"no overload of 'empty' takes 0 arguments\"). The report names the same releases, 0.5.6 as good and 0.5.7 as the first that fails."
+ },
+ "1766": {
+  "by": "ai-agent: targeted check",
+  "on": "2026-12-31",
+  "finding": "timeline-right-with-remark",
+  "note": "The example exits with 0 up to 0.5.6 and with the reported 1 from 0.5.7 to 0.5.9 (reported for arm64 macOS, the same on x64-linux). The self-check reads not-shown only because the tool took 0.5.6, which the report names as the last release that works, for the reported release."
+ },
+ "1789": {
+  "by": "ai-agent: targeted check",
+  "on": "2026-12-31",
+  "finding": "timeline-right",
+  "note": "Reported for arm64 macOS, and x64-linux shows the same. The command without the C file works on all 17 releases; the one with the added C file works up to 0.5.4 and fails from 0.5.5 to 0.5.9 with the reported \"'Input' does not name a type\". The report names the same releases, 0.5.4 as good and 0.5.5 as the first that fails."
+ },
+ "1793": {
+  "by": "ai-agent: targeted check",
+  "on": "2026-12-31",
+  "finding": "timeline-right",
+  "note": "The example prints invalid=0, as gcc and clang do, up to 0.4.28, and the reported invalid=1 from 0.5.0 to 0.5.9. The report names 0.5.8 and 0.5.5; the cells place the start at 0.5.0."
+ },
+ "1839": {
+  "by": "ai-agent: targeted check",
+  "on": "2026-12-31",
+  "finding": "timeline-right",
+  "note": "At -O2 the program prints the expected 30000001 up to 0.5.3; from 0.5.4 to 0.5.9 it compiles without a warning and ends with a segmentation fault (exit code 139), which is the reported outcome. The report names only 0.5.9; gcc and clang print the expected number."
+ },
+ "1929": {
+  "by": "ai-agent: targeted check",
+  "on": "2026-12-31",
+  "finding": "timeline-right",
+  "note": "The two-file example exits with 0 up to 0.5.6 and with the reported 1 from 0.5.7 to 0.5.9. Clang gives 0; gcc stops with an internal compiler error on this example, as the report also says, so the expected result rests on the report and Clang."
+ },
+ "1937": {
+  "by": "ai-agent: targeted check",
+  "on": "2026-12-31",
+  "finding": "timeline-right",
+  "note": "The example compiles and exits with 0 up to 0.4.28; from 0.5.0 to 0.5.9 it fails with the reported \"'V<int>::rf' is declared but never defined\". The report names only 0.5.9 and also mentions two related forms, which were not run; gcc and clang build the example."
+ },
+ "1977": {
+  "by": "ai-agent: targeted check",
+  "on": "2026-12-31",
+  "finding": "timeline-right-with-remark",
+  "note": "The example exits with 0 on 0.4.22 and 0.4.23 and with the reported 1 from 0.4.24 to 0.5.9. The exit code covers two sizes at once, the unnamed and the named struct, and does not tell which one is off; the report says for 0.5.9 that it is the unnamed one."
+ },
+ "1998": {
+  "by": "ai-agent: targeted check",
+  "on": "2026-12-31",
+  "finding": "timeline-right-with-remark",
+  "note": "The byte example exits with the expected 0 at -O3 up to 0.4.28 and with 1 from 0.5.0 to 0.5.9; at -O0 it exits with 0 on every release, as do the gcc and clang builds at both levels. The wrong value quoted in the report comes from its second, 16-bit example, which was not run; the byte example that was run shows the wrong result at -O3 that the report describes."
+ },
+ "1999": {
+  "by": "ai-agent: targeted check",
+  "on": "2026-12-31",
+  "finding": "timeline-right-with-remark",
+  "note": "The first example builds and exits with the expected 5 up to 0.5.7; on 0.5.8 and 0.5.9 it is rejected with the reported \"multiple definition of 'f(int)'\", which matches the report. The second form in the report, with everything in one header and a weak function, was not run."
+ },
+ "2002": {
+  "by": "ai-agent: targeted check",
+  "on": "2026-12-31",
+  "finding": "timeline-right-with-remark",
+  "note": "The example compiles and exits with 0 on 0.4.22 to 0.4.25; from 0.4.26 to 0.5.9 the compiler stops with the reported internal compiler error (signal 11). gcc builds the example and it exits with 0. clang fails here only at the link step, because the command has no -latomic, which the report says clang needs; the references therefore disagree and the report's expected exit code decides."
  }
 }

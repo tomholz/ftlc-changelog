@@ -230,7 +230,7 @@
     }
    ],
    "upstream": [],
-   "note": "The issue is still open: the maintainer states that 0.5.2 fixes the case of its title, 0.5.3 a second one, and that a third remains."
+   "note": "The maintainer stated that 0.5.2 fixes the case of the issue's title, 0.5.3 a second one, and that a third remained; the issue was closed after a retest with 0.5.7."
   },
   {
    "id": "0.5.2-c13",
@@ -387,11 +387,11 @@
  "issues_without_change": [
   {
    "issue": 456,
-   "why": "The maintainer first named 0.5.0, then reopened the issue and stated that the example still fails on 0.5.2; the example shows no change here."
+   "why": "The maintainer first named 0.5.0, then reopened the issue and stated that the example still fails on 0.5.2; the last comment names 0.5.7, and the example shows no change here."
   },
   {
    "issue": 525,
-   "why": "The maintainer first named 0.5.0, then reopened the issue and stated that the example still fails on 0.5.2; the example shows no change here."
+   "why": "The maintainer first named 0.5.0, then reopened the issue and stated that the example still fails on 0.5.2; the last comment names 0.5.7, and the example shows no change here."
   },
   {
    "issue": 693,

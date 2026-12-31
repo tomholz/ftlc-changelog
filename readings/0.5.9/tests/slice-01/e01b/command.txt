@@ -1,0 +1,1 @@
+$FTLC help | grep "install <tool>"

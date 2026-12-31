@@ -54,7 +54,7 @@ Upstream's notes for this release have only the general bullet, which is linked 
 - The parser now handles a template instantiation that gives no type before a nested name such as '::type', a case in which it read through a null pointer. (*read*; [#613](https://github.com/rysana-os/ftlc/issues/613)†) `c03`
   - Note: Effect changed from unknown to crash after the issue, whose example stopped the compiler up to 0.4.28. That example already compiles from 0.5.0 on, the release the maintainer first named; the follow-up places the null check itself in 0.5.2. The reader found no program that behaves differently between 0.5.1 and 0.5.2.
 - A member template conversion operator whose target starts with '::' is now recognized as a conversion. (**tested**; [#347](https://github.com/rysana-os/ftlc/issues/347)) `c12`
-  - Note: The issue is still open: the maintainer states that 0.5.2 fixes the case of its title, 0.5.3 a second one, and that a third remains.
+  - Note: The maintainer stated that 0.5.2 fixes the case of the issue's title, 0.5.3 a second one, and that a third remained; the issue was closed after a retest with 0.5.7.
 - The type of a non-type template parameter is now looked up where the template is declared, not in the class that uses the template. (**tested**, **upstream**; [#300](https://github.com/rysana-os/ftlc/issues/300)) `c13`
   - Note: A second effect, compile-accepts: the issue's enum example was rejected before. The reader found that an unqualified global alias, hidden by a class of the same name at the place of use, is rejected by both releases and accepted by GCC and Clang.
 
@@ -113,8 +113,8 @@ A timeline of this table was wrong or misleading for 6 of 60 issues read by hand
 
 <details><summary>Issues connected with this release that no change above could be linked to (7)</summary>
 
-- [#456](https://github.com/rysana-os/ftlc/issues/456): The maintainer first named 0.5.0, then reopened the issue and stated that the example still fails on 0.5.2; the example shows no change here.
-- [#525](https://github.com/rysana-os/ftlc/issues/525): The maintainer first named 0.5.0, then reopened the issue and stated that the example still fails on 0.5.2; the example shows no change here.
+- [#456](https://github.com/rysana-os/ftlc/issues/456): The maintainer first named 0.5.0, then reopened the issue and stated that the example still fails on 0.5.2; the last comment names 0.5.7, and the example shows no change here.
+- [#525](https://github.com/rysana-os/ftlc/issues/525): The maintainer first named 0.5.0, then reopened the issue and stated that the example still fails on 0.5.2; the last comment names 0.5.7, and the example shows no change here.
 - [#693](https://github.com/rysana-os/ftlc/issues/693): The maintainer first named 0.5.0, then reopened the issue and stated that the example still fails on 0.5.2; the example shows no change here.
 - [#706](https://github.com/rysana-os/ftlc/issues/706): The example's result is the same as on 0.5.1; the maintainer first named 0.5.0, reopened the issue and then named 0.5.5.
 - [#898](https://github.com/rysana-os/ftlc/issues/898): An open report about run time on a64. Its result is marked as changing here only because the program prints a measured time; no entry concerns it.

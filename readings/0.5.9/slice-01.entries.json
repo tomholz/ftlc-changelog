@@ -1,0 +1,281 @@
+{
+ "release": "0.5.9",
+ "previous": "0.5.8",
+ "slice": "slice-01",
+ "reader": "Claude Opus 5.6",
+ "entries": [
+  {
+   "id": "0.5.9-s01-e01",
+   "summary": "`ftlc install [<tool>...] [--from-source]` and `ftlc uninstall <tool>...` are new commands, with their own help (`ftlc install --help`), a line in `ftlc help`, and messages for an unknown tool or argument; the one tool known is `ts` (FTL TS, a TypeScript compiler and type checker).",
+   "kind": "new",
+   "effect": "unknown",
+   "area": "driver-and-options",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0005",
+    "H0006",
+    "H0008"
+   ],
+   "evidence": [
+    {
+     "file": "src/driver/main.cpp",
+     "function": "main_on_large_stack",
+     "what": "A first argument `install` or `uninstall` now goes to the functions of upgrade.cpp; before, it was taken as the name of an input file."
+    },
+    {
+     "file": "src/driver/main.cpp",
+     "function": "help_lines",
+     "what": "The usage text has a new line for `install <tool>...`."
+    },
+    {
+     "file": "src/driver/upgrade.cpp",
+     "function": "install_help, parse_tools, usage_error",
+     "what": "New help text and argument parser; the table `tools` has one row, `ts` with the program `ftl-ts`. `--from-source` is accepted by `install` only."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-01/e01a",
+     "command": "$FTLC install --help",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "FTLC is a C and C++ compiler (0.5.8)\n\nUsage:  ftlc [options] <files>...     compile and link a program (a.out)\n        ftlc run <file> [args]...     compile and run it (also a #! script)\n        ftlc help [<topic>]           more options and details\n        ftlc upgrade [<version>]      get the newest version, or <version>\n\nExamples:\n  ftlc hello.c && ./a.out\n  ftlc -Wall -o app main.cpp util.cpp\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "Usage:  ftlc install [<tool>...] [--from-source]\n  install tools beside ftlc, of ftlc's own version (no <tool>: list them)\n  (downloads them with curl or wget; Linux and macOS)\n  --from-source   build them from the release's source with this ftlc\nUsage:  ftlc uninstall <tool>...\n  remove them (ftlc upgrade keeps installed tools at ftlc's version)\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "Usage: gcc [options] file...\nOptions:\n  -pass-exit-codes         Exit with highest error code from a phase.\n  --help                   Display this information.\n  --target-help            Display target specific command line options (including assembler and linker options).\n  --help={common|optimizers|params|target|warnings|[^]{joined|separate|undocumented}}[,...].\n                           Displ"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "OVERVIEW: clang LLVM compiler\n\nUSAGE: clang-23 [options] file...\n\nOPTIONS:\n  -###                    Print (but do not run) the commands to run for this compilation\n  --analyzer-output <value>\n                          Static analyzer report output format (html|plist|plist-multi-file|plist-html|sarif|sarif-html|text).\n  --analyze               Run the static analyzer\n  -B <prefix>             Sear"
+     }
+    },
+    {
+     "path": "tests/slice-01/e01b",
+     "command": "$FTLC help | grep \"install <tool>\"",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "stdout": ""
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "        ftlc install <tool>...        add a tool: ts (TypeScript, FTL TS)\n"
+     },
+     "gcc": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "collect2: error: ld returned 1 exit status"
+     },
+     "clang": {
+      "rc": 1,
+      "stdout": "",
+      "first_error": "clang: error: no such file or directory: 'help'; did you mean '-help'?"
+     }
+    },
+    {
+     "path": "tests/slice-01/e01c",
+     "command": "$FTLC install nosuch 2>&1 | head -1; $FTLC install --bogus 2>&1 | head -1; $FTLC uninstall --from-source ts 2>&1 | head -1; $FTLC uninstall 2>&1 | head -1",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "ftlc: error: cannot open 'install': No such file or directory\nftlc: error: unrecognized command-line option '--bogus'\nftlc: error: unrecognized command-line option '--from-source'\nftlc: error: cannot open 'uninstall': No such file or directory\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "ftlc: error: install: unknown tool 'nosuch' (tools: ts)\nftlc: error: install: unknown argument '--bogus'\nftlc: error: uninstall: unknown argument '--from-source'\nftlc: error: uninstall: which tool? (tools: ts)\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "/usr/bin/ld.bfd: cannot find install: No such file or directory\ngcc: error: unrecognized command-line option ‘--bogus’\ngcc: error: unrecognized command-line option ‘--from-source’; did you mean ‘-fpad-source’?\n/usr/bin/ld.bfd: cannot find uninstall: No such file or directory\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "clang: error: no such file or directory: 'install'\nclang: error: unknown argument: '--bogus'\nclang: error: unknown argument: '--from-source'\nclang: error: no such file or directory: 'uninstall'\n"
+     }
+    }
+   ],
+   "notes": "GCC and Clang have no such command and are no reference here. An input file whose name is exactly `install` or `uninstall` can no longer be the first argument (write ./install). What the commands do is in slice-02."
+  },
+  {
+   "id": "0.5.9-s01-e02",
+   "summary": "`ftlc upgrade` accepts `--from-source`, which builds the wanted release from its source archive with the installed ftlc instead of downloading the binary, and its help describes the option.",
+   "kind": "new",
+   "effect": "unknown",
+   "area": "driver-and-options",
+   "targets": [
+    "all"
+   ],
+   "confidence": "tested",
+   "hunks": [
+    "H0008",
+    "H0009",
+    "H0011"
+   ],
+   "evidence": [
+    {
+     "file": "src/driver/upgrade.cpp",
+     "function": "parse, help",
+     "what": "`--from-source` is a known argument; before, it was reported as an unknown argument."
+    },
+    {
+     "file": "src/driver/upgrade.cpp",
+     "function": "unpack_source",
+     "what": "Downloads ftlc-<version>-src.tar.gz, compares its SHA-256 with checksums.txt and unpacks it with `tar` in a temporary folder; a release without the archive is refused with a message naming 0.5.9 as the first that has it."
+    },
+    {
+     "file": "src/driver/upgrade.cpp",
+     "function": "build_compiler",
+     "what": "Builds the compiler in three stages, stops if stages 2 and 3 are not the same bytes, checks the version it prints, and says whether the result has the bytes of the released binary."
+    }
+   ],
+   "tests": [
+    {
+     "path": "tests/slice-01/e02a",
+     "command": "$FTLC upgrade --from-source --bogus 2>&1 | head -1",
+     "shows_difference": true,
+     "old": {
+      "rc": 0,
+      "stdout": "ftlc: error: upgrade: unknown argument '--from-source'\n"
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "ftlc: error: upgrade: unknown argument '--bogus'\n"
+     },
+     "gcc": {
+      "rc": 0,
+      "stdout": "gcc: error: unrecognized command-line option ‘--from-source’; did you mean ‘-fpad-source’?\n"
+     },
+     "clang": {
+      "rc": 0,
+      "stdout": "clang: error: unknown argument: '--from-source'\n"
+     }
+    },
+    {
+     "path": "tests/slice-01/e02b",
+     "command": "$FTLC upgrade --help | grep -A1 -e --from-source",
+     "shows_difference": true,
+     "old": {
+      "rc": 1,
+      "stdout": ""
+     },
+     "new": {
+      "rc": 0,
+      "stdout": "Usage:  ftlc upgrade [<version>] [--check] [--force] [--from-source]\n  install the newest release, or <version> (newer or older), and the\n--\n  --from-source   build it from the release's source (and check that\n                  it builds itself to the same bytes)\n"
+     },
+     "gcc": {
+      "rc": 1,
+      "stdout": ""
+     },
+     "clang": {
+      "rc": 1,
+      "stdout": ""
+     }
+    }
+   ],
+   "notes": "The tests show that the option is accepted and described; the build itself needs a download and was only read. The option's use in `upgrade` is in slice-02 (0.5.9-s02-e05). A signal removes the tracked temporary files; the temporary source folder is removed by a destructor, which a signal does not run."
+  },
+  {
+   "id": "0.5.9-s01-e03",
+   "summary": "When a downloaded file does not have the listed SHA-256, `ftlc upgrade` now names the file in its message (\"the download of <file>: its SHA-256 is ..., not ... as listed\").",
+   "kind": "behaviour",
+   "effect": "diagnostic",
+   "area": "driver-and-options",
+   "targets": [
+    "x64-linux",
+    "a64-linux",
+    "a64-macos"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0011"
+   ],
+   "evidence": [
+    {
+     "file": "src/driver/upgrade.cpp",
+     "function": "download",
+     "what": "The message starts with the file's name; before it read \"the download's SHA-256 is ...\". The file is dropped and the installed one kept, as before."
+    }
+   ],
+   "tests": [],
+   "notes": "Needs a download, so not tested. The earlier message is in the removed lines of slice-02."
+  },
+  {
+   "id": "0.5.9-s01-e04",
+   "summary": "A release now also has a source archive (ftlc-<version>-src.tar.gz) and the FTL TS programs (ftl-ts-x64-linux, ftl-ts-a64-linux, ftl-ts-a64-macos, ftl-ts-x64-windows, ftl-ts-wasm32-wasi.wasm), each listed in checksums.txt.",
+   "kind": "new",
+   "effect": "unknown",
+   "area": "build-and-release",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0001",
+    "H0002",
+    "H0003",
+    "H0004"
+   ],
+   "evidence": [
+    {
+     "file": ".github/workflows/release.yml",
+     "function": "Source archive",
+     "what": "New step: packs the repository's files except checksums.txt with fixed times, owners and modes, so that each checkout gives the same bytes."
+    },
+    {
+     "file": ".github/workflows/release.yml",
+     "function": "FTL TS",
+     "what": "New steps: build the program in ts/ with this release's compilers for each ftl-ts-* line of checksums.txt; the arm64 Linux one is run once under qemu to store its library files."
+    },
+    {
+     "file": ".github/workflows/release.yml",
+     "function": "Binaries",
+     "what": "The loop over checksums.txt skips the archive and the tools, which have their own steps."
+    }
+   ],
+   "tests": [],
+   "notes": "The names of the files come from checksums.txt at the tag 0.5.9, which is outside the slice; at 0.5.8 it lists ftlc programs only. The content of ts/ was not read."
+  },
+  {
+   "id": "0.5.9-s01-e05",
+   "summary": "Internal: the upgrade code is split into functions shared by `upgrade`, `install` and `uninstall`, and up to 16 temporary files are tracked for removal on a signal instead of one.",
+   "kind": "internal",
+   "effect": "none-visible",
+   "area": "driver-and-options",
+   "targets": [
+    "all"
+   ],
+   "confidence": "read",
+   "hunks": [
+    "H0007",
+    "H0008",
+    "H0009",
+    "H0010",
+    "H0011"
+   ],
+   "evidence": [
+    {
+     "file": "src/driver/upgrade.cpp",
+     "function": "track, forget, drop, on_signal",
+     "what": "`pending` holds 16 file names, set where a file is created; before, `fetch` stored one name."
+    },
+    {
+     "file": "src/driver/upgrade.cpp",
+     "function": "run_child",
+     "what": "New parameters for the working folder, environment and time limit (600 s unless given, as before)."
+    }
+   ],
+   "tests": [],
+   "notes": ""
+  }
+ ],
+ "not_explained": []
+}

@@ -1,0 +1,1 @@
+cp $FTLC ./ftlc && ./ftlc upgrade 0.5.9 --force --from-source; echo "rc $?"; ls -A

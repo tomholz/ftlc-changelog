@@ -45,11 +45,11 @@
  "issues_without_change": [
   {
    "issue": 456,
-   "why": "Open. The maintainer's comment names 0.5.1 as a release where the example still fails; its result is the same on both releases."
+   "why": "The maintainer's comment names 0.5.1 as a release where the example still fails, and a later one names 0.5.7 for the fix; its result is the same on both releases."
   },
   {
    "issue": 525,
-   "why": "Open. The maintainer's comment names 0.5.1 as a release where the example still fails; its result is the same on both releases."
+   "why": "The maintainer's comment names 0.5.1 as a release where the example still fails, and a later one names 0.5.7 for the fix; its result is the same on both releases."
   },
   {
    "issue": 568,

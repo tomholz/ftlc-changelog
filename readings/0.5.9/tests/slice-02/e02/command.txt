@@ -1,0 +1,1 @@
+cp $FTLC ./ftlc && ./ftlc install ts; echo "rc $?"; ls -A

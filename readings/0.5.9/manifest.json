@@ -1,0 +1,189 @@
+{
+ "old": "0.5.8",
+ "new": "0.5.9",
+ "paths": [
+  "src",
+  "plugins",
+  ".github"
+ ],
+ "max_changed_lines_per_slice": 600,
+ "slices": [
+  {
+   "slice": "slice-01",
+   "hunks": 11,
+   "files": [
+    ".github/workflows/release.yml",
+    "src/driver/main.cpp",
+    "src/driver/upgrade.cpp"
+   ],
+   "added": 451,
+   "removed": 43
+  },
+  {
+   "slice": "slice-02",
+   "hunks": 6,
+   "files": [
+    "src/driver/upgrade.cpp",
+    "src/rt/runtime/dlopen.c",
+    "src/version.h"
+   ],
+   "added": 159,
+   "removed": 52
+  }
+ ],
+ "hunks": [
+  {
+   "id": "H0001",
+   "slice": "slice-01",
+   "file": ".github/workflows/release.yml",
+   "old_line": 1,
+   "new_line": 1,
+   "added": 2,
+   "removed": 1
+  },
+  {
+   "id": "H0002",
+   "slice": "slice-01",
+   "file": ".github/workflows/release.yml",
+   "old_line": 59,
+   "new_line": 60,
+   "added": 9,
+   "removed": 0
+  },
+  {
+   "id": "H0003",
+   "slice": "slice-01",
+   "file": ".github/workflows/release.yml",
+   "old_line": 109,
+   "new_line": 119,
+   "added": 3,
+   "removed": 1
+  },
+  {
+   "id": "H0004",
+   "slice": "slice-01",
+   "file": ".github/workflows/release.yml",
+   "old_line": 126,
+   "new_line": 138,
+   "added": 24,
+   "removed": 0
+  },
+  {
+   "id": "H0005",
+   "slice": "slice-01",
+   "file": "src/driver/main.cpp",
+   "old_line": 667,
+   "new_line": 667,
+   "added": 1,
+   "removed": 0
+  },
+  {
+   "id": "H0006",
+   "slice": "slice-01",
+   "file": "src/driver/main.cpp",
+   "old_line": 3840,
+   "new_line": 3841,
+   "added": 5,
+   "removed": 0
+  },
+  {
+   "id": "H0007",
+   "slice": "slice-01",
+   "file": "src/driver/upgrade.cpp",
+   "old_line": 1,
+   "new_line": 1,
+   "added": 5,
+   "removed": 0
+  },
+  {
+   "id": "H0008",
+   "slice": "slice-01",
+   "file": "src/driver/upgrade.cpp",
+   "old_line": 36,
+   "new_line": 41,
+   "added": 89,
+   "removed": 18
+  },
+  {
+   "id": "H0009",
+   "slice": "slice-01",
+   "file": "src/driver/upgrade.cpp",
+   "old_line": 113,
+   "new_line": 189,
+   "added": 3,
+   "removed": 1
+  },
+  {
+   "id": "H0010",
+   "slice": "slice-01",
+   "file": "src/driver/upgrade.cpp",
+   "old_line": 134,
+   "new_line": 212,
+   "added": 0,
+   "removed": 1
+  },
+  {
+   "id": "H0011",
+   "slice": "slice-01",
+   "file": "src/driver/upgrade.cpp",
+   "old_line": 161,
+   "new_line": 238,
+   "added": 310,
+   "removed": 21
+  },
+  {
+   "id": "H0012",
+   "slice": "slice-02",
+   "file": "src/driver/upgrade.cpp",
+   "old_line": 208,
+   "new_line": 574,
+   "added": 149,
+   "removed": 49
+  },
+  {
+   "id": "H0013",
+   "slice": "slice-02",
+   "file": "src/rt/runtime/dlopen.c",
+   "old_line": 46,
+   "new_line": 46,
+   "added": 4,
+   "removed": 0
+  },
+  {
+   "id": "H0014",
+   "slice": "slice-02",
+   "file": "src/rt/runtime/dlopen.c",
+   "old_line": 57,
+   "new_line": 61,
+   "added": 3,
+   "removed": 1
+  },
+  {
+   "id": "H0015",
+   "slice": "slice-02",
+   "file": "src/rt/runtime/dlopen.c",
+   "old_line": 79,
+   "new_line": 85,
+   "added": 1,
+   "removed": 0
+  },
+  {
+   "id": "H0016",
+   "slice": "slice-02",
+   "file": "src/rt/runtime/dlopen.c",
+   "old_line": 91,
+   "new_line": 98,
+   "added": 1,
+   "removed": 1
+  },
+  {
+   "id": "H0017",
+   "slice": "slice-02",
+   "file": "src/version.h",
+   "old_line": 1,
+   "new_line": 1,
+   "added": 1,
+   "removed": 1
+  }
+ ]
+}

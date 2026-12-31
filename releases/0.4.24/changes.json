@@ -480,10 +480,15 @@
      "issue": 14,
      "link": "certain",
      "why": "Same position of the alignment, after a member declared with its union, and the same old message, 'expected a type'."
+    },
+    {
+     "issue": 1977,
+     "link": "certain",
+     "why": "The alignment after a name that follows a struct body now goes to that name; the example has a typedef name with a smaller 'aligned' after an unnamed struct body."
     }
    ],
    "upstream": [],
-   "note": "The reader's test uses the attribute, the issue alignas; both change at 0.4.24."
+   "note": "The reader's test uses the attribute, the issue alignas; both change at 0.4.24. The example of #1977, a typedef of an unnamed struct with a smaller alignment after the name, exits 0 up to 0.4.23, as with GCC and Clang, and exits 1 from 0.4.24 on."
   },
   {
    "id": "0.4.24-c28",
@@ -1341,5 +1346,5 @@
    "why": "An open report about run time on a64 that starts at 0.5.0. Its result is marked as changing here only because the program prints a measured time; no entry concerns it."
   }
  ],
- "remarks": "Upstream's notes for this release have only the general bullet, which is linked to nothing; most changes rest on the source difference together with issues for which the maintainer's comments name 0.4.24. Five issue examples that 0.4.23 compiled are rejected from this release on: #98 and #747 (ambiguous operator==), #187 (initializer_list), #253 (several files) and the second example of #300 (enumerations in templates). The example of #324, which failed at run time before, is now rejected at compile time. Speed changes were not measured for this record. The release also documents two things that already existed: docs/differences.md now says that a core of the library (std::string, std::vector, std::function, uint32_t, size_t) needs no #include, behaviour that the example of #34 shows unchanged from 0.4.22 to 0.4.24, and docs/targets.md now lists the arm64 Linux and macOS executables, which exist since 0.4.23."
+ "remarks": "Upstream's notes for this release have only the general bullet, which is linked to nothing; most changes rest on the source difference together with issues for which the maintainer's comments name 0.4.24. Five issue examples that 0.4.23 compiled are rejected from this release on: #98 and #747 (ambiguous operator==), #187 (initializer_list), #253 (several files) and the second example of #300 (enumerations in templates). The example of #1977 still compiles, but its result differs from this release on. The example of #324, which failed at run time before, is now rejected at compile time. Speed changes were not measured for this record. The release also documents two things that already existed: docs/differences.md now says that a core of the library (std::string, std::vector, std::function, uint32_t, size_t) needs no #include, behaviour that the example of #34 shows unchanged from 0.4.22 to 0.4.24, and docs/targets.md now lists the arm64 Linux and macOS executables, which exist since 0.4.23."
 }

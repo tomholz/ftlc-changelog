@@ -9,7 +9,7 @@ import json, os, shutil, subprocess, sys
 def run(box, case, cmd):
     try:
         r = subprocess.run([box, case, "sh", "-c", cmd], capture_output=True, timeout=600)
-        return r.returncode, r.stdout.decode("utf-8", "replace")
+        return r.returncode, r.stdout.decode("utf-8", "replace").replace(case, "<case>")
     except subprocess.TimeoutExpired:
         return None, ""
 

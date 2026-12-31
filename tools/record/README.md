@@ -29,7 +29,7 @@ run shows what changed. (`FTLC_UPSTREAM` can replace `--upstream`.)
    and options to ask about. They come from the source of every tag, so a new tag can add names; then
    every version is asked again.
 5. `python3 tools/record/probe.py run --bin <bin> --work <work> all` asks each compiler (about a minute
-   for 15 releases). `<work>` is a folder for the probe files; `<work>/<version>` is emptied and rewritten.
+   for 17 releases). `<work>` is a folder for the probe files; `<work>/<version>` is emptied and rewritten.
 6. `python3 tools/record/record.py --upstream ftlc-upstream all`
 
 The probes run a downloaded program. `probe.py run --runner <program>` (or `FTLC_RECORD_RUNNER`) runs each

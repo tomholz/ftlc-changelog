@@ -3,12 +3,12 @@
 An unofficial, evidence-based record of what changes between releases of the
 [FTLC](https://github.com/rysana-os/ftlc) C and C++ compiler.
 
-**Status: first version, 2026-12-30.** It covers the 15 releases from 0.4.22 to 0.5.7 on x86-64 Linux; the
-source difference of every release after the first has been read. How far each kind of statement can be
+**Status, 2026-12-31.** It covers the 17 releases from 0.4.22 to 0.5.9 on x86-64 Linux; the source difference
+of every release after the first has been read, except the new folder `ts/` of 0.5.9 (a TypeScript compiler). How far each kind of statement can be
 trusted is measured and described in [METHODS.md](METHODS.md).
 
 This project is not affiliated with Rysana, Inc. FTLC is their work and their trademark; upstream's own notes
-are in [`docs/changes.md`](https://github.com/rysana-os/ftlc/blob/master/docs/changes.md) of the FTLC source.
+are in [`docs/changes/`](https://github.com/rysana-os/ftlc/tree/master/docs/changes) of the FTLC source.
 The aim here is to add to those notes, for users and for the maintainers: which reported examples behave
 differently from one release to the next, measured on the released binaries, and what the source differences
 between releases show.
@@ -44,7 +44,7 @@ reading the pages.
 ## Made with AI agents
 
 The reading, the joining and the scripts were done by AI agents under the direction of the repository's
-owner, who read the result before publication. The instructions the agents worked from are published with
+owner, who read the first version before publication. The instructions the agents worked from are published with
 the tools, and METHODS.md reports how the result was checked. Corrections are welcome: please open an issue
 and name the change.
 

@@ -1,0 +1,1 @@
+$FTLC install nosuch 2>&1 | head -1; $FTLC install --bogus 2>&1 | head -1; $FTLC uninstall --from-source ts 2>&1 | head -1; $FTLC uninstall 2>&1 | head -1

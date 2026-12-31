@@ -6,7 +6,8 @@ measured and listed below.
 
 ## What this is
 
-FTLC publishes a release as one commit. Upstream's own notes (`docs/changes.md`) name the larger changes and,
+FTLC publishes a release as one commit. Upstream's own notes (`docs/changes.md`, from 0.5.8 on one file per release in
+`docs/changes/`) name the larger changes and,
 from 0.5.7 on, the issues a release addresses. This record adds what can be found out from the outside:
 
 - what the **source difference** between two releases changes, read hunk by hunk;
@@ -20,8 +21,8 @@ expected on one release. It is not a judgement of a release or of the project. W
 ## Who made it
 
 The work was done by AI agents (Claude models) directed by the repository's owner: the scripts, the reading of
-the source differences, the joining of the sources and the text of the pages. The owner read the result before
-publication. The readers' and editors' instructions are published as they were given
+the source differences, the joining of the sources and the text of the pages. The owner read the first
+version before publication; releases added since went through the same steps and checks. The readers' and editors' instructions are published as they were given
 ([`tools/notes/READER.md`](tools/notes/READER.md), [`tools/merge/EDITOR.md`](tools/merge/EDITOR.md)), and each
 data file names the kind of author (`editor`, `by`).
 
@@ -50,7 +51,7 @@ It states what is in a release, not what it means.
 
 ### 2. Issue-by-release table (`data/issues.jsonl`)
 
-For every public issue with a runnable example in its text, the example was run on each of the 15 released
+For every public issue with a runnable example in its text, the example was run on each of the 17 released
 x64-linux compilers and on GCC and Clang. A fixed rule compares the outcomes with what the reporter expects
 and with the references; if the two disagree, the verdict is `unclear`. The release at which an example's
 outcome changes is recorded apart from the verdict, because it does not depend on the rule.
@@ -80,9 +81,9 @@ both are recorded in the change's note and the disagreement is left standing. Th
 | Issue timelines read by hand, random sample drawn after the tools were frozen | 54 of 60 right; 3 misleading, 3 wrong (10 %; between 5 % and 20 % with 95 % confidence) |
 | "As expected from release X" in that sample | 21 of 22 right |
 | "Still differs on the latest release" in that sample | 16 of 19 right |
-| The maintainer's "Fixed in X", where the example could be run | the example changes at X or earlier for 344 of 353 |
-| Examples that worked and then began to differ | 21 by the rule; all read by hand; 18 remained |
-| Readers' tests run a second time, independently | 2,099 of 2,102 as recorded; 3 print a value that varies from run to run |
+| The maintainer's "Fixed in X", where the example could be run | the example changes at X or earlier for 344 of 353 (snapshot of 2026-12-30) |
+| Examples that worked and then began to differ | 41 by the rule (snapshot of 2026-12-31); all read by hand; 38 remained |
+| Readers' tests run a second time, independently | 2,136 of 2,139 as recorded; 3 print a value that varies from run to run |
 | Blind reading against upstream's stated changes (trial on one release) | 84 of 86 stated changes found |
 | Editor's links against six fixes known beforehand (trial on one release) | 6 of 6 linked to the right change |
 
@@ -91,6 +92,8 @@ the tools do not compare.
 
 ## Limits
 
+- **The compiler only.** 0.5.9 adds FTL TS, a TypeScript compiler, under `ts/` (about 193,000 lines). Its source was
+  not read and its programs were not run; the pages cover the C and C++ compiler and the commands that install it.
 - **One platform.** Only the x64-linux compilers were run. Changes for arm64, macOS, Windows and WebAssembly
   are *read* at best.
 - **Much of the largest release is read, not tested.** In 0.5.0 (about 30,000 changed lines) half of the

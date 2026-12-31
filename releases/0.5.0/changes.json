@@ -1216,10 +1216,15 @@
      "issue": 1032,
      "link": "certain",
      "why": "The example prints invalid=0 up to 0.4.28 and invalid=1 from 0.5.0 to 0.5.6. In a run for this record, 0.4.28 leaves a loop of the issue's shape scalar because of the control flow in its body, and 0.5.0 vectorizes it; a body of 11 blocks is within the 16 that this change admits. The flag is clear again on 0.5.7, where upstream's notes name the issue."
+    },
+    {
+     "issue": 1793,
+     "link": "certain",
+     "why": "The example prints invalid=0 up to 0.4.28 and invalid=1 from 0.5.0 on. In a run for this record, 0.4.28 leaves a loop with std::fdim scalar because of the control flow in its body (7 blocks), and 0.5.0 vectorizes it; the effect on FE_INVALID is that of #1032."
     }
    ],
    "upstream": [],
-   "note": "A loop body of up to 16 blocks is rewritten as one block with selections. #1032 reports that a loop with std::fpclassify raises FE_INVALID for a quiet NaN once it is vectorized: the example prints invalid=0 with 0.4.28, GCC and Clang, and invalid=1 from 0.5.0 to 0.5.6; with 0.5.7 it prints invalid=0 again. A run for this record confirms the connection: for a loop of that shape, the --facts report of 0.4.28 says that it is not vectorized because of the control flow in its body (11 blocks), and the report of 0.5.0 says that it is vectorized. 0.5.7 still vectorizes the loop and leaves FE_INVALID clear."
+   "note": "A loop body of up to 16 blocks is rewritten as one block with selections. #1032 reports that a loop with std::fpclassify raises FE_INVALID for a quiet NaN once it is vectorized: the example prints invalid=0 with 0.4.28, GCC and Clang, and invalid=1 from 0.5.0 to 0.5.6; with 0.5.7 it prints invalid=0 again. A run for this record confirms the connection: for a loop of that shape, the --facts report of 0.4.28 says that it is not vectorized because of the control flow in its body (11 blocks), and the report of 0.5.0 says that it is vectorized. 0.5.7 still vectorizes the loop and leaves FE_INVALID clear. The example of #1793, a loop with std::fdim, prints invalid=0 up to 0.4.28 and invalid=1 from 0.5.0 on, 0.5.7 to 0.5.9 included."
   },
   {
    "id": "0.5.0-a074",
@@ -1299,9 +1304,15 @@
     "0.5.0-s45-e02",
     "0.5.0-s45-e04"
    ],
-   "issues": [],
+   "issues": [
+    {
+     "issue": 1998,
+     "link": "certain",
+     "why": "The example packs eight comparisons of elements of two arrays into the bits of one byte, the form that this change compiles to vector code."
+    }
+   ],
    "upstream": [],
-   "note": "The forms with 16 and 32 comparisons were read, not shown. The expansion needs a constant bound or a 32-bit one; when the test's functions were inlined into a caller's loop, the loops were not vectorized. GCC does not use 256-bit registers for the expansion, Clang does. The tests of 0.5.0-s33-e04, 0.5.0-s45-e02, 0.5.0-s45-e04 that differ from GCC give the same output with 0.5.7 as with 0.5.0. Related: 0.5.0-f021."
+   "note": "The forms with 16 and 32 comparisons were read, not shown. The expansion needs a constant bound or a 32-bit one; when the test's functions were inlined into a caller's loop, the loops were not vectorized. GCC does not use 256-bit registers for the expansion, Clang does. The tests of 0.5.0-s33-e04, 0.5.0-s45-e02, 0.5.0-s45-e04 that differ from GCC give the same output with 0.5.7 as with 0.5.0. Related: 0.5.0-f021. The example of #1998, a loop that packs comparisons of two arrays, exits 0 at -O3 up to 0.4.28 and 1 from 0.5.0 on; at -O0 it exits 0 on all releases."
   },
   {
    "id": "0.5.0-a079",
@@ -3368,7 +3379,7 @@
     {
      "issue": 1096,
      "link": "certain",
-     "why": "Outside the digest; the link rests on the issue's text, which names the new function gather_pairs and says that a loop on Apple silicon became slower with 0.5.0 because of a load pair it forms. The issue is open; its timings were not repeated here."
+     "why": "Outside the digest; the link rests on the issue's text, which names the new function gather_pairs and says that a loop on Apple silicon became slower with 0.5.0 because of a load pair it forms. The reporter has closed the issue since; its timings were not repeated here."
     }
    ],
    "upstream": [],
@@ -3838,10 +3849,15 @@
      "issue": 1201,
      "link": "probable",
      "why": "The issue's text says that the header must open an unnamed namespace for the error to appear; from 0.5.0 on such a header is read again for each file, and the message lists one function of the header twice. No test isolates this change as the cause."
+    },
+    {
+     "issue": 1671,
+     "link": "certain",
+     "why": "A header with an unnamed namespace is now read again for each file, so its static function has one copy per file; the example, two C++ files with such a header, is rejected at a call that passes this function."
     }
    ],
    "upstream": [],
-   "note": "Three entries describe parts of one change: the preprocessor no longer reuses the reading of such a header for the next file, and the parser gives the names internal linkage in each file. Where the variable was used only from the source files themselves, both releases kept the copies separate (reader's test). Two issue examples change at 0.5.0 without being as expected there. #923: up to 0.4.28 the example built and exited 1, because the two C++ files shared one variable; from 0.5.0 to 0.5.6 it is rejected with 'multiple definition' of the function; on 0.5.7 it builds and exits 0. #1201: up to 0.4.28 the example built and exited 0; from 0.5.0 to 0.5.6 it is rejected with \"call to 'f' is ambiguous\"; on 0.5.7 it builds and exits 0 again. The hand check of the issue table found the same. The maintainer's comment on #181 closes it as tracked in #90 and names no release; the example changes at 0.5.0."
+   "note": "Three entries describe parts of one change: the preprocessor no longer reuses the reading of such a header for the next file, and the parser gives the names internal linkage in each file. Where the variable was used only from the source files themselves, both releases kept the copies separate (reader's test). Two issue examples change at 0.5.0 without being as expected there. #923: up to 0.4.28 the example built and exited 1, because the two C++ files shared one variable; from 0.5.0 to 0.5.6 it is rejected with 'multiple definition' of the function; on 0.5.7 it builds and exits 0. #1201: up to 0.4.28 the example built and exited 0; from 0.5.0 to 0.5.6 it is rejected with \"call to 'f' is ambiguous\"; on 0.5.7 it builds and exits 0 again. The hand check of the issue table found the same. The maintainer's comment on #181 closes it as tracked in #90 and names no release; the example changes at 0.5.0. #1671: up to 0.4.28 the example built and gave the result that the report expects; from 0.5.0 on it is rejected with \"no matching function for call to 'g(bool(char))'\"."
   },
   {
    "id": "0.5.0-d002",
@@ -4624,10 +4640,15 @@
      "issue": 871,
      "link": "certain",
      "why": "In the issue's example the definition of a static data member is in a static library, and the program read 0 up to 0.4.28 and reads 42 from 0.5.0 on. Its text also says that linking without any definition succeeded, which is the reader's test. The new mark (undefined) decides whether an object file lists the member among the names it needs."
+    },
+    {
+     "issue": 1937,
+     "link": "certain",
+     "why": "The member is now marked as undefined until its definition is seen; the example defines a member that is a reference to a function, with a parenthesised declarator, and gets the message of this change."
     }
    ],
    "upstream": [],
-   "note": "The reader's values were `stricter` and `compile-rejects`, for a program without any definition: 0.4.28 built it, 0.5.0 says \"'S::x' is declared but never defined\", and GCC and Clang report it at link time. The example of #871 shows a second effect that the reader could not see, a wrong value in a built program, so the values are `fix` and `wrong-code`. Entry 0.5.0-s18-e13 holds the other half: the definition of the member clears the mark; its reader found no test that shows it. The maintainer's comment on #871 names no release; the reporter confirms 0.5.0."
+   "note": "The reader's values were `stricter` and `compile-rejects`, for a program without any definition: 0.4.28 built it, 0.5.0 says \"'S::x' is declared but never defined\", and GCC and Clang report it at link time. The example of #871 shows a second effect that the reader could not see, a wrong value in a built program, so the values are `fix` and `wrong-code`. Entry 0.5.0-s18-e13 holds the other half: the definition of the member clears the mark; its reader found no test that shows it. The maintainer's comment on #871 names no release; the reporter confirms 0.5.0. The example of #1937, a static member of type reference to function that is defined with a parenthesised declarator, exits 0 up to 0.4.28; from 0.5.0 on it is rejected with \"'V<int>::rf' is declared but never defined\"."
   },
   {
    "id": "0.5.0-d058",
@@ -5446,9 +5467,15 @@
     "0.5.0-s26-e15",
     "0.5.0-s27-e01"
    ],
-   "issues": [],
+   "issues": [
+    {
+     "issue": 1699,
+     "link": "certain",
+     "why": "The namespace of the program's type is reachable only through the template arguments of a library base class of std::function, which the lookup no longer follows."
+    }
+   ],
    "upstream": [],
-   "note": "A program that relied on the wider lookup can now be rejected or call another function, as with GCC and Clang."
+   "note": "A program that relied on the wider lookup can now be rejected or call another function, as with GCC and Clang. In the library itself, std::function carries its signature only as a template argument of its base class: the example of #1699, which finds a function through that signature, exits 0 up to 0.4.28, as with GCC and Clang, and is rejected from 0.5.0 on with \"use of undeclared identifier 'use'\"."
   },
   {
    "id": "0.5.0-e050",
@@ -6109,7 +6136,7 @@
   },
   {
    "issue": 456,
-   "why": "The maintainer first named 0.5.0, then reopened the issue and stated that the example still fails. Its result is the same on 0.4.28 and 0.5.0; it is as expected from 0.5.7 on (0.5.7-c043)."
+   "why": "The maintainer first named 0.5.0, then reopened the issue and stated that the example still fails; the last comment names 0.5.7. Its result is the same on 0.4.28 and 0.5.0; it is as expected from 0.5.7 on (0.5.7-c043)."
   },
   {
    "issue": 477,
@@ -6121,7 +6148,7 @@
   },
   {
    "issue": 525,
-   "why": "The maintainer first named 0.5.0, then reopened the issue and stated that the example still fails. Its result is the same on 0.4.28 and 0.5.0; it is as expected from 0.5.7 on (0.5.7-b002)."
+   "why": "The maintainer first named 0.5.0, then reopened the issue and stated that the example still fails; the last comment names 0.5.7. Its result is the same on 0.4.28 and 0.5.0; it is as expected from 0.5.7 on (0.5.7-b002)."
   },
   {
    "issue": 568,
@@ -6145,7 +6172,7 @@
   },
   {
    "issue": 883,
-   "why": "An open report about a64-macos. Its result is marked as changing here only because the program prints addresses; no reader's entry could be connected with it."
+   "why": "A report about a64-macos. Its result is marked as changing here only because the program prints addresses; no reader's entry could be connected with it."
   },
   {
    "issue": 902,
@@ -6164,5 +6191,5 @@
    "why": "Open. The example compiled up to 0.4.28 and is rejected from 0.5.0 on, 0.5.7 included; GCC and Clang compile it. The library's text for ranges::rbegin and ranges::rend is the same in 0.4.28 and 0.5.0, so the cause lies in the compiler; it was not found. A test written for this record shows the same on 0.4.28, 0.5.0, 0.5.6 and 0.5.7; a reduction without the library did not show it."
   }
  ],
- "remarks": "This is the largest release of the record: about 30,000 changed lines, read in 52 slices; six editors joined the 687 entries, each for a group of areas, and a seventh settled the 42 places where two parts described the same thing. Half of the changes are speed changes (201 of 405), most of them in the optimizer and in the arm64 code generator. No speed change was timed for this record, and changes for arm64, macOS, Windows and WebAssembly were read in the source only, because only the x64-linux compilers could be run. The plugins are not in the released binaries, so their changes are read only as well. Upstream's notes have four specific bullets, all linked. Four issue examples that worked up to 0.4.28 differ from 0.5.0 on by the table's rule. Three are connected with a change and are as expected again later: #880 from 0.5.1 on (e054), #1032 and #1201 from 0.5.7 on (a073, d001). #1389 still differs on 0.5.7, and no change could be connected with it. Two more examples change at this release without being counted by that rule; both are listed at the end: #203, whose example stops with an internal error from 0.5.0 to 0.5.4, and #1184, whose example was rejected before and ends the compiler with a signal from 0.5.0 on. For 14 issues the maintainer's comment names 0.5.0 but no entry of this release could be connected; for five of them the change that fits is in 0.4.26 or 0.4.27, and for five the maintainer later wrote that the report still holds. 26 issues are linked by their text alone (marked †). docs/differences.md of this release also describes that a merge between unordered containers with different hash functions moves the elements to new nodes for integer, enum or pointer keys; the separate path for such a merge was in the source of 0.4.28 already. docs/plugins.md also documents parts of the plugin interface that were in the source of 0.4.28 already."
+ "remarks": "This is the largest release of the record: about 30,000 changed lines, read in 52 slices; six editors joined the 687 entries, each for a group of areas, and a seventh settled the 42 places where two parts described the same thing. Half of the changes are speed changes (201 of 405), most of them in the optimizer and in the arm64 code generator. No speed change was timed for this record, and changes for arm64, macOS, Windows and WebAssembly were read in the source only, because only the x64-linux compilers could be run. The plugins are not in the released binaries, so their changes are read only as well. Upstream's notes have four specific bullets, all linked. Nine issue examples that worked up to 0.4.28 differ from 0.5.0 on by the table's rule. Three are connected with a change and are as expected again later: #880 from 0.5.1 on (e054), #1032 and #1201 from 0.5.7 on (a073, d001). Five are connected with a change and still differ on 0.5.9: #1671 (d001), #1699 (e049), #1793 (a073), #1937 (d057) and #1998 (a078). #1389 still differs on 0.5.9, and no change could be connected with it. Two more examples change at this release without being counted by that rule; both are listed at the end: #203, whose example stops with an internal error from 0.5.0 to 0.5.4, and #1184, whose example was rejected before and ends the compiler with a signal from 0.5.0 on. For 14 issues the maintainer's comment names 0.5.0 but no entry of this release could be connected; for five of them the change that fits is in 0.4.26 or 0.4.27, and for five the maintainer later wrote that the report still holds. 26 issues are linked by their text alone (marked †). docs/differences.md of this release also describes that a merge between unordered containers with different hash functions moves the elements to new nodes for integer, enum or pointer keys; the separate path for such a merge was in the source of 0.4.28 already. docs/plugins.md also documents parts of the plugin interface that were in the source of 0.4.28 already."
 }

@@ -1,0 +1,29 @@
+FTLC is a C and C++ compiler (0.5.8)
+
+Usage:  ftlc [options] <files>...     compile and link a program (a.out)
+        ftlc run <file> [args]...     compile and run it (also a #! script)
+        ftlc help [<topic>]           more options and details
+        ftlc upgrade [<version>]      get the newest version, or <version>
+
+Examples:
+  ftlc hello.c && ./a.out
+  ftlc -Wall -o app main.cpp util.cpp
+
+Common options:
+  -o <file>             write the program to <file> (default: a.out)
+  -c                    compile only: one .o file per source file
+  -O0                   no optimization: the fastest build
+  -O3                   full optimization (the default)
+  -g                    add debug information (-O0 unless -O is given)
+  -std=<std>            language standard (default: gnu23, gnu++23)
+  -I <dir>              search <dir> for #include files
+  -D <name>[=<value>]   define a macro
+  -Wall                 more warnings; -Werror makes warnings errors
+  --fix                 apply the fixes the diagnostics suggest
+  -j <n>                use <n> threads (default: one per core)
+
+Topics (ftlc help <topic>):
+  output  language  warnings  diagnostics  speed  target  plugins  env  all
+
+Learn more:     https://rysana.com/ftlc
+Stay updated:   https://rysana.com/ftlc/news

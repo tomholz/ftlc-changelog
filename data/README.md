@@ -32,7 +32,7 @@ The scripts in `tools/issues/` produce all of it; `tools/issues/README.md` says 
 | `max_cases_per_issue` | examples run per issue at most |
 | `counts` | `extracted` (issues with a runnable example), `issues_run`, `cases_run`, `cells` (case × target results), `cells_run_a_second_time`, `timelines` (issues per `timeline.summary`), `reviewed` |
 | `compilers` | `ftlc.<version>`: what the binary prints for `--version`, its SHA-256 and size; `references`: the version lines of gcc, g++, clang, clang++, the C++ library both use, the C library; `machine` |
-| `upstream_changes_md.issues_named` | how many issue numbers upstream's `docs/changes.md` names |
+| `upstream_changes_md.issues_named` | how many issue numbers upstream's notes name (`docs/changes.md`; `docs/changes/` from 0.5.8 on) |
 
 ## issues.jsonl: one row per issue
 
@@ -58,7 +58,7 @@ Read from the maintainer's comments with fixed patterns; the comment text is not
 | `tracked_in` | N of "Tracked in #N" |
 | `could_not_reproduce`, `by_design` | such a comment exists |
 | `closing_comment` | kind of the maintainer's last comment up to five minutes after the close: `fixed-in`, `partly-fixed-in`, `no-longer-reproduces`, `tracked-in`, `could-not-reproduce`, `by-design`, `reopening`, `other`, `none`; null when open |
-| `named_in_changes_md` | releases whose section of upstream's `docs/changes.md` names this issue number |
+| `named_in_changes_md` | releases whose section of upstream's notes names this issue number (the field keeps the name of the file that held them up to 0.5.7) |
 
 ### What was read from the issue text
 
@@ -100,7 +100,7 @@ Read from the maintainer's comments with fixed patterns; the comment text is not
 | `error_line_changes_at` | releases where the compile fails as in the release before, with another first error line |
 | `self_check` | see "Self-check" |
 | `unstable`, `ran_twice` | releases whose two runs gave different results; whether the case ran twice at all |
-| `seconds` | wall time of the 15 ftlc cells and of the 4 reference cells |
+| `seconds` | wall time of all ftlc cells and of the 4 reference cells |
 
 A step in `outcomes`: `kind`; `rc` (exit code; 128 + signal number when a signal ended it) with `signal` and
 `timeout` when they apply; or `skipped` instead of `rc`: `chain` (an earlier step of the same `&&` chain failed),
@@ -302,7 +302,7 @@ of its example. `review.by` says how the issue came to be read:
 
 ## How often it is wrong
 
-Measured once, on this snapshot, after the tools were frozen (they were not changed afterwards). 60 issues were
+Measured once, on the snapshot of 2026-12-30 (1,665 issues, 15 releases, up to 0.5.7), after the tools were frozen (they were not changed afterwards). 60 issues were
 drawn at random (seed 20261231) from the 1,396 issues with an extracted example that had not been used to build or
 tune the tools. Each was read in full and its mechanical timeline judged.
 
@@ -342,7 +342,7 @@ What this means for a reader:
 - The 65 issues without an extracted example were not part of the draw; whether an example could have been extracted
   from them is not measured (`not-extracted-but-has-code` flags 20 of them).
 
-The targeted check read all 54 issues with one of the three flags named above: 48 timelines right (7 with a
+The targeted check of 2026-12-30 read all 54 issues with one of the three flags named above: 48 timelines right (7 with a
 remark), 5 misleading (#773, #823, #1288, #1326, #1582), 1 wrong (#361).
 
 - Of the 21 issues whose example was as expected and then began to differ, 18 are what they look like. For the
@@ -355,3 +355,11 @@ remark), 5 misleading (#773, #823, #1288, #1326, #1582), 1 wrong (#361).
   or of the library used for comparison, or the misreading described above.
 - The three issues that changed at another release than the comment names (#42, #275, #276) agree with the comments
   when these are read in full, or the fix covers more than the example.
+
+The snapshot of 2026-12-31 (2,012 issues, 17 releases, up to 0.5.9) was made with the same rules. The 29 issues that newly had
+one of the three flags were read in the same way (`review.on` is 2026-12-31): 24 timelines right (10 with a remark), 4
+misleading (#735, #753, #756, #764), 1 wrong (#1205). All 20 issues whose example was as expected and then began to differ are
+what they look like. Of the nine others, three (#260, #281, #414) agree with the comments when these are read in full;
+#369 got another example after the maintainer's comment; four are closed reports whose behaviour does change at the
+release the maintainer names, while the comparison with the references still differs; and #1205 is about macOS and
+cannot be judged from the x64-linux binaries. No new random sample was drawn, so the error rate above is the one of 2026-12-30.

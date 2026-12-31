@@ -835,10 +835,15 @@
      "issue": 637,
      "link": "certain",
      "why": "The issue's example is a program's own fmin template next to an imported std::fmin, called with double; the entry shows that a non-template double overload was added."
+    },
+    {
+     "issue": 1810,
+     "link": "certain",
+     "why": "The example prints std::fmax of vector types and scalars; only the values of fmax change here, and this change adds the separate double overload of fmax."
     }
    ],
    "upstream": [],
-   "note": "Kind and effect corrected from \"internal\" and \"unknown\": the issue's example is rejected by 0.5.6 and compiles with 0.5.7. The reader's two tests show no difference."
+   "note": "Kind and effect corrected from \"internal\" and \"unknown\": the issue's example is rejected by 0.5.6 and compiles with 0.5.7. The reader's two tests show no difference. The example of #1810 prints 51 71 51.5 1.5 on 0.5.6 and 51 1 51.5 71.5 from 0.5.7 on; GCC and Clang print 51 71 1 1.5."
   },
   {
    "id": "0.5.7-a045",
@@ -1200,8 +1205,8 @@
    "issues": [
     {
      "issue": 735,
-     "link": "probable",
-     "why": "The issue is about nested element specifications that are ignored for std::map; its example uses another specification, which the new release refuses."
+     "link": "certain",
+     "why": "The issue is about element specifications that are ignored for std::map; the maintainer names 0.5.7 and says that valid ones, such as fill, alignment and width, are now applied, which is this change. The issue's example uses another specification, which the new release refuses."
     }
    ],
    "upstream": [],
@@ -2315,11 +2320,17 @@
    "entries": [
     "0.5.7-s08-e15"
    ],
-   "issues": [],
+   "issues": [
+    {
+     "issue": 526,
+     "link": "probable",
+     "why": "The maintainer names 0.5.7 for std::find_end and std::ranges::find_end, and upstream's bullet cites the issue; the hunk changes std::ranges::find_end, while the example uses std::find_end, which changed at 0.5.5 (0.5.5-a066)."
+    }
+   ],
    "upstream": [
     3
    ],
-   "note": "Read from the code; no speed was measured. The bullet also cites #526, which is about std::find_end; the entry shows a change of ranges::find_end only, so the issue is not linked."
+   "note": "Read from the code; no speed was measured. The bullet also cites #526, which is about std::find_end; the entry shows a change of ranges::find_end only."
   },
   {
    "id": "0.5.7-a120",
@@ -2556,10 +2567,15 @@
      "issue": 1145,
      "link": "certain",
      "why": "The issue's example asks for this construction for the views of other character types."
+    },
+    {
+     "issue": 1816,
+     "link": "certain",
+     "why": "The third example, a conditional expression with a std::wstring_view and nullptr, now meets the deleted constructor."
     }
    ],
    "upstream": [],
-   "note": ""
+   "note": "The third example of #1816, `c ? s : nullptr` with a std::wstring_view, compiles up to 0.5.6; from 0.5.7 on it is rejected with \"call to deleted function\". Its other two examples are rejected by every release."
   },
   {
    "id": "0.5.7-a133",
@@ -3104,7 +3120,7 @@
     }
    ],
    "upstream": [],
-   "note": "Effect changed from unknown to wrong-code: the issue's example shows the wrong mask on 0.5.6. The reader's own test, 80000 detached threads, showed no difference. Sources disagree on the release: a comment by the maintainer named 0.5.0, a later one took that back and reopened the issue; the example changes at 0.5.7."
+   "note": "Effect changed from unknown to wrong-code: the issue's example shows the wrong mask on 0.5.6. The reader's own test, 80000 detached threads, showed no difference. A comment by the maintainer first named 0.5.0, a later one took that back and reopened the issue, and the last one names 0.5.7, where the example changes."
   },
   {
    "id": "0.5.7-b003",
@@ -3770,6 +3786,11 @@
      "issue": 939,
      "link": "certain",
      "why": "The issue names mallopt and its M_ options; the example gives the expected result from this release on."
+    },
+    {
+     "issue": 1967,
+     "link": "certain",
+     "why": "The example calls malloc_trim, which was undeclared up to 0.5.6; from 0.5.7 on it compiles. The report is about the return value, 0 here and 1 with GCC."
     }
    ],
    "upstream": [
@@ -4180,7 +4201,7 @@
     {
      "issue": 889,
      "link": "certain",
-     "why": "A comment by the reporter describes this case for 0.5.5 with MSG_FIN, which is in the range of names the entry describes; the maintainer kept the issue open for it. Not listed in the digest: no result in the issue table changes at this release; the link rests on the issue's text."
+     "why": "A comment by the reporter describes this case for 0.5.5 with MSG_FIN, which is in the range of names the entry describes; the maintainer kept the issue open for it, and its reporter has closed it since. Not listed in the digest: no result in the issue table changes at this release; the link rests on the issue's text."
     }
    ],
    "upstream": [],
@@ -4802,8 +4823,8 @@
    "issues": [
     {
      "issue": 85,
-     "link": "probable",
-     "why": "The issue is about system instructions rejected in inline assembly; it does not name these."
+     "link": "certain",
+     "why": "The issue is about system instructions rejected in inline assembly; the maintainer's comment for 0.5.7 names stac, clac and sysret."
     }
    ],
    "upstream": [
@@ -4844,8 +4865,8 @@
    "issues": [
     {
      "issue": 85,
-     "link": "probable",
-     "why": "The issue is about system instructions rejected in inline assembly; it names the related invlpg, not this one."
+     "link": "certain",
+     "why": "The issue is about system instructions rejected in inline assembly; the maintainer's comment for 0.5.7 names invpcid."
     }
    ],
    "upstream": [
@@ -5376,10 +5397,15 @@
      "issue": 878,
      "link": "certain",
      "why": "Same construct and the same message of the old release as in the reader's test; the example gives the expected result from this release on."
+    },
+    {
+     "issue": 1766,
+     "link": "certain",
+     "why": "The example declares getpagesize as extern \"C\" in a namespace, with an assembly name of its own; the declaration now refers to the built-in library function."
     }
    ],
    "upstream": [],
-   "note": "Clang with libc++ agrees with the new release."
+   "note": "Clang with libc++ agrees with the new release. The example of #1766, such a declaration in a namespace that also gives the function another assembly name, exits 0 up to 0.5.6; from 0.5.7 on the library's function is called and it exits 1."
   },
   {
    "id": "0.5.7-b108",
@@ -6059,12 +6085,17 @@
      "issue": 1152,
      "link": "certain",
      "why": "The issue has an explicit instantiation of one member function of a class template whose definition stands in another file than its use, the construct of the entry."
+    },
+    {
+     "issue": 1929,
+     "link": "probable",
+     "why": "The example explicitly instantiates a constructor of a class template in one of its files, the declaration that this change now turns into a definition. The connection was read in the source, not run."
     }
    ],
    "upstream": [
     2
    ],
-   "note": "The reader's tests link the instantiating object from an archive; the issue gives both files in one command and had the old message 'use of undeclared identifier'."
+   "note": "The reader's tests link the instantiating object from an archive; the issue gives both files in one command and had the old message 'use of undeclared identifier'. The example of #1929, with an explicit instantiation of a constructor, exits 0 up to 0.5.6, as the report expects and as with Clang, and exits 1 from 0.5.7 on; the result depends on the order of the files."
   },
   {
    "id": "0.5.7-c015",
@@ -6387,12 +6418,17 @@
      "issue": 1041,
      "link": "certain",
      "why": "Same construct and the same old message, 'multiple definition of ... (file-scope asm defines it too)', as in the reader's test."
+    },
+    {
+     "issue": 1955,
+     "link": "certain",
+     "why": "A static function with an assembly name in one file and a label of that name in another file's assembly gave 'multiple definition'; from 0.5.7 on the example builds."
     }
    ],
    "upstream": [
     2
    ],
-   "note": "The issue uses an assembly file, the reader's test file-scope asm. Upstream's bullet on several source files does not name the issue."
+   "note": "The issue uses an assembly file, the reader's test file-scope asm. Upstream's bullet on several source files does not name the issue. The example of #1955, rejected from 0.4.25 to 0.5.6, builds from 0.5.7 on and prints 10 10, as up to 0.4.24; GCC and Clang print 10 4."
   },
   {
    "id": "0.5.7-c032",
@@ -6618,12 +6654,17 @@
      "issue": 1179,
      "link": "probable",
      "why": "A static function and a hidden friend of the same name in a header, with C and C++ files; the entry changes how declarations join a static function of a header, but the case is not named in a hunk. The link rests on the issue's example, which changes at 0.5.7; upstream's notes do not name the issue."
+    },
+    {
+     "issue": 883,
+     "link": "probable",
+     "why": "A static table of pointers in a header that two C++ files include; the maintainer says that each file now has its own correct copy, which is the subject of this change. The report is about a64-macos and was not run here."
     }
    ],
    "upstream": [
     2
    ],
-   "note": "Effect changed from unknown: the examples of #456 and #1094 give other results; those of #214, #953, #1092 and #1179 were rejected and are accepted. The readers' tests show no difference. #456 was named as fixed in 0.5.0 by the maintainer and reopened; its example gives the expected result from 0.5.7 on. The global variable with the name of a header's static variable is the subject of a change of its own."
+   "note": "Effect changed from unknown: the examples of #456 and #1094 give other results; those of #214, #953, #1092 and #1179 were rejected and are accepted. The readers' tests show no difference. #456 was named as fixed in 0.5.0 by the maintainer and reopened, and is now named as fixed in 0.5.7; its example gives the expected result from 0.5.7 on. The global variable with the name of a header's static variable is the subject of a change of its own."
   },
   {
    "id": "0.5.7-c044",
@@ -6670,12 +6711,37 @@
      "issue": 443,
      "link": "probable",
      "why": "Upstream names it in the bullet on unnamed namespaces and its subject is a helper in one; no example could be run."
+    },
+    {
+     "issue": 1670,
+     "link": "certain",
+     "why": "A function in the unnamed namespace of a header is not found in the second file; the message names the namespace of a file's own copy, which this change introduces."
+    },
+    {
+     "issue": 1672,
+     "link": "probable",
+     "why": "A function template with the name of a library function, in a header with an unnamed namespace, is redefined when the header is read again for the second file. The report finds the unnamed namespace necessary; no hunk names the case."
+    },
+    {
+     "issue": 1673,
+     "link": "certain",
+     "why": "A static function of a header with an unnamed namespace is ambiguous; the message lists the copies of the two files, which this change separates."
+    },
+    {
+     "issue": 1674,
+     "link": "certain",
+     "why": "A header opens its unnamed namespace through a macro of an included header, the form this change recognises; a name declared in it is not found."
+    },
+    {
+     "issue": 1676,
+     "link": "certain",
+     "why": "A constant named size in the unnamed namespace of a header is not found in the second file, where the library's function of that name is taken instead."
     }
    ],
    "upstream": [
     2
    ],
-   "note": "Two halves of one change, seen in two slices: the end of the namespace at the end of a file, and the recognition of a header that opens one through a macro (shown by the reader's test). The single cases rest on the issues' examples; #923, #288 and #1201 were rejected before. The example of #1201 was as expected up to 0.4.28 and differed from 0.5.0 to 0.5.6."
+   "note": "Two halves of one change, seen in two slices: the end of the namespace at the end of a file, and the recognition of a header that opens one through a macro (shown by the reader's test). The single cases rest on the issues' examples; #923, #288 and #1201 were rejected before. The example of #1201 was as expected up to 0.4.28 and differed from 0.5.0 to 0.5.6. Five examples that gave the expected result up to 0.5.6 are rejected from 0.5.7 on: #1670 (\"use of undeclared identifier '(anonymous2)::twice'\"), #1672 (\"redefinition of 'erase'\"), #1673 (\"call to 'N::(anonymous3)::s1' is ambiguous\"), #1674 (\"use of undeclared identifier 'width'\") and #1676 (\"function used as a value\")."
   },
   {
    "id": "0.5.7-c045",
@@ -7138,8 +7204,8 @@
     },
     {
      "issue": 113,
-     "link": "probable",
-     "why": "Upstream names the issue for this release and the maintainer's comment gives the std::map / std::pair form as left over, which fits the hunk; the issue's first example has been as expected since 0.4.26 and does not change here."
+     "link": "certain",
+     "why": "Upstream names the issue for this release, and the maintainer's comments give the std::map / std::pair form with two braced elements as left over and then as fixed in 0.5.7, which is the case of the hunk; the issue's first example has been as expected since 0.4.26 and does not change here."
     }
    ],
    "upstream": [],
@@ -7319,7 +7385,13 @@
    "entries": [
     "0.5.7-s03-e28"
    ],
-   "issues": [],
+   "issues": [
+    {
+     "issue": 1072,
+     "link": "probable",
+     "why": "The example is rejected up to 0.5.6 (\"call to 'operator==' is ambiguous\") and accepted from 0.5.7 on. A class that only converts to std::vector counted as a match for a std::vector<T> parameter; the hunk's function decides whether a failed deduction for a parameter is passed over. Read in the source, not shown by a run."
+    }
+   ],
    "upstream": [],
    "note": "Read from the source; the reader's tests show no difference between the two releases."
   },
@@ -7605,10 +7677,15 @@
      "issue": 975,
      "link": "certain",
      "why": "Same construct and the same old message, 'use of undeclared identifier', as in the reader's test."
+    },
+    {
+     "issue": 1811,
+     "link": "certain",
+     "why": "Constants of the enclosing function are now declared again where a default argument is read; the second example has a template parameter with the name of such a constant."
     }
    ],
    "upstream": [],
-   "note": "Clang accepts the reader's test; GCC rejects the use of a local variable in this place. An earlier form with a static local variable in the default argument is accepted by the new release and rejected by GCC and Clang."
+   "note": "Clang accepts the reader's test; GCC rejects the use of a local variable in this place. An earlier form with a static local variable in the default argument is accepted by the new release and rejected by GCC and Clang. The second example of #1811, a generic lambda whose template parameter has the name of an outer constexpr variable, compiles up to 0.5.6; from 0.5.7 on it is rejected with \"redefinition of 'n'\". Its first example is rejected by every release."
   },
   {
    "id": "0.5.7-c093",
@@ -7709,12 +7786,17 @@
      "issue": 1110,
      "link": "certain",
      "why": "Same construct as the reader's test: two declarations of a C function with different return types were accepted."
+    },
+    {
+     "issue": 1675,
+     "link": "certain",
+     "why": "The example gets the message of this change, 'conflicting types' with the return type, for a function that two C files declare with a structure which one of them renames by a macro."
     }
    ],
    "upstream": [
     2
    ],
-   "note": "Upstream names the issue in the bullet on several source files, whose text does not mention this case; the issue's example and the reader's test have one file."
+   "note": "Upstream names the issue in the bullet on several source files, whose text does not mention this case; the issue's example and the reader's test have one file. The example of #1675, two C files of which one renames the returned structure by a macro, builds and exits 0 up to 0.5.6, as with GCC and Clang; from 0.5.7 on it is rejected with \"conflicting types for 'next'\"."
   },
   {
    "id": "0.5.7-c099",
@@ -8097,12 +8179,12 @@
    "issues": [
     {
      "issue": 935,
-     "link": "probable",
-     "why": "The issue calls a null function pointer given as template argument, which was 'not a function'; the entry gives such an argument the parameter's pointer type. The example needs Boost and could not be run."
+     "link": "certain",
+     "why": "The issue calls a null function pointer given as template argument, which was 'not a function'; the maintainer names 0.5.7 and says that such an argument keeps its pointer type when the template is overloaded, which is what the entry describes. The example needs Boost and could not be run."
     }
    ],
    "upstream": [],
-   "note": "Whether the program of #935 is now accepted could only be settled by a run with Boost."
+   "note": "The program of #935 needs Boost and was not run; the maintainer states it as fixed in 0.5.7."
   },
   {
    "id": "0.5.7-c120",
@@ -8116,12 +8198,12 @@
    "issues": [
     {
      "issue": 54,
-     "link": "probable",
-     "why": "The issue names a protected member alias template of the base class in this place and its example is accepted from 0.5.7 on; the hunk gives such a name the class as context. The reader's three tests with private member types show no difference."
+     "link": "certain",
+     "why": "The issue names a protected member alias template of the base class in this place, and its example is accepted from 0.5.7 on; the maintainer names 0.5.7 for this construct, and the hunk gives such a name the class as context. The reader's three tests with private member types show no difference."
     }
    ],
    "upstream": [],
-   "note": "Kind and effect changed from unknown on the ground of the issue's example; the link is probable, because no test connects the example with this hunk."
+   "note": "Kind and effect changed from unknown on the ground of the issue's example; no test of the reader connects the example with this hunk."
   },
   {
    "id": "0.5.7-c121",
@@ -8142,10 +8224,15 @@
      "issue": 914,
      "link": "probable",
      "why": "The result depended on whether a std::optional of a std::pair was named before the class was complete; the later instantiation fits, but no hunk names the case. Not named in upstream's notes."
+    },
+    {
+     "issue": 1765,
+     "link": "certain",
+     "why": "The example derives from std::vector of a not yet needed instance of a class template, the case in which this change lets the library class wait."
     }
    ],
    "upstream": [],
-   "note": ""
+   "note": "The example of #1765, a class derived from std::vector<Item<int>>, builds and exits 0 up to 0.5.6; from 0.5.7 on it is rejected with \"no overload of 'empty' takes 0 arguments\"."
   },
   {
    "id": "0.5.7-c122",
@@ -8303,25 +8390,13 @@
  ],
  "issues_without_change": [
   {
-   "issue": 526,
-   "why": "Upstream's notes cite it for std::find_end; the reader's entry changes std::ranges::find_end only."
-  },
-  {
-   "issue": 883,
-   "why": "Upstream's notes cite it under several source files in one command; its example prints values that vary from run to run, and no entry could be connected."
-  },
-  {
    "issue": 922,
    "why": "Upstream's notes cite it under several source files in one command; its example gives the same result on both releases, and no entry could be connected."
   },
   {
    "issue": 926,
-   "why": "No editor of the release's parts connected an entry with it."
-  },
-  {
-   "issue": 1072,
-   "why": "No editor of the release's parts connected an entry with it."
+   "why": "The example was rejected up to 0.5.6 (\"static assertion not checked\") and is accepted from 0.5.7 on; the maintainer names 0.5.7 and says that std::pow and related functions are now evaluated at compile time. No reader's entry could be connected with it."
   }
  ],
- "remarks": "This release was read in ten slices; three editors joined the entries, each for a group of areas. Upstream's notes for it are the most detailed so far and name 261 issues; the bullets are linked to the changes they describe. Many changes are about speed: none was timed for this record, and figures are upstream's. Changes for AArch64, macOS, Windows and WebAssembly were read in the source only, because only the x64-linux compilers could be run. For several source files in one command, the readers could read the mechanism in the source but mostly not show it by a test; those changes rest on the issues' examples and on upstream's statement. 94 issues are linked by their text alone (marked †), most of them open reports about speed or about other platforms: the text names the construct and the function that the change touches, and no run made for this record shows whether the change settles the report. Three hunks of the source difference could not be explained by their reader."
+ "remarks": "This release was read in ten slices; three editors joined the entries, each for a group of areas. Upstream's notes for it are the most detailed so far and name 261 issues; the bullets are linked to the changes they describe. Many changes are about speed: none was timed for this record, and figures are upstream's. Changes for AArch64, macOS, Windows and WebAssembly were read in the source only, because only the x64-linux compilers could be run. For several source files in one command, the readers could read the mechanism in the source but mostly not show it by a test; those changes rest on the issues' examples and on upstream's statement. 94 issues are linked by their text alone (marked †), most of them open reports about speed or about other platforms: the text names the construct and the function that the change touches, and no run made for this record shows whether the change settles the report. Nine issue examples that worked up to 0.5.6 differ from 0.5.7 on, all reported after the release and all still differing on 0.5.9; each is connected with a change: #1670, #1672, #1673, #1674 and #1676 (c044), #1675 (c098), #1765 (c121), #1766 (b107) and #1929 (c014, probable). Seven of the nine build several source files in one command. Three hunks of the source difference could not be explained by their reader."
 }

@@ -11,7 +11,7 @@ Released 2026-12-29, after 0.5.3. Unofficial record; upstream's own notes are qu
 | read from the source only | 1 |
 | also stated by upstream (notes or a closing comment) | 4 |
 | Issue examples that behave as expected from this release on | 2 |
-| Issue examples that worked before and differ from this release on | 0 |
+| Issue examples that worked before and differ from this release on | 1 |
 
 Each line below ends with how it is known: **tested** (a reader's test or an issue's example behaves differently on the two
 released x64-linux compilers), *read* (from the source difference only), and **upstream** where upstream states the change.
@@ -24,8 +24,8 @@ Both specific bullets of upstream's notes are linked; the general one is linked 
 
 **codegen-x64**
 
-- The musttail attribute, in the spellings __attribute__((musttail)), [[gnu::musttail]] and [[clang::musttail]], is now read: a call returned with it is not inlined and is made as a jump when all its arguments are passed in registers, on x86-64 and WebAssembly at -O0 as well. (**tested**, **upstream**; [#408](https://github.com/rysana-os/ftlc/issues/408)†) `c01`
-  - Note: The issue stays open: its example passes seven arguments, one of them on the stack; that call is still an ordinary call, and the example's result is the same on both releases. Shown by a test at -O0 on x64-linux; the effect on inlining and the WebAssembly part were read. Upstream's docs/differences.md adds the condition that nothing in the caller's frame can reach the callee.
+- The musttail attribute, in the spellings __attribute__((musttail)), [[gnu::musttail]] and [[clang::musttail]], is now read: a call returned with it is not inlined and is made as a jump when all its arguments are passed in registers, on x86-64 and WebAssembly at -O0 as well. (**tested**, **upstream**; [#408](https://github.com/rysana-os/ftlc/issues/408)†, [#1839](https://github.com/rysana-os/ftlc/issues/1839)) `c01`
+  - Note: The issue stays open: its example passes seven arguments, one of them on the stack; that call is still an ordinary call, and the example's result is the same on both releases. Shown by a test at -O0 on x64-linux; the effect on inlining and the WebAssembly part were read. Upstream's docs/differences.md adds the condition that nothing in the caller's frame can reach the callee. The example of [#1839](https://github.com/rysana-os/ftlc/issues/1839), such a call through a function pointer with six integer arguments, prints 30000001 at -O2 up to 0.5.3; from 0.5.4 on it builds without a warning and ends with a segmentation fault.
 
 **diagnostics**
 
@@ -65,15 +65,20 @@ A timeline of this table was wrong or misleading for 6 of 60 issues read by hand
 
 **Behave as expected from 0.5.4 on (2):** [#392](https://github.com/rysana-os/ftlc/issues/392), [#524](https://github.com/rysana-os/ftlc/issues/524)
 
-<details><summary>Issues connected with this release that no change above could be linked to (7)</summary>
+**Worked before and differ from 0.5.4 on (1), each read by hand:**
+
+- [#1839](https://github.com/rysana-os/ftlc/issues/1839). Still differs on 0.5.9. At -O2 the program prints the expected 30000001 up to 0.5.3; from 0.5.4 to 0.5.9 it compiles without a warning and ends with a segmentation fault (exit code 139), which is the reported outcome. The report names only 0.5.9; gcc and clang print the expected number. Change: `c01`.
+
+<details><summary>Issues connected with this release that no change above could be linked to (8)</summary>
 
 - [#429](https://github.com/rysana-os/ftlc/issues/429): An open report about run time. The maintainer's comment names 0.5.4 only as the release to which 0.5.5 is compared; no entry could be connected.
 - [#502](https://github.com/rysana-os/ftlc/issues/502): An open report about run time. The maintainer's comment names 0.5.4 only as the release to which 0.5.5 is compared; no entry could be connected.
 - [#503](https://github.com/rysana-os/ftlc/issues/503): An open report about run time. The maintainer's comment names 0.5.4 only as the release to which 0.5.5 is compared; no entry could be connected.
-- [#526](https://github.com/rysana-os/ftlc/issues/526): An open report about run time. The maintainer's comment names 0.5.4 only as the release to which 0.5.5 is compared; no entry could be connected.
+- [#526](https://github.com/rysana-os/ftlc/issues/526): A report about run time. The maintainer names 0.5.4 only as the release to which 0.5.5 is compared, and 0.5.7 for the fix; no entry could be connected.
 - [#549](https://github.com/rysana-os/ftlc/issues/549): An open report about run time. The maintainer's comment names 0.5.4 only as the release to which 0.5.5 is compared; no entry could be connected.
 - [#882](https://github.com/rysana-os/ftlc/issues/882): A report about the clock's step on a64-macos. Its result is marked as changing here only because the program prints a measured time, which varies from run to run; no entry concerns it.
 - [#928](https://github.com/rysana-os/ftlc/issues/928): An open report about run time on a64 that starts at 0.5.0. Its result is marked as changing here only because the program prints a measured time, which varies from run to run; no entry concerns it.
+- [#1942](https://github.com/rysana-os/ftlc/issues/1942): The example prints an address as its second number, and only that number changes here. The first number is the same on both releases.
 
 </details>
 

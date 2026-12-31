@@ -36,7 +36,7 @@ echo "[sect] grep diff: $(diff <(g grep -h '^//@section' $A -- src/rt/prelude | 
 echo "[has_include] rec gained C: $(j "r['library']['header_probe']['has_include_c']['gained']")"
 echo "[docs] git: $(g diff --numstat $A $B -- docs readme.md | awk '{printf "%s +%s -%s; ", $3, $1, $2}')"
 echo "[docs] rec: $(j "'; '.join('%s +%d -%d' % (f['path'], f['added'], f['removed']) for f in r['docs']['files_changed'])")"
-echo "[changes] section equal to file text: $(diff <(g show $B:docs/changes.md | awk -v v="## $B " 'index($0, v)==1 {on=1; next} /^## / {on=0} on' | sed -e :a -e '/^\n*$/{$d;N;ba' -e '}' | sed '/./,$!d') <(j "r['docs']['changes_section']['text']") > /dev/null && echo yes || echo NO)"
+echo "[changes] section equal to file text: $(diff <({ g show $B:docs/changes.md 2>/dev/null || g show $B:docs/changes/v$B.md; } | awk -v v="## $B " 'index($0, v)==1 {on=1; next} /^## / {on=0} on' | sed -e :a -e '/^\n*$/{$d;N;ba' -e '}' | sed '/./,$!d') <(j "r['docs']['changes_section']['text']") > /dev/null && echo yes || echo NO)"
 echo "[train/plugins/.github] git: $(g diff --name-status $A $B -- src/tools/train plugins .github | tr '\t\n' ' ;')"
 echo "[train/plugins] rec: $(j "(r['training_programs']['added'], r['training_programs']['changed'], r['plugins']['added'], r['plugins']['changed'], [f['path'] for f in r['github_folder']['files_changed']])")"
 echo "[rtfunc] git added lines that start a function in src/rt/**/*.c: $(g diff -U0 $A $B -- 'src/rt/*.c' | grep -E '^\+[A-Za-z_][^;=]*\) *\{' | grep -v -E '^\+(static|typedef) ' | sed -E 's/\(.*//; s/.*[ *]//' | grep -v '^_' | sort -u | tr '\n' ' ')"

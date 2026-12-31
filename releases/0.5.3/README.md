@@ -112,7 +112,7 @@ Upstream's notes for this release have one specific bullet, on Linux library nam
   - Note: The reader found no affected program; kind, effect, area and summary are set from the issue's example. It concerns x64.
 - A lambda with its own template parameter list, '[]<class T>(T t) {...}', is now accepted as a template argument in more places. (**tested**, **upstream**; [#711](https://github.com/rysana-os/ftlc/issues/711)) `c35`
 - In a templated conversion operator, an explicit object parameter ('this const S& self') is now noticed also when the target type is long, such as std::vector<std::vector<T>>. (*read*; [#347](https://github.com/rysana-os/ftlc/issues/347)†) `c36`
-  - Note: The reader's three test programs are rejected by both releases and accepted by GCC and Clang, while the maintainer's comment on [#347](https://github.com/rysana-os/ftlc/issues/347) states the case as fixed in 0.5.3. Both are recorded; whether the example in the issue's comment changes at 0.5.3 needs a run. The measured example of [#347](https://github.com/rysana-os/ftlc/issues/347) is its title case, which changed at 0.5.2. The maintainer keeps the issue open for one more case.
+  - Note: The reader's three test programs are rejected by both releases and accepted by GCC and Clang, while the maintainer's comment on [#347](https://github.com/rysana-os/ftlc/issues/347) states the case as fixed in 0.5.3. Both are recorded; whether the example in the issue's comment changes at 0.5.3 needs a run. The measured example of [#347](https://github.com/rysana-os/ftlc/issues/347) is its title case, which changed at 0.5.2. The maintainer then kept the issue open for one more case and closed it after a retest with 0.5.7.
 - The parameters of an explicit specialization of a member function are now looked up in the class, so a nested type can be named without qualification. (**tested**, **upstream**; [#308](https://github.com/rysana-os/ftlc/issues/308)) `c38`
 - Specializing a std template, as 'std::hash<K>' or inside 'namespace std', now works when the program has a global template or other name that is the same, such as its own 'hash'. (**tested**, **upstream**; [#404](https://github.com/rysana-os/ftlc/issues/404)) `c39`
   - Note: One of the issue's two programs compiled with 0.5.2 and attached the specialization to the program's own template, so wrong-code holds for it as well; the other was rejected.
@@ -167,9 +167,9 @@ Upstream's notes for this release have one specific bullet, on Linux library nam
 
 † These issues are linked to a change because their text names the construct and the function that the change touches.
 No run made for this record shows that the change settles the report, and upstream does not name the release for them.
-Open at the time of the snapshot: [#347](https://github.com/rysana-os/ftlc/issues/347) (`c36`).
+Open at the time of the snapshot: none.
 
-Closed: [#882](https://github.com/rysana-os/ftlc/issues/882) (`c49`).
+Closed: [#347](https://github.com/rysana-os/ftlc/issues/347) (`c36`), [#882](https://github.com/rysana-os/ftlc/issues/882) (`c49`).
 
 ## Issue examples that changed at this release
 

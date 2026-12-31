@@ -41,8 +41,8 @@ A timeline of this table was wrong or misleading for 6 of 60 issues read by hand
 
 <details><summary>Issues connected with this release that no change above could be linked to (7)</summary>
 
-- [#456](https://github.com/rysana-os/ftlc/issues/456): Open. The maintainer's comment names 0.5.1 as a release where the example still fails; its result is the same on both releases.
-- [#525](https://github.com/rysana-os/ftlc/issues/525): Open. The maintainer's comment names 0.5.1 as a release where the example still fails; its result is the same on both releases.
+- [#456](https://github.com/rysana-os/ftlc/issues/456): The maintainer's comment names 0.5.1 as a release where the example still fails, and a later one names 0.5.7 for the fix; its result is the same on both releases.
+- [#525](https://github.com/rysana-os/ftlc/issues/525): The maintainer's comment names 0.5.1 as a release where the example still fails, and a later one names 0.5.7 for the fix; its result is the same on both releases.
 - [#568](https://github.com/rysana-os/ftlc/issues/568): An open report about run time. The maintainer's comment names 0.5.1 as unchanged; no entry could be connected.
 - [#613](https://github.com/rysana-os/ftlc/issues/613): The example compiles from 0.5.0 on; the maintainer's comment names 0.5.1 only to say so.
 - [#693](https://github.com/rysana-os/ftlc/issues/693): Open. The maintainer's comment names 0.5.1 as a release where the example still fails; its result is the same on both releases.

@@ -133,7 +133,8 @@ Upstream's notes for this release have only the general bullet, which is linked 
 
 **linker-and-objects**
 
-- Functions with an assembly name (int f(void) __asm__("name")) can be defined in, and called from, file-level assembly under that name. (**tested**) `c13`
+- Functions with an assembly name (int f(void) __asm__("name")) can be defined in, and called from, file-level assembly under that name. (**tested**; [#1955](https://github.com/rysana-os/ftlc/issues/1955)) `c13`
+  - Note: The example of [#1955](https://github.com/rysana-os/ftlc/issues/1955), where the label is in another file, printed 10 10 up to 0.4.24 (GCC and Clang print 10 4) and is rejected with 'multiple definition' from 0.4.25 to 0.5.6; it builds again from 0.5.7 on (0.5.7-c031).
 
 ## Now accepted or no longer warned about (1)
 
@@ -174,7 +175,7 @@ A timeline of this table was wrong or misleading for 6 of 60 issues read by hand
 
 No issue example behaves as expected from this release on.
 
-<details><summary>Issues connected with this release that no change above could be linked to (19)</summary>
+<details><summary>Issues connected with this release that no change above could be linked to (20)</summary>
 
 - [#88](https://github.com/rysana-os/ftlc/issues/88): The maintainer confirmed the report on this release; the example's result is the same as on 0.4.24, and no entry concerns it.
 - [#99](https://github.com/rysana-os/ftlc/issues/99): The maintainer confirmed the report on this release; the example's result is the same as on 0.4.24, and no entry concerns it.
@@ -193,8 +194,9 @@ No issue example behaves as expected from this release on.
 - [#165](https://github.com/rysana-os/ftlc/issues/165): No example was run. The maintainer reproduced it on this release and tracks it with the other multi-file issues; no entry concerns it.
 - [#168](https://github.com/rysana-os/ftlc/issues/168): The maintainer confirmed the report on this release; the example's result is the same as on 0.4.24, and no entry concerns it.
 - [#191](https://github.com/rysana-os/ftlc/issues/191): The maintainer confirmed the report on this release; the example's result is the same as on 0.4.24, and no entry concerns it.
-- [#883](https://github.com/rysana-os/ftlc/issues/883): An open report about a64-macos. Its result is marked as changing here only because the program prints addresses; no entry concerns it.
+- [#883](https://github.com/rysana-os/ftlc/issues/883): A report about a64-macos. Its result is marked as changing here only because the program prints addresses; no entry concerns it.
 - [#928](https://github.com/rysana-os/ftlc/issues/928): An open report about run time on a64 that starts at 0.5.0. Its result is marked as changing here only because the program prints a measured time. The entry on jump tables is not connected: on x64-linux the example takes about the same time from 0.4.24 to 0.4.28.
+- [#1942](https://github.com/rysana-os/ftlc/issues/1942): The example prints an address as its second number, and only that number changes here. The first number is the same on both releases.
 
 </details>
 

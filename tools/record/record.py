@@ -47,7 +47,7 @@ _SECTION = re.compile(r"^## (\S+) \((\d{4}-\d{2}-\d{2})\)[ \t]*$", re.M)
 
 
 def changes_sections(text):
-    """[{version, date, text}] of docs/changes.md, in file order; text is the section without its heading."""
+    """[{version, date, text}] of upstream's notes (Upstream.notes), in order; text is the section without its heading."""
     if text is None:
         return []
     marks = list(_SECTION.finditer(text))
@@ -83,7 +83,7 @@ def snapshot(up, tag, gh):
         "runtime_functions": extract.runtime_functions(src),
         "train_programs": {p[len("src/tools/train/"):]: tree[p][0] for p in up.paths(tag, "src/tools/train/")},
         "plugins": {p[len("plugins/"):]: tree[p][0] for p in up.paths(tag, "plugins/")},
-        "changes": changes_sections(src.text("docs/changes.md")),
+        "changes": changes_sections(up.notes(tag)[1]),
         "identifiers": extract.library_identifiers(src),
         "probe": probes.load(PROBES, tag),
     }

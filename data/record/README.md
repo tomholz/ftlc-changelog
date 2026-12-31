@@ -64,7 +64,7 @@ missing.
 | Field | Check |
 | --- | --- |
 | `version_header`, `version_header_is_tag` | `ftlc_public_version` in `src/version.h` equals the tag. |
-| `changes_first_heading`, `changes_first_heading_is_tag` | The first `## <version> (<date>)` heading of `docs/changes.md` names the tag. |
+| `changes_first_heading`, `changes_first_heading_is_tag` | The first `## <version> (<date>)` heading of upstream's notes names the tag. The notes are `docs/changes.md` up to 0.5.7 and one file per release in `docs/changes/` from 0.5.8 on, read here newest first. |
 | `changes_date_is_commit_date_utc` | That heading's date equals the UTC date of the commit. `false` does not mean an error: the heading may be in local time. |
 | `github_target_is_tag_commit` | GitHub's release points at the tag's commit. |
 | `checksums_txt_matches_assets`, `binaries_not_in_checksums_txt` | Every line of `checksums.txt` equals GitHub's SHA-256 of the release file of that name; release binaries that have no line. |
@@ -164,7 +164,7 @@ its change.
 
 | Field | Label | How it is read |
 | --- | --- | --- |
-| `changes_section.heading`, `.text` | exact | The section of `docs/changes.md` of the tag whose heading names the tag, in full. |
+| `changes_section.heading`, `.text` | exact | The section of upstream's notes at the tag (`docs/changes.md`, or `docs/changes/v<version>.md` from 0.5.8 on) whose heading names the tag, in full. |
 | `changes_section.issue_references` | exact | The numbers written `#<n>` in that section. |
 | `earlier_sections_changed`, `earlier_sections_removed` | exact | Sections of other versions whose text differs from the previous tag's file, or that are gone. |
 | `files_changed` | exact | Per file under `docs/` and for `readme.md`: `git diff -U0` between the tags (no rename detection): status, lines added and removed, as counts and in full. |

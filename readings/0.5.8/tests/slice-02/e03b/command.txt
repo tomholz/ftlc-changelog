@@ -1,0 +1,1 @@
+($FTLC -fdlopen -DUSE_PLAIN t.c -o p 2>/dev/null || $FTLC -DUSE_PLAIN t.c -o p) && ./p
